@@ -2084,6 +2084,7 @@ const rarity = price => price < 80 ? 0 : price < 130 ? 1 : price < 200 ? 2 : 3;
 let scr = 'home', screenArg = null;
 const A = {};
 function go(name, arg, noPush) {
+  if (pendingReload && name === 'home') { save(); sessionStorage.setItem('bm_updated', '1'); location.reload(); return; }
   if (scr === 'sudoku' && name !== 'sudoku') sudPauseBots();
   if (laser) stopLaser();
   if (scr === 'puzzle' && name !== 'puzzle' && PZ && !PZ.done) pzSave();
@@ -2182,7 +2183,7 @@ ${tog('showErrors', 'Rodyti Sudoku klaidas')}${tog('timer', 'Rodyti laikmatį')}
 <div class="row"><button class="btn" onclick="A.exportSave()">⬇️ Išsaugoti į failą</button><button class="btn" onclick="document.getElementById('impF').click()">⬆️ Atkurti iš failo</button></div>
 <input type="file" id="impF" accept=".json,application/json" style="display:none" onchange="A.importSave(this)"></div>
 <div class="card"><button class="btn" style="width:100%" onclick="A.resetAll()">🗑️ Pradėti viską iš naujo</button></div>
-<p class="center muted">Bruno ir Murzė · versija 1.0 · veikia be interneto</p></div>`;
+<p class="center muted">Bruno ir Murzė · versija ${APP_VERSION} · veikia be interneto${navigator.serviceWorker && navigator.serviceWorker.controller ? ' · atnaujinama automatiškai' : ''}</p></div>`;
 A.tog = k => { st.settings[k] = !st.settings[k]; save(); applySettings(); SFX.tap(); render(); };
 A.setS = (k, v) => { st.settings[k] = v; save(); applySettings(); SFX.tap(); render(); };
 A.setName = v => { st.name = v.trim().slice(0, 24) || 'Jolita'; save(); };
@@ -3934,12 +3935,24 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) save(
 history.replaceState({ s: 'home' }, '');
 setTimeout(showGift, 1500);
 // PWA: veikia tik per https arba localhost (iš failo service worker neregistruojamas)
-let installEvt = null;
+let installEvt = null, pendingReload = false;
+const APP_VERSION = '2.0.1';
+// Automatiniai atnaujinimai: nauja versija įsijungia tik pagrindiniame ekrane, niekada žaidimo viduryje
+function applyUpdate() {
+  save();
+  if (scr === 'home' && document.getElementById('modal').style.display !== 'flex') { sessionStorage.setItem('bm_updated', '1'); location.reload(); }
+  else pendingReload = true;
+}
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-  navigator.serviceWorker.register('sw.js').then(reg => {
-    reg.addEventListener('updatefound', () => { const w = reg.installing; w && w.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) toast('✨ Atsisiųsta nauja žaidimo versija – ji įsijungs kitą kartą atidarius. Progresas išliks.'); }); });
+  let hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (!hadController) { hadController = true; return; } applyUpdate(); });
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
+    const check = () => reg.update().catch(() => { }); // be interneto tiesiog nieko nedaro
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+    setInterval(check, 30 * 60 * 1000);
   }).catch(() => { });
 }
+if (sessionStorage.getItem('bm_updated')) { sessionStorage.removeItem('bm_updated'); setTimeout(() => toast(`✨ Žaidimas atnaujintas (versija ${APP_VERSION}). Visas progresas išliko!`), 1200); }
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if (scr === 'settings') render(); });
 A.install = async () => { if (!installEvt) return; installEvt.prompt(); const r = await installEvt.userChoice; installEvt = null; if (r.outcome === 'accepted') toast('📲 Žaidimas įdiegtas pagrindiniame ekrane!'); render(); };
 render();
