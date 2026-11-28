@@ -2,7 +2,7 @@
 <html lang="lt">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#efe2cf">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -24,7 +24,7 @@
 :root[data-contrast="1"]{--ink:#000;--muted:#2a2a2a;--line:#000;--grid:#555;--grid-strong:#000;--num:#0038a8;--given:#000;--err:#c00000}
 :root[data-theme="dark"][data-contrast="1"]{--ink:#fff;--muted:#eee;--line:#fff;--grid:#aaa;--grid-strong:#fff;--num:#9fd0ff;--given:#fff}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{font-size:var(--fs)}
+html{font-size:var(--fs);touch-action:manipulation;-webkit-touch-callout:none}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:Roboto,"Segoe UI",system-ui,-apple-system,sans-serif;line-height:1.35;overscroll-behavior:none}
 #app{max-width:760px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
 h1,h2,h3{margin:.3em 0;line-height:1.2}
@@ -639,7 +639,8 @@ body:not(.flat) .scene .pet .fz,body:not(.flat) .pet[width="100"] .fz,body:not(.
 .table.t-linas{background:repeating-linear-gradient(0deg,rgba(0,0,0,.05) 0 2px,transparent 2px 5px),repeating-linear-gradient(90deg,rgba(0,0,0,.05) 0 2px,transparent 2px 5px),#e8dfcf}
 .table.t-amber{background:radial-gradient(circle at 30% 30%,#f6c25a,#c97a12 60%,#8a4a08)}
 /* Įžanga */
-#intro{position:fixed;inset:0;z-index:200;background:#1d140e;overflow:hidden;cursor:pointer;transition:opacity .8s ease}
+#intro{position:fixed;inset:0;z-index:200;background:#1d140e;overflow:hidden;cursor:pointer;transition:opacity .8s ease;will-change:opacity;transform:translateZ(0)}
+#intro.out *{animation-play-state:paused!important;transition:none!important}
 #intro.out{opacity:0;pointer-events:none}
 #intro .sl{position:absolute;inset:-4%;background-size:cover;background-position:center;opacity:0;transition:opacity 1.3s ease}
 #intro .sl.on{opacity:1;animation:kenburns var(--d) linear forwards}
@@ -2205,6 +2206,7 @@ ${tog('showErrors', 'Rodyti Sudoku klaidas')}${tog('timer', 'Rodyti laikmatį')}
 <div class="row"><button class="btn" onclick="A.exportSave()">⬇️ Išsaugoti į failą</button><button class="btn" onclick="document.getElementById('impF').click()">⬆️ Atkurti iš failo</button></div>
 <input type="file" id="impF" accept=".json,application/json" style="display:none" onchange="A.importSave(this)"></div>
 <div class="card"><button class="btn" style="width:100%" onclick="A.resetAll()">🗑️ Pradėti viską iš naujo</button></div>
+<button class="btn" style="width:100%" onclick="A.checkUpdate()">🔄 Patikrinti atnaujinimus</button>
 <p class="center muted">Mamos namai · versija ${APP_VERSION} · veikia be interneto${navigator.serviceWorker && navigator.serviceWorker.controller ? ' · atnaujinama automatiškai' : ''}</p></div>`;
 A.tog = k => { st.settings[k] = !st.settings[k]; save(); applySettings(); SFX.tap(); render(); };
 A.setS = (k, v) => { st.settings[k] = v; save(); applySettings(); SFX.tap(); render(); };
@@ -3952,9 +3954,8 @@ Object.assign(SFX, {
 
 // ================= Įžanga paleidžiant (10–15 s, keičiamos nuotraukos) =================
 async function startIntro(done) {
-  // po automatinio atnaujinimo įžangos nerodome – mama tik grįžo į pagrindinį ekraną
-  if (!st.settings.intro || sessionStorage.getItem('bm_updated') || sessionStorage.getItem('bm_introShown')) { done(); return; }
-  sessionStorage.setItem('bm_introShown', '1');
+  // Rodoma kiekvieną kartą paleidus (ir po atnaujinimo). Grįžus iš fono puslapis neperkraunamas, todėl nesikartoja.
+  if (!st.settings.intro) { done(); return; }
   const v = esc(st.name || 'Jolita');
   await Promise.race([refreshPhotos(), new Promise(r => setTimeout(r, 400))]).catch(() => { });
   const fam = PHOTOS.slice(0, 2).map(p => ({ img: p.data, cap: '❤️ ' + esc(p.name) }));
@@ -3977,7 +3978,7 @@ async function startIntro(done) {
   const sls = el.querySelectorAll('.sl'), dots = el.querySelectorAll('.idots i'), cap = el.querySelector('#icap'), bar = el.querySelector('#ibar'), paw = el.querySelector('#ipaw');
   let i = -1, ended = false; const timers = [];
   const show = k => { sls.forEach((x, j) => x.classList.toggle('on', j === k)); dots.forEach((x, j) => x.classList.toggle('on', j <= k)); cap.style.opacity = 0; setTimeout(() => { cap.innerHTML = slides[k].cap; cap.style.opacity = 1; }, 300); if (k === slides.length - 1) { SFX.soft(); } };
-  const finish = () => { if (ended) return; ended = true; timers.forEach(clearTimeout); el.classList.add('out'); setTimeout(() => { el.remove(); done(); }, 800); };
+  const finish = () => { if (ended) return; ended = true; timers.forEach(clearTimeout); el.classList.add('out'); let gone = false; const rm = () => { if (gone) return; gone = true; el.remove(); done(); }; el.addEventListener('transitionend', e => { if (e.target === el) rm(); }); setTimeout(rm, 1300); };
   slides.forEach((_, k) => timers.push(setTimeout(() => show(k), k * per)));
   requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.transition = paw.style.transition = `width ${total}ms linear, left ${total}ms linear`; bar.style.width = '100%'; paw.style.left = 'calc(100% - 14px)'; }));
   timers.push(setTimeout(finish, total + 300));
@@ -3992,23 +3993,47 @@ history.replaceState({ s: 'home' }, '');
 startIntro(() => setTimeout(showGift, 500));
 // PWA: veikia tik per https arba localhost (iš failo service worker neregistruojamas)
 let installEvt = null, pendingReload = false;
-const APP_VERSION = '2.0.3';
-// Automatiniai atnaujinimai: nauja versija įsijungia tik pagrindiniame ekrane, niekada žaidimo viduryje
+// Be priartinimo, be dešinio pelės klavišo meniu, visas ekranas
+document.addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener('wheel', e => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
+document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && ['+', '-', '=', '0'].includes(e.key)) e.preventDefault(); });
+['gesturestart', 'gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault()));
+document.addEventListener('pointerdown', () => {
+  const d = document.documentElement;
+  if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
+}, true);
+const APP_VERSION = '2.0.4';
+// Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
+// Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
+let swReg = null, latestVersion = null;
+function reloadForUpdate() { save(); sessionStorage.setItem('bm_updated', '1'); location.reload(); }
 function applyUpdate() {
-  save();
-  if (scr === 'home' && document.getElementById('modal').style.display !== 'flex') { sessionStorage.setItem('bm_updated', '1'); location.reload(); }
+  const busy = ['sudoku', 'domino', 'puzzle', 'crop'].includes(scr);
+  if (!busy && (scr === 'home' || document.getElementById('modal').style.display !== 'flex')) { if (scr !== 'home') go('home'); reloadForUpdate(); }
   else pendingReload = true;
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden && pendingReload) reloadForUpdate(); });
+const verNum = v => String(v || '0').split('.').reduce((a, x) => a * 1000 + (+x || 0), 0);
+async function checkVersion(manual) {
+  try {
+    const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' }), j = await r.json(); latestVersion = j.version;
+    if (verNum(j.version) > verNum(APP_VERSION)) { if (swReg) swReg.update().catch(() => { }); if (manual) toast(`⬇️ Atsisiunčiama nauja versija ${j.version}… Ji įsijungs po akimirkos.`); }
+    else if (manual) toast(`✅ Turi naujausią versiją (${APP_VERSION}).`);
+  } catch (e) { if (manual) toast('📴 Nėra interneto – žaidimas veikia su turima versija.'); }
 }
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   let hadController = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (!hadController) { hadController = true; return; } applyUpdate(); });
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
-    const check = () => reg.update().catch(() => { }); // be interneto tiesiog nieko nedaro
+    swReg = reg;
+    const check = () => { reg.update().catch(() => { }); checkVersion(false); }; // be interneto tiesiog nieko nedaro
+    check();
     document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
-    setInterval(check, 30 * 60 * 1000);
+    setInterval(check, 15 * 60 * 1000);
   }).catch(() => { });
 }
-if (sessionStorage.getItem('bm_updated')) { sessionStorage.removeItem('bm_updated'); setTimeout(() => toast(`✨ Žaidimas atnaujintas (versija ${APP_VERSION}). Visas progresas išliko!`), 1200); }
+A.checkUpdate = () => { SFX.tap(); if (!swReg) { toast('Atnaujinimai veikia tik įdiegtoje programėlėje (iš interneto adreso).'); return; } swReg.update().catch(() => { }); checkVersion(true); };
+if (sessionStorage.getItem('bm_updated')) { sessionStorage.removeItem('bm_updated'); setTimeout(() => toast(`✨ Žaidimas atnaujintas (versija ${APP_VERSION}). Visas progresas išliko!`), st.settings.intro ? 14500 : 1200); }
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if (scr === 'settings') render(); });
 A.install = async () => { if (!installEvt) return; installEvt.prompt(); const r = await installEvt.userChoice; installEvt = null; if (r.outcome === 'accepted') toast('📲 Žaidimas įdiegtas pagrindiniame ekrane!'); render(); };
 render();
