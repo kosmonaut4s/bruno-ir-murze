@@ -6,10 +6,10 @@
 <meta name="theme-color" content="#efe2cf">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Bruno ir Murzė">
+<meta name="apple-mobile-web-app-title" content="Mamos namai">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>Bruno ir Murzė 2.0 – Didžioji kelionė po Lietuvą</title>
+<title>Mamos namai – Bruno ir Murzė</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🐾%3C/text%3E%3C/svg%3E">
 <style>
 :root{
@@ -638,6 +638,28 @@ body:not(.flat) .scene .pet .fz,body:not(.flat) .pet[width="100"] .fz,body:not(.
 .diploma .dbig{font-size:1.2rem;font-weight:900;color:#b5543a;margin:8px 0}
 .table.t-linas{background:repeating-linear-gradient(0deg,rgba(0,0,0,.05) 0 2px,transparent 2px 5px),repeating-linear-gradient(90deg,rgba(0,0,0,.05) 0 2px,transparent 2px 5px),#e8dfcf}
 .table.t-amber{background:radial-gradient(circle at 30% 30%,#f6c25a,#c97a12 60%,#8a4a08)}
+/* Įžanga */
+#intro{position:fixed;inset:0;z-index:200;background:#1d140e;overflow:hidden;cursor:pointer;transition:opacity .8s ease}
+#intro.out{opacity:0;pointer-events:none}
+#intro .sl{position:absolute;inset:-4%;background-size:cover;background-position:center;opacity:0;transition:opacity 1.3s ease}
+#intro .sl.on{opacity:1;animation:kenburns var(--d) linear forwards}
+#intro .sl.svg svg{width:100%;height:100%;display:block}
+@keyframes kenburns{from{transform:scale(1.2) translate(var(--x0),var(--y0))}to{transform:scale(1.03) translate(0,0)}}
+#intro .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,10,5,.55) 0%,rgba(20,10,5,0) 34%,rgba(20,10,5,0) 52%,rgba(20,10,5,.88) 100%)}
+#intro .brand{position:absolute;top:calc(6vh + env(safe-area-inset-top));left:0;right:0;text-align:center;color:#fff;animation:brandIn 1.4s cubic-bezier(.2,1.3,.4,1) both}
+#intro .ilogo{filter:drop-shadow(0 6px 10px rgba(0,0,0,.45));animation:bob 2.6s ease-in-out infinite}
+#intro .t1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(2rem,9vw,3.2rem);font-weight:900;line-height:1.1;background:linear-gradient(180deg,#fff3c4,#f2b84a 60%,#e08a2a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #6b3a10) drop-shadow(0 8px 14px rgba(0,0,0,.55))}
+#intro .t2{font-size:.95rem;font-weight:900;letter-spacing:4px;margin-top:4px;text-shadow:0 2px 8px rgba(0,0,0,.7)}
+@keyframes brandIn{from{opacity:0;transform:translateY(-30px) scale(.85)}to{opacity:1;transform:none}}
+#intro .cap{position:absolute;left:18px;right:18px;bottom:calc(120px + env(safe-area-inset-bottom));text-align:center;color:#fff;font-size:1.35rem;font-weight:800;line-height:1.3;text-shadow:0 2px 10px rgba(0,0,0,.8);transition:opacity .6s}
+#intro .idots{position:absolute;left:0;right:0;bottom:calc(96px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:8px}
+#intro .idots i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.35);transition:background .4s,transform .4s}
+#intro .idots i.on{background:#f2b84a;transform:scale(1.25)}
+#intro .ibar{position:absolute;left:28px;right:28px;bottom:calc(60px + env(safe-area-inset-bottom));height:12px;border-radius:8px;background:rgba(255,255,255,.22);box-shadow:inset 0 1px 3px rgba(0,0,0,.4)}
+#intro .ibar i{display:block;height:100%;width:0;border-radius:8px;background:linear-gradient(90deg,#ffe27a,#f2a93a);box-shadow:0 0 10px rgba(242,169,58,.7)}
+#intro .ibar span{position:absolute;top:-26px;left:-6px;font-size:1.4rem;animation:bob .6s ease-in-out infinite}
+#intro .iskip{position:absolute;left:0;right:0;bottom:calc(22px + env(safe-area-inset-bottom));text-align:center;color:rgba(255,255,255,.75);font-size:.85rem;font-weight:700}
+body.noanim #intro .sl.on{animation:none;transform:scale(1.03)}
 </style>
 </head>
 <body>
@@ -1290,7 +1312,7 @@ const LVL = ['Labai lengvas', 'Lengvas', 'Vidutinis', 'Sunkus', 'Ekspertas'];
 const NEUT = { onute: { name: 'Kaimynė Onutė', em: '👵' }, jonas: { name: 'Senelis Jonas', em: '👴' }, kiskis: { name: 'Kiškis Pūkis', em: '🐰' } };
 const DEF = {
   v: 1, name: 'Jolita', bday: '', firstRun: true, paws: 0, xp: 0, petTaps: 0, heartSeen: false, greetLast: '',
-  settings: { fs: 1, contrast: false, theme: 'auto', sound: true, music: true, anim: true, comments: true, botSpeed: 1, showErrors: true, timer: true, adapt: true, zoom: 1, vibra: true, style3d: true }, lastGift: '', colors: { palette: '', bg: '', card: '', btn: '', gold: '', num: '' },
+  settings: { fs: 1, contrast: false, theme: 'auto', sound: true, music: true, anim: true, intro: true, comments: true, botSpeed: 1, showErrors: true, timer: true, adapt: true, zoom: 1, vibra: true, style3d: true }, lastGift: '', colors: { palette: '', bg: '', card: '', btn: '', gold: '', num: '' },
   stats: {
     sud: { played: 0, won: 0, noMist: 0, noHint: 0, expert: 0, race: 0, together: 0, s4: 0, s6: 0, s9: 0, s16: 0, best: {}, fast: 0 },
     dom: { played: 0, won: 0, beatBruno: 0, beatMurze: 0, team: 0, drawWin: 0, tourn: 0, expertBeat: 0, blockWin: 0, rounds: 0, roundsWon: 0 },
@@ -2145,7 +2167,7 @@ SCREENS.home = () => {
   if (st.firstRun) { st.firstRun = false; save(); }
   const sv = st.saves;
   const cont = (sv.sudoku || sv.domino) ? `<div class="row">${sv.sudoku ? `<button class="btn gold" onclick="A.resumeSud()">▶ Tęsti Sudoku</button>` : ''}${sv.domino ? `<button class="btn gold" onclick="A.resumeDom()">▶ Tęsti Domino</button>` : ''}</div>` : '';
-  return `<div class="top"><div class="logo"><b>Bruno ir Murzė</b><small>Mamos žaidimų namai</small></div>
+  return `<div class="top"><div class="logo"><b>Mamos namai</b><small>su Bruno ir Murze</small></div>
 <button class="btn icon" onclick="A.go('heart')" aria-label="Žinutė mamai">❤️</button><div class="paws">🐾 ${st.paws}</div><button class="btn icon" onclick="A.go('settings')" aria-label="Nustatymai">⚙️</button></div>
 ${sceneSVG()}
 <div class="wrap">${(() => { const L = lvlOf(st.xp), lo = 60 * (L - 1) ** 2, hi = 60 * L ** 2; return `<div class="hud" onclick="A.go('stats')"><div class="lvlbadge" aria-label="Lygis ${L}">${L}</div><div class="xpwrap"><small>Lygis ${L} · iki kito liko ${hi - st.xp} XP</small><div class="xpbar"><i style="width:${Math.max(4, 100 * (st.xp - lo) / (hi - lo))}%"></i></div></div></div>`; })()}
@@ -2176,14 +2198,14 @@ ${installEvt ? `<button class="btn gold big" onclick="A.install()">📲 Įdiegti
 <div class="card"><div class="label">Teksto dydis</div>${seg([[0, 'A'], [1, 'A+'], [2, 'A++'], [3, 'A+++']], st.settings.fs, 'A.setS.bind(null,\'fs\')')}
 <div class="label" style="margin-top:10px">Spalvos</div>${seg([['auto', 'Automatiškai'], ['light', 'Šviesios'], ['dark', 'Tamsios']], st.settings.theme, 'A.setS.bind(null,\'theme\')')}
 ${tog('contrast', 'Didesnis kontrastas')}</div>
-<div class="card">${tog('sound', 'Garsai')}${tog('music', 'Rami muzika')}${tog('vibra', 'Vibracija')}${tog('anim', 'Animacijos')}${tog('comments', 'Bruno ir Murzės komentarai')}</div>
+<div class="card">${tog('sound', 'Garsai')}${tog('music', 'Rami muzika')}${tog('vibra', 'Vibracija')}${tog('anim', 'Animacijos')}${tog('intro', 'Įžanga su nuotraukomis paleidžiant')}${tog('comments', 'Bruno ir Murzės komentarai')}</div>
 <div class="card"><div class="label">Botų greitis</div>${seg([[0, 'Lėtai'], [1, 'Vidutiniškai'], [2, 'Greitai']], st.settings.botSpeed, 'A.setS.bind(null,\'botSpeed\')')}
 ${tog('showErrors', 'Rodyti Sudoku klaidas')}${tog('timer', 'Rodyti laikmatį')}${tog('adapt', 'Siūlyti tinkamesnį sunkumą')}</div>
 <div class="card"><div class="label">Atsarginė kopija</div><p class="muted">Išsaugok visą progresą į failą ir perkelk į kitą telefoną.</p>
 <div class="row"><button class="btn" onclick="A.exportSave()">⬇️ Išsaugoti į failą</button><button class="btn" onclick="document.getElementById('impF').click()">⬆️ Atkurti iš failo</button></div>
 <input type="file" id="impF" accept=".json,application/json" style="display:none" onchange="A.importSave(this)"></div>
 <div class="card"><button class="btn" style="width:100%" onclick="A.resetAll()">🗑️ Pradėti viską iš naujo</button></div>
-<p class="center muted">Bruno ir Murzė · versija ${APP_VERSION} · veikia be interneto${navigator.serviceWorker && navigator.serviceWorker.controller ? ' · atnaujinama automatiškai' : ''}</p></div>`;
+<p class="center muted">Mamos namai · versija ${APP_VERSION} · veikia be interneto${navigator.serviceWorker && navigator.serviceWorker.controller ? ' · atnaujinama automatiškai' : ''}</p></div>`;
 A.tog = k => { st.settings[k] = !st.settings[k]; save(); applySettings(); SFX.tap(); render(); };
 A.setS = (k, v) => { st.settings[k] = v; save(); applySettings(); SFX.tap(); render(); };
 A.setName = v => { st.name = v.trim().slice(0, 24) || 'Jolita'; save(); };
@@ -3928,15 +3950,49 @@ Object.assign(SFX, {
   hello: () => { tone(660, .12, 'sine', .1); tone(880, .18, 'sine', .1, .13); }
 });
 
+// ================= Įžanga paleidžiant (10–15 s, keičiamos nuotraukos) =================
+async function startIntro(done) {
+  // po automatinio atnaujinimo įžangos nerodome – mama tik grįžo į pagrindinį ekraną
+  if (!st.settings.intro || sessionStorage.getItem('bm_updated') || sessionStorage.getItem('bm_introShown')) { done(); return; }
+  sessionStorage.setItem('bm_introShown', '1');
+  const v = esc(st.name || 'Jolita');
+  await Promise.race([refreshPhotos(), new Promise(r => setTimeout(r, 400))]).catch(() => { });
+  const fam = PHOTOS.slice(0, 2).map(p => ({ img: p.data, cap: '❤️ ' + esc(p.name) }));
+  const slides = [
+    { img: PHOTO1, cap: 'Bruno ir Murzė jau laukia Tavęs…' },
+    { img: PHOTO3, cap: 'Bruno ruošia Domino kauliukus…' },
+    { img: PHOTO2, cap: 'Murzė dėlioja dėlionės detales…' },
+    ...fam,
+    { svg: true, cap: `Sveika, ${v}! Pažaiskime kartu!` }
+  ];
+  const total = Math.min(15000, Math.max(10000, slides.length * 2600)), per = total / slides.length;
+  const el = document.createElement('div'); el.id = 'intro'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Įžanga');
+  el.innerHTML = slides.map((sl, i) => { const x = (i % 2 ? 1 : -1) * 3, y = (i % 3 - 1) * 2;
+    return sl.svg ? `<div class="sl svg" style="--d:${per + 1500}ms;--x0:${x}%;--y0:${y}%">${sceneSVG()}</div>` : `<div class="sl" style="background-image:url('${sl.img}');--d:${per + 1500}ms;--x0:${x}%;--y0:${y}%"></div>`; }).join('')
+    + `<div class="shade"></div><div class="brand"><svg class="ilogo" viewBox="0 0 100 100" width="84" height="84"><rect x="4" y="4" width="92" height="92" rx="22" fill="url(#ig)"/><defs><linearGradient id="ig" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd66e"/><stop offset="1" stop-color="#e8705a"/></linearGradient></defs><g fill="#fffaf0"><ellipse cx="50" cy="64" rx="21" ry="17"/><ellipse cx="29" cy="44" rx="7.5" ry="9.5"/><ellipse cx="41" cy="32" rx="7.5" ry="10"/><ellipse cx="59" cy="32" rx="7.5" ry="10"/><ellipse cx="71" cy="44" rx="7.5" ry="9.5"/></g><path d="M50 74 C40 66 41 58 46 58 C49 58 50 61 50 61 C50 61 51 58 54 58 C59 58 60 66 50 74Z" fill="#e8577a"/></svg>
+<div class="t1">Mamos namai</div><div class="t2">BRUNO IR MURZĖ</div></div>
+<div class="cap" id="icap"></div><div class="idots">${slides.map(() => '<i></i>').join('')}</div>
+<div class="ibar"><i id="ibar"></i><span id="ipaw">🐾</span></div><div class="iskip">Paliesk, kad praleistum</div>`;
+  document.body.appendChild(el);
+  const sls = el.querySelectorAll('.sl'), dots = el.querySelectorAll('.idots i'), cap = el.querySelector('#icap'), bar = el.querySelector('#ibar'), paw = el.querySelector('#ipaw');
+  let i = -1, ended = false; const timers = [];
+  const show = k => { sls.forEach((x, j) => x.classList.toggle('on', j === k)); dots.forEach((x, j) => x.classList.toggle('on', j <= k)); cap.style.opacity = 0; setTimeout(() => { cap.innerHTML = slides[k].cap; cap.style.opacity = 1; }, 300); if (k === slides.length - 1) { SFX.soft(); } };
+  const finish = () => { if (ended) return; ended = true; timers.forEach(clearTimeout); el.classList.add('out'); setTimeout(() => { el.remove(); done(); }, 800); };
+  slides.forEach((_, k) => timers.push(setTimeout(() => show(k), k * per)));
+  requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.transition = paw.style.transition = `width ${total}ms linear, left ${total}ms linear`; bar.style.width = '100%'; paw.style.left = 'calc(100% - 14px)'; }));
+  timers.push(setTimeout(finish, total + 300));
+  el.addEventListener('click', () => { SFX.tap(); finish(); });
+}
+
 // ================= Paleidimas =================
 applySettings();
 matchMedia('(prefers-color-scheme: dark)').addEventListener && matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applySettings);
 document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
 history.replaceState({ s: 'home' }, '');
-setTimeout(showGift, 1500);
+startIntro(() => setTimeout(showGift, 500));
 // PWA: veikia tik per https arba localhost (iš failo service worker neregistruojamas)
 let installEvt = null, pendingReload = false;
-const APP_VERSION = '2.0.2';
+const APP_VERSION = '2.0.3';
 // Automatiniai atnaujinimai: nauja versija įsijungia tik pagrindiniame ekrane, niekada žaidimo viduryje
 function applyUpdate() {
   save();
