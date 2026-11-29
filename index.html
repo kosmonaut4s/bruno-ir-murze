@@ -982,6 +982,36 @@ body:has(.uihome),:root[data-theme] body:has(.uihome){background:radial-gradient
 .uidone{position:absolute;left:32.2%;top:5%;width:4.6%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#8fd47e,#3f8a3c);border:2px solid #fff;color:#fff;font-weight:900;display:grid;place-items:center;font-size:min(.8rem,3.4vw);box-shadow:0 2px 4px rgba(0,0,0,.35);pointer-events:none}
 .uihome .hs{font-size:min(.74rem,3vw)}
 body.noanim .uilogo{animation:none}
+/* ===== Pagrindinis meniu telpa į vieną ekraną (be slinkimo) ===== */
+.uihome{height:100vh;height:100dvh;max-width:640px;margin:0 auto;display:flex;flex-direction:column;overflow:hidden;padding-bottom:calc(4px + var(--sb))}
+.uihead{display:grid;grid-template-columns:1fr 1.3fr 1fr;align-items:center;gap:4px;padding:6px 6px 0;flex:none}
+.uihead .uilvl{grid-column:1;grid-row:1}.uihead .uicnt{grid-column:3;grid-row:1}
+.uihead .uilogo{grid-column:2;grid-row:1;width:100%}
+.uilv{font-size:11cqw}
+.uicnt{gap:1px}
+.uiroom{flex:1 1 auto;min-height:120px;max-height:88vw;margin:4px 8px 0;display:flex}
+.uihome>.uinav{margin-top:auto}
+.uiroom #hsb{flex:1;height:auto;display:flex}
+.uiroom #hsb .scene{width:100%;height:100%;aspect-ratio:auto}
+.uiwrap{flex:none;padding:2px 8px 0;gap:4px;display:flex;flex-direction:column}
+.uigreet{text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25}
+.uigreet b{font-family:Georgia,"Noto Serif",serif;font-weight:900;font-size:min(1.08rem,4.5vw);color:#fff8ea;text-shadow:0 2px 3px rgba(60,25,5,.6)}
+.uigrid{gap:0 4px}
+.uigrid .uibtn img{max-height:max(62px,calc((100dvh - 430px) / 2.6))}
+.uigrid.small .uibtn img{max-height:max(46px,calc((100dvh - 430px) / 3.6))}
+.uigrid .uibtn{display:flex;justify-content:center;align-items:center}
+.uigrid .uibtn img{width:auto;max-width:100%}
+.uichips{display:flex;gap:6px}
+.uichip{position:relative;flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:5px;height:46px;padding:0 6px;border-radius:14px;font:inherit;cursor:pointer;transition:transform .25s cubic-bezier(.34,1.8,.64,1)}
+.uichip:active{transform:translateY(3px) scale(.97)}
+.uichip .ci{font-size:1.15rem;flex:none}
+.uichip .ct{display:flex;flex-direction:column;align-items:flex-start;line-height:1.05;min-width:0}
+.uichip small{font-size:min(.7rem,2.9vw);opacity:.9}.uichip b{font-size:min(.9rem,3.7vw);white-space:nowrap}
+.woodchip{border:2px solid #d9a444;background:linear-gradient(#73482a,#4e2f19);color:#fdf1dc;box-shadow:0 3px 0 #24140a,0 6px 10px rgba(0,0,0,.3)}
+.woodchip .ci{color:#f2b33a}
+.xmaschip{border:2px solid #f2c25a;background:linear-gradient(135deg,#c62828,#8e1520);color:#fff;box-shadow:0 3px 0 #4a0b10,0 6px 10px rgba(0,0,0,.3)}
+.uichip .nb{position:absolute;top:-6px;right:-4px;min-width:20px;height:20px;border-radius:10px;background:#f2c25a;color:#7f1414;font-style:normal;font-weight:900;font-size:.75rem;display:grid;place-items:center;box-shadow:0 0 0 2px #fff8ec}
+.uinav{position:relative;bottom:auto;flex:none;margin:4px 4px 0}
 </style>
 </head>
 <body>
@@ -2495,22 +2525,24 @@ SCREENS.home = () => {
   const [g1, g2] = greeting();
   if (st.firstRun) { st.firstRun = false; save(); }
   const sv = st.saves, L = lvlOf(st.xp), lo = 60 * (L - 1) ** 2, hi = 60 * L ** 2, stars = CITIES.reduce((a, c) => a + cityStars(c.id), 0);
-  const cont = (sv.sudoku || sv.domino) ? `<div class="hcont">${sv.sudoku ? `<button class="woodbtn" onclick="A.resumeSud()"><span class="tri">▶</span>Tęsti Sudoku</button>` : ''}${sv.domino ? `<button class="woodbtn" onclick="A.resumeDom()"><span class="tri">▶</span>Tęsti Domino</button>` : ''}</div>` : '';
+  const pz = Object.values(st.puzSaves || {}).sort((a, b) => b.ts - a.ts)[0], xm = nowInfo().hol === 'xmas', aw = xm ? advWaiting() : 0;
+  const chip = (cls, oc, ico, top, name, badge) => `<button class="uichip ${cls}" onclick="${oc}" aria-label="${top} ${name}"><span class="ci">${ico}</span><span class="ct"><small>${top}</small><b>${name}</b></span>${badge ? `<i class="nb">${badge}</i>` : ''}</button>`;
+  const chips = [sv.sudoku && chip('woodchip', 'A.resumeSud()', '▶', 'Tęsti', 'Sudoku'), sv.domino && chip('woodchip', 'A.resumeDom()', '▶', 'Tęsti', 'Domino'), pz && chip('woodchip', `A.pzResume('${pz.key}')`, '🧩', 'Tęsti', 'Dėlionę'), xm && chip('xmaschip', "A.go('advent')", '🎁', 'Advento', 'kalendorius', aw)].filter(Boolean).join('');
   const pb = (to, img, alt) => `<button class="uibtn" onclick="A.go('${to}')" aria-label="${alt}">${uiImg(img, alt)}</button>`;
   return `<div class="uihome">
-<header class="uihead"><div class="uilogo">${uiImg('ui_logo', 'Bruno ir Murzė')}</div>
-<div class="uistats">
+<header class="uihead">
 <button class="uilvl" onclick="A.go('stats')" aria-label="Lygis ${L}, iki kito lygio liko ${hi - st.xp} XP. Statistika">${uiImg('ui_level')}<b class="uilv">Lv. ${L}</b><span class="uixp"><i style="width:${Math.max(7, 100 * (st.xp - lo) / (hi - lo)).toFixed(1)}%"></i></span></button>
 <div class="uicnt"><button class="uicounter" onclick="A.go('shop')" aria-label="Letenėlės: ${st.paws}. Parduotuvė">${uiImg('ui_paws')}<b class="ui-paws-n">${fmtNum(st.paws)}</b></button>
-<button class="uicounter" onclick="A.go('passport')" aria-label="Žvaigždutės: ${stars}. Kelionės pasas">${uiImg('ui_stars')}<b>${fmtNum(stars)}</b></button></div></div></header>
+<button class="uicounter" onclick="A.go('passport')" aria-label="Žvaigždutės: ${stars}. Kelionės pasas">${uiImg('ui_stars')}<b>${fmtNum(stars)}</b></button></div>
+<div class="uilogo">${uiImg('ui_logo', 'Bruno ir Murzė')}</div></header>
 <div class="hroom uiroom"><div class="scenebox" id="hsb">${sceneSVG()}</div>
 <button class="hs hs-fr" onclick="A.go('heart')"><span>❤️</span>Žinutė</button><button class="hs hs-aw" onclick="A.go('rules')"><span>📖</span>Taisyklės</button>
 <button class="hs hs-care" onclick="A.go('house')"><span>🥣</span>Pasirūpinti</button><button class="hs hs-int" onclick="A.interior()"><span>🛋️</span>Interjeras</button></div>
 <div class="uiwrap">
-<div class="hgreet uigreet"><b>${esc(g1)}</b><i>${esc(g2)}</i></div>
+<div class="uigreet" title="${esc(g2)}"><b>${esc(g1)}</b></div>
 <div class="uigrid">${pb('sudSetup', 'ui_sudoku', 'Sudoku')}${pb('domSetup', 'ui_domino', 'Domino')}${pb('puzzles', 'ui_deliones', 'Dėlionės')}${pb('travel', 'ui_kelione', 'Kelionė po Lietuvą')}</div>
 <div class="uigrid small">${pb('friends', 'ui_draugai', 'Mano draugai')}${pb('passport', 'ui_pasas', 'Kelionės pasas')}</div>
-${cont}${pzCont()}${xmasBanner()}
+${chips ? `<div class="uichips">${chips}</div>` : ''}
 </div>${uiNav()}</div>${nowInfo().hol === 'xmas' ? snowHTML() : ''}`;
 };
 A.interior = () => { shopCat = 'decor'; A.go('shop'); };
@@ -4497,7 +4529,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.16';
+const APP_VERSION = '2.0.17';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null;
