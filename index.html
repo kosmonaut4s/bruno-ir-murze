@@ -861,6 +861,9 @@ h1,h2,h3{font-family:Georgia,"Noto Serif",serif}
 .pet:is(.groom,.wakeup,.liedown) .pp,.pet.murze:is(.eat,.drink) .pp{display:none!important}.pet.groom .pp-groom,.pet.wakeup .pp-wakeup,.pet.liedown .pp-liedown,.pet.murze.eat .pp-eat,.pet.murze.drink .pp-drink{display:inline!important} /* veidrodis apie kadro vidurį (x = 60), ne apie visą kadrų juostą */
 .pet:is(.meow,.think,.crouch,.yarn,.peek) .pp{display:none!important}
 .pet:is(.dance,.bow,.sit,.leap,.fetch) .pp{display:none!important}.pet.dance .pp-dance,.pet.bow .pp-bow,.pet.sit .pp-sit,.pet.leap .pp-leap,.pet.fetch .pp-fetch{display:inline!important}
+/* Kambario šviesa ant kailio: šilta lempos ir židinio šviesa, vakare stipresnė – kitaip augintiniai atrodo kaip iš kitos nuotraukos */
+.scene[data-room="photo"] .pw svg.anim{filter:sepia(.14) saturate(1.15) brightness(1.02)}
+.scene[data-room="photo"]:is([data-tod="evening"],[data-tod="night"]) .pw svg.anim{filter:sepia(.3) saturate(1.3) brightness(.93)}
 /* Nuotraukiniame kambaryje – tik šoninio vaizdo kadrai (vienas piešinys ir mastelis); senos priekinės pozos čia nerodomos, Bruno džiaugsmas = šokis */
 .scene[data-room="photo"] .pet :is(.pp-calm,.pp-happy,.pp-meow,.pp-think,.pp-crouch,.pp-yarn,.pp-peek,.pp-move,.pp-stretch){display:none!important}
 .scene[data-room="photo"] .pet:not(.sleep,.jump,.walk,.groom,.wakeup,.liedown,.eat,.drink,.dance,.bow,.sit,.leap,.fetch) .pp-idle{display:inline!important}
@@ -1918,7 +1921,7 @@ const animSVG = (name, attrs) => { const A = ANIMS[name]; if (!A) return ''; ret
 // Vaikščiojimo kadrai – šonu, tokio pat aukščio kaip stovint (už rėmelio ribų gali išsikišti)
 // Kadrų animacijos su bendru masteliu (ref = stovinčio gyvūno aukštis kadre): visos būsenos to paties dydžio, letenos ant tos pačios linijos
 const animScaled = (who, name) => { const A = ANIMS[name]; if (!A) return ''; const k = petBox(POSES[who].calm).h * WALK_H[who] / A.ref, h = A.fh * k, w = A.fw * k; return animSVG(name, `x="${f1(60 - w / 2)}" y="${f1(130 - h)}" width="${f1(w)}" height="${f1(h)}"${A.loop ? '' : ' data-once="1"'}`); };
-const WALK_H = { bruno: .8, murze: .78 }, PETW = { bruno: 104, murze: 72 }, animWalk = who => { const A = ANIMS[who + '/walk']; if (!A) return ''; const h = petBox(POSES[who].calm).h * WALK_H[who], w = h * A.fw / A.fh; return animSVG(who + '/walk', `x="${f1(60 - w / 2)}" y="${f1(130 - h)}" width="${f1(w)}" height="${f1(h)}"`); };
+const WALK_H = { bruno: .58, murze: .56 }, PETW = { bruno: 104, murze: 72 }, animWalk = who => { const A = ANIMS[who + '/walk']; if (!A) return ''; const h = petBox(POSES[who].calm).h * WALK_H[who], w = h * A.fw / A.fh; return animSVG(who + '/walk', `x="${f1(60 - w / 2)}" y="${f1(130 - h)}" width="${f1(w)}" height="${f1(h)}"`); };
 const animIn = name => { const A = ANIMS[name], b = fitBox(A.fw, A.fh); return animSVG(name, `x="${f1(b.x)}" y="${f1(b.y)}" width="${f1(b.w)}" height="${f1(b.h)}"`); };
 // Bendras animacijų valdiklis: vienas laikmatis visoms; nematomos ir fone esančios animacijos nestumiamos;
 // išjungus animacijas rodomas pirmas kadras; data-once – vieną kartą ir sustoja paskutiniame kadre
@@ -2115,7 +2118,7 @@ const PET_STATES = {
 };
 // Vietos (poslinkis nuo įprastos vietos scenos vienetais) ir keliai tarp jų. up – reikia užšokti (tik Murzė), Bruno – tik grindys.
 const PET_NAV = {
-  nodes: { rug: [0, 0, 'floor'], window: [-70, -26, 'floor'], tree_xmas: [-118, -6, 'floor'], sofa: [0, 0, 'sofa'], sill: [-158, -20, 'up'], cat_tree: [-2, -106, 'up'], bed: [62, 76, 'floor'], rug_m: [-166, 104, 'floor'], bed_b: [152, -14, 'floor'] },
+  nodes: { rug: [0, 0, 'floor'], window: [-70, -26, 'floor'], tree_xmas: [-118, -6, 'floor'], sofa: [0, 0, 'sofa'], sill: [-158, -20, 'up'], cat_tree: [-2, -106, 'up'], bed: [66, 60, 'floor'], rug_m: [-166, 104, 'floor'], bed_b: [164, -28, 'floor'] },
   edges: [['rug', 'window'], ['window', 'tree_xmas'], ['rug', 'bed_b'], ['sofa', 'rug_m'], ['rug_m', 'bed'], ['rug_m', 'sill'], ['sofa', 'cat_tree'], ['sofa', 'sill']]
 };
 // Vietos, kuriose vienas užstotų kitą (taškai skaičiuojami nuo kiekvieno augintinio savo vietos, todėl vardai skiriasi)
@@ -2331,8 +2334,8 @@ const ROOM_DEC = {
 };
 function photoScene(ni, E, dec, sleep) {
   const im = (n, x, y, w, h, extra) => PETS[n] ? `<image href="${PETS[n].d}" x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" preserveAspectRatio="none"${extra || ''}/>` : '';
-  PETXY = { bruno: [136, 110], murze: [252, 60] };
-  let s = `<svg class="scene${sleep ? ' duo-on night' : ''}" data-room="photo" viewBox="0 -45 400 330" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Bruno ir Murzės kambarys">`;
+  PETXY = { bruno: [136, 110], murze: [252, 60], small: 1 }; // small – augintiniai kambario masteliu, burbuliukai žemiau
+  let s = `<svg class="scene${sleep ? ' duo-on night' : ''}" data-room="photo" data-tod="${ni.tod}" viewBox="0 -45 400 330" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Bruno ir Murzės kambarys">`;
   const hasSofa = E.sofa && PETS['sofa_' + E.sofa], bg = (E.rug && PETS['rug_' + E.rug] && PETS.room_bg_norug ? 'room_bg_norug' : 'room_bg') + (hasSofa ? '_nosofa' : '');
   // su nupirkta sofa – fonas be įpieštos sofos, kad senoji nekyšotų už naujos
   s += '<g class="L1">' + im(PETS[bg] ? bg : bg.replace('_nosofa', ''), 0, -51, 400, 340.1);
@@ -2363,7 +2366,8 @@ function photoScene(ni, E, dec, sleep) {
     + (ni.tod === 'morning' || ni.tod === 'day' ? '<path class="rsun" d="M40 -30 L200 -30 L330 285 L70 285 Z" fill="#fff6d8"/>' : '') + '</g>';
   s += '</g><g class="L3">';
   if (st.guest && FRIENDS[st.guest] && st.guest !== 'bruno' && st.guest !== 'murze') s += '<g class="pw pw-guest">' + friendSVG(st.guest, '', 'x="12" y="116" width="82" height="98" onclick="A.guestTap()"') + '</g>';
-  s += petLayer(E, sleep, 'translate(88,134) scale(.82)'); // bendros scenos ir miegas – ant kilimo priešais sofą
+  s += petLayer(E, sleep, 'translate(88,134) scale(.82)');
+  s += '<clipPath id="bedrim"><path d="M311 189 Q352 217 400 189 L400 236 L311 236 Z"/></clipPath><g clip-path="url(#bedrim)" pointer-events="none">' + im('room_petbed', 311.2, 161.5, 88.8, 73.1) + '</g>'; // bendros scenos ir miegas – ant kilimo priešais sofą
   s += '</g>';
   if (ni.tod === 'night') s += '<rect x="0" y="-45" width="400" height="330" fill="#0b1030" opacity=".34" pointer-events="none"/>';
   return s + '</svg>';
@@ -2372,8 +2376,9 @@ function photoScene(ni, E, dec, sleep) {
 function petLayer(E, sleep, duoAt = 'translate(85,88)') {
   const [bx, by] = PETXY.bruno, [mx, my] = PETXY.murze;
   // šešėliai – tose pačiose grupėse kaip augintiniai, kad keliautų kartu
-  let s = '<g class="pw pw-murze">' + `<ellipse cx="${mx + 36}" cy="${my + 85}" rx="24" ry="3.5" fill="#000" opacity=".18"/>` + murzeSVG(sleep, E.macc, `x="${mx}" y="${my}" width="72" height="86" onclick="A.petTap('murze')"`) + '</g>';
-  s += '<g class="pw pw-bruno">' + `<ellipse cx="${bx + 52}" cy="${by + 122}" rx="38" ry="6" fill="#000" opacity=".18"/>` + brunoSVG(sleep, E.bacc, `x="${bx}" y="${by}" width="104" height="124" onclick="A.petTap('bruno')"`) + '</g>';
+  let s = '<radialGradient id="psh"><stop offset="0" stop-color="#1c0e05" stop-opacity=".55"/><stop offset=".4" stop-color="#1c0e05" stop-opacity=".3"/><stop offset="1" stop-color="#1c0e05" stop-opacity="0"/></radialGradient>'
+    + '<g class="pw pw-murze">' + `<ellipse cx="${mx + 33}" cy="${my + 85.5}" rx="21" ry="4.5" fill="url(#psh)"/>` + murzeSVG(sleep, E.macc, `x="${mx}" y="${my}" width="72" height="86" onclick="A.petTap('murze')"`) + '</g>';
+  s += '<g class="pw pw-bruno">' + `<ellipse cx="${bx + 48}" cy="${by + 123}" rx="34" ry="6.5" fill="url(#psh)"/>` + brunoSVG(sleep, E.bacc, `x="${bx}" y="${by}" width="104" height="124" onclick="A.petTap('bruno')"`) + '</g>';
   if (!sleep) s += `<g class="pbubs">${petBubbles()}</g>`;
   s += `<!--duo--><g class="duo" transform="${duoAt}"><g class="duo-in">${sleep ? duoInner('pose', 'duo_sleep', 230, 150) : ''}</g></g><!--/duo-->`;
   return s;
@@ -3183,7 +3188,7 @@ function petNeed(who) {
   if (!Object.keys(d).some(k => k.startsWith('fun_') && k.endsWith(who))) return [b ? '🎾' : '🧶', 'play', b ? 'Pažaiskim!' : 'Noriu žaisti!'];
   return ['❤️', null, b ? 'Vau! Aš toks laimingas!' : 'Murrr… man taip gera.'];
 }
-const BUBPOS = w => w === 'bruno' ? [PETXY.bruno[0] + 88, PETXY.bruno[1] - 6] : [PETXY.murze[0] + 70, PETXY.murze[1] - 14];
+const BUBPOS = w => w === 'bruno' ? [PETXY.bruno[0] + 88, PETXY.bruno[1] - 6 + (PETXY.small ? 38 : 0)] : [PETXY.murze[0] + 70 - (PETXY.small ? 8 : 0), PETXY.murze[1] - 14 + (PETXY.small ? 30 : 0)];
 const petBubbles = () => ['bruno', 'murze'].map(w => { const [e] = petNeed(w), [x, y] = BUBPOS(w); return `<g class="pmv pmv-${w}"><g class="pbub${e === '❤️' ? ' love' : ''}" transform="translate(${x},${y})" onclick="A.bubble('${w}')" role="button" aria-label="${w === 'bruno' ? 'Bruno' : 'Murzė'} nori"><g class="pbi"><path d="M-17 -15 h34 a8 8 0 0 1 8 8 v14 a8 8 0 0 1 -8 8 h-20 l-9 8 l1 -8 h-6 a8 8 0 0 1 -8 -8 v-14 a8 8 0 0 1 8 -8z" fill="#fffaf2" stroke="#e0c9a6" stroke-width="1.5"/><text x="0" y="7" text-anchor="middle" font-size="17">${e}</text></g></g></g>`; }).join('');
 A.bubble = who => {
   const [, act, words] = petNeed(who);
@@ -5195,7 +5200,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.44';
+const APP_VERSION = '2.0.45';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
