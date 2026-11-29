@@ -717,7 +717,7 @@ body.noanim #intro .sl.on{animation:none;transform:scale(1.03)}
 body.noanim .snow{display:none}body.noanim .adoor.can{animation:none}
 /* Jaukumas ir tilpimas */
 .logo b{background:linear-gradient(180deg,#d9822b,#9a4a1c);-webkit-background-clip:text;background-clip:text;color:transparent}
-:root[data-theme="dark"] .logo b{background:linear-gradient(180deg,#ffe2a6,#f2a93a);-webkit-background-clip:text;background-clip:text}
+:root[data-theme="dark"] .logo b{background:linear-gradient(180deg,#ffe2a6,#f2a93a);-webkit-background-clip:text;background-clip:text;color:transparent}
 .btn{min-width:0;overflow-wrap:anywhere;hyphens:auto;line-height:1.15}
 .bigplay .btn{font-size:clamp(1rem,5.2vw,1.6rem);letter-spacing:0;padding:10px 6px}
 .bigplay .play{font-size:clamp(.6rem,2.8vw,.8rem);letter-spacing:.3px;padding:3px 10px;white-space:nowrap}
@@ -734,6 +734,28 @@ body.noanim .snow{display:none}body.noanim .adoor.can{animation:none}
 @keyframes bubLove{0%,100%{transform:scale(1)}15%{transform:scale(1.15)}30%{transform:scale(1)}45%{transform:scale(1.1)}}
 body.noanim .pbub .pbi{animation:none}
 .top>.btn,.top>.paws{flex:none}.top .title,.logo{min-width:0;overflow-wrap:anywhere}.logo b{font-size:clamp(1rem,5vw,1.3rem)}
+/* Gyvumas ir naujas pagrindinio meniu dizainas */
+.snow i{background:#fff!important;box-shadow:0 0 3px 1px rgba(255,255,255,.95),0 1px 4px rgba(110,140,180,.35)!important}
+.pw,.pmv{transition:transform 2.4s cubic-bezier(.34,1.35,.64,1)}
+#sb{position:sticky;z-index:5}
+.steam{animation:steam 3s ease-in-out infinite}@keyframes steam{0%{transform:translateY(0);opacity:0}30%{opacity:.7}100%{transform:translateY(-8px);opacity:0}}
+.btn{transition:transform .28s cubic-bezier(.34,1.8,.64,1),box-shadow .15s,filter .15s}
+.btn:active{transform:translateY(4px) scale(.96);transition-duration:.06s}
+.scr-in .bigplay .btn,.scr-in .row.tri .btn,.scr-in .xmasban,.scr-in .hud,.scr-in .greet{animation:popIn .7s cubic-bezier(.34,1.56,.64,1) both}
+.scr-in .bigplay .btn:nth-child(2){animation-delay:.07s}.scr-in .bigplay .btn:nth-child(3){animation-delay:.14s}.scr-in .bigplay .btn:nth-child(4){animation-delay:.21s}
+.scr-in .row.tri .btn:nth-child(2){animation-delay:.28s}.scr-in .row.tri .btn:nth-child(3){animation-delay:.33s}.scr-in .row.tri .btn:nth-child(1){animation-delay:.24s}
+@keyframes popIn{0%{transform:scale(.7) translateY(18px);opacity:0}100%{transform:none;opacity:1}}
+#hsb{margin:0 10px;border-radius:0 0 30px 30px;overflow:hidden;box-shadow:0 10px 26px rgba(70,40,15,.25)}
+#hsb .scene{border-radius:0 0 30px 30px}
+.greet{font-family:Georgia,"Times New Roman",serif;font-size:clamp(1.25rem,6vw,1.6rem)}
+.bigplay .btn{position:relative;isolation:isolate}
+.bigplay .btn::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:radial-gradient(circle at 20% 15%,rgba(255,255,255,.55) 0 18%,transparent 19%) ,radial-gradient(circle at 85% 80%,rgba(255,255,255,.18) 0 22%,transparent 23%),repeating-radial-gradient(circle at 50% 120%,rgba(255,255,255,.08) 0 6px,transparent 6px 14px)}
+.bigplay .art{transition:transform .35s cubic-bezier(.34,1.8,.64,1)}
+.bigplay .btn:active .art{transform:scale(1.15) rotate(-4deg)}
+.hud{border-radius:20px;background:var(--card);padding:8px 12px;box-shadow:0 4px 0 rgba(120,85,45,.12)}
+body.noanim .pw,body.noanim .pmv{transition:none}
+/* Žemi telefonai: visi Sudoku skaičiai vienoje eilėje, kompaktiški įrankiai */
+@media (max-height:760px) and (orientation:portrait){.pad.n9{grid-template-columns:repeat(9,1fr)!important;gap:4px}.pad.n9 .btn{min-height:50px;font-size:min(1.5rem,6.5vw);padding:2px}.tools .btn{min-height:46px;font-size:min(.7rem,2.9vw);padding:4px 2px}.sudtop{font-size:.85rem}}
 </style>
 </head>
 <body>
@@ -1562,6 +1584,21 @@ setInterval(() => {
   const el = pick(pets), act = pick(['yawn', 'look', 'earflick', 'happy', 'wiggle', 'tailfast', 'jump', 'happy']);
   el.classList.add(act); setTimeout(() => el.classList.remove(act), act === 'yawn' ? 1800 : 1600);
 }, 4200);
+// Pasivaikščiojimai po kambarį (tik pagrindiniame ekrane): tamprus judesys, judėjimo poza, kartais garsas
+const WANDER = { bruno: [[0, 0], [-80, 4], [70, 10], [140, 2], [-30, 14], [40, -6]], murze: [[0, 0], [-40, 0], [62, 4], [-118, 86], [-60, 92], [20, 0]] };
+setInterval(() => {
+  if (!st.settings.anim || document.hidden || scr !== 'home' || nowInfo().tod === 'night') return;
+  const who = pick(['bruno', 'murze']), g = document.querySelector('.scene .pw-' + who); if (!g) return;
+  const [x, y] = pick(WANDER[who]), mv = [g, ...document.querySelectorAll('.pmv-' + who)];
+  mv.forEach(e => { e.style.transform = `translate(${x}px,${y}px)`; });
+  const pet = g.querySelector('.pet'); if (pet) { const c = who === 'bruno' ? 'tailfast' : 'jump'; pet.classList.add(c); setTimeout(() => pet.classList.remove(c), 1500); }
+  if (st.settings.sound && Math.random() < .35) who === 'bruno' ? sample(pick(['bark', 'sniff']), .3, .95 + Math.random() * .1) : sample(pick(['meow', 'meow2', 'purr']), .3);
+  if (Math.random() < .3) say(who, pick(IDLE[who]));
+}, 9000);
+const IDLE = {
+  bruno: ['Vau! Einu pažiūrėti, kas ten…', 'Kur mano kamuoliukas?', 'Uostau… kažkas skanaus!', 'Vau! Pažaiskime!', 'Saugau namus 🐾'],
+  murze: ['Miau… čia patogiau.', 'Murrr… saulės zuikutis!', 'Pasirąžysiu…', 'Mrr? Kas ten šnara?', 'Mano vieta – mano taisyklės.']
+};
 const petSVG = (who, mood, attrs) => who === 'bruno' ? brunoSVG(mood, st.equip.bacc, attrs) : who === 'murze' ? murzeSVG(mood, st.equip.macc, attrs) : '';
 function avatar(p) { // domino žaidėjo avataras
   const id = p.fid || (typeof p.persona === 'string' && FRIENDS[p.persona] ? p.persona : (D && D.cfg.neutral) || 'onute');
@@ -1622,7 +1659,7 @@ function sceneSVG(opts) {
 <pattern id="stP" width="24" height="10" patternUnits="userSpaceOnUse"><rect width="12" height="10" fill="${wall2}"/></pattern>
 <pattern id="flP" width="36" height="36" patternUnits="userSpaceOnUse"><g fill="${wall2}"><circle cx="9" cy="9" r="2.6"/><circle cx="5" cy="9" r="2"/><circle cx="13" cy="9" r="2"/><circle cx="9" cy="5" r="2"/><circle cx="9" cy="13" r="2"/></g><circle cx="27" cy="27" r="1.6" fill="#9fbf8a"/></pattern>
 <pattern id="hbP" width="24" height="12" patternUnits="userSpaceOnUse"><path d="M0 12 L12 0 M12 12 L24 0" stroke="${floor2}" stroke-width="1.4"/><path d="M0 0 L12 12" stroke="${floor2}" stroke-width=".7"/></pattern>
-<pattern id="tlP" width="24" height="24" patternUnits="userSpaceOnUse"><rect width="24" height="24" fill="${floor}"/><rect width="12" height="12" fill="${floor2}"/><rect x="12" y="12" width="12" height="12" fill="${floor2}"/></pattern></defs>
+<pattern id="dmP" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M15 6 q4 5 0 10 q-4 -5 0 -10z M15 16 v6" fill="none" stroke="${wall2}" stroke-width="1.2"/><circle cx="0" cy="0" r="1.2" fill="${wall2}"/><circle cx="30" cy="30" r="1.2" fill="${wall2}"/></pattern><pattern id="tlP" width="24" height="24" patternUnits="userSpaceOnUse"><rect width="24" height="24" fill="${floor}"/><rect width="12" height="12" fill="${floor2}"/><rect x="12" y="12" width="12" height="12" fill="${floor2}"/></pattern></defs>
 <rect width="400" height="250" fill="${wall}"/><g class="L1">`;
   // Siena
   if (R.logs && !W) for (let y = 10; y < 190; y += 18) s += `<rect x="0" y="${y}" width="400" height="16" rx="8" fill="${wall2}"/><path d="M0 ${y + 12} H400" stroke="#000" opacity=".06"/>`;
@@ -1658,6 +1695,11 @@ function sceneSVG(opts) {
   if (dec.decor_lights) { s += `<path d="M0 6 Q50 20 100 6 T200 6 T300 6 T400 6" stroke="#5a4a3a" stroke-width="1.2" fill="none"/>`; for (let i = 0; i < 16; i++) { const x = 12 + i * 25, y = 6 + 7 * Math.abs(Math.sin((x / 100) * Math.PI)); s += `${warm ? `<circle cx="${x}" cy="${y + 3}" r="7" fill="#ffd98a" opacity=".35"/>` : ''}<ellipse class="twk" style="animation-delay:-${i * .37}s" cx="${x}" cy="${y + 3}" rx="2.4" ry="3.4" fill="${warm ? '#ffe9a8' : '#f6e2b0'}"/>`; } }
   if (ni.hol === 'xmas') s += `<path d="M0 8 Q50 26 100 8 T200 8 T300 8 T400 8" stroke="#3f7d4a" stroke-width="6" fill="none"/>` + [30, 80, 130, 180, 230, 280, 330, 380].map((x, i) => `${warm ? `<circle cx="${x}" cy="${12 + (i % 2) * 6}" r="9" fill="${['#e53935', '#ffd34d', '#4fc3f7'][i % 3]}" opacity=".3" class="twk" style="animation-delay:-${i * .5}s"/>` : ''}<circle class="twk" style="animation-delay:-${i * .5}s" cx="${x}" cy="${12 + (i % 2) * 6}" r="4" fill="${['#e53935', '#ffd34d', '#4fc3f7'][i % 3]}"/>`).join('');
   if (ni.hol === 'bday') s += `<g><path d="M200 12 L380 12" stroke="#c97b5a"/><text x="290" y="34" font-size="15" text-anchor="middle" fill="#c0392b" font-weight="700" font-family="Georgia">Su gimtadieniu!</text>` + [[215, 60, '#e57399'], [238, 50, '#4fc3f7'], [258, 64, '#ffd34d']].map(([x, y, c]) => `<path d="M${x} ${y + 18} q-4 20 4 40" stroke="#888" fill="none"/><ellipse cx="${x}" cy="${y}" rx="11" ry="14" fill="${c}"/>`).join('') + `</g>`;
+  // jaukios smulkmenos, kurios visada yra: tapetų raštas, nuotraukų rėmeliai, puodelis su garais, lempos šviesa
+  if (!E.wall && !R.logs) s += `<rect width="400" height="148" fill="url(#dmP)" opacity=".5"/>`;
+  if (!dec.decor_painting && !dec.decor_photo) s += `<g transform="translate(268,26)"><rect x="2" y="3" width="40" height="50" rx="3" fill="#000" opacity=".12"/><rect width="40" height="50" rx="3" fill="#a87449"/><image href="${PHOTO2}" x="4" y="4" width="32" height="42" preserveAspectRatio="xMidYMid slice"/><rect x="4" y="4" width="32" height="42" fill="url(#beamG)" opacity=".5"/></g><g transform="translate(320,36) rotate(3)"><rect x="2" y="3" width="44" height="34" rx="3" fill="#000" opacity=".12"/><rect width="44" height="34" rx="3" fill="#e9d6b5"/><image href="${PHOTO3}" x="4" y="4" width="36" height="26" preserveAspectRatio="xMidYMid slice"/></g><path d="M288 26 L298 14 L308 26 M342 36 L346 26 L350 36" stroke="#8a6a4a" stroke-width="1" fill="none"/>`;
+  s += `<g transform="translate(124,108)"><path d="M0 4 h12 v6 q0 5 -6 5 q-6 0 -6 -5z" fill="#f2f2f2"/><path d="M12 6 q4 0 3 4 q-1 2 -3 2" stroke="#e0e0e0" stroke-width="1.6" fill="none"/><rect x="0" y="3" width="12" height="2" fill="#c0392b"/>${st.settings.anim ? '<path class="steam" d="M4 0 q-3 -5 0 -9 q3 -4 0 -8" stroke="#fff" stroke-width="1.6" fill="none" opacity=".7"/><path class="steam" style="animation-delay:-1s" d="M8 1 q-3 -5 0 -9 q3 -4 0 -8" stroke="#fff" stroke-width="1.4" fill="none" opacity=".6"/>' : ''}</g>`;
+  if (warm) s += `<circle cx="384" cy="70" r="70" fill="url(#glowG)"/>`;
   s += `<rect width="400" height="190" fill="url(#vigG)"/>`;
   if (dec.decor_map) s += `<g transform="translate(182,20)"><rect width="40" height="32" rx="2" fill="#f4ecd8" stroke="#8a5a3a" stroke-width="2"/><g transform="translate(3,3) scale(.098)"><polygon points="${poly(LT_BORDER)}" fill="#a8d57c" stroke="#5e8c41" stroke-width="8"/></g><circle cx="${3 + CITY.vilnius.x * .098}" cy="${3 + CITY.vilnius.y * .098}" r="1.6" fill="#c0392b"/></g>`;
   if (dec.decor_postcards) s += `<g transform="translate(226,64)"><path d="M0 2 Q16 8 32 2" stroke="#8a5a3a" fill="none"/>${[['#8fcdf0', -6], ['#f4c1d0', 4], ['#f2d27a', -3]].map(([c, r], i) => `<g transform="translate(${i * 10},4) rotate(${r})"><rect width="12" height="16" fill="#fffaf0" stroke="#d8c8a8" stroke-width=".6"/><rect x="1.5" y="1.5" width="9" height="8" fill="${c}"/></g>`).join('')}</g>`;
@@ -1671,6 +1713,7 @@ function sceneSVG(opts) {
   if (E.floor === 'herring') s += `<rect x="0" y="190" width="400" height="60" fill="${floor}"/><rect x="0" y="190" width="400" height="60" fill="url(#hbP)"/>`;
   else if (E.floor === 'tiles') s += `<rect x="0" y="190" width="400" height="60" fill="url(#tlP)"/>`;
   else { s += `<rect x="0" y="190" width="400" height="60" fill="${floor}"/>`; for (let x = 0; x < 400; x += 50) s += `<rect x="${x}" y="190" width="2" height="60" fill="${floor2}"/>`; for (let x = 25; x < 400; x += 100) s += `<rect x="${x}" y="${x % 200 === 25 ? 212 : 230}" width="2" height="16" fill="${floor2}" opacity=".7"/>`; }
+  s += [[30, 205], [140, 232], [250, 214], [350, 240]].map(([x, y]) => `<path d="M${x} ${y} q12 -3 24 0" stroke="#000" stroke-opacity=".08" fill="none"/>`).join('');
   s += `<rect x="0" y="190" width="400" height="60" fill="url(#floorG)"/><rect x="0" y="185" width="400" height="6" fill="#fffaf2" opacity=".85"/><rect x="0" y="190" width="400" height="2" fill="#000" opacity=".1"/>`;
   if (!warm && !R.attic) s += `<polygon points="40,129 170,129 260,250 90,250" fill="url(#beamG)"/>` + (st.settings.anim ? [[120, 170], [150, 200], [180, 160], [140, 230]].map(([x, y], i) => `<circle class="mote" style="animation-delay:-${i * 1.4}s" cx="${x}" cy="${y}" r="1.2" fill="#fff"/>`).join('') : '');
   // Kilimas
@@ -1688,7 +1731,7 @@ function sceneSVG(opts) {
   s += `<g><ellipse cx="308" cy="204" rx="100" ry="6" fill="#000" opacity=".15"/><rect x="222" y="104" width="172" height="70" rx="18" fill="${sofa}"/><rect x="222" y="104" width="172" height="70" rx="18" fill="url(#twP)"/>
 <rect x="214" y="138" width="188" height="56" rx="14" fill="${sofa}"/><rect x="214" y="138" width="188" height="56" rx="14" fill="url(#twP)"/><rect x="230" y="140" width="156" height="22" rx="10" fill="${cush}"/><path d="M308 141 V161" stroke="#000" opacity=".1" stroke-width="2"/>
 <rect x="210" y="126" width="26" height="68" rx="12" fill="${sofa}" stroke="rgba(0,0,0,.08)"/><rect x="380" y="126" width="22" height="68" rx="12" fill="${sofa}" stroke="rgba(0,0,0,.08)"/><rect x="212" y="128" width="22" height="8" rx="4" fill="#fff" opacity=".12"/>
-<rect x="336" y="112" width="40" height="32" rx="10" fill="${cush}" transform="rotate(-8 356 128)"/><rect x="336" y="112" width="40" height="32" rx="10" fill="url(#twP)" transform="rotate(-8 356 128)"/><rect x="220" y="194" width="8" height="10" fill="#6b4a2f"/><rect x="390" y="194" width="8" height="10" fill="#6b4a2f"/></g>`;
+<rect x="336" y="112" width="40" height="32" rx="10" fill="${cush}" transform="rotate(-8 356 128)"/><rect x="336" y="112" width="40" height="32" rx="10" fill="url(#twP)" transform="rotate(-8 356 128)"/><rect x="220" y="194" width="8" height="10" fill="#6b4a2f"/><rect x="390" y="194" width="8" height="10" fill="#6b4a2f"/><path d="M236 132 q18 -6 34 2 l6 50 q-22 6 -44 -2z" fill="#c9604a"/><path d="M240 140 q14 -4 30 2 M238 152 q16 -4 34 2 M238 164 q16 -4 36 2 M238 176 q18 -3 36 2" stroke="#e8a08a" stroke-width="2" fill="none" stroke-dasharray="3 3"/><rect x="282" y="118" width="34" height="28" rx="9" fill="#e8c86a" transform="rotate(6 299 132)"/><circle cx="299" cy="132" r="4" fill="#c9a24a"/></g>`;
   if (dec.decor_lamp) s += `<g transform="translate(372,40)"><ellipse cx="13" cy="152" rx="10" ry="3" fill="#6b4a2f"/><rect x="12" y="30" width="3" height="120" fill="#6b4a2f"/><path d="M0 30 L27 30 L20 0 L7 0Z" fill="#f3e0b5"/><path d="M7 0 L4 30" stroke="#fff" opacity=".4"/></g>`;
   if (warm) s += `<circle class="pulse" cx="${dec.decor_lamp ? 385 : 200}" cy="${dec.decor_lamp ? 60 : 20}" r="120" fill="url(#glowG)"/>`;
   if (dec.decor_bedm) s += `<ellipse cx="270" cy="150" rx="36" ry="10" fill="#d46a8d"/><ellipse cx="270" cy="148" rx="28" ry="6" fill="#f0a9c0"/>`;
@@ -2066,7 +2109,7 @@ function go(name, arg, noPush) {
   scr = name; screenArg = arg;
   if (!noPush) history.pushState({ s: name }, '');
   document.getElementById('bubble').style.display = 'none';
-  render(); window.scrollTo(0, 0);
+  render(); window.scrollTo(0, 0); if (name !== 'home') sample('page', .2);
   const app = document.getElementById('app'); app.classList.remove('scr-in'); void app.offsetWidth; app.classList.add('scr-in');
   clearTimeout(go.t); go.t = setTimeout(() => app.classList.remove('scr-in'), 800); // kitaip kiekvienas perpiešimas (botų ėjimai) vėl įjungtų įėjimo animaciją
   if (name === 'home' && st.lastGift !== today()) setTimeout(showGift, 900);
@@ -2080,7 +2123,17 @@ function render() {
   if (scr === 'crop') cropDraw();
   if (scr === 'travel') mapMount();
   if (scr === 'sudoku' && S && S.bots.length) renderRace();
+  if (scr === 'sudoku') fitSudoku();
+  if (scr === 'house') { const t = document.querySelector('.top'), b = document.getElementById('sb'); if (t && b) b.style.top = t.offsetHeight + 'px'; }
 }
+// Sudoku lenta sumažėja tiek, kad visi skaičių mygtukai tilptų ekrane (žemi telefonai, didelis tekstas, varžovų juosta)
+function fitSudoku() {
+  const L = document.querySelector('.sudlayout'); if (!L || innerWidth > innerHeight) return;
+  L.style.removeProperty('--bw');
+  const over = document.documentElement.scrollHeight - innerHeight, b = L.querySelector('.board');
+  if (over > 0 && b) L.style.setProperty('--bw', Math.max(200, b.getBoundingClientRect().width - over - 6) + 'px');
+}
+addEventListener('resize', () => { if (scr === 'sudoku') fitSudoku(); });
 const topbar = (title, extra = '') => `<div class="top"><button class="btn icon" onclick="A.back()" aria-label="Atgal">←</button><div class="title">${title}</div>${extra || `<div class="paws">🐾 ${st.paws}</div>`}</div>`;
 A.back = () => { SFX.tap(); go('home'); };
 const nav = () => `<nav class="nav">
@@ -2135,7 +2188,7 @@ ${pzCont()}<div class="row tri"><button class="btn" onclick="A.go('house')"><spa
 };
 A.petTap = who => {
   who === 'bruno' ? SFX.woof() : SFX.purr();
-  const P = PETPOS[who]; [0, 220, 440].forEach((d, i) => fxAt(pick(['❤️', '💕', '💗', '✨', '🥰']), P.x - 6 + i * 6, P.y - 6, 'float', d));
+  const P = petXY(who); [0, 220, 440].forEach((d, i) => fxAt(pick(['❤️', '💕', '💗', '✨', '🥰']), P.x - 6 + i * 6, P.y - 6, 'float', d));
   document.querySelectorAll('.pet.' + who).forEach(el => { el.classList.remove('jump'); void el.getBoundingClientRect(); el.classList.add('jump', 'happy'); setTimeout(() => el.classList.remove('jump', 'happy'), 1400); });
   say(who, 'tap', true); st.petTaps++; checkAch();
 };
@@ -2264,6 +2317,13 @@ function careState() {
 }
 let careWho = 'bruno';
 const PETPOS = { bruno: { x: 40, y: 60, fy: 92 }, murze: { x: 66, y: 36, fy: 59 } };
+// augintinio vieta scenoje procentais (atsižvelgiant į pasivaikščiojimus)
+function petXY(who) {
+  const box = document.getElementById('sb') || document.getElementById('hsb'), p = box && box.querySelector('.pw-' + who + ' .pet');
+  if (!p) return PETPOS[who];
+  const b = box.getBoundingClientRect(), r = p.getBoundingClientRect();
+  return { x: (r.left + r.width / 2 - b.left) / b.width * 100, y: (r.top + r.height * .3 - b.top) / b.height * 100 };
+}
 function fxAt(html, x, y, cls, delay) {
   const box = document.getElementById('sb') || document.getElementById('hsb'); if (!box) return;
   const el = document.createElement('div'); el.className = 'fxe ' + cls; el.innerHTML = html;
@@ -2329,7 +2389,7 @@ function petNeed(who) {
   return ['❤️', null, b ? 'Vau! Aš toks laimingas!' : 'Murrr… man taip gera.'];
 }
 const BUBPOS = { bruno: [196, 104], murze: [298, 50] };
-const petBubbles = () => ['bruno', 'murze'].map(w => { const [e] = petNeed(w), [x, y] = BUBPOS[w]; return `<g class="pbub${e === '❤️' ? ' love' : ''}" transform="translate(${x},${y})" onclick="A.bubble('${w}')" role="button" aria-label="${w === 'bruno' ? 'Bruno' : 'Murzė'} nori"><g class="pbi"><path d="M-17 -15 h34 a8 8 0 0 1 8 8 v14 a8 8 0 0 1 -8 8 h-20 l-9 8 l1 -8 h-6 a8 8 0 0 1 -8 -8 v-14 a8 8 0 0 1 8 -8z" fill="#fffaf2" stroke="#e0c9a6" stroke-width="1.5"/><text x="0" y="7" text-anchor="middle" font-size="17">${e}</text></g></g>`; }).join('');
+const petBubbles = () => ['bruno', 'murze'].map(w => { const [e] = petNeed(w), [x, y] = BUBPOS[w]; return `<g class="pmv pmv-${w}"><g class="pbub${e === '❤️' ? ' love' : ''}" transform="translate(${x},${y})" onclick="A.bubble('${w}')" role="button" aria-label="${w === 'bruno' ? 'Bruno' : 'Murzė'} nori"><g class="pbi"><path d="M-17 -15 h34 a8 8 0 0 1 8 8 v14 a8 8 0 0 1 -8 8 h-20 l-9 8 l1 -8 h-6 a8 8 0 0 1 -8 -8 v-14 a8 8 0 0 1 8 -8z" fill="#fffaf2" stroke="#e0c9a6" stroke-width="1.5"/><text x="0" y="7" text-anchor="middle" font-size="17">${e}</text></g></g></g>`; }).join('');
 A.bubble = who => {
   const [, act, words] = petNeed(who);
   careWho = who;
@@ -2717,7 +2777,7 @@ ${S.bots.length ? '<div id="race"></div>' : ''}
 <button class="btn" onclick="A.erase()"><span>🧽</span>Trintukas</button>
 <button class="btn" aria-pressed="${S.pencil}" onclick="A.pencil()"><span>✏️</span>${S.pencil ? 'Pieštukas ĮJ.' : 'Pieštukas'}</button>
 <button class="btn" onclick="A.hint()" ${S.mode === 'learn' ? 'disabled' : ''}>${petSVG(helper, '', 'width="30" height="34"')}Užuomina</button></div>
-<div class="pad" style="grid-template-columns:repeat(${padCols},1fr)">${pad}</div></div></div></div>`;
+<div class="pad n${n}" style="grid-template-columns:repeat(${padCols},1fr)">${pad}</div></div></div></div>`;
 };
 function hintText(h) {
   const n = S.n, r = Math.floor(h.i / n) + 1, c = (h.i % n) + 1;
@@ -4101,7 +4161,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.11';
+const APP_VERSION = '2.0.12';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null;
