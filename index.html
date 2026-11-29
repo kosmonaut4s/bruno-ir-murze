@@ -854,8 +854,8 @@ h1,h2,h3{font-family:Georgia,"Noto Serif",serif}
 .nav button{color:#4a2e16!important}.nav button.on{color:#fff!important}
 .saybar,.coachbox{color:var(--ink)}
 /* ===== Papildomos Murzės pozos ir bendros scenos ===== */
-.pet:is(.meow,.think,.crouch) .pp{display:none!important}
-.pet.meow .pp-meow,.pet.think .pp-think,.pet.crouch .pp-crouch{display:inline!important}
+.pet:is(.meow,.think,.crouch,.yarn,.peek) .pp{display:none!important}
+.pet.meow .pp-meow,.pet.think .pp-think,.pet.crouch .pp-crouch,.pet.yarn .pp-yarn,.pet.peek .pp-peek{display:inline!important}
 .scene .pw,.scene .pmv,.scene .pbubs{transition:transform 2.4s cubic-bezier(.34,1.35,.64,1),opacity .45s ease}
 .scene.duo-on .pw,.scene.duo-on .pmv,.scene.duo-on .pbubs{opacity:0;pointer-events:none}
 .scene .duo{opacity:0;transition:opacity .45s ease;pointer-events:none}
@@ -953,7 +953,8 @@ body.noanim .duo-pose{animation:none}
 .sqbtn{font-size:22px;padding:0;display:grid;place-items:center}
 :root:not([data-theme="dark"]) .sqbtn,:root:not([data-theme="dark"]) .woodbtn{background:linear-gradient(#fffdf7,#f2dcb4);color:#4a2e16;border-color:#c9923a;box-shadow:0 4px 0 #b07a45}
 /* ===== Pagrindinis meniu iš originalių PNG (assets/meniu) ===== */
-body:has(.uihome),:root[data-theme] body:has(.uihome){background:radial-gradient(120% 70% at 50% 12%,rgba(255,226,160,.55),transparent 60%) fixed,repeating-linear-gradient(90deg,transparent 0 70px,rgba(90,45,15,.22) 70px 72px,transparent 72px 140px) fixed,var(--noise),linear-gradient(180deg,#d9a36a,#c58a52 55%,#a86d3c) fixed}
+/* visi ekranai (numatytoji tema) – ta pati šviesaus medžio siena kaip pagrindiniame meniu */
+body:has(.uihome),:root[data-theme] body:has(.uihome),:root[data-theme="dark"] body{background:radial-gradient(120% 70% at 50% 12%,rgba(255,226,160,.55),transparent 60%) fixed,repeating-linear-gradient(90deg,transparent 0 70px,rgba(90,45,15,.22) 70px 72px,transparent 72px 140px) fixed,var(--noise),linear-gradient(180deg,#d9a36a,#c58a52 55%,#a86d3c) fixed}
 .uihome{max-width:640px;margin:0 auto;padding-bottom:calc(8px + var(--sb))}
 .uihome img{display:block;width:100%;height:auto;pointer-events:none;user-select:none;-webkit-user-drag:none}
 .uihead{padding:8px 10px 2px;display:flex;flex-direction:column;align-items:center;gap:2px}
@@ -1028,6 +1029,7 @@ body.noanim .pet.friend .frp{animation:none}
 @keyframes wgl{50%{opacity:.3}100%{opacity:.08}}.outw.dark .wgl{animation-name:wgld}@keyframes wgld{50%{opacity:.75}100%{opacity:.35}}
 body.noanim .outw{display:none}
 .uilogo{cursor:default}
+.onwood{display:inline-block;background:rgba(60,30,10,.6);color:#fff3dc;padding:5px 14px;border-radius:999px;font-weight:700}
 .admg{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}.admg .btn{width:auto;min-width:0;min-height:42px;padding:6px 4px;font-size:.86rem;line-height:1.15;word-break:normal;overflow-wrap:normal;hyphens:none}
 .admg{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}.admg .btn{width:auto;min-width:0;min-height:42px;padding:6px 4px;font-size:.86rem;line-height:1.15;word-break:normal;overflow-wrap:normal;hyphens:none}
 .shopimg{display:block;width:100%;height:64px;object-fit:contain;margin:2px auto;filter:drop-shadow(0 3px 3px rgba(60,30,10,.25))}
@@ -1826,7 +1828,7 @@ Object.values(ANIMS).forEach(a => { a.total = a.durs.reduce((x, y) => x + y, 0);
 // '@' – kadrinė animacija, kitaip – statinė poza
 const POSES = {
   bruno: { calm: 'bruno_calm', happy: 'bruno_happy', sleep: 'bruno_calm', jump: '@bruno/jump', move: '@bruno/run', stretch: '@bruno/run' },
-  murze: { calm: 'murze_calm', happy: 'murze_happy', sleep: 'murze_sleep', jump: 'murze_leap', move: 'murze_walk', stretch: '@murze/stretch', meow: 'murze_meow', think: 'murze_think', crouch: 'murze_crouch' }
+  murze: { calm: 'murze_calm', happy: 'murze_happy', sleep: 'murze_sleep', jump: 'murze_leap', move: 'murze_walk', stretch: '@murze/stretch', meow: 'murze_meow', think: 'murze_think', crouch: 'murze_crouch', yarn: 'murze_play_yarn', peek: 'murze_peek_blanket' }
 };
 const f1 = v => v.toFixed(1);
 // Paveikslėlis telpa į 132×142 sritį, kojos ant „grindų“ (y = 130)
@@ -2026,7 +2028,7 @@ const murzeSVG = (mood, acc, attrs) => petPhoto('murze', mood, acc, attrs);
 // Gyvumas: retkarčiais augintiniai nusižiovauja, pasižiūri vienas į kitą, pajudina ausis
 setInterval(() => {
   if (!st.settings.anim || document.hidden) return;
-  const pets = [...document.querySelectorAll('.scene .pet:not(.sleep)')];
+  const pets = [...document.querySelectorAll('.scene .pet:not(.sleep)')].filter(p => !ACT[p.classList.contains('bruno') ? 'bruno' : 'murze']);
   if (!pets.length) return;
   const el = pick(pets), act = pick(['yawn', 'look', 'earflick', 'happy', 'wiggle', 'tailfast', 'jump', 'happy']);
   const a2 = el.classList.contains('murze') && Math.random() < .35 ? pick(['meow', 'think', 'crouch']) : act;
@@ -2034,16 +2036,53 @@ setInterval(() => {
 }, 4200);
 // Retkarčiais abu patys pažaidžia, prisiglaudžia ar pasisveikina (vakare – ramiai guli kartu); ne dažniau kaip ~kas minutę
 setInterval(() => {
-  if (!st.settings.anim || document.hidden || scr !== 'home' || duoBusy || document.getElementById('modal').style.display === 'flex') return;
+  if (!st.settings.anim || document.hidden || scr !== 'home' || duoBusy || ACT.bruno || ACT.murze || document.getElementById('modal').style.display === 'flex') return;
   const tod = nowInfo().tod; if (tod === 'night' || Math.random() < .35) return;
   const n = tod === 'evening' ? pick(['together/cuddle_lying', 'together/cuddle_lying', 'together/cuddle_sitting']) : pick(['together/play_yarn_01', 'together/play_yarn_02', 'together/cuddle_sitting', 'together/cuddle_lying', 'together/greeting']);
   duoPlay('anim', n, { times: n === 'together/greeting' ? 1 : 2 });
 }, 55000);
 // Pasivaikščiojimai po kambarį (tik pagrindiniame ekrane): tamprus judesys, judėjimo poza, kartais garsas
 const WANDER = { bruno: [[0, 0], [-80, 4], [70, 10], [140, 2], [-30, 14], [40, -6]], murze: [[0, 0], [-40, 0], [62, 4], [-118, 86], [-60, 92], [20, 0]] };
+// Savarankiška veikla naujame kambaryje: nueina į vietą, pabūna ten (poza, garsas, žodis) ir grįžta. to – poslinkis nuo įprastos vietos
+const ACTS = {
+  bruno: [
+    { to: [-70, -26], left: 1, pose: 'happy', ms: 12000, snd: 'bark', say: ['Vau! Kažkas eina pro langą!', 'Saugau namus – viskas ramu 🐾'] },
+    { to: [-118, -6], left: 1, pose: 'happy', ms: 9000, snd: 'sniff', say: ['Uostau eglutę… kvepia mišku!', 'Šnipšt šnipšt… gal dovanos?'] },
+    { to: [0, 0], pose: 'jump', ms: 4200, rep: 3, snd: 'squeak', say: ['Kamuoliukas! Žaidžiam!'] }
+  ],
+  murze: [
+    { to: [-158, -20], pose: 'think', ms: 16000, spot: 'sill', snd: 'meow2', say: ['Mrr… paukštytė už lango!', 'Stebiu, kaip sninga…'] },
+    { to: [-2, -106], pose: 'sleep', ms: 22000, spot: 'tree', say: ['Mano bokštas – iš čia viską matau.'] },
+    { to: [62, 76], pose: 'sleep', ms: 22000, spot: 'bed', snd: 'purr', say: ['Murrr… Bruno guolis toks šiltas.'] },
+    { to: [-138, 94], pose: 'yarn', ms: 9000, say: ['Siūlų kamuoliukas! Mrr!'] },
+    { to: [0, 0], pose: 'peek', ms: 7000, say: ['Kukū! Ar matai mane?'] }
+  ]
+};
+const ACT = {};
+// burbulai (ko nori) keliauja kartu, bet kol augintinis ne savo vietoje – paslėpti
+const petGo = (who, x, y) => document.querySelectorAll('.scene .pw-' + who + ',.pmv-' + who).forEach(e => { e.style.transform = `translate(${x}px,${y}px)`; if (!e.classList.contains('pw')) e.style.opacity = x || y ? 0 : ''; });
+const petPose = (who, c, on) => document.querySelectorAll('.scene .pw-' + who + ' .pet').forEach(p => p.classList.toggle(c, on));
+function petAct(who) {
+  const busy = (ACT[who === 'bruno' ? 'murze' : 'bruno'] || {}).spot, a = pick(ACTS[who].filter(a => (!a.spot || a.spot !== busy) && !(a.left && st.guest)));
+  const [x, y] = a.to, travel = x || y ? 2500 : 0, walk = who === 'bruno' ? 'tailfast' : Math.abs(y) > 40 ? 'jump' : 'wiggle';
+  ACT[who] = a;
+  if (travel) { petGo(who, x, y); petPose(who, walk, true); }
+  setTimeout(() => {
+    petPose(who, walk, false); petPose(who, a.pose, true);
+    if (a.snd && st.settings.sound) sample(a.snd, .3, .95 + Math.random() * .1);
+    if (a.rep) for (let i = 1; i < a.rep; i++) setTimeout(() => { petPose(who, a.pose, false); setTimeout(() => { petPose(who, a.pose, true); if (st.settings.sound) sample(a.snd, .25, 1 + i * .05); }, 60); }, i * 1300);
+    if (Math.random() < .6) say(who, pick(a.say));
+    setTimeout(() => {
+      petPose(who, a.pose, false);
+      if (!travel) return void (ACT[who] = null);
+      petGo(who, 0, 0); petPose(who, walk, true); setTimeout(() => { petPose(who, walk, false); ACT[who] = null; }, travel);
+    }, a.ms);
+  }, travel);
+}
 setInterval(() => {
   if (!st.settings.anim || document.hidden || scr !== 'home' || nowInfo().tod === 'night' || duoBusy) return;
-  const who = pick(['bruno', 'murze']), g = document.querySelector('.scene .pw-' + who); if (!g) return;
+  const who = pick(['bruno', 'murze']), g = document.querySelector('.scene .pw-' + who); if (!g || ACT[who]) return;
+  if (g.closest('[data-room="photo"]') && Math.random() < .55) return petAct(who);
   const [x, y] = pick(WANDER[who]), mv = [g, ...document.querySelectorAll('.pmv-' + who)];
   mv.forEach(e => { e.style.transform = `translate(${x}px,${y}px)`; });
   const pet = g.querySelector('.pet'); if (pet) { const c = who === 'bruno' ? 'tailfast' : 'jump'; pet.classList.add(c); setTimeout(() => pet.classList.remove(c), 1500); }
@@ -4425,7 +4464,7 @@ A.diploma = () => {
 
 // ================= MANO DRAUGAI =================
 const PARAM_LT = [['aggr', 'Agresyvumas'], ['risk', 'Rizikos tolerancija'], ['plan', 'Strateginis planavimas'], ['speed', 'Sprendimų greitis'], ['rand', 'Atsitiktinumas'], ['help', 'Pagalbos dažnumas']];
-SCREENS.friends = () => `${topbar('Mano draugai')}<div class="wrap"><p class="muted center" style="margin:0">Draugystė auga žaidžiant kartu ir niekada nemažėja.</p><div class="frgrid">${Object.keys(FRIENDS).map(id => {
+SCREENS.friends = () => `${topbar('Mano draugai')}<div class="wrap"><p class="center" style="margin:0"><span class="onwood">Draugystė auga žaidžiant kartu ir niekada nemažėja.</span></p><div class="frgrid">${Object.keys(FRIENDS).map(id => {
   const un = friendUnlocked(id), f = FRIENDS[id], L = friendLvl(friendXP(id));
   return `<button class="frcard ${un ? '' : 'locked'}" onclick="A.go('friend','${id}')">${un ? favatar(id, '', 'width="84" height="100"') : `<div class="frlock">${favatar(id, '', 'width="84" height="100"')}<span>🔒</span></div>`}<b>${un ? f.name : '???'}</b><small>${un ? `❤️ ${L} lygis · ${FAV_LT[f.fav]}` : `Aplankyk ${CITY[f.unlock.city].name} ${f.unlock.alt}`}</small></button>`;
 }).join('')}</div>${st.guest ? `<div class="card coachbox">🏡 Šiuo metu svečiuose: <b>${FRIENDS[st.guest].name}</b> <button class="btn" onclick="A.go('house')">Aplankyti</button></div>` : ''}</div>`;
@@ -4713,7 +4752,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.26';
+const APP_VERSION = '2.0.27';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null;
