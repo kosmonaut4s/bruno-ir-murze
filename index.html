@@ -18,7 +18,7 @@
   --cell:#fffdf8;--grid:#d9cdb9;--grid-strong:#6b5440;--num:#2f5d8a;--given:#2d241c;--peer:#f4ecdf;--same:#f6dc9a;--sel:#fbe7b0;
 }
 :root[data-theme="dark"]{
-  --bg:#1f1a16;--card:#2b241e;--ink:#f3e9dc;--muted:#c2b19c;--line:#463a2f;--accent:#7fae82;--accent-d:#5e8c61;
+  --bg:#261b14;--card:#37281e;--ink:#fbeedd;--muted:#d2bda3;--line:#56412f;--accent:#7fae82;--accent-d:#5e8c61;
   --cell:#2a241f;--grid:#4b4036;--grid-strong:#c9b394;--num:#9cc6f0;--given:#f6eee2;--peer:#352d26;--same:#5c4a22;--sel:#6a5424;--shadow:0 2px 0 #14110e,0 4px 14px rgba(0,0,0,.3);
 }
 :root[data-contrast="1"]{--ink:#000;--muted:#2a2a2a;--line:#000;--grid:#555;--grid-strong:#000;--num:#0038a8;--given:#000;--err:#c00000}
@@ -231,7 +231,7 @@ body.noanim *,body.noanim *::before{animation:none!important;transition:none!imp
 @keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 /* ===== Šiuolaikinio žaidimo išvaizda ===== */
 body{background:radial-gradient(120% 60% at 50% 0%,var(--bg0,#fff7e8) 0%,transparent 60%),linear-gradient(180deg,var(--bg1,#f6ead6),var(--bg2,#ecdcc0));background-attachment:fixed;font-weight:500}
-:root[data-theme="dark"] body{background:radial-gradient(120% 60% at 50% 0%,var(--bg0,#3a2f25) 0%,transparent 60%),linear-gradient(180deg,var(--bg1,#221c17),var(--bg2,#17130f));background-attachment:fixed}
+:root[data-theme="dark"] body{background:radial-gradient(120% 60% at 50% 0%,var(--bg0,#5a3a22) 0%,transparent 62%),linear-gradient(180deg,var(--bg1,#2e2018),var(--bg2,#1c130e));background-attachment:fixed}
 .top{background:transparent;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .top .title{font-weight:900;letter-spacing:.3px}
 .logo b{font-family:inherit;font-weight:900;font-size:1.3rem;background:linear-gradient(180deg,#6fae5f,#3f7a3c);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 0 #fff)}
@@ -715,6 +715,25 @@ body.noanim #intro .sl.on{animation:none;transform:scale(1.03)}
 .advbig{font-size:4rem;line-height:1.1;animation:advpop .6s cubic-bezier(.3,1.6,.5,1)}
 @keyframes advpop{from{transform:scale(.2) rotate(-20deg);opacity:0}}
 body.noanim .snow{display:none}body.noanim .adoor.can{animation:none}
+/* Jaukumas ir tilpimas */
+.logo b{background:linear-gradient(180deg,#d9822b,#9a4a1c);-webkit-background-clip:text;background-clip:text;color:transparent}
+:root[data-theme="dark"] .logo b{background:linear-gradient(180deg,#ffe2a6,#f2a93a);-webkit-background-clip:text;background-clip:text}
+.btn{min-width:0;overflow-wrap:anywhere;hyphens:auto;line-height:1.15}
+.bigplay .btn{font-size:clamp(1rem,5.2vw,1.6rem);letter-spacing:0;padding:10px 6px}
+.bigplay .play{font-size:clamp(.6rem,2.8vw,.8rem);letter-spacing:.3px;padding:3px 10px;white-space:nowrap}
+.care{grid-template-columns:repeat(3,1fr)}
+.care .btn{font-size:min(.82rem,3.7vw);min-height:74px;padding:6px 4px}
+.row.tri>.btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:min(.9rem,3.6vw);padding:8px 4px;min-height:66px}
+.row.tri>.btn .ic{font-size:1.55rem;line-height:1}
+.nav button{font-size:min(.72rem,2.9vw)}
+#hsb{position:relative}
+.pbub{cursor:pointer}.pbub .pbi{animation:bubBob 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:20% 100%;filter:drop-shadow(0 3px 3px rgba(60,35,15,.25))}
+.pbub:nth-child(2) .pbi{animation-delay:-1.3s}
+.pbub.love .pbi{animation:bubLove 1.8s ease-in-out infinite}
+@keyframes bubBob{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-4px) scale(1.05)}}
+@keyframes bubLove{0%,100%{transform:scale(1)}15%{transform:scale(1.15)}30%{transform:scale(1)}45%{transform:scale(1.1)}}
+body.noanim .pbub .pbi{animation:none}
+.top>.btn,.top>.paws{flex:none}.top .title,.logo{min-width:0;overflow-wrap:anywhere}.logo b{font-size:clamp(1rem,5vw,1.3rem)}
 </style>
 </head>
 <body>
@@ -1540,7 +1559,7 @@ setInterval(() => {
   if (!st.settings.anim || document.hidden) return;
   const pets = [...document.querySelectorAll('.scene .pet:not(.sleep)')];
   if (!pets.length) return;
-  const el = pick(pets), act = pick(['yawn', 'look', 'earflick', 'look', 'wiggle', 'tailfast']);
+  const el = pick(pets), act = pick(['yawn', 'look', 'earflick', 'happy', 'wiggle', 'tailfast', 'jump', 'happy']);
   el.classList.add(act); setTimeout(() => el.classList.remove(act), act === 'yawn' ? 1800 : 1600);
 }, 4200);
 const petSVG = (who, mood, attrs) => who === 'bruno' ? brunoSVG(mood, st.equip.bacc, attrs) : who === 'murze' ? murzeSVG(mood, st.equip.macc, attrs) : '';
@@ -1685,6 +1704,7 @@ function sceneSVG(opts) {
   s += `<ellipse cx="264" cy="149" rx="24" ry="3.5" fill="#000" opacity=".18"/><ellipse cx="160" cy="232" rx="38" ry="6" fill="#000" opacity=".18"/>`;
   s += '<g class="pw pw-murze">' + murzeSVG(sleep, E.macc, 'x="228" y="64" width="72" height="86" onclick="A.petTap(\'murze\')"') + '</g>';
   s += '<g class="pw pw-bruno">' + brunoSVG(sleep, E.bacc, 'x="108" y="110" width="104" height="124" onclick="A.petTap(\'bruno\')"') + '</g>';
+  if (!sleep) s += `<g class="pbubs">${petBubbles()}</g>`;
   if (dec.decor_toys) s += `<circle cx="236" cy="226" r="9" fill="#e53935"/><path d="M229 222 q7 6 14 0" stroke="#fff" stroke-width="2" fill="none"/><circle cx="76" cy="230" r="9" fill="#c98aa8"/><path d="M69 226 q7 8 14 0 M70 233 q6 -6 12 0" stroke="#a96a88" fill="none"/>`;
   s += '</g>';
   if (ni.tod === 'night') s += `<rect width="400" height="250" fill="#0b1030" opacity=".28" pointer-events="none"/>`;
@@ -2102,7 +2122,7 @@ SCREENS.home = () => {
   const cont = (sv.sudoku || sv.domino) ? `<div class="row">${sv.sudoku ? `<button class="btn gold" onclick="A.resumeSud()">▶ Tęsti Sudoku</button>` : ''}${sv.domino ? `<button class="btn gold" onclick="A.resumeDom()">▶ Tęsti Domino</button>` : ''}</div>` : '';
   return `<div class="top"><div class="logo"><b>Mamos namai</b><small>su Bruno ir Murze</small></div>
 <button class="btn icon" onclick="A.go('heart')" aria-label="Žinutė mamai">❤️</button><div class="paws">🐾 ${st.paws}</div><button class="btn icon" onclick="A.go('settings')" aria-label="Nustatymai">⚙️</button></div>
-${sceneSVG()}
+<div class="scenebox" id="hsb">${sceneSVG()}</div>
 <div class="wrap">${(() => { const L = lvlOf(st.xp), lo = 60 * (L - 1) ** 2, hi = 60 * L ** 2; return `<div class="hud" onclick="A.go('stats')"><div class="lvlbadge" aria-label="Lygis ${L}">${L}</div><div class="xpwrap"><small>Lygis ${L} · iki kito liko ${hi - st.xp} XP</small><div class="xpbar"><i style="width:${Math.max(4, 100 * (st.xp - lo) / (hi - lo))}%"></i></div></div></div>`; })()}
 <div class="center"><div class="greet">${esc(g1)}</div><div class="muted">${esc(g2)}</div></div>
 ${xmasBanner()}<div class="bigplay"><button class="btn sud shine" onclick="A.go('sudSetup')">${miniSudoku()}SUDOKU<span class="play">ŽAISTI ▶</span></button>
@@ -2110,11 +2130,12 @@ ${xmasBanner()}<div class="bigplay"><button class="btn sud shine" onclick="A.go(
 <button class="btn puz shine" onclick="A.go('puzzles')">${miniPuzzle()}DĖLIONĖS<span class="play">ŽAISTI ▶</span></button>
 <button class="btn trip shine" onclick="A.go('travel')">${miniMap()}KELIONĖ<span class="play">PO LIETUVĄ ▶</span></button></div>
 ${cont}
-${pzCont()}<div class="row"><button class="btn" onclick="A.go('house')">🍖 Pasirūpinti</button><button class="btn" onclick="A.go('friends')">👫 Mano draugai</button><button class="btn" onclick="A.go('shop')">🎁 Apdovanojimai</button></div>
+${pzCont()}<div class="row tri"><button class="btn" onclick="A.go('house')"><span class="ic">🍖</span>Pasirūpinti</button><button class="btn" onclick="A.go('friends')"><span class="ic">👫</span>Mano draugai</button><button class="btn" onclick="A.go('shop')"><span class="ic">🎁</span>Apdovanojimai</button></div>
 </div>${nav()}${nowInfo().hol === 'xmas' ? snowHTML() : ''}`;
 };
 A.petTap = who => {
   who === 'bruno' ? SFX.woof() : SFX.purr();
+  const P = PETPOS[who]; [0, 220, 440].forEach((d, i) => fxAt(pick(['❤️', '💕', '💗', '✨', '🥰']), P.x - 6 + i * 6, P.y - 6, 'float', d));
   document.querySelectorAll('.pet.' + who).forEach(el => { el.classList.remove('jump'); void el.getBoundingClientRect(); el.classList.add('jump', 'happy'); setTimeout(() => el.classList.remove('jump', 'happy'), 1400); });
   say(who, 'tap', true); st.petTaps++; checkAch();
 };
@@ -2244,7 +2265,7 @@ function careState() {
 let careWho = 'bruno';
 const PETPOS = { bruno: { x: 40, y: 60, fy: 92 }, murze: { x: 66, y: 36, fy: 59 } };
 function fxAt(html, x, y, cls, delay) {
-  const box = document.getElementById('sb'); if (!box) return;
+  const box = document.getElementById('sb') || document.getElementById('hsb'); if (!box) return;
   const el = document.createElement('div'); el.className = 'fxe ' + cls; el.innerHTML = html;
   el.style.left = x + '%'; el.style.top = y + '%'; el.style.animationDelay = (delay || 0) + 'ms';
   box.appendChild(el); setTimeout(() => el.remove(), 3800 + (delay || 0));
@@ -2297,7 +2318,24 @@ A.trick = id => {
   petClass(who, 'happy', 1500);
   say(who, t[3], true);
 };
-function updateCareUI() { const el = document.getElementById('careCard'); if (el) el.outerHTML = careCard(); }
+function updateCareUI() { const el = document.getElementById('careCard'); if (el) el.outerHTML = careCard(); document.querySelectorAll('.pbubs').forEach(g => { g.innerHTML = petBubbles(); }); }
+// Ko augintinis šiandien labiausiai nori: [ženkliukas, veiksmas, žodžiai]
+function petNeed(who) {
+  const d = careState().done, b = who === 'bruno';
+  if (!d[who + '_feed']) return [b ? '🍖' : '🐟', 'feed', b ? 'Vau… pilvukas gurgia!' : 'Miau… gal žuvytės?'];
+  if (!d[who + '_water']) return ['💧', 'water', b ? 'Norėčiau atsigerti.' : 'Murr… vandenėlio?'];
+  if (!d[who + '_pet']) return ['🤗', 'pet', b ? 'Paglostyk mane!' : 'Pakasyk už ausies…'];
+  if (!Object.keys(d).some(k => k.startsWith('fun_') && k.endsWith(who))) return [b ? '🎾' : '🧶', 'play', b ? 'Pažaiskim!' : 'Noriu žaisti!'];
+  return ['❤️', null, b ? 'Vau! Aš toks laimingas!' : 'Murrr… man taip gera.'];
+}
+const BUBPOS = { bruno: [196, 104], murze: [298, 50] };
+const petBubbles = () => ['bruno', 'murze'].map(w => { const [e] = petNeed(w), [x, y] = BUBPOS[w]; return `<g class="pbub${e === '❤️' ? ' love' : ''}" transform="translate(${x},${y})" onclick="A.bubble('${w}')" role="button" aria-label="${w === 'bruno' ? 'Bruno' : 'Murzė'} nori"><g class="pbi"><path d="M-17 -15 h34 a8 8 0 0 1 8 8 v14 a8 8 0 0 1 -8 8 h-20 l-9 8 l1 -8 h-6 a8 8 0 0 1 -8 -8 v-14 a8 8 0 0 1 8 -8z" fill="#fffaf2" stroke="#e0c9a6" stroke-width="1.5"/><text x="0" y="7" text-anchor="middle" font-size="17">${e}</text></g></g>`; }).join('');
+A.bubble = who => {
+  const [, act, words] = petNeed(who);
+  careWho = who;
+  const run = () => { say(who, words, true); if (act === 'play') A.fun(who === 'bruno' ? 'fetch' : 'yarn'); else if (act) A.care(act); else A.petTap(who); };
+  if (scr !== 'house') { SFX.tap(); go('house'); setTimeout(run, 450); } else run();
+};
 function careCard() {
   const c = careState(), who = careWho, xp = c[who].xp, L = friendLvl(xp), lo = 30 * (L - 1) ** 2, hi = 30 * L ** 2;
   const icons = { play: who === 'bruno' ? '🎾' : '🧶', treat: who === 'bruno' ? '🦴' : '🐟' };
@@ -2325,8 +2363,8 @@ A.equip = (k, v) => { st.equip[k] = v; save(); SFX.tap(); render(); };
 
 // ---------- Pramogos su Bruno ir Murze ----------
 const FUN = {
-  bruno: [['fetch', '🎾', 'Atnešk!'], ['walk', '🚶', 'Pasivaikščioti'], ['talk', '💬', 'Pakalbinti'], ['shell', '🥜', 'Kur skanėstas?'], ['together', '🐾', 'Su Murze']],
-  murze: [['laser', '🔴', 'Lazerio taškas'], ['yarn', '🧶', 'Siūlų kamuolys'], ['talk', '💬', 'Pakalbinti'], ['shell', '🥜', 'Kur skanėstas?'], ['together', '🐾', 'Su Bruno']]
+  bruno: [['fetch', '🎾', 'Atnešk!'], ['walk', '🚶', 'Pasivaikščioti'], ['talk', '💬', 'Pakalbinti'], ['shell', '🥜', 'Kur skanėstas?'], ['together', '🐾', 'Su Murze'], ['dance', '💃', 'Pašokti'], ['hug', '💞', 'Apkabinti']],
+  murze: [['laser', '🔴', 'Lazerio taškas'], ['yarn', '🧶', 'Siūlų kamuolys'], ['talk', '💬', 'Pakalbinti'], ['shell', '🥜', 'Kur skanėstas?'], ['together', '🐾', 'Su Bruno'], ['dance', '💃', 'Pašokti'], ['hug', '💞', 'Apkabinti']]
 };
 const TALK = {
   bruno: ['Vau! Šiandien – puiki diena pažaisti Sudoku!', 'Ar žinai, kad tu – mano mėgstamiausias žmogus?', 'Gal išeisime pasivaikščioti? Vau!', 'Aš saugau namus, kol tu žaidi.', 'Murzė vėl užėmė mano vietą ant sofos…', 'Vau! Kai tu šypsaisi, aš vizginu uodegą.', 'Išgerk vandens – ir aš atsigersiu kartu!', 'Šiandien sapnavau didžiulį kaulą!', 'Ar žaisime Domino? Aš pasiruošęs!', 'Vau-vau! Tu šaunuolė, Jolita!', 'Labiausiai mėgstu, kai mane paglostai už ausies.', 'Gera būti kartu, ar ne?'],
@@ -2345,6 +2383,16 @@ A.fun = k => {
   const who = careWho;
   if (k === 'talk') { say(who, pick(TALK[who]), true); petClass(who, 'happy', 2000); petClass(who, 'look', 1600); who === 'bruno' ? SFX.woof() : SFX.purr(); funReward(k, who); return; }
   if (k === 'shell') { A.shell(); return; }
+  if (k === 'hug') { // abu prisiglaudžia, širdelės, lojimas ir murkimas
+    ['bruno', 'murze'].forEach(p => petClass(p, 'happy', 2800));
+    [0, 250, 500, 750, 1000, 1250].forEach((d, i) => fxAt(pick(['❤️', '💕', '💗', '💞']), 38 + i * 6, 34 + (i % 2) * 8, 'float', d));
+    SFX.woof(); setTimeout(SFX.purrr, 450); say(who, who === 'bruno' ? 'Vau… kaip šilta! Mes Tave mylim!' : 'Murrr… geriausias apkabinimas!', true); funReward(k, who); return;
+  }
+  if (k === 'dance') { // trumpas šokis pagal melodiją
+    [523, 659, 784, 659, 523, 784, 1047].forEach((f, i) => tone(f, .28, 'triangle', .07, i * .36));
+    ['jump', 'wiggle', 'jump', 'spin', 'jump'].forEach((c, i) => setTimeout(() => { petClass('bruno', c, 700); petClass('murze', i % 2 ? 'jump' : 'stretch', 700); fxAt(pick(['🎵', '🎶', '✨']), 28 + Math.random() * 44, 18 + Math.random() * 30, 'float'); }, i * 520));
+    say(who, who === 'bruno' ? 'Šokam! Vau-vau! 🎶' : 'Miau! Ir aš moku šokti! 🎶', true); setTimeout(() => funReward(k, who), 2400); return;
+  }
   if (k === 'fetch') {
     fxAt('🎾', 44, 66, 'throwR'); setTimeout(() => pwAnim('bruno', 'fetch', 2600), 250);
     setTimeout(() => { SFX.woof(); fxAt('🎾', 42, 60, 'float'); petClass('bruno', 'happy', 1500); say('bruno', 'Vau! Atnešiau! Mesk dar kartą!', true); funReward(k, who); }, 2900);
@@ -4053,7 +4101,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.10';
+const APP_VERSION = '2.0.11';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null;

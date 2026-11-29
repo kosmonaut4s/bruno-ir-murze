@@ -1,5 +1,5 @@
-// Bruno ir Murzė 2.0.10 – offline talpykla (ec582f0147)
-const CACHE = 'bruno-murze-ec582f0147', FILES = ["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png","icon-maskable-512.png","apple-touch-icon.png"];
+// Bruno ir Murzė 2.0.11 – offline talpykla (138a3eecad)
+const CACHE = 'bruno-murze-138a3eecad', FILES = ["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png","icon-maskable-512.png","apple-touch-icon.png"];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' }))))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('bruno-murze-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 // Pirmiausia iš talpyklos (veikia lėktuvo režimu); fone patikrinama nauja versija
