@@ -856,7 +856,9 @@ h1,h2,h3{font-family:Georgia,"Noto Serif",serif}
 .saybar,.coachbox{color:var(--ink)}
 /* ===== Papildomos Murzės pozos ir bendros scenos ===== */
 .scene .pet{overflow:visible}
-.pet.walk .pp{display:none!important}.pet.walk .pp-walk{display:inline!important}.pet.walk.flip .pp-walk{transform-box:view-box;transform-origin:0 0;transform:translate(120px,0) scaleX(-1)} /* veidrodis apie kadro vidurį (x = 60), ne apie visą kadrų juostą */
+.pet.walk .pp{display:none!important}.pet.walk .pp-walk{display:inline!important}.pet.flip :is(.pp-walk,.pp-jump){transform-box:view-box;transform-origin:0 0;transform:translate(120px,0) scaleX(-1)}
+.pet.murze.jump,.pet.murze:is(.eat,.drink) .pp,.pet.murze.sleep .pp-sleep{animation:none!important}
+.pet:is(.groom,.wakeup,.liedown) .pp,.pet.murze:is(.eat,.drink) .pp{display:none!important}.pet.groom .pp-groom,.pet.wakeup .pp-wakeup,.pet.liedown .pp-liedown,.pet.murze.eat .pp-eat,.pet.murze.drink .pp-drink{display:inline!important} /* veidrodis apie kadro vidurį (x = 60), ne apie visą kadrų juostą */
 .pet:is(.meow,.think,.crouch,.yarn,.peek) .pp{display:none!important}
 .pet.meow .pp-meow,.pet.think .pp-think,.pet.crouch .pp-crouch,.pet.yarn .pp-yarn,.pet.peek .pp-peek{display:inline!important}
 .scene .pw,.scene .pmv,.scene .pbubs{transition:opacity .5s ease}
@@ -1891,12 +1893,12 @@ let petUid = 0; // kiekvienam SVG unikalūs gradientų id
 // ---------- Bruno ir Murzė – grafikos paketas (assets/pets): pozos ir kadrinės animacijos ----------
 // PETS – statinės pozos { w, h, d }, ANIMS – kadrinės animacijos (9 kadrų juosta) { d, fw, fh, n, durs, loop }; įstato build.js
 const PETS = {"bruno_calm":{"w":399,"h":440,"d":"pets/bruno_calm.webp"},"bruno_happy":{"w":355,"h":440,"d":"pets/bruno_happy.webp"},"murze_calm":{"w":273,"h":440,"d":"pets/murze_calm.webp"},"murze_happy":{"w":325,"h":440,"d":"pets/murze_happy.webp"},"murze_sit":{"w":206,"h":300,"d":"pets/murze_sit.webp"},"murze_walk":{"w":291,"h":300,"d":"pets/murze_walk.webp"},"murze_leap":{"w":450,"h":300,"d":"pets/murze_leap.webp"},"murze_play_yarn":{"w":291,"h":300,"d":"pets/murze_play_yarn.webp"},"murze_crouch":{"w":297,"h":300,"d":"pets/murze_crouch.webp"},"murze_think":{"w":192,"h":300,"d":"pets/murze_think.webp"},"murze_peek_blanket":{"w":443,"h":300,"d":"pets/murze_peek_blanket.webp"},"murze_sleep":{"w":456,"h":300,"d":"pets/murze_sleep.webp"},"murze_meow":{"w":242,"h":300,"d":"pets/murze_meow.webp"},"duo_happy":{"w":465,"h":360,"d":"pets/duo_happy.webp"},"duo_wave":{"w":480,"h":360,"d":"pets/duo_wave.webp"},"duo_laugh":{"w":480,"h":360,"d":"pets/duo_laugh.webp"},"duo_play_yarn":{"w":520,"h":331,"d":"pets/duo_play_yarn.webp"},"duo_high_five":{"w":520,"h":354,"d":"pets/duo_high_five.webp"},"duo_kiss":{"w":473,"h":360,"d":"pets/duo_kiss.webp"},"duo_sleep":{"w":520,"h":330,"d":"pets/duo_sleep.webp"},"duo_food_bowls":{"w":499,"h":360,"d":"pets/duo_food_bowls.webp"},"duo_celebrate":{"w":516,"h":360,"d":"pets/duo_celebrate.webp"},"ui_sudoku":{"w":420,"h":180,"d":"pets/ui_sudoku.webp"},"ui_domino":{"w":420,"h":180,"d":"pets/ui_domino.webp"},"ui_deliones":{"w":420,"h":193,"d":"pets/ui_deliones.webp"},"ui_kelione":{"w":420,"h":193,"d":"pets/ui_kelione.webp"},"ui_draugai":{"w":420,"h":131,"d":"pets/ui_draugai.webp"},"ui_pasas":{"w":420,"h":133,"d":"pets/ui_pasas.webp"},"ui_logo":{"w":514,"h":175,"d":"pets/ui_logo.webp"},"ui_level":{"w":275,"h":95,"d":"pets/ui_level.webp"},"ui_paws":{"w":230,"h":62,"d":"pets/ui_paws.webp"},"ui_stars":{"w":230,"h":61,"d":"pets/ui_stars.webp"},"ui_nav":{"w":1025,"h":173,"d":"pets/ui_nav.webp"},"ui_nav_home":{"w":170,"h":141,"d":"pets/ui_nav_home.webp"},"ui_nav_daily":{"w":204,"h":147,"d":"pets/ui_nav_daily.webp"},"ui_nav_shop":{"w":202,"h":142,"d":"pets/ui_nav_shop.webp"},"ui_nav_achs":{"w":204,"h":142,"d":"pets/ui_nav_achs.webp"},"ui_nav_settings":{"w":191,"h":142,"d":"pets/ui_nav_settings.webp"},"ui_nav_badge":{"w":48,"h":46,"d":"pets/ui_nav_badge.webp"},"fr_onute":{"w":253,"h":440,"d":"pets/fr_onute.webp"},"fr_jonas":{"w":166,"h":440,"d":"pets/fr_jonas.webp"},"fr_kiskis":{"w":259,"h":440,"d":"pets/fr_kiskis.webp"},"fr_lape":{"w":291,"h":440,"d":"pets/fr_lape.webp"},"fr_sofija":{"w":244,"h":440,"d":"pets/fr_sofija.webp"},"fr_mikas":{"w":343,"h":440,"d":"pets/fr_mikas.webp"},"room_bg":{"w":800,"h":680,"d":"pets/room_bg.webp"},"sofa_blue":{"w":420,"h":246,"d":"pets/sofa_blue.webp"},"sofa_tweed":{"w":420,"h":245,"d":"pets/sofa_tweed.webp"},"sofa_emerald":{"w":420,"h":246,"d":"pets/sofa_emerald.webp"},"sofa_mustard":{"w":420,"h":245,"d":"pets/sofa_mustard.webp"},"sofa_rose":{"w":420,"h":250,"d":"pets/sofa_rose.webp"},"sofa_teal":{"w":420,"h":246,"d":"pets/sofa_teal.webp"},"sofa_leather":{"w":420,"h":240,"d":"pets/sofa_leather.webp"},"rug_beige":{"w":420,"h":316,"d":"pets/rug_beige.webp"},"rug_green":{"w":420,"h":278,"d":"pets/rug_green.webp"},"rug_red":{"w":420,"h":282,"d":"pets/rug_red.webp"},"rug_blue":{"w":420,"h":292,"d":"pets/rug_blue.webp"},"rug_pink":{"w":420,"h":315,"d":"pets/rug_pink.webp"},"rug_round":{"w":420,"h":389,"d":"pets/rug_round.webp"},"dec_decor_table":{"w":261,"h":314,"d":"pets/dec_decor_table.webp"},"dec_decor_fire":{"w":280,"h":276,"d":"pets/dec_decor_fire.webp"},"dec_decor_photo":{"w":280,"h":247,"d":"pets/dec_decor_photo.webp"},"dec_decor_tulips":{"w":228,"h":290,"d":"pets/dec_decor_tulips.webp"},"dec_decor_mugs":{"w":280,"h":141,"d":"pets/dec_decor_mugs.webp"},"dec_decor_postcards":{"w":280,"h":253,"d":"pets/dec_decor_postcards.webp"},"dec_decor_souvenirs":{"w":280,"h":333,"d":"pets/dec_decor_souvenirs.webp"},"dec_decor_puzzle":{"w":280,"h":222,"d":"pets/dec_decor_puzzle.webp"},"dec_decor_suitcase":{"w":280,"h":246,"d":"pets/dec_decor_suitcase.webp"},"dec_decor_map":{"w":280,"h":219,"d":"pets/dec_decor_map.webp"},"dec_decor_castle":{"w":280,"h":198,"d":"pets/dec_decor_castle.webp"},"dec_decor_plant":{"w":219,"h":257,"d":"pets/dec_decor_plant.webp"},"dec_decor_toys":{"w":177,"h":215,"d":"pets/dec_decor_toys.webp"},"dec_decor_painting":{"w":206,"h":217,"d":"pets/dec_decor_painting.webp"},"dec_decor_lamp":{"w":154,"h":243,"d":"pets/dec_decor_lamp.webp"},"dec_decor_sill":{"w":228,"h":136,"d":"pets/dec_decor_sill.webp"},"dec_decor_basket":{"w":212,"h":211,"d":"pets/dec_decor_basket.webp"},"dec_decor_clock":{"w":201,"h":197,"d":"pets/dec_decor_clock.webp"},"dec_decor_candles":{"w":224,"h":216,"d":"pets/dec_decor_candles.webp"},"dec_decor_bedb":{"w":280,"h":215,"d":"pets/dec_decor_bedb.webp"},"dec_decor_bedm":{"w":236,"h":195,"d":"pets/dec_decor_bedm.webp"},"dec_decor_shelf":{"w":199,"h":249,"d":"pets/dec_decor_shelf.webp"},"dec_decor_lights":{"w":280,"h":112,"d":"pets/dec_decor_lights.webp"},"room_bg_norug":{"w":800,"h":680,"d":"pets/room_bg_norug.webp"},"room_bg_nosofa":{"w":800,"h":680,"d":"pets/room_bg_nosofa.webp"},"room_bg_norug_nosofa":{"w":800,"h":680,"d":"pets/room_bg_norug_nosofa.webp"},"room_petbed":{"w":209,"h":172,"d":"pets/room_petbed.webp"}};
-const ANIMS = {"bruno/jump":{"d":"pets/anim_bruno_jump.webp","fw":220,"fh":260,"n":9,"durs":[150,150,150,150,150,150,150,150,150],"loop":true},"bruno/run":{"d":"pets/anim_bruno_run.webp","fw":257,"fh":260,"n":9,"durs":[180,180,180,180,180,180,180,180,180],"loop":true},"murze/stretch":{"d":"pets/anim_murze_stretch.webp","fw":267,"fh":260,"n":9,"durs":[150,150,150,150,150,150,150,150,150],"loop":true},"together/play_yarn_01":{"d":"pets/anim_together_play_yarn_01.webp","fw":520,"fh":204,"n":9,"durs":[200,200,200,200,200,200,200,200,200],"loop":true},"together/play_yarn_02":{"d":"pets/anim_together_play_yarn_02.webp","fw":520,"fh":200,"n":9,"durs":[200,200,200,200,200,200,200,200,200],"loop":true},"together/cuddle_sitting":{"d":"pets/anim_together_cuddle_sitting.webp","fw":269,"fh":260,"n":9,"durs":[200,200,200,200,200,200,200,200,200],"loop":true},"together/cuddle_lying":{"d":"pets/anim_together_cuddle_lying.webp","fw":478,"fh":235,"n":9,"durs":[180,180,180,180,180,180,180,180,180],"loop":true},"together/greeting":{"d":"pets/anim_together_greeting.webp","fw":389,"fh":260,"n":9,"durs":[220,220,220,220,220,220,220,220,220],"loop":true},"together/love_hearts":{"d":"pets/anim_together_love_hearts.webp","fw":339,"fh":260,"n":9,"durs":[220,220,220,220,220,220,220,220,220],"loop":true},"bruno/walk":{"d":"pets/anim_bruno_walk.webp","fw":369,"fh":260,"n":8,"durs":[120,120,120,120,120,120,120,120],"loop":true,"stride":63.8},"together/xmas_cuddle":{"d":"pets/anim_together_xmas_cuddle.webp","fw":275,"fh":260,"n":8,"durs":[130,130,130,130,130,130,130,2600],"loop":false},"murze/walk":{"d":"pets/anim_murze_walk.webp","fw":274,"fh":260,"n":16,"durs":[80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80],"loop":true,"stride":91.6}};
+const ANIMS = {"bruno/jump":{"d":"pets/anim_bruno_jump.webp","fw":220,"fh":260,"n":9,"durs":[150,150,150,150,150,150,150,150,150],"loop":true},"bruno/run":{"d":"pets/anim_bruno_run.webp","fw":257,"fh":260,"n":9,"durs":[180,180,180,180,180,180,180,180,180],"loop":true},"murze/stretch":{"d":"pets/anim_murze_stretch.webp","fw":267,"fh":260,"n":9,"durs":[150,150,150,150,150,150,150,150,150],"loop":true},"together/play_yarn_01":{"d":"pets/anim_together_play_yarn_01.webp","fw":520,"fh":204,"n":9,"durs":[200,200,200,200,200,200,200,200,200],"loop":true},"together/play_yarn_02":{"d":"pets/anim_together_play_yarn_02.webp","fw":520,"fh":200,"n":9,"durs":[200,200,200,200,200,200,200,200,200],"loop":true},"together/cuddle_sitting":{"d":"pets/anim_together_cuddle_sitting.webp","fw":269,"fh":260,"n":9,"durs":[200,200,200,200,200,200,200,200,200],"loop":true},"together/cuddle_lying":{"d":"pets/anim_together_cuddle_lying.webp","fw":478,"fh":235,"n":9,"durs":[180,180,180,180,180,180,180,180,180],"loop":true},"together/greeting":{"d":"pets/anim_together_greeting.webp","fw":389,"fh":260,"n":9,"durs":[220,220,220,220,220,220,220,220,220],"loop":true},"together/love_hearts":{"d":"pets/anim_together_love_hearts.webp","fw":339,"fh":260,"n":9,"durs":[220,220,220,220,220,220,220,220,220],"loop":true},"bruno/walk":{"d":"pets/anim_bruno_walk.webp","fw":369,"fh":260,"n":8,"durs":[120,120,120,120,120,120,120,120],"loop":true,"stride":63.8,"ref":260},"together/xmas_cuddle":{"d":"pets/anim_together_xmas_cuddle.webp","fw":275,"fh":260,"n":8,"durs":[130,130,130,130,130,130,130,2600],"loop":false},"murze/walk":{"d":"pets/anim_murze_walk.webp","fw":274,"fh":260,"n":16,"durs":[80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80],"loop":true,"stride":91.6,"ref":260},"murze/jump":{"d":"pets/anim_murze_jump.webp","fw":267,"fh":281,"n":12,"durs":[80,80,80,80,80,80,80,80,80,80,80,80],"loop":false,"ref":260},"murze/groom":{"d":"pets/anim_murze_groom.webp","fw":250,"fh":255,"n":12,"durs":[170,170,170,170,170,170,170,170,170,170,170,170],"loop":true,"ref":260},"murze/drink":{"d":"pets/anim_murze_drink.webp","fw":246,"fh":269,"n":12,"durs":[170,170,170,170,170,170,170,170,170,170,170,170],"loop":true,"ref":260},"murze/eat":{"d":"pets/anim_murze_eat.webp","fw":255,"fh":265,"n":12,"durs":[160,160,160,160,160,160,160,160,160,160,160,160],"loop":true,"ref":260},"murze/wakeup":{"d":"pets/anim_murze_wakeup.webp","fw":283,"fh":247,"n":12,"durs":[140,140,140,140,140,140,140,140,140,140,140,140],"loop":false,"ref":260},"murze/sleep":{"d":"pets/anim_murze_sleep.webp","fw":258,"fh":147,"n":12,"durs":[180,180,180,180,180,180,180,180,180,180,180,180],"loop":true,"ref":260},"murze/liedown":{"d":"pets/anim_murze_liedown.webp","fw":260,"fh":263,"n":12,"durs":[140,140,140,140,140,140,140,140,140,140,140,140],"loop":false,"ref":260}};
 Object.values(ANIMS).forEach(a => { a.total = a.durs.reduce((x, y) => x + y, 0); });
 // '@' – kadrinė animacija, kitaip – statinė poza
 const POSES = {
   bruno: { calm: 'bruno_calm', happy: 'bruno_happy', sleep: 'bruno_calm', jump: '@bruno/jump', move: '@bruno/run', stretch: '@bruno/run', walk: '@bruno/walk' },
-  murze: { calm: 'murze_calm', happy: 'murze_happy', sleep: 'murze_sleep', jump: 'murze_leap', move: 'murze_walk', stretch: '@murze/stretch', meow: 'murze_meow', think: 'murze_think', crouch: 'murze_crouch', yarn: 'murze_play_yarn', peek: 'murze_peek_blanket', walk: '@murze/walk' }
+  murze: { calm: 'murze_calm', happy: 'murze_happy', sleep: '@murze/sleep', jump: '@murze/jump', groom: '@murze/groom', drink: '@murze/drink', eat: '@murze/eat', wakeup: '@murze/wakeup', liedown: '@murze/liedown', move: 'murze_walk', stretch: '@murze/stretch', meow: 'murze_meow', think: 'murze_think', crouch: 'murze_crouch', yarn: 'murze_play_yarn', peek: 'murze_peek_blanket', walk: '@murze/walk' }
 };
 const f1 = v => v.toFixed(1);
 // Paveikslėlis telpa į 132×142 sritį, kojos ant „grindų“ (y = 130)
@@ -1909,6 +1911,8 @@ const useImg = n => { if (!document.getElementById('pi-' + n)) PDEFS.insertAdjac
 // Kadrinė animacija: juostos paveikslėlis įkeliamas tik kai animacija pirmą kartą matoma; kadras keičiamas per viewBox
 const animSVG = (name, attrs) => { const A = ANIMS[name]; if (!A) return ''; return `<svg class="anim" data-anim="${name}" ${attrs || ''} viewBox="0 0 ${A.fw} ${A.fh}" preserveAspectRatio="xMidYMax meet"><image width="${A.fw * A.n}" height="${A.fh}"/></svg>`; };
 // Vaikščiojimo kadrai – šonu, tokio pat aukščio kaip stovint (už rėmelio ribų gali išsikišti)
+// Kadrų animacijos su bendru masteliu (ref = stovinčio gyvūno aukštis kadre): visos būsenos to paties dydžio, letenos ant tos pačios linijos
+const animScaled = (who, name) => { const A = ANIMS[name]; if (!A) return ''; const k = petBox(POSES[who].calm).h * WALK_H[who] / A.ref, h = A.fh * k, w = A.fw * k; return animSVG(name, `x="${f1(60 - w / 2)}" y="${f1(130 - h)}" width="${f1(w)}" height="${f1(h)}"${A.loop ? '' : ' data-once="1"'}`); };
 const WALK_H = { bruno: .8, murze: .78 }, PETW = { bruno: 104, murze: 72 }, animWalk = who => { const A = ANIMS[who + '/walk']; if (!A) return ''; const h = petBox(POSES[who].calm).h * WALK_H[who], w = h * A.fw / A.fh; return animSVG(who + '/walk', `x="${f1(60 - w / 2)}" y="${f1(130 - h)}" width="${f1(w)}" height="${f1(h)}"`); };
 const animIn = name => { const A = ANIMS[name], b = fitBox(A.fw, A.fh); return animSVG(name, `x="${f1(b.x)}" y="${f1(b.y)}" width="${f1(b.w)}" height="${f1(b.h)}"`); };
 // Bendras animacijų valdiklis: vienas laikmatis visoms; nematomos ir fone esančios animacijos nestumiamos;
@@ -2054,7 +2058,7 @@ function petPhoto(who, mood, acc, attrs) {
   const P = POSES[who];
   return `<svg ${attrs || ''} class="pet ${who} ${mood || ''}" viewBox="0 -14 120 144" role="img" aria-label="${who === 'bruno' ? 'Bruno' : 'Murzė'}">
 <ellipse class="pshadow" cx="60" cy="129" rx="44" ry="5"/>
-${Object.keys(P).map(p => `<g class="pp pp-${p}">${P[p][0] === '@' ? (p === 'walk' ? animWalk(who) : animIn(P[p].slice(1))) : useImg(P[p]) + petAcc(P[p], acc)}</g>`).join('')}
+${Object.keys(P).map(p => `<g class="pp pp-${p}">${P[p][0] === '@' ? ((ANIMS[P[p].slice(1)] || {}).ref ? animScaled(who, P[p].slice(1)) : animIn(P[p].slice(1))) : useImg(P[p]) + petAcc(P[p], acc)}</g>`).join('')}
 <text class="zzz" x="92" y="10">z z</text></svg>`;
 }
 // ---------- Bendros Bruno ir Murzės scenos (abu viename paveikslėlyje) ----------
@@ -2100,7 +2104,7 @@ const murzeSVG = (mood, acc, attrs) => petPhoto('murze', mood, acc, attrs);
 // todėl ėjimas tarp vietų rodomas ramiu „išėjo–atėjo“ (išnyksta ir pasirodo), o ne slydimu ar šokinėjimu.
 // Kai atsiras walk ciklai – PET_MOVE.walk taps kadrų animacija, o kelias jau skaičiuojamas per PET_NAV.
 const PET_STATES = {
-  idle: { bruno: '', murze: '' }, happy: { bruno: 'happy', murze: 'happy' }, sit: { murze: 'think' }, watch: { bruno: '', murze: 'think' },
+  idle: { bruno: '', murze: '' }, groom: { murze: 'groom' }, lie: { murze: 'liedown' }, nose: { murze: 'eat' }, happy: { bruno: 'happy', murze: 'happy' }, sit: { murze: 'think' }, watch: { bruno: '', murze: 'think' },
   sleep: { murze: 'sleep' }, stretch: { murze: 'stretch' }, play: { bruno: 'happy', murze: 'yarn' }, sniff: { bruno: '' },
   meow: { murze: 'meow' }, crouch: { murze: 'crouch' }, peek: { murze: 'peek' }
 };
@@ -2126,8 +2130,11 @@ const PET_ACTS = {
   murze: [
     { id: 'rest', w: 5, st: 'idle', at: 'sofa', ms: [25000, 50000] },
     { id: 'birds', w: 3, st: 'watch', at: 'sill', ms: [14000, 26000], snd: 'meow2', say: ['Mrr… paukštytė už lango!', 'Stebiu, kaip sninga…'] },
-    { id: 'nap_tree', w: 2, st: 'sleep', at: 'cat_tree', ms: [25000, 45000], tod: ['day', 'evening'], say: ['Mano bokštas – iš čia viską matau.'] },
-    { id: 'nap_bed', w: 2, st: 'sleep', at: 'bed', ms: [25000, 45000], snd: 'purr', tod: ['day', 'evening'], say: ['Murrr… Bruno guolis toks šiltas.'] },
+    { id: 'nap_tree', w: 2, st: 'sleep', pre: 'liedown', post: 'wakeup', at: 'cat_tree', ms: [25000, 45000], tod: ['day', 'evening'], say: ['Mano bokštas – iš čia viską matau.'] },
+    { id: 'nap_bed', w: 2, st: 'sleep', pre: 'liedown', post: 'wakeup', at: 'bed', ms: [25000, 45000], snd: 'purr', tod: ['day', 'evening'], say: ['Murrr… Bruno guolis toks šiltas.'] },
+    { id: 'groom', w: 3, st: 'groom', at: 'sofa', ms: [8000, 14000], say: ['Prausiuosi – katė turi būti graži.', 'Laižau letenėlę…'] },
+    { id: 'lie_rug', w: 2, st: 'lie', post: 'wakeup', at: 'rug_m', ms: [15000, 30000], say: ['Pagulėsiu ant kilimo…'] },
+    { id: 'sniff', w: 1, st: 'nose', at: 'rug_m', ms: [5000, 8000], say: ['Šnipšt… kas čia nukrito?'] },
     { id: 'yarn', w: 2, st: 'play', at: 'rug_m', ms: [8000, 12000], tod: ['morning', 'day'], say: ['Siūlų kamuoliukas! Mrr!'] },
     { id: 'purr', w: 2, st: 'crouch', at: 'sofa', ms: [10000, 18000], snd: 'purr', say: ['Murrr…'] },
     { id: 'peek', w: 1, st: 'peek', at: 'sofa', ms: [6000, 9000], say: ['Kukū! Ar matai mane?'] }
@@ -2140,18 +2147,19 @@ const petPose = (who, c, on) => c && document.querySelectorAll('.scene .pw-' + w
 const petState = (who, stn, on) => petPose(who, (PET_STATES[stn] || {})[who], on);
 // Perėjimas į kitą vietą: ramiai išnyksta, persikelia ir vėl pasirodo jau naujoje vietoje ir naujoje pozoje (be slydimo)
 const FEET = { bruno: [52, 124], murze: [36, 86] };
-function petPlace(who, x, y, bubbles) {
-  const sc = 1 + y * .0035, [fx, fy] = FEET[who], o = `${PETXY[who][0] + fx}px ${PETXY[who][1] + fy}px`; PET[who].pos = [x, y];
-  petEls(who).forEach(e => { e.style.transformOrigin = o; e.style.transform = x || y ? `translate(${x}px,${y}px) scale(${sc.toFixed(3)})` : ''; if (!e.classList.contains('pw') && bubbles !== undefined) e.style.opacity = bubbles ? '' : 0; });
+const depth = node => PET_NAV.nodes[node] && PET_NAV.nodes[node][2] !== 'floor' ? 1 : 1 + (PET_NAV.nodes[node] || [0, 0])[1] * .0035;
+function petPlace(who, x, y, bubbles, scale) {
+  const sc = scale || (PET[who].sc = PET[who].sc || 1), [fx, fy] = FEET[who], o = `${PETXY[who][0] + fx}px ${PETXY[who][1] + fy}px`; PET[who].pos = [x, y]; PET[who].sc = sc;
+  petEls(who).forEach(e => { e.style.transformOrigin = o; e.style.transform = x || y || sc !== 1 ? `translate(${x}px,${y}px) scale(${sc.toFixed(3)})` : ''; if (!e.classList.contains('pw') && bubbles !== undefined) e.style.opacity = bubbles ? '' : 0; });
 }
 function petGoTo(who, node, setPose) {
   const from = PET[who].at, [x, y] = PET_NAV.nodes[node], els = petEls(who);
   PET[who].at = node;
   if (from === node) { setPose && setPose(); return 0; }
   const path = navPath(from, node, who);
-  if ((ANIMS[who + '/walk'] || {}).stride && st.settings.anim && path && path.some((n, k) => k && PET_NAV.nodes[n][2] === 'floor' && PET_NAV.nodes[path[k - 1]][2] === 'floor')) { const ms = petWalk(who, path, setPose); PET[who].busyTill = Date.now() + ms; return ms; }
+  if ((ANIMS[who + '/walk'] || {}).stride && st.settings.anim && path && path.length > 1) { const ms = petWalk(who, path, setPose); PET[who].busyTill = Date.now() + ms; return ms; }
   els.forEach(e => { e.style.opacity = 0; });
-  setTimeout(() => { petPlace(who, x, y, !(x || y)); els.forEach(e => { if (e.classList.contains('pw')) e.style.opacity = ''; }); setPose && setPose(); }, 520);
+  setTimeout(() => { petPlace(who, x, y, !(x || y), depth(node)); els.forEach(e => { if (e.classList.contains('pw')) e.style.opacity = ''; }); setPose && setPose(); }, 520);
   return 520;
 }
 // Tikras vaikščiojimas kadrų ciklu: greitis = žingsnio ilgis / ciklo trukmė (letenos neslysta), įsibėgėja ir sulėtėja,
@@ -2169,39 +2177,59 @@ function brunoTrip(xy, atThere, back, wait) {
 }
 function petWalk(who, path, done) {
   const A = ANIMS[who + '/walk'], h = petBox(POSES[who].calm).h * WALK_H[who], cyc = A.durs.reduce((a, b) => a + b, 0) / 1000;
-  const v = A.stride * (h / A.fh) * (PETW[who] / 120) / cyc; // scenos vienetai per sekundę
-  const floor = n => PET_NAV.nodes[n][2] === 'floor';
-  // pirmos ne grindų atkarpos (nušokimas nuo sofos) – persikėlimu, toliau – ėjimas
-  let k0 = 0; while (k0 < path.length - 1 && !(floor(path[k0]) && floor(path[k0 + 1]))) k0++;
-  if (k0 >= path.length - 1) return 0;
-  if (k0 > 0) { const els = petEls(who); els.forEach(e => { e.style.opacity = 0; }); setTimeout(() => { const [x0, y0] = PET_NAV.nodes[path[k0]]; petPlace(who, x0, y0, false); els.forEach(e => { if (e.classList.contains('pw')) e.style.opacity = ''; }); petWalk(who, path.slice(k0), done); }, 520); return 520 + 3000; }
-  let k1 = 1; while (k1 < path.length && floor(path[k1])) k1++;
-  const rest = path.slice(k1 - 1); // likusi dalis (užšokimas) – po ėjimo
-  if (rest.length > 1) { const fin = done; done = () => { const els = petEls(who), [x2, y2] = PET_NAV.nodes[rest[rest.length - 1]]; els.forEach(e => { e.style.opacity = 0; }); setTimeout(() => { petPlace(who, x2, y2, false); els.forEach(e => { if (e.classList.contains('pw')) e.style.opacity = ''; }); fin && fin(); }, 520); }; path = path.slice(0, k1); }
+  const v = A.stride * (h / A.fh) * (PETW[who] / 120) / cyc; // scenos vienetai per sekundę (žingsnis / ciklas – letenos neslysta)
+  const floor = n => PET_NAV.nodes[n][2] === 'floor', J = ANIMS[who + '/jump'], jT = J ? J.durs.reduce((a, b) => a + b, 0) : 0;
+  const parts = [];
+  for (let k = 1; k < path.length; k++) { const w = floor(path[k - 1]) && floor(path[k]), l = parts[parts.length - 1]; if (w && l && l.w) l.p.push(path[k]); else parts.push({ w, p: [path[k - 1], path[k]] }); }
+  const len = p => p.slice(1).reduce((n, q, k) => n + Math.hypot(PET_NAV.nodes[q][0] - PET_NAV.nodes[p[k]][0], PET_NAV.nodes[q][1] - PET_NAV.nodes[p[k]][1]), 0);
+  const est = parts.reduce((n, pt) => n + (pt.w ? len(pt.p) / v * 1000 + 400 : jT || 520), 0);
+  const next = i => {
+    if (i >= parts.length) { const [x, y] = PET[who].pos; petPose(who, 'walk', false); petPose(who, 'flip', false); petPlace(who, x, y, !(x || y)); done && done(); return; }
+    const pt = parts[i]; (pt.w ? walkRun : hopRun)(who, pt.p, v, () => next(i + 1));
+  };
+  next(0);
+  return Math.round(est);
+}
+function walkRun(who, path, v, done) {
   const pts = path.map(n => PET_NAV.nodes[n].slice(0, 2)); let [x, y] = PET[who].pos || pts[0], i = 1, t = 0, last = performance.now();
   const total = pts.slice(1).reduce((n, p, k) => n + Math.hypot(p[0] - pts[k][0], p[1] - pts[k][1]), 0);
   let left = total;
-  petPlace(who, x, y, false); petPose(who, 'walk', true); ANIM.start();
+  petPlace(who, x, y, false, depth(path[0])); petPose(who, 'walk', true); ANIM.start();
   const step = now => {
     const dt = Math.min(.05, (now - last) / 1000); last = now; t += dt;
     const [tx, ty] = pts[i], dx = tx - x, dy = ty - y, d = Math.hypot(dx, dy);
     if (Math.abs(dx) > .5) petPose(who, 'flip', dx < 0);
     const ease = Math.min(1, .25 + t / .5) * Math.min(1, .35 + left / 14), mv = v * ease * dt;
     if (mv >= d) { x = tx; y = ty; left -= d; i++; } else { x += dx / d * mv; y += dy / d * mv; left -= mv; }
-    if (i >= pts.length) { petPlace(who, x, y, !(x || y)); petPose(who, 'walk', false); petPose(who, 'flip', false); done && done(); return; }
-    petPlace(who, x, y); requestAnimationFrame(step);
+    petPlace(who, x, y, false, 1 + y * .0035);
+    if (i >= pts.length) { petPose(who, 'walk', false); done(); return; }
+    requestAnimationFrame(step);
   };
   requestAnimationFrame(step);
-  return Math.round(total / v * 1000 + 600);
+}
+function hopRun(who, [a, b], v, done) {
+  const J = ANIMS[who + '/jump'], [x0, y0] = PET[who].pos || PET_NAV.nodes[a], [x1, y1] = PET_NAV.nodes[b], s0 = PET[who].sc || depth(a), s1 = depth(b);
+  if (!J) { const els = petEls(who); els.forEach(e => { e.style.opacity = 0; }); setTimeout(() => { petPlace(who, x1, y1, false, s1); els.forEach(e => { if (e.classList.contains('pw')) e.style.opacity = ''; }); done(); }, 520); return; }
+  // šuolio kadrai: pritūpimas vietoje, judėjimas tik kol katė ore (≈30–80 % trukmės), nusileidimas vietoje
+  const T = J.durs.reduce((p, q) => p + q, 0), up = T * .3, dn = T * .8, arc = 14 + Math.abs(y1 - y0) * .3, start = performance.now();
+  petPose(who, 'walk', false); petPose(who, 'flip', x1 < x0); petPose(who, 'jump', true); ANIM.start();
+  const step = now => {
+    const t = now - start, u = Math.max(0, Math.min(1, (t - up) / (dn - up))), e = u * u * (3 - 2 * u);
+    petPlace(who, x0 + (x1 - x0) * e, y0 + (y1 - y0) * e - arc * Math.sin(Math.PI * u), false, s0 + (s1 - s0) * e);
+    if (t < T) requestAnimationFrame(step); else { petPose(who, 'jump', false); petPlace(who, x1, y1, false, s1); done(); }
+  };
+  requestAnimationFrame(step);
 }
 const rnd = ([a, b]) => a + Math.random() * (b - a);
 function petAct(who, forced) {
+  if ((PET[who].busyTill || 0) > Date.now()) return; // dar eina ar šoka – nauja veikla tik atvykus
   const tod = nowInfo().tod, other = who === 'bruno' ? 'murze' : 'bruno';
   const list = PET_ACTS[who].filter(a => (!a.tod || a.tod.includes(tod)) && !(a.left && st.guest) && a.id !== PET[who].last && PET[other].at !== a.at + '' && navPath(PET[who].at, a.at, who));
   let a = forced || null; if (!a) { let r = Math.random() * list.reduce((n, x) => n + x.w, 0); a = list.find(x => (r -= x.w) < 0) || list[0]; }
   if (!a) return;
   ACT[who] = a; PET[who].last = a.id;
-  const delay = petGoTo(who, a.at, () => petState(who, a.st, true));
+  const aMs = n => { const X = ANIMS[who + '/' + n]; return X ? X.durs.reduce((p, q) => p + q, 0) : 0; };
+  const delay = petGoTo(who, a.at, () => { if (a.pre && aMs(a.pre)) { petPose(who, a.pre, true); setTimeout(() => { petPose(who, a.pre, false); petState(who, a.st, true); }, aMs(a.pre)); } else petState(who, a.st, true); });
   setTimeout(() => {
     if (a.snd && st.settings.sound) sample(a.snd, .28, .95 + Math.random() * .1);
     if (a.rep) for (let i = 1; i < a.rep; i++) setTimeout(() => { if (st.settings.sound) sample(a.snd, .22, 1 + i * .05); }, i * 1400);
@@ -2209,8 +2237,8 @@ function petAct(who, forced) {
   }, delay + 200);
   clearTimeout(PET[who].t);
   PET[who].t = setTimeout(() => {
-    petState(who, a.st, false); ACT[who] = null;
-    if (a.at !== HOME[who] && Math.random() < .7) petGoTo(who, HOME[who]); // dažniausiai grįžta į savo vietą
+    const goHome = () => { petState(who, a.st, false); ACT[who] = null; if (a.at !== HOME[who] && Math.random() < .7) petGoTo(who, HOME[who]); }; // dažniausiai grįžta į savo vietą
+    if (a.post && aMs(a.post)) { petState(who, a.st, false); petPose(who, a.post, true); setTimeout(() => { petPose(who, a.post, false); goHome(); }, aMs(a.post)); } else goHome();
   }, delay + rnd(a.ms));
 }
 // Sprendimai: kas ~12 s vienas augintinis gal ką nors nuveiks; dažnai tiesiog ilsisi (ramybė irgi svarbi)
@@ -2218,7 +2246,7 @@ setInterval(() => {
   if (!st.settings.anim || document.hidden || scr !== 'home' || nowInfo().tod === 'night' || duoBusy || document.getElementById('modal').style.display === 'flex') return;
   const who = pick(['bruno', 'murze']), g = document.querySelector('.scene .pw-' + who);
   if (!g || ACT[who] || !g.closest('[data-room="photo"]')) return;
-  if (!g.style.transform && PET[who].at !== HOME[who]) { PET[who].at = HOME[who]; PET[who].pos = [0, 0]; } // po perpiešimo
+  if (!g.style.transform && PET[who].at !== HOME[who]) { PET[who].at = HOME[who]; PET[who].pos = [0, 0]; PET[who].sc = 1; } // po perpiešimo
   if (Math.random() < .55) petAct(who);
 }, 12000);
 // Smulkus gyvumas vietoje: tik tikros pozos (nusišypso, Murzė sumiaukia, susimąsto, pasirąžo) – be šokinėjimo
@@ -2927,7 +2955,7 @@ A.adm = (k, v) => {
 // Paspaudus augintinį – viena iš 5 skirtingų ramių reakcijų (paeiliui): tikra poza, tikras garsas, žodis, maža širdelė ar letenėlė
 const TAPS = {
   bruno: [['happy', 'bark', '❤️', 'Vau! Labas, {v}!'], ['happy', 'sniff', '🐾', 'Duodu letenėlę!'], ['', 'sniff', '💗', 'Šnipšt… tu kvepi namais.'], ['happy', 'squeak', '🎾', 'Gal pažaiskime?'], ['walk', 'bark', '💕', 'Einu arčiau prie tavęs!']],
-  murze: [['meow', 'meow', '💬', 'Miau!'], ['crouch', 'purr', '💕', 'Murrr… dar paglostyk.'], ['think', 'meow2', '❔', 'Mrr? Ko norėtum?'], ['happy', 'purr', '❤️', 'Murrr, kaip gera!'], ['peek', 'meow2', '✨', 'Kukū! Ar matai mane?']]
+  murze: [['meow', 'meow', '💬', 'Miau!'], ['groom', 'purr', '💕', 'Murrr… dabar nusiprausiu.'], ['think', 'meow2', '❔', 'Mrr? Ko norėtum?'], ['happy', 'purr', '❤️', 'Murrr, kaip gera!'], ['peek', 'meow2', '✨', 'Kukū! Ar matai mane?']]
 };
 A.petTap = who => {
   if ((ACT[who] && ACT[who].walking) || (PET[who].busyTill || 0) > Date.now()) return; // eidamas nereaguoja – nebent sustojęs
@@ -3100,7 +3128,7 @@ A.care = act => {
   const anim = st.settings.anim;
   if (act === 'feed' || act === 'water') {
     fxAt(bowl(act === 'feed' ? '#a0522d' : '#5fb0e6'), P.x + (who === 'bruno' ? 0 : -2), P.fy, 'bowl');
-    if (who === 'murze') petClass(who, 'crouch', 3200);
+    if (who === 'murze') petClass(who, act === 'feed' ? 'eat' : 'drink', 4000); // tikros ėdimo/gėrimo animacijos
     if (act === 'water') [0, 500, 1000].forEach(d => fxAt('💧', P.x + 4, P.fy - 8, 'float', d));
   } else if (act === 'pet') { [0, 300, 600, 900].forEach((d, i) => fxAt('❤️', P.x - 6 + i * 4, P.y, 'float', d)); petClass(who, 'happy', 2800); }
   else if (act === 'play') { fxAt(who === 'bruno' ? '🎾' : '🧶', P.x + 14, P.fy - 6, 'bounce'); petClass(who, who === 'murze' ? 'yarn' : 'happy', 3000); }
@@ -5158,7 +5186,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.41';
+const APP_VERSION = '2.0.42';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
