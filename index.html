@@ -1003,6 +1003,7 @@ body.noanim .uilogo{animation:none}
 .uigrid .uibtn{display:flex;justify-content:center;align-items:center}
 .uigrid .uibtn img{width:auto;max-width:100%}
 .uichips{display:flex;gap:6px}
+.uichip .ct{min-width:0}.uichip b,.uichip small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .uichip{position:relative;flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:5px;height:46px;padding:0 6px;border-radius:14px;font:inherit;cursor:pointer;transition:transform .25s cubic-bezier(.34,1.8,.64,1)}
 .uichip:active{transform:translateY(3px) scale(.97)}
 .uichip .ci{font-size:1.15rem;flex:none}
@@ -2780,7 +2781,7 @@ SCREENS.home = () => {
   const sv = st.saves, L = lvlOf(st.xp), lo = 60 * (L - 1) ** 2, hi = 60 * L ** 2, stars = CITIES.reduce((a, c) => a + cityStars(c.id), 0);
   const pz = Object.values(st.puzSaves || {}).sort((a, b) => b.ts - a.ts)[0], xm = nowInfo().hol === 'xmas', aw = xm ? advWaiting() : 0;
   const chip = (cls, oc, ico, top, name, badge) => `<button class="uichip ${cls}" onclick="${oc}" aria-label="${top} ${name}"><span class="ci">${ico}</span><span class="ct"><small>${top}</small><b>${name}</b></span>${badge ? `<i class="nb">${badge}</i>` : ''}</button>`;
-  const chips = [...[sv.sudoku && chip('woodchip', 'A.resumeSud()', '▶', 'Tęsti', 'Sudoku'), sv.domino && chip('woodchip', 'A.resumeDom()', '▶', 'Tęsti', 'Domino'), pz && chip('woodchip', `A.pzResume('${pz.key}')`, '🧩', 'Tęsti', 'Dėlionę'), sv.mahjong && chip('woodchip', 'A.mjResume()', '▶', 'Tęsti', 'Mahjongą')].filter(Boolean).slice(0, 3), xm && chip('xmaschip', "A.go('advent')", '🎁', 'Advento', 'kalendorius', aw)].filter(Boolean).join('');
+  const chips = [...[sv.sudoku && chip('woodchip', 'A.resumeSud()', '▶', 'Tęsti', 'Sudoku'), sv.domino && chip('woodchip', 'A.resumeDom()', '▶', 'Tęsti', 'Domino'), pz && chip('woodchip', `A.pzResume('${pz.key}')`, '🧩', 'Tęsti', 'Dėlionę'), sv.mahjong && chip('woodchip', 'A.mjResume()', '▶', 'Tęsti', 'Mahjongą')].filter(Boolean).slice(0, xm ? 2 : 3), xm && chip('xmaschip', "A.go('advent')", '🎁', 'Advento', 'kalendorius', aw)].filter(Boolean).join('');
   const pb = (to, img, alt) => `<button class="uibtn" onclick="A.go('${to}')" aria-label="${alt}">${uiImg(img, alt)}</button>`;
   return `<div class="uihome">
 <header class="uihead">
@@ -4996,7 +4997,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.29';
+const APP_VERSION = '2.0.30';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null;
