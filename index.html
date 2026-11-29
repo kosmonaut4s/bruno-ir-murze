@@ -2151,6 +2151,17 @@ function petGoTo(who, node, setPose) {
 }
 // Tikras vaikščiojimas kadrų ciklu: greitis = žingsnio ilgis / ciklo trukmė (letenos neslysta), įsibėgėja ir sulėtėja,
 // kryptis pagal judėjimą (kadrai žiūri į dešinę – į kairę apverčiama), eina tik leidžiamu keliu (PET_NAV), requestAnimationFrame + deltaTime
+// Bruno nueina iki taško ir tikru ėjimu grįžta į savo vietą (atnešti, pasivaikščioti). Be ėjimo kadrų ar kitame kambaryje – false
+function brunoTrip(xy, atThere, back, wait) {
+  const g = document.querySelector('.scene[data-room="photo"] .pw-bruno');
+  if (!g || !(ANIMS['bruno/walk'] || {}).stride || !st.settings.anim || (PET.bruno.busyTill || 0) > Date.now()) return false;
+  if (!g.style.transform) { PET.bruno.at = 'rug'; PET.bruno.pos = [0, 0]; } // scena ką tik nupiešta – Bruno savo vietoje
+  clearTimeout(PET.bruno.t); if (ACT.bruno && ACT.bruno.st) petState('bruno', ACT.bruno.st, false);
+  PET_NAV.nodes.trip = [xy[0], xy[1], 'floor']; if (!PET_NAV.edges.some(e => e[1] === 'trip')) PET_NAV.edges.push(['rug', 'trip']);
+  ACT.bruno = { walking: 1 };
+  petGoTo('bruno', 'trip', () => { atThere && atThere(); setTimeout(() => petGoTo('bruno', 'rug', () => { ACT.bruno = null; back && back(); }), wait || 700); });
+  return true;
+}
 function petWalk(who, path, done) {
   const A = ANIMS[who + '/walk'], h = petBox(POSES[who].calm).h * WALK_H[who], cyc = A.durs.reduce((a, b) => a + b, 0) / 1000;
   const v = A.stride * (h / A.fh) * (PETW[who] / 120) / cyc; // scenos vienetai per sekundę
@@ -3196,11 +3207,15 @@ A.fun = k => {
     say(who, who === 'bruno' ? 'Šokam! Vau-vau! 🎶' : 'Miau! Ir aš moku šokti! 🎶', true); setTimeout(() => funReward(k, who), 2400); return;
   }
   if (k === 'fetch') {
-    fxAt('🎾', 44, 66, 'throwR'); setTimeout(() => pwAnim('bruno', 'fetch', 2600), 250);
-    setTimeout(() => { SFX.woof(); fxAt('🎾', 42, 60, 'float'); petClass('bruno', 'happy', 1500); say('bruno', 'Vau! Atnešiau! Mesk dar kartą!', true); funReward(k, who); }, 2900);
+    fxAt('🎾', 44, 66, 'throwR');
+    const done = () => { SFX.woof(); fxAt('🎾', 42, 60, 'float'); petClass('bruno', 'happy', 1800); say('bruno', 'Vau! Atnešiau! Mesk dar kartą!', true); funReward(k, who); };
+    // tikru ėjimu nueina prie kamuoliuko, pauosto, paima ir parneša
+    if (!brunoTrip([92, 6], () => { sample('sniff', .3); }, done, 900)) { setTimeout(() => pwAnim('bruno', 'fetch', 2600), 250); setTimeout(done, 2900); }
   } else if (k === 'walk') {
-    pwAnim('bruno', 'walkout', 5400); toast('🚶 Bruno išėjo trumpam pasivaikščioti…');
-    setTimeout(() => { const gft = pick([['🍂', 'lapelį'], ['🌼', 'gėlytę'], ['🪵', 'pagaliuką'], ['🌰', 'kaštoną'], ['🪶', 'plunksnelę']]); fxAt(gft[0], 42, 56, 'float'); SFX.woof(); say('bruno', `Vau! Parnešiau Tau ${gft[1]}!`, true); funReward(k, who); }, 5500);
+    toast('🚶 Bruno išėjo trumpam pasivaikščioti…');
+    const done = () => { const gft = pick([['🍂', 'lapelį'], ['🌼', 'gėlytę'], ['🪵', 'pagaliuką'], ['🌰', 'kaštoną'], ['🪶', 'plunksnelę']]); fxAt(gft[0], 42, 56, 'float'); SFX.woof(); say('bruno', `Vau! Parnešiau Tau ${gft[1]}!`, true); funReward(k, who); };
+    // nueina iki kambario krašto, trumpam išeina (pro duris už kadro) ir sugrįžta pėsčiomis
+    if (!brunoTrip([-150, -4], () => { petEls('bruno').forEach(e => { if (e.classList.contains('pw')) e.style.opacity = 0; }); setTimeout(() => petEls('bruno').forEach(e => { if (e.classList.contains('pw')) e.style.opacity = ''; }), 3000); }, done, 3600)) { pwAnim('bruno', 'walkout', 5400); setTimeout(done, 5500); }
   } else if (k === 'together') {
     duoPlay('anim', pick(['together/play_yarn_01', 'together/play_yarn_02']), { times: 1 });
     SFX.purr(); setTimeout(SFX.woof, 700); [600, 1400, 2200].forEach(d => fxAt('💛', 50, 55, 'float', d));
@@ -5137,7 +5152,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.36';
+const APP_VERSION = '2.0.37';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null;
