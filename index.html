@@ -1022,27 +1022,10 @@ body.noanim .pet.friend .frp{animation:none}
 .pet.friend.frface .pshadow{display:none}
 /* Naujas kambarys */
 .scene[data-room="photo"]{aspect-ratio:400/330}
-.outw .wsn{fill:#fff;opacity:.85;animation:wsn 8s linear infinite}
-@keyframes wsn{to{transform:translate(-8px,156px)}}
 .outw .wsm{fill:#f4f6fb;opacity:0;transform-box:fill-box;transform-origin:center;animation:wsm 6s ease-out infinite}
 @keyframes wsm{0%{opacity:0;transform:translate(0,0) scale(.6)}15%{opacity:.55}100%{opacity:0;transform:translate(9px,-40px) scale(3.2)}}
-.outw .wbird{animation:wbird 19s linear infinite}
-@keyframes wbird{0%{transform:translate(10px,8px)}30%{transform:translate(80px,-2px)}55%{transform:translate(140px,6px)}75%,100%{transform:translate(220px,-6px)}}
-.outw .wwing{transform-box:fill-box;transform-origin:center bottom;animation:wwing .45s ease-in-out infinite alternate}
-@keyframes wwing{to{transform:scaleY(-.5)}}
 .outw .wgl{opacity:.12;animation:wgl 5s ease-in-out infinite alternate}.outw.dark .wgl{opacity:.4}
 @keyframes wgl{50%{opacity:.3}100%{opacity:.08}}.outw.dark .wgl{animation-name:wgld}@keyframes wgld{50%{opacity:.75}100%{opacity:.35}}
-.outw .whare{opacity:0;animation:whare 36s linear 6s infinite}
-@keyframes whare{0%{opacity:1;transform:translate(12px,103px)}22%{opacity:1;transform:translate(126px,101px)}22.1%,100%{opacity:0;transform:translate(126px,101px)}}
-.outw .whop{animation:whop .42s ease-in-out infinite}
-@keyframes whop{50%{transform:translateY(-2.6px)}}
-.outw .wbf{animation:wbf 28s ease-in-out 2s infinite;transform:translate(220px,0)}
-@keyframes wbf{0%{transform:translate(215px,50px)}9%,42%{transform:translate(64px,42px)}52%,100%{transform:translate(-20px,-6px)}}
-.outw .wbf-fly{animation:wbff 28s step-end 2s infinite}.outw .wbf-sit{animation:wbfs 28s step-end 2s infinite}
-@keyframes wbff{0%{opacity:1}9%{opacity:0}42%{opacity:1}}
-@keyframes wbfs{0%{opacity:0}9%{opacity:1}42%{opacity:0}}
-.outw .wpeck{animation:wpeck 28s ease-in-out 2s infinite}
-@keyframes wpeck{0%,14%,16%,18%,24%,26%,28%,33%,35%,100%{transform:rotate(0)}15%,17%,25%,34%{transform:rotate(-28deg)}27%{transform:rotate(-20deg)}}
 body.noanim .outw{display:none}
 .uilogo{cursor:default}
 .admg{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}.admg .btn{width:auto;min-width:0;min-height:42px;padding:6px 4px;font-size:.86rem;line-height:1.15;word-break:normal;overflow-wrap:normal;hyphens:none}
@@ -2129,20 +2112,14 @@ function photoScene(ni, E, dec, sleep) {
   const hasSofa = E.sofa && PETS['sofa_' + E.sofa], bg = (E.rug && PETS['rug_' + E.rug] && PETS.room_bg_norug ? 'room_bg_norug' : 'room_bg') + (hasSofa ? '_nosofa' : '');
   // su nupirkta sofa – fonas be įpieštos sofos, kad senoji nekyšotų už naujos
   s += '<g class="L1">' + im(PETS[bg] ? bg : bg.replace('_nosofa', ''), 0, -51, 400, 340.1);
-  // už lango: snaigės, dūmai iš kamino, skrendantys paukščiai (tik stiklo plotuose)
-  const fl = [[40, 0], [62, 2.6], [88, 5.1], [110, 1.3], [140, 3.8], [160, 6.2], [184, 2], [74, 4.4], [196, 5.6], [52, 7]];
-  const live = ni.tod !== 'night', dark = ni.tod === 'night' || ni.tod === 'evening';
+  // už lango: dūmai iš kaminų ir mirguliuojantys namų langai (tik stiklo plotuose)
+  const dark = ni.tod === 'night' || ni.tod === 'evening';
   s += `<clipPath id="wclip"><rect x="26" y="-31" width="96.5" height="150"/><rect x="132" y="-28.5" width="69" height="147.5"/></clipPath><g class="outw${dark ? ' dark' : ''}" clip-path="url(#wclip)" pointer-events="none">`
     // namų langų šviesa – mirguliuoja (vakare ir naktį ryškiau)
     + `<radialGradient id="wgl"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>`
     + [[169, 54.5, 5], [170, 65, 7], [191.5, 54, 4], [189.5, 65.5, 5], [141, 67, 5]].map(([x, y, r], i) => `<ellipse class="wgl" cx="${x}" cy="${y}" rx="${r}" ry="${r * .8}" fill="url(#wgl)" style="animation-delay:-${i * 1.7}s;animation-duration:${4 + i}s"/>`).join('')
     + `<g transform="translate(146 51) scale(.6)">${[0, 2, 4].map(d => `<circle class="wsm" r="3.2" style="animation-delay:-${d}s"/>`).join('')}</g>`
-    // kiškis retkarčiais perbėga per sniegą, sniegena nutupia ant lesyklėlės stogo ir palesa
-    + (live ? `<g class="whare"><g transform="scale(1.6)"><g class="whop"><ellipse cx="0" cy="-2.6" rx="4" ry="2.5" fill="#9b8c7a"/><ellipse cx="-3.8" cy="-3" rx="1.1" ry="1" fill="#fff"/><circle cx="3.6" cy="-4.4" r="1.8" fill="#9b8c7a"/><ellipse cx="3.6" cy="-7.6" rx=".6" ry="2.4" fill="#8a7b6a" transform="rotate(-15 3.6 -6)"/><ellipse cx="4.7" cy="-7.3" rx=".55" ry="2.2" fill="#9b8c7a" transform="rotate(12 4.7 -6)"/><circle cx="4.6" cy="-4.8" r=".35" fill="#222"/><ellipse cx="1.6" cy="-.4" rx="1.6" ry=".6" fill="#8a7b6a"/></g></g></g>`
-      + `<g class="wbf"><g transform="scale(2.1)"><g class="wpeck"><g class="wbf-sit"><ellipse cx=".2" cy="-2.4" rx="2.7" ry="2" fill="#6e6b74"/><ellipse cx="-.9" cy="-1.9" rx="1.9" ry="1.5" fill="#e2563b"/><ellipse cx=".9" cy="-2.7" rx="1.5" ry=".8" fill="#3b3940"/><path d="M.4 -2.9 h1.6" stroke="#fff" stroke-width=".35"/></g><g class="wbf-fly"><path class="wwing" d="M-3 -3.4 Q-1 -6 .6 -3.2 Q2 -6 4 -3.6" fill="none" stroke="#3b3940" stroke-width=".9" stroke-linecap="round"/></g><path d="M2.5 -2.8 l2.6 -.5 v1 z" fill="#25242a"/><circle cx="-2.4" cy="-3.9" r="1.35" fill="#1e1d23"/><path d="M-3.7 -3.8 l-.8 .3 l.8 .3 z" fill="#2a2a2a"/></g></g></g>` : '')
-    + fl.map(([x, d], i) => `<circle class="wsn" cx="${x}" cy="-34" r="${i % 3 ? .9 : 1.3}" style="animation-delay:-${d}s;animation-duration:${7 + i % 4}s"/>`).join('')
     + `<g transform="translate(179.5 40)">${[0, 1.5, 3, 4.5].map(d => `<circle class="wsm" r="3.2" style="animation-delay:-${d}s"/>`).join('')}</g>`
-    + (ni.tod === 'night' ? '' : [[-8, 0, 1.7], [6, -9, 1.4], [-2, -12, 1.2]].map(([y, d, k]) => `<g transform="translate(0 ${y})"><g class="wbird" style="animation-delay:${d}s"><path class="wwing" d="M${-5 * k} 0 Q${-2.5 * k} ${-3 * k} 0 0 Q${2.5 * k} ${-3 * k} ${5 * k} 0" fill="none" stroke="#33323f" stroke-width="1.5" stroke-linecap="round"/></g></g>`).join(''))
     + '</g>';
   // dienos šviesa: rytą šviesiau, dieną šiek tiek vėsiau, vakare – kaip nuotraukoje (šilta)
   if (ni.tod === 'morning') s += '<rect x="0" y="-45" width="400" height="330" fill="#fff3d6" opacity=".12"/>';
@@ -4736,7 +4713,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.25';
+const APP_VERSION = '2.0.26';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null;
