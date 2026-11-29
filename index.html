@@ -1022,6 +1022,18 @@ body.noanim .pet.friend .frp{animation:none}
 .pet.friend.frface .pshadow{display:none}
 /* Naujas kambarys */
 .scene[data-room="photo"]{aspect-ratio:400/330}
+.outw .wsn{fill:#fff;opacity:.85;animation:wsn 8s linear infinite}
+@keyframes wsn{to{transform:translate(-8px,156px)}}
+.outw .wsm{fill:#f4f6fb;opacity:0;transform-box:fill-box;transform-origin:center;animation:wsm 6s ease-out infinite}
+@keyframes wsm{0%{opacity:0;transform:translate(0,0) scale(.6)}15%{opacity:.55}100%{opacity:0;transform:translate(9px,-40px) scale(3.2)}}
+.outw .wbird{animation:wbird 19s linear infinite}
+@keyframes wbird{0%{transform:translate(10px,8px)}30%{transform:translate(80px,-2px)}55%{transform:translate(140px,6px)}75%,100%{transform:translate(220px,-6px)}}
+.outw .wwing{transform-box:fill-box;transform-origin:center bottom;animation:wwing .45s ease-in-out infinite alternate}
+@keyframes wwing{to{transform:scaleY(-.5)}}
+body.noanim .outw{display:none}
+.uilogo{cursor:default}
+.admg{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}.admg .btn{width:auto;min-width:0;min-height:42px;padding:6px 4px;font-size:.86rem;line-height:1.15;word-break:normal;overflow-wrap:normal;hyphens:none}
+.admg{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}.admg .btn{width:auto;min-width:0;min-height:42px;padding:6px 4px;font-size:.86rem;line-height:1.15;word-break:normal;overflow-wrap:normal;hyphens:none}
 .shopimg{display:block;width:100%;height:64px;object-fit:contain;margin:2px auto;filter:drop-shadow(0 3px 3px rgba(60,30,10,.25))}
 </style>
 </head>
@@ -1713,6 +1725,7 @@ function fromData(d) {
 function load() { return fromData(readKey(ST_KEY) || readKey(BK_KEY)); }
 let st = load();
 let saveFail = false;
+const ADM = { tod: '', hol: '' }; // slapto administratoriaus meniu laiko/šventės perjungimas (tik šiai sesijai)
 function save() {
   try {
     const prev = localStorage.getItem(ST_KEY);
@@ -2060,7 +2073,7 @@ function easter(y) {
 }
 function nowInfo(d = new Date()) {
   const h = d.getHours(), m = d.getMonth() + 1, day = d.getDate();
-  const tod = h < 5 || h >= 22 ? 'night' : h < 11 ? 'morning' : h < 18 ? 'day' : 'evening';
+  const tod = ADM.tod || (h < 5 || h >= 22 ? 'night' : h < 11 ? 'morning' : h < 18 ? 'day' : 'evening');
   const season = [12, 1, 2].includes(m) ? 'winter' : m <= 5 ? 'spring' : m <= 8 ? 'summer' : 'autumn';
   let hol = null;
   if (new Date(d.getFullYear(), m - 1, day) >= adventStart(d.getFullYear()) || (m === 1 && day <= 6)) hol = 'xmas';
@@ -2068,6 +2081,7 @@ function nowInfo(d = new Date()) {
   if (diff >= -1 && diff <= 1) hol = 'easter';
   if (m === 5 && d.getDay() === 0 && day <= 7) hol = 'mom';
   if (st.bday && st.bday.slice(5) === today(d).slice(5)) hol = 'bday';
+  if (ADM.hol) hol = ADM.hol === 'none' ? null : ADM.hol;
   return { tod, season, hol };
 }
 const ROOMS = {
@@ -2100,6 +2114,13 @@ function photoScene(ni, E, dec, sleep) {
   PETXY = { bruno: [136, 110], murze: [252, 60] };
   let s = `<svg class="scene${sleep ? ' duo-on night' : ''}" data-room="photo" viewBox="0 -45 400 330" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Bruno ir Murzės kambarys">`;
   s += '<g class="L1">' + im(E.rug && PETS['rug_' + E.rug] && PETS.room_bg_norug ? 'room_bg_norug' : 'room_bg', 0, -51, 400, 340.1);
+  // už lango: snaigės, dūmai iš kamino, skrendantys paukščiai (tik stiklo plotuose)
+  const fl = [[40, 0], [62, 2.6], [88, 5.1], [110, 1.3], [140, 3.8], [160, 6.2], [184, 2], [74, 4.4], [196, 5.6], [52, 7]];
+  s += `<clipPath id="wclip"><rect x="26" y="-31" width="96.5" height="150"/><rect x="132" y="-28.5" width="69" height="147.5"/></clipPath><g class="outw" clip-path="url(#wclip)" pointer-events="none">`
+    + fl.map(([x, d], i) => `<circle class="wsn" cx="${x}" cy="-34" r="${i % 3 ? .9 : 1.3}" style="animation-delay:-${d}s;animation-duration:${7 + i % 4}s"/>`).join('')
+    + `<g transform="translate(179.5 40)">${[0, 1.5, 3, 4.5].map(d => `<circle class="wsm" r="3.2" style="animation-delay:-${d}s"/>`).join('')}</g>`
+    + (ni.tod === 'night' ? '' : [[-8, 0, 1.7], [6, -9, 1.4], [-2, -12, 1.2]].map(([y, d, k]) => `<g transform="translate(0 ${y})"><g class="wbird" style="animation-delay:${d}s"><path class="wwing" d="M${-5 * k} 0 Q${-2.5 * k} ${-3 * k} 0 0 Q${2.5 * k} ${-3 * k} ${5 * k} 0" fill="none" stroke="#33323f" stroke-width="1.5" stroke-linecap="round"/></g></g>`).join(''))
+    + '</g>';
   // dienos šviesa: rytą šviesiau, dieną šiek tiek vėsiau, vakare – kaip nuotraukoje (šilta)
   if (ni.tod === 'morning') s += '<rect x="0" y="-45" width="400" height="330" fill="#fff3d6" opacity=".12"/>';
   if (ni.tod === 'day') s += '<rect x="0" y="-45" width="400" height="330" fill="#eaf4ff" opacity=".1"/>';
@@ -2675,7 +2696,7 @@ SCREENS.home = () => {
 <button class="uilvl" onclick="A.go('stats')" aria-label="Lygis ${L}, iki kito lygio liko ${hi - st.xp} XP. Statistika">${uiImg('ui_level')}<b class="uilv">Lv. ${L}</b><span class="uixp"><i style="width:${Math.max(7, 100 * (st.xp - lo) / (hi - lo)).toFixed(1)}%"></i></span></button>
 <div class="uicnt"><button class="uicounter" onclick="A.go('shop')" aria-label="Letenėlės: ${st.paws}. Parduotuvė">${uiImg('ui_paws')}<b class="ui-paws-n">${fmtNum(st.paws)}</b></button>
 <button class="uicounter" onclick="A.go('passport')" aria-label="Žvaigždutės: ${stars}. Kelionės pasas">${uiImg('ui_stars')}<b>${fmtNum(stars)}</b></button></div>
-<div class="uilogo">${uiImg('ui_logo', 'Bruno ir Murzė')}</div></header>
+<div class="uilogo" onclick="A.logoTap()">${uiImg('ui_logo', 'Bruno ir Murzė')}</div></header>
 <div class="hroom uiroom"><div class="scenebox" id="hsb">${sceneSVG()}</div>
 <button class="hs hs-fr" onclick="A.go('heart')"><span>❤️</span>Žinutė</button><button class="hs hs-aw" onclick="A.go('rules')"><span>📖</span>Taisyklės</button>
 <button class="hs hs-care" onclick="A.go('house')"><span>🥣</span>Pasirūpinti</button><button class="hs hs-int" onclick="A.interior()"><span>🛋️</span>Interjeras</button></div>
@@ -2687,6 +2708,26 @@ ${chips ? `<div class="uichips">${chips}</div>` : ''}
 </div>${uiNav()}</div>${nowInfo().hol === 'xmas' ? snowHTML() : ''}`;
 };
 A.interior = () => { shopCat = 'decor'; A.go('shop'); };
+// Slaptas administratoriaus meniu: 3 kartus greitai paliesti užrašą „Bruno ir Murzė“
+let logoTaps = [];
+A.logoTap = () => { const t = Date.now(); logoTaps = logoTaps.filter(x => t - x < 1500).concat(t); if (logoTaps.length >= 3) { logoTaps = []; A.admin(); } };
+const ADM_TOD = [['', 'Auto'], ['morning', 'Rytas'], ['day', 'Diena'], ['evening', 'Vakaras'], ['night', 'Naktis']], ADM_HOL = [['', 'Auto'], ['xmas', 'Kalėdos'], ['easter', 'Velykos'], ['bday', 'Gimtadienis'], ['none', 'Jokios']];
+A.admin = () => {
+  const L = lvlOf(st.xp), sel = (arr, k) => arr.map(([v, n]) => `<button class="btn${ADM[k] === v ? ' primary' : ''}" onclick="A.adm('${k}','${v}')">${n}</button>`).join('');
+  modal(`<h2>🔧 Administratorius</h2><p class="muted">Versija ${APP_VERSION} · Lv. ${L} · ${fmtNum(st.paws)} 🐾 · ${st.xp} XP</p>
+<div class="admg"><button class="btn" onclick="A.adm('paws')">🐾 +500</button><button class="btn" onclick="A.adm('lvl')">⭐ +1 lygis</button><button class="btn" onclick="A.adm('own')">🔓 Visos prekės</button><button class="btn" onclick="A.adm('care')">🥣 Nauja diena priežiūrai</button></div>
+<p style="margin:10px 0 4px"><b>Paros laikas</b></p><div class="admg">${sel(ADM_TOD, 'tod')}</div>
+<p style="margin:10px 0 4px"><b>Šventė</b></p><div class="admg">${sel(ADM_HOL, 'hol')}</div>
+<div class="admg" style="margin-top:10px"><button class="btn" onclick="A.checkUpdate()">🔄 Atnaujinimai</button><button class="btn" onclick="A.exportSave()">💾 Kopija</button></div>`, [{ label: 'Uždaryti', cls: 'primary' }]);
+};
+A.adm = (k, v) => {
+  if (k === 'tod' || k === 'hol') ADM[k] = v;
+  if (k === 'paws') st.paws += 500;
+  if (k === 'lvl') st.xp = 60 * lvlOf(st.xp) ** 2;
+  if (k === 'own') SHOP.forEach(i => { st.owned[i[1]] = true; });
+  if (k === 'care') { st.care.day = ''; st.care.done = {}; }
+  save(); render(); A.admin();
+};
 A.petTap = who => {
   who === 'bruno' ? SFX.woof() : SFX.purrr();
   const P = petXY(who); [0, 220, 440].forEach((d, i) => fxAt(pick(['❤️', '💕', '💗', '✨', '🥰']), P.x - 6 + i * 6, P.y - 6, 'float', d));
@@ -4672,7 +4713,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.21';
+const APP_VERSION = '2.0.22';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null;
