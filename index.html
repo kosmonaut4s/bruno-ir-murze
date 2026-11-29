@@ -4466,7 +4466,7 @@ A.bookFile = () => {
 
 // ---------- Mamos knygos kopija internete (Firebase Firestore per REST) ----------
 // Dokumentas seimos/<šeimos kodas>; kodą žino tik mamos ir sūnaus programėlės (Admin centras). Tuščias projektas – sinchronizavimas išjungtas.
-const CLOUD = { project: '', key: '' };
+const CLOUD = { project: 'mamos-namai', key: 'AIzaSyA6Ba-oca6zhySfAE758qlRBnrFZFUbApg' }; // viešas Firebase raktas – apsaugą užtikrina Firestore taisyklės
 const cloudOn = () => !!(CLOUD.project && CLOUD.key);
 const famCode = () => {
   st.sync = st.sync || {};
@@ -5038,7 +5038,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.31';
+const APP_VERSION = '2.0.32';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null;
