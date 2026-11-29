@@ -1012,6 +1012,14 @@ body.noanim .uilogo{animation:none}
 .xmaschip{border:2px solid #f2c25a;background:linear-gradient(135deg,#c62828,#8e1520);color:#fff;box-shadow:0 3px 0 #4a0b10,0 6px 10px rgba(0,0,0,.3)}
 .uichip .nb{position:absolute;top:-6px;right:-4px;min-width:20px;height:20px;border-radius:10px;background:#f2c25a;color:#7f1414;font-style:normal;font-weight:900;font-size:.75rem;display:grid;place-items:center;box-shadow:0 0 0 2px #fff8ec}
 .uinav{position:relative;bottom:auto;flex:none;margin:4px 4px 0}
+/* Draugai – tikri paveikslai, švelnus kvėpavimas ir džiaugsmo šuoliukas */
+.pet.friend .frp{transform-box:fill-box;transform-origin:50% 100%;animation:breathe 3.6s ease-in-out infinite}
+.pet.friend.happy .frp{animation:frHop .8s ease-in-out 2}
+@keyframes frHop{50%{transform:translateY(-5%) scale(1.02,1.04)}}
+.fr-jonas .frp{animation-delay:-1.2s}.fr-lape .frp{animation-delay:-2s}.fr-mikas .frp{animation-duration:4.4s}
+body.noanim .pet.friend .frp{animation:none}
+.pet.friend.frface{overflow:hidden;border-radius:50%;background:radial-gradient(circle at 50% 35%,#fff8ec,#f0dcb6);box-shadow:0 0 0 2px #e2b866,0 2px 4px rgba(0,0,0,.25)}
+.pet.friend.frface .pshadow{display:none}
 </style>
 </head>
 <body>
@@ -1800,7 +1808,7 @@ function accLayer(acc, layer) {
 let petUid = 0; // kiekvienam SVG unikalūs gradientų id
 // ---------- Bruno ir Murzė – grafikos paketas (assets/pets): pozos ir kadrinės animacijos ----------
 // PETS – statinės pozos { w, h, d }, ANIMS – kadrinės animacijos (9 kadrų juosta) { d, fw, fh, n, durs, loop }; įstato build.js
-const PETS = {"bruno_calm":{"w":399,"h":440,"d":"pets/bruno_calm.webp"},"bruno_happy":{"w":355,"h":440,"d":"pets/bruno_happy.webp"},"murze_calm":{"w":273,"h":440,"d":"pets/murze_calm.webp"},"murze_happy":{"w":325,"h":440,"d":"pets/murze_happy.webp"},"murze_sit":{"w":206,"h":300,"d":"pets/murze_sit.webp"},"murze_walk":{"w":291,"h":300,"d":"pets/murze_walk.webp"},"murze_leap":{"w":450,"h":300,"d":"pets/murze_leap.webp"},"murze_play_yarn":{"w":291,"h":300,"d":"pets/murze_play_yarn.webp"},"murze_crouch":{"w":297,"h":300,"d":"pets/murze_crouch.webp"},"murze_think":{"w":192,"h":300,"d":"pets/murze_think.webp"},"murze_peek_blanket":{"w":443,"h":300,"d":"pets/murze_peek_blanket.webp"},"murze_sleep":{"w":456,"h":300,"d":"pets/murze_sleep.webp"},"murze_meow":{"w":242,"h":300,"d":"pets/murze_meow.webp"},"duo_happy":{"w":465,"h":360,"d":"pets/duo_happy.webp"},"duo_wave":{"w":480,"h":360,"d":"pets/duo_wave.webp"},"duo_laugh":{"w":480,"h":360,"d":"pets/duo_laugh.webp"},"duo_play_yarn":{"w":520,"h":331,"d":"pets/duo_play_yarn.webp"},"duo_high_five":{"w":520,"h":354,"d":"pets/duo_high_five.webp"},"duo_kiss":{"w":473,"h":360,"d":"pets/duo_kiss.webp"},"duo_sleep":{"w":520,"h":330,"d":"pets/duo_sleep.webp"},"duo_food_bowls":{"w":499,"h":360,"d":"pets/duo_food_bowls.webp"},"duo_celebrate":{"w":516,"h":360,"d":"pets/duo_celebrate.webp"},"ui_sudoku":{"w":420,"h":180,"d":"pets/ui_sudoku.webp"},"ui_domino":{"w":420,"h":180,"d":"pets/ui_domino.webp"},"ui_deliones":{"w":420,"h":193,"d":"pets/ui_deliones.webp"},"ui_kelione":{"w":420,"h":193,"d":"pets/ui_kelione.webp"},"ui_draugai":{"w":420,"h":131,"d":"pets/ui_draugai.webp"},"ui_pasas":{"w":420,"h":133,"d":"pets/ui_pasas.webp"},"ui_logo":{"w":514,"h":175,"d":"pets/ui_logo.webp"},"ui_level":{"w":275,"h":95,"d":"pets/ui_level.webp"},"ui_paws":{"w":230,"h":62,"d":"pets/ui_paws.webp"},"ui_stars":{"w":230,"h":61,"d":"pets/ui_stars.webp"},"ui_nav":{"w":1025,"h":173,"d":"pets/ui_nav.webp"},"ui_nav_home":{"w":170,"h":141,"d":"pets/ui_nav_home.webp"},"ui_nav_daily":{"w":204,"h":147,"d":"pets/ui_nav_daily.webp"},"ui_nav_shop":{"w":202,"h":142,"d":"pets/ui_nav_shop.webp"},"ui_nav_achs":{"w":204,"h":142,"d":"pets/ui_nav_achs.webp"},"ui_nav_settings":{"w":191,"h":142,"d":"pets/ui_nav_settings.webp"},"ui_nav_badge":{"w":48,"h":46,"d":"pets/ui_nav_badge.webp"}};
+const PETS = {"bruno_calm":{"w":399,"h":440,"d":"pets/bruno_calm.webp"},"bruno_happy":{"w":355,"h":440,"d":"pets/bruno_happy.webp"},"murze_calm":{"w":273,"h":440,"d":"pets/murze_calm.webp"},"murze_happy":{"w":325,"h":440,"d":"pets/murze_happy.webp"},"murze_sit":{"w":206,"h":300,"d":"pets/murze_sit.webp"},"murze_walk":{"w":291,"h":300,"d":"pets/murze_walk.webp"},"murze_leap":{"w":450,"h":300,"d":"pets/murze_leap.webp"},"murze_play_yarn":{"w":291,"h":300,"d":"pets/murze_play_yarn.webp"},"murze_crouch":{"w":297,"h":300,"d":"pets/murze_crouch.webp"},"murze_think":{"w":192,"h":300,"d":"pets/murze_think.webp"},"murze_peek_blanket":{"w":443,"h":300,"d":"pets/murze_peek_blanket.webp"},"murze_sleep":{"w":456,"h":300,"d":"pets/murze_sleep.webp"},"murze_meow":{"w":242,"h":300,"d":"pets/murze_meow.webp"},"duo_happy":{"w":465,"h":360,"d":"pets/duo_happy.webp"},"duo_wave":{"w":480,"h":360,"d":"pets/duo_wave.webp"},"duo_laugh":{"w":480,"h":360,"d":"pets/duo_laugh.webp"},"duo_play_yarn":{"w":520,"h":331,"d":"pets/duo_play_yarn.webp"},"duo_high_five":{"w":520,"h":354,"d":"pets/duo_high_five.webp"},"duo_kiss":{"w":473,"h":360,"d":"pets/duo_kiss.webp"},"duo_sleep":{"w":520,"h":330,"d":"pets/duo_sleep.webp"},"duo_food_bowls":{"w":499,"h":360,"d":"pets/duo_food_bowls.webp"},"duo_celebrate":{"w":516,"h":360,"d":"pets/duo_celebrate.webp"},"ui_sudoku":{"w":420,"h":180,"d":"pets/ui_sudoku.webp"},"ui_domino":{"w":420,"h":180,"d":"pets/ui_domino.webp"},"ui_deliones":{"w":420,"h":193,"d":"pets/ui_deliones.webp"},"ui_kelione":{"w":420,"h":193,"d":"pets/ui_kelione.webp"},"ui_draugai":{"w":420,"h":131,"d":"pets/ui_draugai.webp"},"ui_pasas":{"w":420,"h":133,"d":"pets/ui_pasas.webp"},"ui_logo":{"w":514,"h":175,"d":"pets/ui_logo.webp"},"ui_level":{"w":275,"h":95,"d":"pets/ui_level.webp"},"ui_paws":{"w":230,"h":62,"d":"pets/ui_paws.webp"},"ui_stars":{"w":230,"h":61,"d":"pets/ui_stars.webp"},"ui_nav":{"w":1025,"h":173,"d":"pets/ui_nav.webp"},"ui_nav_home":{"w":170,"h":141,"d":"pets/ui_nav_home.webp"},"ui_nav_daily":{"w":204,"h":147,"d":"pets/ui_nav_daily.webp"},"ui_nav_shop":{"w":202,"h":142,"d":"pets/ui_nav_shop.webp"},"ui_nav_achs":{"w":204,"h":142,"d":"pets/ui_nav_achs.webp"},"ui_nav_settings":{"w":191,"h":142,"d":"pets/ui_nav_settings.webp"},"ui_nav_badge":{"w":48,"h":46,"d":"pets/ui_nav_badge.webp"},"fr_onute":{"w":253,"h":440,"d":"pets/fr_onute.webp"},"fr_jonas":{"w":166,"h":440,"d":"pets/fr_jonas.webp"},"fr_kiskis":{"w":259,"h":440,"d":"pets/fr_kiskis.webp"},"fr_lape":{"w":291,"h":440,"d":"pets/fr_lape.webp"},"fr_sofija":{"w":244,"h":440,"d":"pets/fr_sofija.webp"},"fr_mikas":{"w":343,"h":440,"d":"pets/fr_mikas.webp"}};
 const ANIMS = {"bruno/jump":{"d":"pets/anim_bruno_jump.webp","fw":220,"fh":260,"n":9,"durs":[150,150,150,150,150,150,150,150,150],"loop":true},"bruno/run":{"d":"pets/anim_bruno_run.webp","fw":257,"fh":260,"n":9,"durs":[180,180,180,180,180,180,180,180,180],"loop":true},"murze/stretch":{"d":"pets/anim_murze_stretch.webp","fw":267,"fh":260,"n":9,"durs":[150,150,150,150,150,150,150,150,150],"loop":true},"together/play_yarn_01":{"d":"pets/anim_together_play_yarn_01.webp","fw":520,"fh":204,"n":9,"durs":[200,200,200,200,200,200,200,200,200],"loop":true},"together/play_yarn_02":{"d":"pets/anim_together_play_yarn_02.webp","fw":520,"fh":200,"n":9,"durs":[200,200,200,200,200,200,200,200,200],"loop":true},"together/cuddle_sitting":{"d":"pets/anim_together_cuddle_sitting.webp","fw":269,"fh":260,"n":9,"durs":[200,200,200,200,200,200,200,200,200],"loop":true},"together/cuddle_lying":{"d":"pets/anim_together_cuddle_lying.webp","fw":478,"fh":235,"n":9,"durs":[180,180,180,180,180,180,180,180,180],"loop":true},"together/greeting":{"d":"pets/anim_together_greeting.webp","fw":389,"fh":260,"n":9,"durs":[220,220,220,220,220,220,220,220,220],"loop":true},"together/love_hearts":{"d":"pets/anim_together_love_hearts.webp","fw":339,"fh":260,"n":9,"durs":[220,220,220,220,220,220,220,220,220],"loop":true}};
 Object.values(ANIMS).forEach(a => { a.total = a.durs.reduce((x, y) => x + y, 0); });
 // '@' – kadrinė animacija, kitaip – statinė poza
@@ -3634,43 +3642,43 @@ function friendAddXP(id, n) { if (id === 'bruno' || id === 'murze') careState()[
 function friendUnlocked(id) { const u = FRIENDS[id].unlock; return !u || (st.trip && st.trip.visited && st.trip.visited[u.city]) || u.fn(st.stats); }
 const friendList = () => Object.keys(FRIENDS).filter(friendUnlocked);
 // Visų draugų portretai (Bruno ir Murzė – iš nuotraukų, kiti – nauji)
+// Draugai – tikri paveikslai (assets/draugai → pets/fr_<id>.webp); ypatingas aksesuaras (nuo 3 draugystės lygio) uždedamas pagal išmatuotą vietą
+// [x, y, plotis, kampas] paveikslėlio taškais; galvos daiktams – galvos viršus, kaklo – kaklo priekis, Mikui – vieta šalia letenos ant žemės
+const FR_ANCH = { onute: [92, 22, 84, -5], jonas: [58, 22, 72, 0], kiskis: [124, 196, 62, -10], lape: [152, 202, 78, 0], sofija: [101, 30, 118, -4], mikas: [298, 438, 92, 0] };
+// mažiems avatarams – veido iškarpa [centro x, centro y, dydis] paveikslėlio taškais
+const FR_FACE = { onute: [92, 58, 120], jonas: [58, 52, 100], kiskis: [130, 118, 160], lape: [128, 96, 150], sofija: [116, 88, 150], mikas: [170, 92, 160] };
+const FR_ACC = {
+  // gėlėta skarelė, surišta po smakru
+  onute: `${axDefs('sh')}<pattern id="axFlw" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="#2f4f8f"/><circle cx="4" cy="4" r="2.2" fill="#f2c14e"/><circle cx="4" cy="4" r=".9" fill="#c62828"/><circle cx="11" cy="10" r="2" fill="#f4a6c0"/><circle cx="11" cy="10" r=".8" fill="#fff"/><path d="M8 3 q2 1 2 3" stroke="#7fbf6a" stroke-width="1" fill="none"/></pattern>
+<path d="M-58 22 C-64 -30 -30 -54 0 -54 C30 -54 64 -30 58 22 L50 26 C48 -12 28 -36 0 -36 C-28 -36 -48 -12 -50 26Z" fill="#000" opacity=".25" filter="url(#axSh)" transform="translate(0 3)"/>
+<path d="M-58 22 C-64 -30 -30 -54 0 -54 C30 -54 64 -30 58 22 L50 26 C48 -12 28 -36 0 -36 C-28 -36 -48 -12 -50 26Z" fill="url(#axFlw)"/><path d="M-50 26 C-48 -12 -28 -36 0 -36 C28 -36 48 -12 50 26" stroke="#1c3263" stroke-width="2.5" fill="none"/>
+<path d="M-58 22 L-50 26 L-26 92 L-36 90Z M58 22 L50 26 L26 92 L36 90Z" fill="url(#axFlw)"/><path d="M-30 90 L0 98 L30 90 L22 112 L0 104 L-22 112Z" fill="url(#axFlw)"/><circle cx="0" cy="98" r="7" fill="#2f4f8f"/><circle cx="-2" cy="96" r="2.4" fill="#fff" opacity=".3"/>
+<path d="M-40 -30 C-24 -46 4 -50 26 -44" stroke="#fff" stroke-width="3" opacity=".2" fill="none"/>`,
+  // kepurė su snapeliu (tvido)
+  jonas: `${axDefs('sh')}<pattern id="axTweed" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#6b5a45"/><path d="M0 6 L6 0 M-1 1 L1 -1 M5 7 L7 5" stroke="#8c7a62" stroke-width="1.2"/><path d="M0 0 L6 6" stroke="#4f4132" stroke-width=".7"/></pattern>
+<ellipse cx="0" cy="8" rx="52" ry="8" fill="#000" opacity=".3" filter="url(#axSh)"/><path d="M-52 6 C-54 -28 -22 -42 8 -40 C40 -38 58 -20 54 6 Q0 -2 -52 6Z" fill="url(#axTweed)"/><path d="M-52 6 C-54 -28 -22 -42 8 -40" stroke="#fff" stroke-width="2" opacity=".18" fill="none"/>
+<path d="M-48 4 Q0 -4 50 4 Q46 18 0 20 Q-44 18 -48 4Z" fill="#4f4132"/><path d="M-44 8 Q0 2 46 8" stroke="#2e251b" stroke-width="1.2" fill="none"/><circle cx="2" cy="-38" r="3" fill="#4f4132"/><path d="M0 -38 Q-4 -18 -2 2" stroke="#4f4132" stroke-width="1" fill="none" opacity=".7"/>`,
+  // mėlyna peteliškė
+  kiskis: axBow('#7fa8e8', '#3f6fc0', '#2a4f8f', 1.1),
+  // gintarinis vėrinys
+  lape: axBeads(13, 'amber', true),
+  // magistro kepuraitė su kutu
+  sofija: `${axDefs('sh', 'gold')}<ellipse cx="0" cy="4" rx="46" ry="8" fill="#000" opacity=".3" filter="url(#axSh)"/><path d="M-34 -6 Q0 -16 34 -6 L32 8 Q0 18 -32 8Z" fill="#1d1d22"/><path d="M-64 -20 L0 -44 L64 -20 L0 4Z" fill="#26262c"/><path d="M-64 -20 L0 4 L64 -20" stroke="#000" stroke-width="1.4" fill="none" opacity=".5"/><path d="M-50 -24 L0 -40" stroke="#fff" stroke-width="2" opacity=".18"/>
+<circle cx="0" cy="-20" r="3.4" fill="url(#axGold)"/><path d="M0 -20 Q30 -14 46 -12 L48 20" stroke="url(#axGold)" stroke-width="2" fill="none"/><path d="M44 20 h8 l2 16 h-12Z" fill="url(#axGold)"/>${Array.from({ length: 5 }, (_, i) => `<path d="M${44 + i * 2.4} 34 v6" stroke="#c9922a" stroke-width="1.2"/>`).join('')}`,
+  // medaus puodynėlė šalia letenos
+  mikas: `${axDefs('sh', 'amber')}<ellipse cx="0" cy="0" rx="46" ry="7" fill="#000" opacity=".35" filter="url(#axSh)"/><linearGradient id="axClay" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a4f22"/><stop offset=".45" stop-color="#d88b45"/><stop offset="1" stop-color="#7a4018"/></linearGradient>
+<path d="M-30 -2 C-46 -18 -46 -54 -26 -66 L26 -66 C46 -54 46 -18 30 -2Z" fill="url(#axClay)"/><path d="M-34 -66 h68 v-6 h-68Z" fill="#a35f2a"/><path d="M-36 -72 C-30 -86 30 -86 36 -72 L30 -66 Q0 -60 -30 -66Z" fill="#f1e6cf"/><path d="M-36 -70 Q0 -60 36 -70" stroke="#c9302c" stroke-width="2.4" fill="none"/>
+<path d="M-22 -66 q-2 14 2 18 q4 -4 2 -18" fill="url(#axAmber)"/><rect x="-22" y="-44" width="44" height="18" rx="4" fill="#f6e2b0" stroke="#8a4f22" stroke-width="1"/><text x="0" y="-31" text-anchor="middle" font-size="11" font-weight="800" fill="#6b3a10" font-family="Georgia,serif">MEDUS</text><path d="M-32 -50 C-36 -30 -32 -16 -24 -8" stroke="#fff" stroke-width="3" opacity=".22" fill="none"/>`
+};
 function friendSVG(id, mood, attrs) {
   if (id === 'bruno' || id === 'murze') return petSVG(id, mood, attrs);
-  const acc = friendState(id).acc && friendLvl(friendState(id).xp) >= 3, eyes = (x1, x2, y, c, r) => `<g class="eo"><circle cx="${x1}" cy="${y}" r="${r || 4.5}" fill="${c}"/><circle cx="${x2}" cy="${y}" r="${r || 4.5}" fill="${c}"/><circle cx="${x1 + 1.5}" cy="${y - 1.5}" r="1.4" fill="#fff"/><circle cx="${x2 + 1.5}" cy="${y - 1.5}" r="1.4" fill="#fff"/></g><g class="eh" stroke="${c}" stroke-width="2.6" fill="none" stroke-linecap="round"><path d="M${x1 - 4} ${y + 1} q4 -6 8 0"/><path d="M${x2 - 4} ${y + 1} q4 -6 8 0"/></g><g class="es"></g>`;
-  const smile = (y, w) => `<path d="M${60 - w} ${y} q${w} ${w * .8} ${2 * w} 0" stroke="#5a2a20" stroke-width="2" fill="none" stroke-linecap="round"/>`;
-  let b = '';
-  if (id === 'onute') b = `<g class="body"><path d="M22 128 Q22 88 60 86 Q98 88 98 128Z" fill="#c0573f"/><path d="M50 88 L60 104 L70 88" fill="#f6efe4"/><circle cx="60" cy="110" r="2" fill="#f2c94c"/><circle cx="60" cy="118" r="2" fill="#f2c94c"/></g>
-<g class="head"><circle cx="60" cy="22" r="11" fill="#d6d6d6"/><circle cx="60" cy="54" r="27" fill="#f2c9a8"/><path d="M33 52 Q34 26 60 25 Q86 26 87 52 Q80 34 60 34 Q40 34 33 52Z" fill="#d9d9d9"/>
-${eyes(50, 70, 55, '#3a2a20')}<g fill="none" stroke="#b8892a" stroke-width="1.8"><circle cx="50" cy="55" r="7.5"/><circle cx="70" cy="55" r="7.5"/><path d="M57.5 55 h5"/></g>
-<ellipse cx="42" cy="66" rx="5" ry="3" fill="#f2a0a8" opacity=".6"/><ellipse cx="78" cy="66" rx="5" ry="3" fill="#f2a0a8" opacity=".6"/><path d="M58 62 q2 3 4 0" stroke="#c98a6a" fill="none"/>${smile(69, 7)}
-${acc ? '<path d="M30 50 Q32 18 60 16 Q88 18 90 50 Q86 30 60 30 Q34 30 30 50Z" fill="#e8577a"/><g fill="#fff">' + [40, 52, 64, 76].map(x => `<circle cx="${x}" cy="24" r="2.2"/>`).join('') + '</g>' : ''}</g>`;
-  else if (id === 'jonas') b = `<g class="body"><path d="M22 128 Q22 88 60 86 Q98 88 98 128Z" fill="#6b7a4a"/><path d="M46 88 L60 128 L74 88Z" fill="#e8e2d6"/><circle cx="60" cy="104" r="1.8" fill="#8a6a3a"/></g>
-<g class="head"><circle cx="60" cy="54" r="27" fill="#eebf9c"/><path d="M34 54 Q33 38 40 34 M86 54 Q87 38 80 34" stroke="#cfcfcf" stroke-width="7" fill="none" stroke-linecap="round"/>
-${eyes(50, 70, 52, '#3a2a20', 4)}<path d="M44 45 h10 M66 45 h10" stroke="#bdbdbd" stroke-width="3" stroke-linecap="round"/><ellipse cx="60" cy="61" rx="4.5" ry="5" fill="#e0a07a"/>
-<path d="M44 68 Q52 62 60 67 Q68 62 76 68 Q68 74 60 70 Q52 74 44 68Z" fill="#d8d8d8"/>${smile(74, 5)}
-${acc ? '<path d="M30 40 Q32 20 60 20 Q86 20 90 38 L96 42 Q60 46 30 40Z" fill="#6b4a2f"/><path d="M30 40 L96 42" stroke="#4a3220" stroke-width="2"/>' : ''}</g>`;
-  else if (id === 'kiskis') b = `<g class="body"><ellipse cx="60" cy="108" rx="28" ry="24" fill="#c9c4bd"/><ellipse cx="60" cy="112" rx="15" ry="16" fill="#f4f1ec"/></g>
-<g class="head"><g class="ear-l"><ellipse cx="47" cy="14" rx="7" ry="24" fill="#c9c4bd"/><ellipse cx="47" cy="14" rx="3.5" ry="18" fill="#f2b7c3"/></g><g class="ear-r"><ellipse cx="73" cy="10" rx="7" ry="24" fill="#c9c4bd" transform="rotate(14 73 10)"/><ellipse cx="73" cy="10" rx="3.5" ry="18" fill="#f2b7c3" transform="rotate(14 73 10)"/></g>
-<ellipse cx="60" cy="56" rx="25" ry="23" fill="#d7d2cb"/><ellipse cx="60" cy="66" rx="14" ry="10" fill="#f4f1ec"/>${eyes(50, 70, 52, '#2a1d18', 4.5)}
-<path d="M57 61 h6 l-3 3z" fill="#e2788a"/><rect x="56.5" y="68" width="3.2" height="5" rx="1" fill="#fff" stroke="#ddd"/><rect x="60.3" y="68" width="3.2" height="5" rx="1" fill="#fff" stroke="#ddd"/>
-<path d="M48 64 L30 60 M48 66 L30 68 M72 64 L90 60 M72 66 L90 68" stroke="#8a8580" stroke-width=".8"/>
-${acc ? '<path d="M60 80 L46 73 L46 87 Z M60 80 L74 73 L74 87 Z" fill="#4f7fc9"/><circle cx="60" cy="80" r="3.5" fill="#3a63a3"/>' : ''}</g>`;
-  else if (id === 'lape') b = `<g class="tail"><path d="M84 120 Q118 108 108 76 Q104 96 82 104Z" fill="#e07a2e"/><path d="M108 76 Q112 84 106 92 Q100 84 108 76Z" fill="#fff"/></g>
-<g class="body"><ellipse cx="60" cy="106" rx="26" ry="24" fill="#e07a2e"/><ellipse cx="60" cy="110" rx="13" ry="16" fill="#fff3e6"/></g>
-<g class="head"><g class="ear-l"><path d="M36 40 L40 12 L56 32Z" fill="#e07a2e"/><path d="M40 16 L42 12 L46 20Z" fill="#2a1d18"/></g><g class="ear-r"><path d="M84 40 L80 12 L64 32Z" fill="#e07a2e"/><path d="M80 16 L78 12 L74 20Z" fill="#2a1d18"/></g>
-<path d="M32 44 Q60 22 88 44 Q86 66 60 82 Q34 66 32 44Z" fill="#ea8a3c"/><path d="M38 56 Q50 60 60 82 Q42 72 38 56Z M82 56 Q70 60 60 82 Q78 72 82 56Z" fill="#fff3e6"/>
-${eyes(49, 71, 52, '#3a2210', 4)}<g class="eo"><circle cx="49" cy="52" r="2.2" fill="#e3b23c" opacity=".7"/><circle cx="71" cy="52" r="2.2" fill="#e3b23c" opacity=".7"/></g><ellipse cx="60" cy="76" rx="4" ry="3" fill="#1a110d"/>${smile(70, 4)}
-${acc ? Array.from({ length: 9 }, (_, i) => `<circle cx="${44 + i * 4}" cy="${86 + Math.sin(i / 8 * Math.PI) * 6}" r="2.6" fill="#f2a93a" stroke="#b8761a" stroke-width=".6"/>`).join('') : ''}</g>`;
-  else if (id === 'sofija') b = `<g class="body"><ellipse cx="60" cy="88" rx="34" ry="40" fill="#8a6a4a"/><ellipse cx="60" cy="98" rx="20" ry="26" fill="#d8c3a0"/>${[0, 1, 2, 3].map(i => `<path d="M${48 + i * 8} ${90 + (i % 2) * 8} q4 4 8 0" stroke="#a88a64" fill="none"/>`).join('')}<path d="M26 80 Q18 104 34 120 Q32 96 40 84Z M94 80 Q102 104 86 120 Q88 96 80 84Z" fill="#6f5238"/></g>
-<g class="head"><path d="M34 34 L40 18 L50 30Z M86 34 L80 18 L70 30Z" fill="#6f5238"/><ellipse cx="60" cy="48" rx="30" ry="24" fill="#8a6a4a"/>
-<circle cx="47" cy="48" r="12" fill="#f4ead8"/><circle cx="73" cy="48" r="12" fill="#f4ead8"/>${eyes(47, 73, 48, '#f2a93a', 6)}<g class="eo"><circle cx="47" cy="48" r="3" fill="#1a110d"/><circle cx="73" cy="48" r="3" fill="#1a110d"/></g>
-<path d="M56 56 L60 66 L64 56Z" fill="#e2a33c"/>
-${acc ? '<path d="M36 26 L60 14 L84 26 L60 36Z" fill="#2a2a2e"/><rect x="50" y="26" width="20" height="8" fill="#2a2a2e"/><path d="M84 26 v12" stroke="#f2c94c" stroke-width="2"/><circle cx="84" cy="40" r="2.5" fill="#f2c94c"/>' : ''}</g>`;
-  else if (id === 'mikas') b = `<g class="body"><ellipse cx="60" cy="106" rx="32" ry="26" fill="#8a5a34"/><ellipse cx="60" cy="110" rx="17" ry="17" fill="#c99a6a"/></g>
-<g class="head"><circle cx="35" cy="30" r="11" fill="#8a5a34"/><circle cx="35" cy="30" r="5.5" fill="#c99a6a"/><circle cx="85" cy="30" r="11" fill="#8a5a34"/><circle cx="85" cy="30" r="5.5" fill="#c99a6a"/>
-<circle cx="60" cy="52" r="28" fill="#9a6a40"/><ellipse cx="60" cy="64" rx="14" ry="11" fill="#d8b088"/>${eyes(48, 72, 50, '#1a110d', 4)}<ellipse cx="60" cy="59" rx="5.5" ry="4" fill="#2a1d18"/>${smile(67, 5)}
-${acc ? '<g transform="translate(78,96)"><path d="M0 4 h20 l-2 18 h-16z" fill="#e2b23c"/><rect x="-1" y="0" width="22" height="6" rx="2" fill="#c98a1a"/><text x="10" y="17" font-size="7" text-anchor="middle" fill="#6b3a00" font-weight="700">MEDUS</text></g>' : ''}</g>`;
-  return `<svg ${attrs || ''} class="pet friend fr-${id} ${mood || ''}" viewBox="0 -14 120 144" role="img" aria-label="${FRIENDS[id].name}">${b}</svg>`;
+  const n = 'fr_' + id, acc = friendState(id).acc && friendLvl(friendState(id).xp) >= 3;
+  let extra = '';
+  if (acc && FR_ACC[id] && PETS[n]) { const b = petBox(n), [x, y, w, a] = FR_ANCH[id]; extra = `<g class="acc" transform="translate(${f1(b.x + x * b.k)} ${f1(b.y + y * b.k)}) rotate(${a}) scale(${(w * b.k / 100).toFixed(3)})">${FR_ACC[id]}</g>`; }
+  // mažame avatare (≤ 64 px) rodome veidą, ne visą figūrą – kad būtų atpažįstama
+  let vb = '0 -14 120 144', face = ''; const wm = /width="(\d+)"/.exec(attrs || '');
+  if (wm && +wm[1] <= 64 && FR_FACE[id] && PETS[n]) { const b = petBox(n), [cx, cy, sz] = FR_FACE[id], z = sz * b.k; vb = `${f1(b.x + cx * b.k - z / 2)} ${f1(b.y + cy * b.k - z * .6)} ${f1(z)} ${f1(z * 1.2)}`; face = ' frface'; }
+  return `<svg ${attrs || ''} class="pet friend fr-${id} ${mood || ''}${face}" viewBox="${vb}" role="img" aria-label="${FRIENDS[id].name}"><ellipse class="pshadow" cx="60" cy="129" rx="44" ry="5"/><g class="frp">${PETS[n] ? useImg(n) : ''}${extra}</g></svg>`;
 }
 const favatar = (id, mood, attrs) => friendSVG(id, mood, attrs);
 function fline(id, kind) {
@@ -4619,7 +4627,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.18';
+const APP_VERSION = '2.0.19';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null;
