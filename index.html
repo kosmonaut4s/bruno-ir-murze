@@ -1029,7 +1029,39 @@ body.noanim .pet.friend .frp{animation:none}
 @keyframes wgl{50%{opacity:.3}100%{opacity:.08}}.outw.dark .wgl{animation-name:wgld}@keyframes wgld{50%{opacity:.75}100%{opacity:.35}}
 body.noanim .outw{display:none}
 .uilogo{cursor:default}
+.hsrow{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:6px 8px 0;flex:none}
+.hsrow button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0;padding:4px 1px 3px;border-radius:12px;border:2px solid #d9a444;background:linear-gradient(#fff7e6,#f0d6a8);color:#4a2a10;font:inherit;font-weight:800;font-size:min(.68rem,2.9vw);line-height:1.1;cursor:pointer;box-shadow:0 3px 0 #6b4220,0 4px 8px rgba(0,0,0,.22);transition:transform .2s;-webkit-tap-highlight-color:transparent}
+.hsrow button:active{transform:translateY(3px) scale(.96)}.hsrow button span{font-size:1.2rem;line-height:1.1}
+.uimj{display:flex!important;align-items:center;gap:4%;aspect-ratio:471/147;max-height:max(46px,calc((100dvh - 430px) / 3.6));margin:auto;width:100%;border-radius:22px!important;border:3px solid #e0b25a!important;background:linear-gradient(160deg,#fff3dd,#f6d3a8)!important;box-shadow:inset 0 0 0 2px #fff6e4,0 3px 4px rgba(60,30,10,.25);padding:0 4% 0 3%!important;color:#4a2a10}
+.uimj b{font:900 9.5cqw/1 Georgia,'Noto Serif',serif;flex:1;text-align:left}.uimj .uipaw{font-size:7cqw;opacity:.7;align-self:flex-end;margin-bottom:6%}
+.mjart{display:flex;gap:1.5cqw}.mjart i{display:flex;align-items:center;justify-content:center;width:10cqw;height:13cqw;background:linear-gradient(#fffdf6,#f1e2c4);border:1px solid #c9a774;border-radius:2cqw;box-shadow:1.5px 1.5px 0 #b98a52;font:normal 900 7cqw Georgia,serif;color:#b3261e}.mjart i:nth-child(2){transform:translateY(-1.5cqw) rotate(4deg)}.mjart .mjpet img{width:92%;height:92%;object-fit:contain}
 .onwood{display:inline-block;background:rgba(60,30,10,.6);color:#fff3dc;padding:5px 14px;border-radius:999px;font-weight:700}
+/* Albumas */
+.albtop{justify-content:center;gap:8px}.albgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px;padding:4px 2px}
+.albph{background:#fffdf7;border:0;padding:7px 7px 4px;border-radius:4px;box-shadow:0 4px 10px rgba(60,30,10,.35);transform:rotate(var(--r));cursor:pointer;font:inherit;color:#4a2a10}
+.albph img{width:100%;aspect-ratio:1;object-fit:cover;display:block;border-radius:2px}.albph span{display:block;min-height:1.3em;font:italic .85rem Georgia,serif;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#albv{position:fixed;inset:0;z-index:300;background:rgba(20,12,6,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px 10px calc(12px + var(--sb,0px))}
+#albv img{max-width:100%;max-height:calc(100dvh - 170px);object-fit:contain;border-radius:6px;box-shadow:0 6px 24px rgba(0,0,0,.6);touch-action:pan-y;animation:fadein .5s}
+.albcap{width:min(520px,100%)}.albcap input{width:100%;text-align:center;font:italic 1.05rem Georgia,serif}.albnav{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.albn{color:#f3e2c4;font-size:.85rem}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+/* Mamos knyga */
+.bookhead{background:linear-gradient(160deg,#fff6e6,#f3dcb4)!important}.bookhead h2{font-family:Georgia,serif;margin:.2em 0}.bkic{font-size:2.6rem}
+.bookhead .bar{height:12px;border-radius:99px;background:#e8d2ad;overflow:hidden;margin:8px 0 4px}.bookhead .bar i{display:block;height:100%;background:linear-gradient(90deg,#e0a33a,#c0562e);border-radius:99px}
+.bq-q{font:700 1.08rem/1.35 Georgia,serif;margin:4px 0 8px}.bqn{display:inline-flex;align-items:center;justify-content:center;min-width:1.8em;height:1.8em;margin-right:8px;border-radius:50%;background:#d9a444;color:#fff;font:800 .8rem sans-serif;vertical-align:2px}
+.bq textarea{width:100%;font:1.05rem/1.45 Georgia,serif;padding:10px;border-radius:10px;resize:vertical;background:repeating-linear-gradient(transparent 0 1.43em,rgba(160,110,60,.18) 1.43em 1.5em),#fffdf6}
+.bqs{font-size:.8rem;color:#3f7a3c;min-height:1em;text-align:right}
+.bkchapters{display:grid;grid-template-columns:1fr 1fr;gap:8px}.bkch{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;border-radius:16px;border:2px solid #d9a444;background:linear-gradient(#fff7e6,#f0d6a8);color:#4a2a10;font:inherit;cursor:pointer;box-shadow:0 3px 0 #6b4220}
+.bkch b{font-family:Georgia,serif;text-align:center;line-height:1.15}.bkch small{opacity:.75}.bkci{font-size:1.6rem}
+/* Mahjongas */
+.mjintro h2{font-family:Georgia,serif;margin:.2em 0}.mjdemo{display:flex;gap:6px;justify-content:center;--tw:40px;--th:52px;flex-wrap:wrap}
+.mjpets{display:flex;align-items:center;gap:6px}.mjpets .saybar{flex:1;min-height:2.6em}
+.mjbox{overflow-x:auto;padding:4px 0 8px}.mjb{position:relative;margin:0 auto}
+.mjt{position:absolute;left:calc(var(--x) * var(--tw) + (var(--zm) - var(--z)) * var(--dz));top:calc(var(--y) * var(--th) + (var(--zm) - var(--z)) * var(--dz));width:calc(var(--tw) - 3px);height:calc(var(--th) - 3px);display:flex;align-items:center;justify-content:center;padding:0;border:1px solid #b89363;border-radius:calc(var(--tw) * .16);background:linear-gradient(150deg,#fffef8,#f4e7cb 70%,#e9d5ae);box-shadow:2px 2px 0 #d7b98a,3px 3px 0 #a87c48,4px 5px 6px rgba(50,25,5,.35);cursor:pointer;filter:brightness(.8) saturate(.75);transition:transform .15s,filter .15s;-webkit-tap-highlight-color:transparent}
+.mjt.free{filter:none}.mjt.sel{background:linear-gradient(150deg,#fff6c9,#ffd970);transform:translate(-2px,-4px);box-shadow:0 0 0 3px #e0a020,4px 6px 8px rgba(50,25,5,.4)}
+.mjt.hint{animation:mjhint .8s ease-in-out infinite alternate}@keyframes mjhint{to{box-shadow:0 0 0 4px #4fb34a,0 0 14px #8fe08a;transform:translateY(-3px)}}
+.mjt img{width:88%;height:88%;object-fit:contain;pointer-events:none}.mje{font-size:calc(var(--tw) * .6);line-height:1}.mjl{font:900 calc(var(--tw) * .66)/1 Georgia,'Noto Serif',serif}
+.mjflag{width:64%;height:46%;border-radius:2px;background:linear-gradient(#fdb913 33.3%,#006a44 33.3% 66.6%,#c1272d 66.6%);box-shadow:0 0 0 1px rgba(0,0,0,.25)}.mjc0{color:#b3261e}.mjc1{color:#1f6f3f}.mjc2{color:#1f4f8f}
+.mjacts{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
 .admg{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}.admg .btn{width:auto;min-width:0;min-height:42px;padding:6px 4px;font-size:.86rem;line-height:1.15;word-break:normal;overflow-wrap:normal;hyphens:none}
 .admg{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}.admg .btn{width:auto;min-width:0;min-height:42px;padding:6px 4px;font-size:.86rem;line-height:1.15;word-break:normal;overflow-wrap:normal;hyphens:none}
 .shopimg{display:block;width:100%;height:64px;object-fit:contain;margin:2px auto;filter:drop-shadow(0 3px 3px rgba(60,30,10,.25))}
@@ -1769,19 +1801,34 @@ const SFX = {
     l.connect(lg); lg.connect(g.gain); o.connect(g); g.connect(c.destination); o.start(t); l.start(t); o.stop(t + 1.3); l.stop(t + 1.3);
   }
 };
-// Rami muzika: lėtas arpedžio ciklas C–Am–F–G
-const CHORDS = [[262, 330, 392, 523], [220, 262, 330, 440], [175, 220, 262, 349], [196, 247, 294, 392]];
-// Kalėdų laikotarpiu – „Tyliosios nakties“ akordai (C C G7 C F C G7 C)
-const XCHORDS = [[262, 330, 392, 523], [262, 330, 392, 523], [196, 247, 294, 349], [262, 330, 392, 523], [175, 220, 262, 349], [262, 330, 392, 523], [196, 247, 294, 349], [262, 330, 392, 523]];
-let musicStep = 0;
+// Fono muzika: rami originali valso melodija (Fa mažoras, 3/4, 16 taktų) švelniu pianino tembru;
+// kas antrą kartą melodija skamba oktava aukščiau kaip muzikinė dėžutė, per Kalėdas – tylūs varpeliai
+const MUS_MEL = [[69, 2], [72, 1], [67, 2], [64, 1], [65, 1], [69, 1], [74, 1], [74, 2], [72, 1], [69, 2], [65, 1], [67, 1], [65, 1], [62, 1], [64, 2], [67, 1], [72, 3],
+  [72, 2], [69, 1], [76, 2], [72, 1], [74, 1], [72, 1], [70, 1], [69, 2], [65, 1], [67, 1], [70, 1], [74, 1], [72, 2], [64, 1], [65, 3], [0, 3]];
+const MUS_BARS = [[53, 57, 60], [48, 55, 64], [50, 57, 62], [46, 53, 62], [53, 57, 60], [46, 53, 62], [48, 55, 64], [48, 55, 64], [53, 57, 60], [45, 52, 60], [46, 53, 62], [53, 57, 60], [43, 50, 58], [48, 55, 64], [53, 57, 60], [53, 57, 60]];
+const MUS_BEAT = .62, midiF = m => 440 * 2 ** ((m - 69) / 12);
+let musOut = null, musNext = 0, musBeat = 0, musMel = 0, musMelAt = 0;
+function pnote(m, t, dur, vol) {
+  if (!musOut) { musOut = AC.createBiquadFilter(); musOut.type = 'lowpass'; musOut.frequency.value = 2400; musOut.connect(AC.destination); }
+  [[1, 'triangle', 1], [2, 'sine', .3], [3, 'sine', .1]].forEach(([k, ty, g0]) => {
+    const o = AC.createOscillator(), g = AC.createGain(); o.type = ty; o.frequency.value = midiF(m) * k;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol * g0, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(musOut); o.start(t); o.stop(t + dur + .05);
+  });
+}
 setInterval(() => {
-  if (!st.settings.music || document.hidden || !AC) return;
-  const xm = nowInfo().hol === 'xmas', CH = xm ? XCHORDS : CHORDS, ch = CH[Math.floor(musicStep / 8) % CH.length], f = ch[[0, 1, 2, 3, 2, 1, 2, 1][musicStep % 8]];
-  if (xm && musicStep % 16 === 4) [2093, 2637, 3136].forEach((fq, i) => tone(fq, .5, 'sine', .006, i * .09, null, true));
-  tone(f, 1.8, 'sine', 0.022, 0, null, true);
-  if (musicStep % 8 === 0) tone(ch[0] / 2, 3.5, 'sine', 0.018, 0, null, true);
-  musicStep++;
-}, 650);
+  if (!st.settings.music || document.hidden || !AC || AC.state !== 'running') { musNext = 0; return; }
+  if (musNext < AC.currentTime) musNext = AC.currentTime + .1;
+  const xm = nowInfo().hol === 'xmas';
+  while (musNext < AC.currentTime + .7) {
+    const pos = musBeat % 48, bar = Math.floor(pos / 3), b = pos % 3, ch = MUS_BARS[bar], up = Math.floor(musBeat / 48) % 2;
+    if (b === 0) pnote(ch[0] - 12, musNext, 2.6, .045); else { pnote(ch[1], musNext, 1.1, .013); pnote(ch[2], musNext, 1.1, .011); }
+    if (pos === 0) { musMel = 0; musMelAt = 0; }
+    if (pos === musMelAt && musMel < MUS_MEL.length) { const [m, d] = MUS_MEL[musMel]; if (m) pnote(m + 12 * up, musNext, d * MUS_BEAT + .9, up ? .026 : .036); musMelAt += d; musMel++; }
+    if (xm && b === 0 && bar % 4 === 2) [2093, 2637, 3136].forEach((fq, i) => tone(fq, .5, 'sine', .005, musNext - AC.currentTime + i * .09, null, true));
+    musNext += MUS_BEAT; musBeat++;
+  }
+}, 200);
 document.addEventListener('pointerdown', () => ac(), { once: true });
 
 // ================= Personažai (SVG) =================
@@ -2653,6 +2700,7 @@ function go(name, arg, noPush) {
   if (scr === 'sudoku' && name !== 'sudoku') sudPauseBots();
   if (laser) stopLaser();
   if (scr === 'puzzle' && name !== 'puzzle' && PZ && !PZ.done) pzSave();
+  if (ALB) { ALB = null; albView(); }
   scr = name; screenArg = arg;
   if (!noPush) history.pushState({ s: name }, '');
   document.getElementById('bubble').style.display = 'none';
@@ -2671,6 +2719,7 @@ function render() {
   if (scr === 'travel') mapMount();
   if (scr === 'sudoku' && S && S.bots.length) renderRace();
   if (scr === 'sudoku') fitSudoku();
+  if (scr === 'mahjong') mjMount();
   if (scr === 'house') { const t = document.querySelector('.top'), b = document.getElementById('sb'); if (t && b) b.style.top = t.offsetHeight + 'px'; }
 }
 // Sudoku lenta sumažėja tiek, kad visi skaičių mygtukai tilptų ekrane (žemi telefonai, didelis tekstas, varžovų juosta)
@@ -2728,7 +2777,7 @@ SCREENS.home = () => {
   const sv = st.saves, L = lvlOf(st.xp), lo = 60 * (L - 1) ** 2, hi = 60 * L ** 2, stars = CITIES.reduce((a, c) => a + cityStars(c.id), 0);
   const pz = Object.values(st.puzSaves || {}).sort((a, b) => b.ts - a.ts)[0], xm = nowInfo().hol === 'xmas', aw = xm ? advWaiting() : 0;
   const chip = (cls, oc, ico, top, name, badge) => `<button class="uichip ${cls}" onclick="${oc}" aria-label="${top} ${name}"><span class="ci">${ico}</span><span class="ct"><small>${top}</small><b>${name}</b></span>${badge ? `<i class="nb">${badge}</i>` : ''}</button>`;
-  const chips = [sv.sudoku && chip('woodchip', 'A.resumeSud()', '▶', 'Tęsti', 'Sudoku'), sv.domino && chip('woodchip', 'A.resumeDom()', '▶', 'Tęsti', 'Domino'), pz && chip('woodchip', `A.pzResume('${pz.key}')`, '🧩', 'Tęsti', 'Dėlionę'), xm && chip('xmaschip', "A.go('advent')", '🎁', 'Advento', 'kalendorius', aw)].filter(Boolean).join('');
+  const chips = [...[sv.sudoku && chip('woodchip', 'A.resumeSud()', '▶', 'Tęsti', 'Sudoku'), sv.domino && chip('woodchip', 'A.resumeDom()', '▶', 'Tęsti', 'Domino'), pz && chip('woodchip', `A.pzResume('${pz.key}')`, '🧩', 'Tęsti', 'Dėlionę'), sv.mahjong && chip('woodchip', 'A.mjResume()', '▶', 'Tęsti', 'Mahjongą')].filter(Boolean).slice(0, 3), xm && chip('xmaschip', "A.go('advent')", '🎁', 'Advento', 'kalendorius', aw)].filter(Boolean).join('');
   const pb = (to, img, alt) => `<button class="uibtn" onclick="A.go('${to}')" aria-label="${alt}">${uiImg(img, alt)}</button>`;
   return `<div class="uihome">
 <header class="uihead">
@@ -2737,12 +2786,12 @@ SCREENS.home = () => {
 <button class="uicounter" onclick="A.go('passport')" aria-label="Žvaigždutės: ${stars}. Kelionės pasas">${uiImg('ui_stars')}<b>${fmtNum(stars)}</b></button></div>
 <div class="uilogo" onclick="A.logoTap()">${uiImg('ui_logo', 'Bruno ir Murzė')}</div></header>
 <div class="hroom uiroom"><div class="scenebox" id="hsb">${sceneSVG()}</div>
-<button class="hs hs-fr" onclick="A.go('heart')"><span>❤️</span>Žinutė</button><button class="hs hs-aw" onclick="A.go('rules')"><span>📖</span>Taisyklės</button>
-<button class="hs hs-care" onclick="A.go('house')"><span>🥣</span>Pasirūpinti</button><button class="hs hs-int" onclick="A.interior()"><span>🛋️</span>Interjeras</button></div>
+</div>
+<nav class="hsrow" aria-label="Namai">${[['heart', '❤️', 'Žinutė'], ['house', '🥣', 'Priežiūra'], ['@interior', '🛋️', 'Interjeras'], ['album', '📷', 'Albumas'], ['book', '📖', 'Knyga'], ['rules', '❔', 'Taisyklės']].map(([to, ic, l]) => `<button onclick="${to[0] === '@' ? 'A.interior()' : `A.go('${to}')`}"><span>${ic}</span>${l}</button>`).join('')}</nav>
 <div class="uiwrap">
 <div class="uigreet" title="${esc(g2)}"><b>${esc(g1)}</b></div>
 <div class="uigrid">${pb('sudSetup', 'ui_sudoku', 'Sudoku')}${pb('domSetup', 'ui_domino', 'Domino')}${pb('puzzles', 'ui_deliones', 'Dėlionės')}${pb('travel', 'ui_kelione', 'Kelionė po Lietuvą')}</div>
-<div class="uigrid small">${pb('friends', 'ui_draugai', 'Mano draugai')}${pb('passport', 'ui_pasas', 'Kelionės pasas')}</div>
+<div class="uigrid small">${pb('friends', 'ui_draugai', 'Mano draugai')}<button class="uibtn uimj" onclick="A.go('mjSetup')" aria-label="Mahjongas"><span class="mjart"><i>Ą</i><i>🌷</i><i class="mjpet">${PETS.bruno_happy ? `<img src="${PETS.bruno_happy.d}" alt="">` : '🐶'}</i></span><b>Mahjongas</b><span class="uipaw">🐾</span></button></div>
 ${chips ? `<div class="uichips">${chips}</div>` : ''}
 </div>${uiNav()}</div>${nowInfo().hol === 'xmas' ? snowHTML() : ''}`;
 };
@@ -3964,7 +4013,7 @@ const refreshPhotos = () => IDB.all().then(a => { PHOTOS = (a || []).sort((x, y)
 refreshPhotos();
 
 // ---------- Galerija ----------
-const PZ_CATS = [['bruno', '🐶', 'Bruno'], ['murze', '🐱', 'Murzė'], ['kartu', '🐾', 'Kartu'], ['seima', '👪', 'Mano šeima'], ['miestai', '🏰', 'Miestai'], ['gamta', '🌲', 'Gamta'], ['geles', '🌷', 'Gėlės'], ['gyvunai', '🦊', 'Gyvūnai'], ['pavasaris', '🌸', 'Pavasaris'], ['vasara', '☀️', 'Vasara'], ['ruduo', '🍂', 'Ruduo'], ['ziema', '❄️', 'Žiema'], ['kaledos', '🎄', 'Kalėdos'], ['mano', '📷', 'Mano nuotraukos']];
+const PZ_CATS = [['bruno', '🐶', 'Bruno'], ['murze', '🐱', 'Murzė'], ['kartu', '🐾', 'Kartu'], ['seima', '👪', 'Mano šeima'], ['miestai', '🏰', 'Miestai'], ['gamta', '🌲', 'Gamta'], ['geles', '🌷', 'Gėlės'], ['gyvunai', '🦊', 'Gyvūnai'], ['pavasaris', '🌸', 'Pavasaris'], ['vasara', '☀️', 'Vasara'], ['ruduo', '🍂', 'Ruduo'], ['ziema', '❄️', 'Žiema'], ['kaledos', '🎄', 'Kalėdos'], ['mano', '📷', 'Mano nuotraukos'], ['albumas', '📔', 'Iš albumo']];
 function pzItems(cat) {
   const art = (c, n) => Array.from({ length: 3 }, (_, k) => ({ t: 'art', cat: c, k, title: `${n} ${k + 1}` }));
   switch (cat) {
@@ -3972,7 +4021,7 @@ function pzItems(cat) {
     case 'murze': return [{ t: 'photo', id: 2, title: 'Murzė ir Bruno ant sofos' }, { t: 'pet', kind: 'murze', title: 'Murzė pievoje' }];
     case 'kartu': return [{ t: 'photo', id: 1, title: 'Bruno ir Murzė (nuotrauka)' }, { t: 'photo', id: 2, title: 'Ant sofos (nuotrauka)' }, { t: 'pet', kind: 'kartu', title: 'Namuose kartu' }];
     case 'miestai': return CITIES.map(c => ({ t: 'city', id: c.id, title: c.name }));
-    case 'seima': case 'mano': return PHOTOS.filter(p => p.cat === cat).map(p => ({ t: 'user', id: p.id, title: p.name }));
+    case 'seima': case 'mano': case 'albumas': return PHOTOS.filter(p => p.cat === cat).map(p => ({ t: 'user', id: p.id, title: p.name }));
     default: return art(cat, PZ_CATS.find(c => c[0] === cat)[2]);
   }
 }
@@ -4304,6 +4353,198 @@ A.cropSave = async () => {
   const cat = CROP.cat; CROP = null; pzCat = cat; SFX.win();
   go('pzSetup', { src: { t: 'user', id: rec.id }, title: rec.name });
 };
+
+// ================= MAMOS ALBUMAS =================
+let ALB = null; // atidaryta peržiūra: { i, auto }
+const albPhotos = () => PHOTOS.filter(p => p.cat === 'albumas');
+SCREENS.album = () => {
+  const ph = albPhotos();
+  return `${topbar('Mamos albumas')}<div class="wrap"><div class="row albtop"><button class="btn primary" onclick="A.albAdd()">➕ Pridėti nuotraukų</button>${ph.length ? '<button class="btn" onclick="A.albShow(0,1)">▶ Peržiūra</button>' : ''}</div>
+${ph.length ? `<div class="albgrid">${ph.map((p, i) => `<button class="albph" onclick="A.albShow(${i})" style="--r:${((i % 5) - 2) * 1.3}deg"><img src="${p.data}" alt="" loading="lazy"><span>${esc(p.name || '')}</span></button>`).join('')}</div>`
+      : `<div class="card center"><div style="font-size:3rem">📷</div><p><b>Čia bus tavo brangiausios nuotraukos</b> – šeima, šventės, kelionės.</p><p class="muted">Paspausk „Pridėti nuotraukų“ ir pasirink jas iš telefono galerijos. Po to prie kiekvienos gali parašyti, kas joje.</p></div>`}
+<p class="center"><span class="onwood">Nuotraukos saugomos tik šiame telefone</span></p></div>`;
+};
+const albLoad = f => new Promise((res, rej) => { const rd = new FileReader(); rd.onload = () => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = rd.result; }; rd.onerror = rej; rd.readAsDataURL(f); });
+A.albAdd = () => {
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.multiple = true;
+  inp.onchange = async () => {
+    const fs = [...inp.files]; if (!fs.length) return; loading(true, 'Dedame nuotraukas į albumą…'); let n = 0;
+    for (const f of fs) {
+      try {
+        const im = await albLoad(f), k = Math.min(1, 1600 / Math.max(im.width, im.height)), c = document.createElement('canvas');
+        c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+        await IDB.put({ id: 'a' + Date.now() + '_' + n, name: '', cat: 'albumas', data: c.toDataURL('image/jpeg', .85), created: Date.now() + n }); n++;
+      } catch (e) { }
+    }
+    await refreshPhotos(); loading(false); render();
+    if (n) { sample('bell', .25); toast(`📷 Pridėta nuotraukų: ${n}`); } else toast('Nepavyko pridėti nuotraukų.');
+  };
+  inp.click();
+};
+A.albShow = (i, auto) => { ALB = { i, auto: !!auto }; albView(); };
+function albView() {
+  const ph = albPhotos(); let v = document.getElementById('albv');
+  clearTimeout(albView.t);
+  if (!ALB || !ph.length) { ALB = null; if (v) v.remove(); return; }
+  ALB.i = (ALB.i + ph.length) % ph.length; const p = ph[ALB.i];
+  if (!v) { v = document.createElement('div'); v.id = 'albv'; document.body.appendChild(v); }
+  v.innerHTML = `<img src="${p.data}" alt=""><div class="albcap"><input value="${esc(p.name || '')}" maxlength="80" placeholder="✏️ Parašyk, kas nuotraukoje…" onchange="A.albCap('${p.id}',this.value)"></div>
+<div class="albnav"><button class="btn icon" onclick="A.albGo(-1)" aria-label="Ankstesnė">◀</button><button class="btn" onclick="A.albAuto()">${ALB.auto ? '⏸' : '▶'}</button><button class="btn icon" onclick="A.albGo(1)" aria-label="Kita">▶</button><button class="btn icon" onclick="A.albDel('${p.id}')" aria-label="Ištrinti">🗑</button><button class="btn icon" onclick="A.albClose()" aria-label="Uždaryti">✕</button></div><div class="albn">${ALB.i + 1} / ${ph.length}</div>`;
+  const im = v.querySelector('img'); let sx = null;
+  im.onpointerdown = e => { sx = e.clientX; }; im.onpointerup = e => { if (sx !== null && Math.abs(e.clientX - sx) > 50) A.albGo(e.clientX < sx ? 1 : -1); sx = null; };
+  if (ALB.auto) albView.t = setTimeout(() => A.albGo(1), 5000);
+}
+A.albGo = d => { if (!ALB) return; ALB.i += d; albView(); };
+A.albAuto = () => { ALB.auto = !ALB.auto; albView(); };
+A.albClose = () => { ALB = null; albView(); render(); };
+A.albCap = async (id, v) => { const p = PHOTOS.find(x => x.id === id); if (!p) return; p.name = v.trim().slice(0, 80); await IDB.put(p); };
+A.albDel = async id => { clearTimeout(albView.t); if (!await ask('Ištrinti šią nuotrauką iš albumo?', 'Ištrinti', 'Ne')) return albView(); await IDB.del(id); await refreshPhotos(); albView(); if (!ALB) render(); };
+
+// ================= MAMOS KNYGA – 100 klausimų mamai =================
+const BOOK = [
+  ['🧸', 'Vaikystė', ['Kur ir kada gimei? Ką tau pasakojo apie tą dieną?', 'Kokie yra tavo pirmieji prisiminimai?', 'Kaip atrodė namai, kuriuose augai?', 'Kokius žaidimus labiausiai mėgdavai žaisti vaikystėje?', 'Kas buvo tavo geriausi vaikystės draugai ir ką kartu veikdavote?', 'Kokį skaniausią patiekalą prisimeni iš vaikystės?', 'Kokia buvo tavo mėgstamiausia vaikystės šventė ir kaip ją švęsdavote?', 'Ar turėjai mėgstamą žaislą ar gyvūną? Papasakok apie jį.', 'Už ką tave vaikystėje bardavo, o už ką girdavo?', 'Kuo svajojai tapti, kai užaugsi?']],
+  ['👵', 'Tėvai ir seneliai', ['Papasakok apie savo mamą – kokia ji buvo?', 'Papasakok apie savo tėtį – ko iš jo išmokai?', 'Ką prisimeni apie savo senelius?', 'Kaip susipažino tavo tėvai?', 'Kokių tradicijų ar posakių turėjo tavo šeima?', 'Ką tavo mama gamindavo geriausiai?', 'Ar turi brolių ar seserų? Kokie buvo jūsų santykiai vaikystėje?', 'Kokią vertybę iš savo tėvų norėtum perduoti mums?', 'Kokia šeimos istorija tau įsiminė labiausiai?', 'Iš kur kilusi mūsų giminė? Kur gyveno tavo protėviai?']],
+  ['🎒', 'Mokykla ir jaunystė', ['Kokią mokyklą lankei ir kaip ten jauteisi?', 'Kuri pamoka buvo mėgstamiausia, o kuri – sunkiausia?', 'Kuris mokytojas tau įsiminė ir kodėl?', 'Kokia buvo tavo pirmoji simpatija?', 'Ką veikdavai su draugais per vasaros atostogas?', 'Kokią muziką klausydavai ir kokius šokius šokdavai jaunystėje?', 'Kokie drabužiai ar šukuosenos tada buvo madingi?', 'Kokia buvo drąsiausia tavo jaunystės išdaiga?', 'Kur ir ko mokeisi baigusi mokyklą?', 'Kas jaunystėje tau atrodė svarbiausia gyvenime?']],
+  ['❤️', 'Meilė ir šeima', ['Kaip sutikai savo didžiąją meilę?', 'Kas tave labiausiai sužavėjo tame žmoguje?', 'Kaip atrodė jūsų pirmasis pasimatymas?', 'Papasakok apie savo vestuvių dieną.', 'Kokie buvo jūsų pirmieji bendri namai?', 'Kokia yra meilės paslaptis, tavo manymu?', 'Kaip susitaikydavote po barnių?', 'Koks tavo mėgstamiausias bendras šeimos prisiminimas?', 'Kokios šeimos tradicijos tau brangiausios?', 'Ką patartum mums apie meilę ir šeimą?']],
+  ['👶', 'Kai tapau mama', ['Kaip jauteisi sužinojusi, kad lauksiesi pirmojo vaiko?', 'Kaip mums parinkai vardus?', 'Papasakok apie dieną, kai gimiau aš.', 'Koks buvau kūdikis ir mažas vaikas?', 'Kokį mano vaikystės nutikimą prisimeni su šypsena?', 'Kas motinystėje buvo sunkiausia, o kas – gražiausia?', 'Kokias lopšines ar daineles mums dainuodavai?', 'Kokias pasakas ar istorijas mums sekdavai?', 'Kada labiausiai mumis didžiavaisi?', 'Ką norėtum, kad prisimintume apie savo vaikystę?']],
+  ['💼', 'Darbas ir svajonės', ['Koks buvo tavo pirmasis darbas ir kiek uždirbdavai?', 'Kokius darbus dirbai per gyvenimą?', 'Kuo labiausiai didžiuojiesi savo darbe?', 'Kokį didelį sunkumą įveikei ir kaip tau pavyko?', 'Kokią svajonę jau įgyvendinai?', 'Kokią svajonę dar norėtum įgyvendinti?', 'Ką darytum kitaip, jei galėtum gyvenimą pradėti iš naujo?', 'Kokių pomėgių turėjai anksčiau ir kokių turi dabar?', 'Ko išmokai vėliau gyvenime ir džiaugiesi, kad išmokai?', 'Kokia buvo laimingiausia tavo gyvenimo diena?']],
+  ['🎄', 'Namai, tradicijos ir šventės', ['Kaip tavo vaikystėje švęsdavo Kūčias ir Kalėdas?', 'Kokius Kūčių patiekalus gamindavote?', 'Kaip švęsdavote Velykas ir kaip margindavote kiaušinius?', 'Kokį šeimos receptą turėtume išmokti? Užrašyk jį.', 'Kokių lietuviškų papročių ar prietarų laikydavotės?', 'Kokias dainas dainuodavote susibūrę šeimoje?', 'Kaip švęsdavote gimtadienius ir vardadienius?', 'Kokia Lietuvos vieta tau brangiausia ir kodėl?', 'Kokius darbus namuose dirbdavote tavo vaikystėje?', 'Kaip per tavo gyvenimą pasikeitė gyvenimas Lietuvoje?']],
+  ['🌷', 'Mėgstamiausi dalykai', ['Kokia tavo mėgstamiausia gėlė?', 'Koks tavo mėgstamiausias patiekalas?', 'Kokia tavo mėgstamiausia daina ar atlikėjas?', 'Kokia tavo mėgstamiausia knyga ar filmas?', 'Koks tavo mėgstamiausias metų laikas ir kodėl?', 'Kokia tavo mėgstamiausia spalva?', 'Kur mėgsti būti, kai nori pailsėti?', 'Koks kvapas tau primena laimę?', 'Kokia buvo gražiausia tavo kelionė?', 'Kas tave visada prajuokina?']],
+  ['🦉', 'Gyvenimo išmintis', ['Koks geriausias patarimas, kurį gavai gyvenime?', 'Ko gyvenime išmokai sunkiausiu būdu?', 'Ką šiandien darytum kitaip?', 'Kas iš tikrųjų svarbu gyvenime?', 'Kaip įveiki liūdesį ar sunkią dieną?', 'Ką reiškia būti geru žmogumi?', 'Kaip išsaugoti draugystę daugelį metų?', 'Ką patartum apie pinigus ir taupymą?', 'Koks posakis ar žodžiai tave lydi visą gyvenimą?', 'Ko norėtum išmokyti savo anūkus?']],
+  ['💌', 'Žinutės mums', ['Kuo labiausiai didžiuojiesi savo gyvenime?', 'Ką norėtum, kad apie tave žinotų tavo anūkai?', 'Už ką esi dėkinga gyvenimui?', 'Ką norėtum man pasakyti, bet dar nespėjai?', 'Ko palinkėtum mums ateičiai?', 'Kaip norėtum, kad tave prisimintume?', 'Ką mes, tavo vaikai, tau duodame?', 'Koks tavo mylimiausias prisiminimas su manimi?', 'Ką tau reiškia Bruno ir Murzė?', 'Parašyk laišką savo vaikams – viską, ką tik nori.']]
+];
+const bookA = (c, q) => ((st.book || {})[c + '_' + q] || {}).a || '';
+const bookDone = c => BOOK.reduce((n, ch, ci) => n + (c === undefined || c === ci ? ch[2].filter((_, qi) => bookA(ci, qi)).length : 0), 0);
+SCREENS.book = () => {
+  const done = bookDone(), open = []; BOOK.forEach((ch, c) => ch[2].forEach((_, q) => { if (!bookA(c, q)) open.push([c, q]); }));
+  const td = open.length ? open[[...today()].reduce((h, ch) => h * 31 + ch.charCodeAt(0), 7) % open.length] : null;
+  return `${topbar('Mamos knyga')}<div class="wrap">
+<div class="card bookhead center"><div class="bkic">📖</div><h2>Mama, papasakok…</h2><p>100 klausimų, į kuriuos tavo atsakymus vaikai saugos visą gyvenimą.</p><div class="bar"><i style="width:${done}%"></i></div><p><b>Atsakyta ${done} iš 100</b></p></div>
+${td ? `<div class="card bkday"><div class="label">🌼 Šiandienos klausimas</div><p class="bq-q">${esc(BOOK[td[0]][2][td[1]])}</p><button class="btn primary" onclick="A.go('bookch',${td[0]})">✏️ Atsakyti</button></div>` : '<div class="card center"><p><b>🎉 Visi 100 atsakymų parašyti! Ačiū tau, mama.</b></p></div>'}
+<div class="bkchapters">${BOOK.map(([ic, name, qs], c) => `<button class="bkch" onclick="A.go('bookch',${c})"><span class="bkci">${ic}</span><b>${name}</b><small>${bookDone(c)} / ${qs.length}</small></button>`).join('')}</div>
+<div class="card"><button class="btn primary big" onclick="A.bookShare()">📤 Pasidalinti atsakymais su vaikais</button><button class="btn" style="width:100%;margin-top:8px" onclick="A.bookFile()">💾 Išsaugoti knygą faile</button>
+<p class="muted" style="font-size:.88rem;margin-bottom:0">Atsakymai saugomi šiame telefone. Kartas nuo karto pasidalink jais – taip jie niekada nepradings.</p></div></div>`;
+};
+SCREENS.bookch = c => {
+  c = +c || 0; const [ic, name, qs] = BOOK[c];
+  return `${topbar(ic + ' ' + name)}<div class="wrap"><p class="center" style="margin:0"><span class="onwood">Rašyk, kaip pasakotum prie arbatos puodelio. Galima ir mikrofonu 🎤 klaviatūroje.</span></p>
+${qs.map((q, i) => { const a = bookA(c, i); return `<div class="card bq"><div class="bq-q"><span class="bqn">${c * 10 + i + 1}</span>${esc(q)}</div><textarea rows="${a ? Math.min(8, 2 + Math.ceil(a.length / 40)) : 3}" placeholder="Tavo atsakymas…" oninput="A.bookIn(${c},${i},this)">${esc(a)}</textarea><div class="bqs" id="bqs${i}">${a ? '✓ Išsaugota' : ''}</div></div>`; }).join('')}
+<div class="row">${c > 0 ? `<button class="btn" onclick="A.go('bookch',${c - 1})">◀ ${BOOK[c - 1][1]}</button>` : ''}${c < BOOK.length - 1 ? `<button class="btn primary" onclick="A.go('bookch',${c + 1})">${BOOK[c + 1][1]} ▶</button>` : `<button class="btn primary" onclick="A.go('book')">📖 Į knygos pradžią</button>`}</div></div>`;
+};
+A.bookIn = (c, q, el) => {
+  clearTimeout(A.bookIn.t); const s = document.getElementById('bqs' + q); if (s) s.textContent = '…';
+  A.bookIn.t = setTimeout(() => {
+    st.book = st.book || {}; const k = c + '_' + q, prev = st.book[k] || {}, a = el.value.trim().slice(0, 5000);
+    st.book[k] = { a, d: today(), r: prev.r || (a.length > 3 ? 1 : 0) };
+    if (!prev.r && a.length > 3) { st.paws += 5; toast('💛 Ačiū, kad pasidalinai! +5 🐾'); sample('bell', .2); }
+    save(); if (s) s.textContent = a ? '✓ Išsaugota' : '';
+  }, 700);
+};
+function bookText() {
+  let s = `MAMOS KNYGA\n${st.name || 'Mama'} atsako į savo vaikų klausimus\n\n`;
+  BOOK.forEach(([ic, name, qs], c) => { const a = qs.map((q, i) => [q, bookA(c, i)]).filter(x => x[1]); if (!a.length) return; s += `${ic} ${name.toUpperCase()}\n\n`; a.forEach(([q, ans]) => { s += `${q}\n${ans}\n\n`; }); });
+  return s;
+}
+A.bookShare = async () => {
+  if (!bookDone()) return toast('Dar nėra nė vieno atsakymo.');
+  if (navigator.share) { try { await navigator.share({ title: 'Mamos knyga', text: bookText() }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  A.bookFile();
+};
+A.bookFile = () => {
+  if (!bookDone()) return toast('Dar nėra nė vieno atsakymo.');
+  const body = BOOK.map(([ic, name, qs], c) => { const a = qs.map((q, i) => [q, bookA(c, i)]).filter(x => x[1]); return a.length ? `<h2>${ic} ${esc(name)}</h2>` + a.map(([q, ans]) => `<h3>${esc(q)}</h3><p>${esc(ans).replace(/\n/g, '<br>')}</p>`).join('') : ''; }).join('');
+  const html = `<!doctype html><html lang="lt"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mamos knyga</title><style>body{font-family:Georgia,serif;max-width:720px;margin:auto;padding:24px;background:#fbf4e6;color:#3b2a1a;line-height:1.6}h1{text-align:center}h2{border-bottom:2px solid #d9a444;margin-top:40px}h3{font-size:1.05rem;margin-bottom:4px;color:#7a4a1a}</style><h1>📖 Mamos knyga</h1><p style="text-align:center">${esc(st.name || 'Mama')} atsako į savo vaikų klausimus · ${today()}</p>${body}</html>`;
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' })); a.download = `mamos-knyga-${today()}.html`;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  toast('Knyga išsaugota į atsisiuntimų aplanką.');
+};
+
+// ================= MAHJONGAS (lietuviškas) =================
+const MJ_FACES = [
+  ...'ĄČĘĖĮŠŲŪŽ'.split('').map((ch, i) => ({ k: 'l' + i, h: `<b class="mjl mjc${i % 3}">${ch}</b>` })),
+  ...['🌳', '🌾', '🌻', '🍄', '🍓', '🍎', '🌷', '🌲', '🐝', '🍞', '🥟', '🧀', '🍯', '🥛', '🥔', '🍒', '🥒', '🫖', '🏰', '⛪', '🇱🇹', '🐴', '🛶', '🦢', '🕯️'].map((e, i) => ({ k: 'e' + i, h: e === '🇱🇹' ? '<i class="mjflag"></i>' : `<span class="mje">${e}</span>` })),
+  { k: 'bruno', pet: 'bruno_happy' }, { k: 'murze', pet: 'murze_happy' }
+];
+const MJ_LV = [['Lengvas', [[8, 6], [6, 4]], 15], ['Vidutinis', [[8, 7], [6, 5], [4, 2], [2, 1]], 25], ['Sunkus', [[8, 8], [6, 6], [4, 4], [2, 2]], 40]];
+let MJ = null;
+const mjFace = k => { const f = MJ_FACES.find(x => x.k === k); return !f ? '' : f.pet ? (PETS[f.pet] ? `<img src="${PETS[f.pet].d}" alt="${f.k === 'bruno' ? 'Bruno' : 'Murzė'}">` : (f.k === 'bruno' ? '🐶' : '🐱')) : f.h; };
+const mjShuf = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[a[i], a[j]] = [a[j], a[i]]; } return a; };
+const mjAt = (T, x, y, z) => T.some(t => !t.gone && t.x === x && t.y === y && t.z === z);
+const mjFree = (T, t) => !mjAt(T, t.x, t.y, t.z + 1) && (!mjAt(T, t.x - 1, t.y, t.z) || !mjAt(T, t.x + 1, t.y, t.z));
+// Išdalija veidus taip, kad žaidimą tikrai būtų galima išspręsti: imituojamas nuėmimas laisvomis poromis, tada poroms priskiriami veidai
+function mjDeal(T, faces) {
+  const cnt = {}; faces.forEach(f => { cnt[f] = (cnt[f] || 0) + 1; });
+  const pairs = []; for (const f in cnt) for (let i = 0; i < cnt[f] / 2; i++) pairs.push(f);
+  for (let tries = 0; tries < 300; tries++) {
+    T.forEach(t => { t.gone = false; }); const order = []; let ok = true;
+    for (let left = T.length; left > 0; left -= 2) {
+      const fr = T.filter(t => !t.gone && mjFree(T, t)); if (fr.length < 2) { ok = false; break; }
+      const a = fr.splice(Math.floor(Math.random() * fr.length), 1)[0], b = pick(fr); a.gone = b.gone = true; order.push([a, b]);
+    }
+    if (!ok) continue;
+    mjShuf(pairs); order.forEach(([a, b], i) => { a.f = b.f = pairs[i]; }); T.forEach(t => { t.gone = false; }); return true;
+  }
+  return false;
+}
+function mjNew(lv) {
+  const L = MJ_LV[lv][1], W = L[0][0], H = L[0][1], T = [];
+  L.forEach(([w, h], z) => { const ox = (W - w) / 2, oy = Math.floor((H - h) / 2); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) T.push({ x: x + ox, y: y + oy, z }); });
+  const nt = T.length / 4, keys = ['bruno', 'murze', ...mjShuf(MJ_FACES.slice(0, -2).map(f => f.k)).slice(0, nt - 2)], faces = [];
+  keys.forEach(k => faces.push(k, k, k, k)); mjDeal(T, faces);
+  MJ = { lv, T, sel: null, hint: null, hist: [], hints: 0, shuf: 0, t0: Date.now(), el: 0 };
+  st.stats.mj = st.stats.mj || { played: 0, won: 0 }; st.stats.mj.played++; mjSave();
+}
+const mjSave = () => { if (!MJ) return; st.saves.mahjong = { lv: MJ.lv, T: MJ.T.map(t => [t.x, t.y, t.z, t.f, t.gone ? 1 : 0]), hints: MJ.hints, shuf: MJ.shuf, el: MJ.el + (Date.now() - MJ.t0) }; save(); };
+A.mjResume = () => { const s = st.saves.mahjong; if (!s) return go('mjSetup'); MJ = { lv: s.lv, T: s.T.map(([x, y, z, f, g]) => ({ x, y, z, f, gone: !!g })), sel: null, hint: null, hist: [], hints: s.hints, shuf: s.shuf, t0: Date.now(), el: s.el || 0 }; SFX.tap(); go('mahjong'); };
+A.mjStart = () => { mjNew(st.lastMj || 0); SFX.tap(); go('mahjong'); };
+A.mjLv = v => { st.lastMj = v; save(); SFX.tap(); render(); };
+SCREENS.mjSetup = () => `${topbar('Mahjongas')}<div class="wrap">
+<div class="card center mjintro">${duoHTML('pose', 'duo_happy', 200, 120)}<h2>Lietuviškas Mahjongas</h2><p>Rask dvi vienodas plyteles ir paliesk jas – jos dings. Paimti galima tik <b>laisvą</b> plytelę: ant jos nieko neturi būti, o kairėje <i>arba</i> dešinėje turi būti tuščia.</p>
+<div class="mjdemo">${['l1', 'e6', 'bruno', 'e10', 'murze', 'e18'].map(k => `<span class="mjt free" style="position:relative;display:inline-flex">${mjFace(k)}</span>`).join('')}</div><p class="muted">Raidės Ą, Č, Ž…, cepelinai, rūta, pilys – ir, žinoma, Bruno su Murze!</p></div>
+<div class="card"><div class="label">Sunkumas</div>${seg(MJ_LV.map((l, i) => [i, `${l[0]} · ${l[1].reduce((n, [w, h]) => n + w * h, 0)}`]), st.lastMj || 0, 'A.mjLv')}</div>
+${st.saves.mahjong ? '<button class="btn big" onclick="A.mjResume()">▶ Tęsti pradėtą</button>' : ''}<button class="btn primary big" onclick="A.mjStart()">Pradėti ▶</button></div>`;
+SCREENS.mahjong = () => !MJ ? SCREENS.mjSetup() : `${topbar('Mahjongas', `<div class="paws" id="mjleft">${MJ.T.filter(t => !t.gone).length / 2} poros</div>`)}<div class="wrap mjwrap">
+<div class="mjpets">${favatar('bruno', 'happy', 'width="52" height="62"')}<div id="say" class="saybar"></div>${favatar('murze', '', 'width="46" height="56"')}</div>
+<div class="mjbox"><div id="mjb" class="mjb"></div></div>
+<div class="mjacts"><button class="btn" onclick="A.mjHint()">💡 Bruno padės</button><button class="btn" onclick="A.mjShuffle()">🔀 Murzė sumaišys</button><button class="btn icon" onclick="A.mjUndo()" aria-label="Atšaukti">↶</button></div></div>`;
+function mjMount() {
+  const b = document.getElementById('mjb'); if (!b || !MJ) return;
+  const L = MJ_LV[MJ.lv][1], zm = L.length - 1, W = b.parentElement.clientWidth - 4;
+  const tw = Math.max(30, Math.min(64, Math.floor(W / (8 + zm * .14)))), th = Math.round(tw * 1.28), dz = Math.round(tw * .14);
+  b.style.cssText = `--tw:${tw}px;--th:${th}px;--dz:${dz}px;--zm:${zm};width:${tw * 8 + dz * zm + 4}px;height:${th * L[0][1] + dz * zm + 6}px`;
+  mjDraw();
+}
+function mjDraw() {
+  const b = document.getElementById('mjb'); if (!b) return;
+  b.innerHTML = MJ.T.map((t, i) => t.gone ? '' : `<button class="mjt${mjFree(MJ.T, t) ? ' free' : ''}${MJ.sel === i ? ' sel' : ''}${MJ.hint && MJ.hint.includes(i) ? ' hint' : ''}" style="--x:${t.x};--y:${t.y};--z:${t.z};z-index:${t.z * 100 + t.y * 9 + 9 - t.x}" onclick="A.mjTap(${i})">${mjFace(t.f)}</button>`).join('');
+  const l = document.getElementById('mjleft'); if (l) l.textContent = MJ.T.filter(t => !t.gone).length / 2 + ' poros';
+}
+const mjPairs = () => { const fr = MJ.T.map((t, i) => [t, i]).filter(([t]) => !t.gone && mjFree(MJ.T, t)), by = {}; fr.forEach(([t, i]) => (by[t.f] = by[t.f] || []).push(i)); return Object.values(by).filter(a => a.length > 1); };
+A.mjTap = i => {
+  const t = MJ.T[i]; if (!t || t.gone) return;
+  if (!mjFree(MJ.T, t)) { SFX.soft(); haptic(30); say('murze', pick(['Mrr… ši plytelė dar užspausta. Ieškok kraštuose!', 'Ant jos dar kažkas guli – paimk viršutinę.']), true); return; }
+  if (MJ.sel === null || MJ.sel === i || MJ.T[MJ.sel].f !== t.f) { MJ.sel = MJ.sel === i ? null : i; SFX.place(); return mjDraw(); }
+  const s = MJ.T[MJ.sel]; s.gone = t.gone = true; MJ.hist.push([MJ.sel, i]); MJ.sel = null; MJ.hint = null;
+  if (t.f === 'bruno') sample('bark', .3); else if (t.f === 'murze') sample('meow', .3); else SFX.coin();
+  haptic(15); mjSave(); mjDraw();
+  const left = MJ.T.filter(x => !x.gone).length;
+  if (!left) return mjWin();
+  if (t.f === 'bruno' || t.f === 'murze') say(t.f, t.f === 'bruno' ? 'Vau! Radai mane!' : 'Murrr… radai mane!', true); else if (Math.random() < .2) say(pick(['bruno', 'murze']), 'good');
+  if (!mjPairs().length) setTimeout(() => { say('murze', 'Nebeliko porų – sumaišysiu plyteles!', true); A.mjShuffle(true); }, 700);
+};
+A.mjHint = () => { const p = mjPairs(); if (!p.length) return A.mjShuffle(true); MJ.hint = p[0].slice(0, 2); MJ.hints++; sample('sniff', .3); say('bruno', 'Vau! Pažiūrėk į šias dvi plyteles!', true); mjDraw(); };
+A.mjShuffle = free => {
+  const rem = MJ.T.filter(t => !t.gone); if (!rem.length) return;
+  mjDeal(rem, rem.map(t => t.f)); MJ.sel = null; MJ.hint = null; MJ.hist = []; if (!free) MJ.shuf++;
+  sample('purr', .25); if (!free) say('murze', 'Murrr… sumaišiau! Dabar bus lengviau.', true); mjSave(); mjDraw();
+};
+A.mjUndo = () => { const h = MJ.hist.pop(); if (!h) return; h.forEach(i => { MJ.T[i].gone = false; }); MJ.sel = null; MJ.hint = null; SFX.soft(); mjSave(); mjDraw(); };
+function mjWin() {
+  const el = Math.round((MJ.el + Date.now() - MJ.t0) / 1000), [name, , base] = MJ_LV[MJ.lv], paws = reward(Math.max(5, base - MJ.hints - MJ.shuf * 2));
+  st.stats.mj = st.stats.mj || { played: 1, won: 0 }; st.stats.mj.won++; delete st.saves.mahjong; save(); checkAch(); SFX.win(); sample('ding', .3);
+  setTimeout(() => modal(`<div class="center" data-confetti><div class="ribbon">Visos plytelės surinktos!</div>${duoHTML('pose', 'duo_celebrate', 220, 140)}<p><b>${name}</b> · ⏱️ ${fmtTime(el)}${MJ.hints ? ' · užuominos: ' + MJ.hints : ''}</p>${rewardHTML(paws)}</div>`,
+    [{ label: '🏠 Į pradžią', fn: () => { MJ = null; go('home'); } }, { label: '🀄 Žaisti dar', cls: 'primary', fn: () => { mjNew(MJ.lv); render(); } }]), 600);
+}
 
 // ================= KELIONĖ PO LIETUVĄ =================
 function trip() { st.trip = st.trip || {}; const t = st.trip; t.cur = t.cur || 'ukmerge'; t.visited = t.visited || { ukmerge: 1 }; t.stars = t.stars || {}; t.tickets = t.tickets || {}; t.transport = t.transport || 'car'; return t; }
@@ -4752,7 +4993,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.27';
+const APP_VERSION = '2.0.28';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null;
