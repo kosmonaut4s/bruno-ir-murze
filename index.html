@@ -1030,6 +1030,9 @@ body.noanim .pet.friend .frp{animation:none}
 @keyframes wgl{50%{opacity:.3}100%{opacity:.08}}.outw.dark .wgl{animation-name:wgld}@keyframes wgld{50%{opacity:.75}100%{opacity:.35}}
 body.noanim .outw{display:none}
 .uilogo{cursor:default}
+/* ilgi langai (pvz. Admin centras) slenka – uždarymo mygtukas visada pasiekiamas */
+#modal .box{max-height:calc(100dvh - 32px);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}
+.admx{position:sticky!important;top:0;display:flex!important;margin:0 0 -44px auto;z-index:5!important;box-shadow:0 2px 6px rgba(0,0,0,.25)}
 .hsrow{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:6px 8px 0;flex:none}
 .hsrow button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0;padding:4px 1px 3px;border-radius:12px;border:2px solid #d9a444;background:linear-gradient(#fff7e6,#f0d6a8);color:#4a2a10;font:inherit;font-weight:800;font-size:min(.68rem,2.9vw);line-height:1.1;cursor:pointer;box-shadow:0 3px 0 #6b4220,0 4px 8px rgba(0,0,0,.22);transition:transform .2s;-webkit-tap-highlight-color:transparent}
 .hsrow button:active{transform:translateY(3px) scale(.96)}.hsrow button span{font-size:1.2rem;line-height:1.1}
@@ -2806,7 +2809,7 @@ A.logoTap = () => { const t = Date.now(); logoTaps = logoTaps.filter(x => t - x 
 const ADM_TOD = [['', 'Auto'], ['morning', 'Rytas'], ['day', 'Diena'], ['evening', 'Vakaras'], ['night', 'Naktis']], ADM_HOL = [['', 'Auto'], ['xmas', 'Kalėdos'], ['easter', 'Velykos'], ['bday', 'Gimtadienis'], ['none', 'Jokios']];
 A.admin = () => {
   const L = lvlOf(st.xp), sel = (arr, k) => arr.map(([v, n]) => `<button class="btn${ADM[k] === v ? ' primary' : ''}" onclick="A.adm('${k}','${v}')">${n}</button>`).join('');
-  modal(`<h2>🔧 Administratorius</h2><p class="muted">Versija ${APP_VERSION} · Lv. ${L} · ${fmtNum(st.paws)} 🐾 · ${st.xp} XP</p>
+  modal(`<button class="btn icon admx" onclick="closeModal()" aria-label="Uždaryti">✕</button><h2>🔧 Administratorius</h2><p class="muted">Versija ${APP_VERSION} · Lv. ${L} · ${fmtNum(st.paws)} 🐾 · ${st.xp} XP</p>
 <div class="admg"><button class="btn" onclick="A.adm('paws')">🐾 +500</button><button class="btn" onclick="A.adm('lvl')">⭐ +1 lygis</button><button class="btn" onclick="A.adm('own')">🔓 Visos prekės</button><button class="btn" onclick="A.adm('care')">🥣 Nauja diena priežiūrai</button></div>
 <p style="margin:10px 0 4px"><b>Paros laikas</b></p><div class="admg">${sel(ADM_TOD, 'tod')}</div>
 <p style="margin:10px 0 4px"><b>Šventė</b></p><div class="admg">${sel(ADM_HOL, 'hol')}</div>
@@ -5038,7 +5041,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.32';
+const APP_VERSION = '2.0.33';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null;
