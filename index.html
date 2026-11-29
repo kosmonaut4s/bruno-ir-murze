@@ -3905,7 +3905,8 @@ async function startIntro(done) {
   const sls = el.querySelectorAll('.sl'), dots = el.querySelectorAll('.idots i'), cap = el.querySelector('#icap'), bar = el.querySelector('#ibar'), paw = el.querySelector('#ipaw');
   let i = -1, ended = false; const timers = [];
   const show = k => { sls.forEach((x, j) => x.classList.toggle('on', j === k)); dots.forEach((x, j) => x.classList.toggle('on', j <= k)); cap.style.opacity = 0; setTimeout(() => { cap.innerHTML = slides[k].cap; cap.style.opacity = 1; }, 300); if (k === slides.length - 1) { SFX.soft(); } };
-  const finish = () => { if (ended) return; ended = true; timers.forEach(clearTimeout); el.classList.add('out'); let gone = false; const rm = () => { if (gone) return; gone = true; el.remove(); done(); }; el.addEventListener('transitionend', e => { if (e.target === el) rm(); }); setTimeout(rm, 1300); };
+  // done() iš karto: dovanos langas atsiranda po blėstančia įžanga – be šviesaus tarpo (mirgėjimo)
+  const finish = () => { if (ended) return; ended = true; timers.forEach(clearTimeout); el.classList.add('out'); done(); let gone = false; const rm = () => { if (gone) return; gone = true; el.remove(); }; el.addEventListener('transitionend', e => { if (e.target === el) rm(); }); setTimeout(rm, 1300); };
   slides.forEach((_, k) => timers.push(setTimeout(() => show(k), k * per)));
   requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.transition = paw.style.transition = `width ${total}ms linear, left ${total}ms linear`; bar.style.width = '100%'; paw.style.left = 'calc(100% - 14px)'; }));
   timers.push(setTimeout(finish, total + 300));
@@ -3917,7 +3918,7 @@ applySettings();
 matchMedia('(prefers-color-scheme: dark)').addEventListener && matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applySettings);
 document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
 history.replaceState({ s: 'home' }, '');
-startIntro(() => setTimeout(showGift, 500));
+startIntro(showGift);
 // PWA: veikia tik per https arba localhost (iš failo service worker neregistruojamas)
 let installEvt = null, pendingReload = false;
 // Be priartinimo, be dešinio pelės klavišo meniu, visas ekranas
@@ -3929,7 +3930,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.7';
+const APP_VERSION = '2.0.8';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null;
