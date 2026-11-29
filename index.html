@@ -274,7 +274,6 @@ body{background:radial-gradient(120% 60% at 50% 0%,var(--bg0,#fff7e8) 0%,transpa
 .greet{font-family:inherit;font-weight:900;font-size:1.4rem}
 .scr-in{animation:scrIn .3s cubic-bezier(.2,.8,.2,1)}
 @keyframes scrIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-#modal{backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
 #modal .box{border-radius:28px;border:3px solid rgba(255,255,255,.8);animation:popIn .35s cubic-bezier(.2,1.4,.4,1)}
 :root[data-theme="dark"] #modal .box{border-color:rgba(255,255,255,.08)}
 @keyframes popIn{from{transform:scale(.7);opacity:0}to{transform:none;opacity:1}}
@@ -664,10 +663,11 @@ body:not(.flat) .scene .pet .fz,body:not(.flat) .pet[width="100"] .fz,body:not(.
 .table.t-amber{background:radial-gradient(circle at 30% 30%,#f6c25a,#c97a12 60%,#8a4a08)}
 /* Įžanga */
 #intro{position:fixed;inset:0;z-index:200;background:#1d140e;overflow:hidden;cursor:pointer;transition:opacity .8s ease;will-change:opacity;transform:translateZ(0)}
-#intro.out *{animation-play-state:paused!important;transition:none!important}
 #intro.out{opacity:0;pointer-events:none}
 #intro .sl{position:absolute;inset:-4%;background-size:cover;background-position:center;opacity:0;transition:opacity 1.3s ease}
 #intro .sl.on{opacity:1;animation:kenburns var(--d) linear forwards}
+/* paskutinė skaidrė (SVG scena) nejuda – telefone mastelio animacija SVG perpiešinėja ir mirga */
+#intro .sl.svg.on{animation:none;transform:scale(1.03)}
 #intro .sl.svg svg{width:100%;height:100%;display:block}
 @keyframes kenburns{from{transform:scale(1.2) translate(var(--x0),var(--y0))}to{transform:scale(1.03) translate(0,0)}}
 #intro .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,10,5,.55) 0%,rgba(20,10,5,0) 34%,rgba(20,10,5,0) 52%,rgba(20,10,5,.88) 100%)}
@@ -3904,7 +3904,8 @@ async function startIntro(done) {
   document.body.appendChild(el);
   const sls = el.querySelectorAll('.sl'), dots = el.querySelectorAll('.idots i'), cap = el.querySelector('#icap'), bar = el.querySelector('#ibar'), paw = el.querySelector('#ipaw');
   let i = -1, ended = false; const timers = [];
-  const show = k => { sls.forEach((x, j) => x.classList.toggle('on', j === k)); dots.forEach((x, j) => x.classList.toggle('on', j <= k)); cap.style.opacity = 0; setTimeout(() => { cap.innerHTML = slides[k].cap; cap.style.opacity = 1; }, 300); if (k === slides.length - 1) { SFX.soft(); } };
+  // nauja skaidrė išryškėja virš senos; sena paslepiama tik po to – be tamsaus tarpo tarp nuotraukų
+  const show = k => { sls[k].classList.add('on'); setTimeout(() => sls.forEach((x, j) => j < k && x.classList.remove('on')), 1400); dots.forEach((x, j) => x.classList.toggle('on', j <= k)); cap.style.opacity = 0; setTimeout(() => { cap.innerHTML = slides[k].cap; cap.style.opacity = 1; }, 300); if (k === slides.length - 1) { SFX.soft(); } };
   // done() iš karto: dovanos langas atsiranda po blėstančia įžanga – be šviesaus tarpo (mirgėjimo)
   const finish = () => { if (ended) return; ended = true; timers.forEach(clearTimeout); el.classList.add('out'); done(); let gone = false; const rm = () => { if (gone) return; gone = true; el.remove(); }; el.addEventListener('transitionend', e => { if (e.target === el) rm(); }); setTimeout(rm, 1300); };
   slides.forEach((_, k) => timers.push(setTimeout(() => show(k), k * per)));
@@ -3930,7 +3931,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.8';
+const APP_VERSION = '2.0.9';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null;
