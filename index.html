@@ -5158,11 +5158,19 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.40';
+const APP_VERSION = '2.0.41';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
-let swReg = null, latestVersion = null;
-function reloadForUpdate() { save(); sessionStorage.setItem('bm_updated', '1'); location.reload(); }
+let swReg = null, latestVersion = null, swUpdated = false;
+// Perkraunant pirmiausia palaukiama, kol įsijungs naujas service worker (kitaip būtų užkrauta sena versija iš talpyklos)
+async function reloadForUpdate() {
+  save(); sessionStorage.setItem('bm_updated', '1');
+  if (swReg && !swUpdated && latestVersion && verNum(latestVersion) > verNum(APP_VERSION)) {
+    loading(true, 'Atnaujinama… Bruno ir Murzė tuoj grįš!');
+    await new Promise(res => { const t = setTimeout(res, 8000); navigator.serviceWorker.addEventListener('controllerchange', () => { clearTimeout(t); res(); }, { once: true }); swReg.update().catch(() => { }); });
+  }
+  location.reload();
+}
 // Nauja versija: žaidimas praneša ir pasiūlo perkrauti. „Vėliau“ – įsijungs pati, kai programėlė nueis į foną.
 // Žaidimo (Sudoku, Domino, dėlionės, Mahjongo) viduryje ir kai atidarytas kitas langas – pasiūloma vėliau, meniu.
 let updShown = false;
@@ -5180,19 +5188,19 @@ const verNum = v => String(v || '0').split('.').reduce((a, x) => a * 1000 + (+x 
 async function checkVersion(manual) {
   try {
     const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' }), j = await r.json(); latestVersion = j.version;
-    if (verNum(j.version) > verNum(APP_VERSION)) { if (swReg) swReg.update().catch(() => { }); if (manual) toast(`⬇️ Atsisiunčiama nauja versija ${j.version}… Po akimirkos pasiūlysiu perkrauti.`); }
+    if (verNum(j.version) > verNum(APP_VERSION)) { if (swReg) swReg.update().catch(() => { }); offerUpdate(); } // iškart pranešame ir pasiūlome perkrauti
     else if (manual) toast(`✅ Turi naujausią versiją (${APP_VERSION}).`);
   } catch (e) { if (manual) toast('📴 Nėra interneto – žaidimas veikia su turima versija.'); }
 }
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   let hadController = !!navigator.serviceWorker.controller;
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (!hadController) { hadController = true; return; } applyUpdate(); });
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (!hadController) { hadController = true; return; } swUpdated = true; applyUpdate(); });
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
     swReg = reg;
     const check = () => { reg.update().catch(() => { }); checkVersion(false); }; // be interneto tiesiog nieko nedaro
     check();
     document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
-    setInterval(check, 15 * 60 * 1000);
+    setInterval(() => { if (!document.hidden) check(); }, 2 * 60 * 1000); // kol žaidimas atidarytas – kas 2 min. (mažas failas)
   }).catch(() => { });
 }
 A.checkUpdate = () => { SFX.tap(); if (!swReg) { toast('Atnaujinimai veikia tik įdiegtoje programėlėje (iš interneto adreso).'); return; } swReg.update().catch(() => { }); checkVersion(true); };
