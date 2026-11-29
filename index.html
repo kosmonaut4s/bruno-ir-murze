@@ -1830,6 +1830,9 @@ setInterval(() => {
   }
 }, 200);
 document.addEventListener('pointerdown', () => ac(), { once: true });
+// Muzika iškart paleidžiant: įdiegtoje programėlėje (pradžios ekrane) Chrome leidžia garsą be paspaudimo; kitaip – nuo pirmo prisilietimo
+if (st.settings.music) ac();
+document.addEventListener('visibilitychange', () => { if (!document.hidden && AC && st.settings.music) AC.resume().catch(() => { }); });
 
 // ================= Personažai (SVG) =================
 // Aksesuarai: kiekvienas turi lizdą (head – galva, face – veidas, neck – kaklas), todėl juos galima derinti
@@ -4993,7 +4996,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.28';
+const APP_VERSION = '2.0.29';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null;
