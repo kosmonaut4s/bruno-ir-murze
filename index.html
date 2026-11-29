@@ -685,6 +685,36 @@ body:not(.flat) .scene .pet .fz,body:not(.flat) .pet[width="100"] .fz,body:not(.
 #intro .ibar span{position:absolute;top:-26px;left:-6px;font-size:1.4rem;animation:bob .6s ease-in-out infinite}
 #intro .iskip{position:absolute;left:0;right:0;bottom:calc(22px + env(safe-area-inset-bottom));text-align:center;color:rgba(255,255,255,.75);font-size:.85rem;font-weight:700}
 body.noanim #intro .sl.on{animation:none;transform:scale(1.03)}
+/* Kalėdos */
+.snow{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}
+.snow i{position:absolute;top:-12px;border-radius:50%;background:#fff;box-shadow:0 0 3px rgba(255,255,255,.9),0 0 1px rgba(80,60,40,.35);animation:snowfall linear infinite}
+@keyframes snowfall{to{transform:translate(var(--dx),calc(100vh + 24px))}}
+.btn.xmasban,:root[data-theme] .btn.xmasban{width:100%;display:flex;align-items:center;gap:12px;text-align:left;margin:0 0 12px;padding:14px 16px;border-radius:20px;color:#fff;border:3px solid #f2c14e;background:radial-gradient(circle at 12% 0%,rgba(255,255,255,.9) 0 3px,transparent 4px),radial-gradient(circle at 38% 10%,rgba(255,255,255,.8) 0 2px,transparent 3px),radial-gradient(circle at 70% 4%,rgba(255,255,255,.9) 0 3px,transparent 4px),radial-gradient(circle at 92% 14%,rgba(255,255,255,.7) 0 2px,transparent 3px),linear-gradient(135deg,#b71c1c,#d84343 45%,#2e7d32 46%,#1b5e20);box-shadow:0 6px 0 #7f1414,0 12px 24px rgba(120,20,20,.3);position:relative}
+.xmasban .xb-ico{font-size:2.4rem;filter:drop-shadow(0 3px 2px rgba(0,0,0,.3));animation:bob 2.4s ease-in-out infinite}
+.xmasban .xb-t{display:flex;flex-direction:column;flex:1}.xmasban b{font-size:1.25rem;text-shadow:0 2px 0 rgba(0,0,0,.25)}.xmasban small{font-weight:700;opacity:.95}
+.xb-badge{min-width:34px;height:34px;border-radius:17px;background:#f2c14e;color:#7f1414;font-weight:900;display:grid;place-items:center;font-size:1.1rem;box-shadow:0 0 0 4px rgba(242,193,78,.35);animation:pulseB 1.4s ease-in-out infinite}
+@keyframes pulseB{50%{transform:scale(1.15);box-shadow:0 0 0 9px rgba(242,193,78,0)}}
+.xcard{background:radial-gradient(circle at 50% 30%,#fff8e6,#f3e2c4)}
+:root[data-theme="dark"] .xcard{background:radial-gradient(circle at 50% 30%,#3d3022,#251c14)}
+.wreath{max-width:100%;height:auto}.wreath .candle{cursor:pointer}.wreath .candle.can rect:first-child{stroke:#f2c14e;stroke-width:2}
+.glowp{animation:glowp 2.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes glowp{50%{opacity:.15;transform:scale(1.25)}}
+.advgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0;perspective:700px}
+.adoor{position:relative;aspect-ratio:1;border:0;padding:0;border-radius:16px;background:radial-gradient(circle,#fff6dc,#f2d9a0);font:inherit;cursor:pointer;box-shadow:inset 0 3px 8px rgba(0,0,0,.25)}
+.adoor .in{position:absolute;inset:0;display:grid;place-items:center;font-size:2rem}
+.adoor .flap{position:absolute;inset:0;border-radius:16px;display:grid;place-items:center;transform-origin:0 50%;transition:transform .65s cubic-bezier(.4,1.4,.6,1);backface-visibility:hidden;box-shadow:0 4px 0 rgba(0,0,0,.25),inset 0 0 0 3px rgba(255,255,255,.35);color:#fff;font-size:1.6rem}
+.adoor .flap b{text-shadow:0 2px 0 rgba(0,0,0,.3)}
+.adoor .flap i{position:absolute;top:4px;right:6px;font-style:normal;font-size:.95rem;animation:twk 1.2s ease-in-out infinite}
+.adoor.d0 .flap{background:repeating-linear-gradient(45deg,#c62828 0 10px,#b71c1c 10px 20px)}
+.adoor.d1 .flap{background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.35) 0 3px,transparent 4px) 0 0/16px 16px,#2e7d32}
+.adoor.d2 .flap{background:linear-gradient(#fff 0 0) 50% 0/6px 100% no-repeat,linear-gradient(#fff 0 0) 0 50%/100% 6px no-repeat,#1565c0}
+.adoor.d3 .flap{background:radial-gradient(circle at 70% 70%,rgba(255,255,255,.4) 0 2px,transparent 3px) 0 0/12px 12px,#d4a017}
+.adoor.can{animation:doorPulse 1.6s ease-in-out infinite}
+@keyframes doorPulse{50%{transform:scale(1.05);filter:drop-shadow(0 0 10px #ffd34d)}}
+.adoor.open .flap,.adoor.opening .flap{transform:rotateY(-105deg)}
+.adoor:not(.can):not(.open) .flap{filter:saturate(.75) brightness(.92)}
+.advbig{font-size:4rem;line-height:1.1;animation:advpop .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes advpop{from{transform:scale(.2) rotate(-20deg);opacity:0}}
+body.noanim .snow{display:none}body.noanim .adoor.can{animation:none}
 </style>
 </head>
 <body>
@@ -1347,7 +1377,7 @@ const DEF = {
   daily: {}, saves: { sudoku: null, domino: null }, care: { bruno: { xp: 0 }, murze: { xp: 0 }, day: '', done: {} },
   lastSud: { mode: 'calm', n: 9, level: 2, opps: ['bruno'], botLvl: 2, helper: 'bruno' },
   lastDom: { mode: '2', opps: ['bruno', 'murze'], partner: 'bruno', variant: 'block', target: 100, lv: { bruno: 2, murze: 2, onute: 2, jonas: 2, kiskis: 2, lape: 3, sofija: 2, mikas: 2 } },
-  trip: null, friends: {}, puzSaves: {}, guest: null, lastPuzzleThumb: ''
+  trip: null, friends: {}, puzSaves: {}, guest: null, lastPuzzleThumb: '', advent: { y: 0, open: {}, candles: {} }
 };
 function merge(def, d) {
   if (Array.isArray(def) || typeof def !== 'object' || def === null) return d === undefined ? def : d;
@@ -1422,10 +1452,13 @@ const SFX = {
 };
 // Rami muzika: lėtas arpedžio ciklas C–Am–F–G
 const CHORDS = [[262, 330, 392, 523], [220, 262, 330, 440], [175, 220, 262, 349], [196, 247, 294, 392]];
+// Kalėdų laikotarpiu – „Tyliosios nakties“ akordai (C C G7 C F C G7 C)
+const XCHORDS = [[262, 330, 392, 523], [262, 330, 392, 523], [196, 247, 294, 349], [262, 330, 392, 523], [175, 220, 262, 349], [262, 330, 392, 523], [196, 247, 294, 349], [262, 330, 392, 523]];
 let musicStep = 0;
 setInterval(() => {
   if (!st.settings.music || document.hidden || !AC) return;
-  const ch = CHORDS[Math.floor(musicStep / 8) % 4], f = ch[[0, 1, 2, 3, 2, 1, 2, 1][musicStep % 8]];
+  const xm = nowInfo().hol === 'xmas', CH = xm ? XCHORDS : CHORDS, ch = CH[Math.floor(musicStep / 8) % CH.length], f = ch[[0, 1, 2, 3, 2, 1, 2, 1][musicStep % 8]];
+  if (xm && musicStep % 16 === 4) [2093, 2637, 3136].forEach((fq, i) => tone(fq, .5, 'sine', .006, i * .09, null, true));
   tone(f, 1.8, 'sine', 0.022, 0, null, true);
   if (musicStep % 8 === 0) tone(ch[0] / 2, 3.5, 'sine', 0.018, 0, null, true);
   musicStep++;
@@ -1528,7 +1561,7 @@ function nowInfo(d = new Date()) {
   const tod = h < 5 || h >= 22 ? 'night' : h < 11 ? 'morning' : h < 18 ? 'day' : 'evening';
   const season = [12, 1, 2].includes(m) ? 'winter' : m <= 5 ? 'spring' : m <= 8 ? 'summer' : 'autumn';
   let hol = null;
-  if ((m === 12 && day >= 1) || (m === 1 && day <= 6)) hol = 'xmas';
+  if (new Date(d.getFullYear(), m - 1, day) >= adventStart(d.getFullYear()) || (m === 1 && day <= 6)) hol = 'xmas';
   const ea = easter(d.getFullYear()), diff = Math.round((new Date(d.getFullYear(), m - 1, day) - ea) / 864e5);
   if (diff >= -1 && diff <= 1) hol = 'easter';
   if (m === 5 && d.getDay() === 0 && day <= 7) hol = 'mom';
@@ -1553,8 +1586,8 @@ const FLOORS = { herring: ['Eglutės parketas', '#b98a5e', '#9c6f45'], light: ['
 function sceneSVG(opts) {
   const ni = nowInfo(), R = ROOMS[st.equip.room] || ROOMS.svetaine, dec = st.equip.decor || {}, E = st.equip;
   const sky = { morning: ['#ffd9a8', '#bfe3f5'], day: ['#8fcdf0', '#dcf1fb'], evening: ['#f3a06a', '#7a5ea8'], night: ['#16204a', '#323a70'] }[ni.tod];
-  const ground = { winter: '#f4f7fb', spring: '#a8d57c', summer: '#6fae4f', autumn: '#c98a3e' }[ni.season];
-  const crown = { winter: null, spring: '#bfe39a', summer: '#4f9a44', autumn: '#e0892f' }[ni.season];
+  const ground = ni.hol === 'xmas' ? '#f4f7fb' : { winter: '#f4f7fb', spring: '#a8d57c', summer: '#6fae4f', autumn: '#c98a3e' }[ni.season];
+  const crown = ni.hol === 'xmas' ? null : { winter: null, spring: '#bfe39a', summer: '#4f9a44', autumn: '#e0892f' }[ni.season];
   const sleep = ni.tod === 'night' ? 'sleep' : '', warm = ni.tod === 'evening' || ni.tod === 'night';
   const W = WALLS[E.wall], wall = W ? W[1] : R.wall, wall2 = W ? W[2] : R.wall2;
   const F = FLOORS[E.floor], floor = F ? F[1] : R.floor, floor2 = F ? F[2] : R.floor2;
@@ -1590,8 +1623,8 @@ function sceneSVG(opts) {
     s += crown ? `<circle cx="81" cy="40" r="17" fill="${crown}"/><circle cx="70" cy="48" r="11" fill="${crown}"/><circle cx="92" cy="48" r="11" fill="${crown}"/><circle cx="76" cy="36" r="6" fill="#fff" opacity=".15"/>` : `<path d="M81 48 L70 32 M81 52 L94 36 M81 44 L82 26" stroke="#6b4a2f" stroke-width="3"/><path d="M68 31 h5 M91 35 h6 M79 25 h6" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`;
   }
   if (ni.season === 'spring') s += [[20, 80], [34, 84], [50, 79], [100, 82]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3" fill="#f4a6c0"/><circle cx="${x}" cy="${y}" r="1.2" fill="#ffe27a"/>`).join('');
-  if (ni.season === 'winter') s += [[10, 0], [30, -20], [55, -5], [70, -30], [95, -10], [110, -25], [45, -40]].map(([x, y], i) => `<circle class="flake" style="animation-delay:-${i * 0.9}s" cx="${x}" cy="${y}" r="2" fill="#fff"/>`).join('');
-  if (ni.season === 'autumn') s += [[20, -5], [60, -25], [100, -15]].map(([x, y], i) => `<ellipse class="flake" style="animation-delay:-${i * 2}s" cx="${x}" cy="${y}" rx="3" ry="1.8" fill="#d9772b"/>`).join('');
+  if (ni.season === 'winter' || ni.hol === 'xmas') s += [[10, 0], [30, -20], [55, -5], [70, -30], [95, -10], [110, -25], [45, -40]].map(([x, y], i) => `<circle class="flake" style="animation-delay:-${i * 0.9}s" cx="${x}" cy="${y}" r="2" fill="#fff"/>`).join('');
+  if (ni.season === 'autumn' && ni.hol !== 'xmas') s += [[20, -5], [60, -25], [100, -15]].map(([x, y], i) => `<ellipse class="flake" style="animation-delay:-${i * 2}s" cx="${x}" cy="${y}" rx="3" ry="1.8" fill="#d9772b"/>`).join('');
   if (ni.hol === 'xmas' && ni.tod !== 'day') s += `<circle cx="20" cy="20" r="2" fill="#ffd34d"/><circle cx="50" cy="8" r="2" fill="#e57399"/>`;
   s += `<rect x="58" y="0" width="4" height="96" fill="#fffaf2"/><rect x="0" y="46" width="120" height="4" fill="#fffaf2"/><path d="M4 4 L30 4 L4 40Z" fill="#fff" opacity=".18"/>`;
   if (ni.hol === 'mom') s += `<rect x="50" y="78" width="20" height="18" rx="4" fill="#7fb2d6"/><g fill="#e8577a"><circle cx="54" cy="72" r="5"/><circle cx="60" cy="68" r="5"/><circle cx="66" cy="72" r="5"/></g>`;
@@ -1604,7 +1637,7 @@ function sceneSVG(opts) {
   if (dec.decor_painting) s += `<g transform="translate(262,22)"><rect x="2" y="3" width="76" height="54" rx="4" fill="#000" opacity=".15"/><rect width="76" height="54" rx="4" fill="#8a5a3a"/><rect x="6" y="6" width="64" height="42" fill="#cfe6f2"/><path d="M6 40 L26 22 L40 34 L52 24 L70 40 V48 H6Z" fill="#6f9e50"/><circle cx="56" cy="16" r="5" fill="#ffd34d"/></g>`;
   if (dec.decor_photo) s += `<g transform="translate(344,24) rotate(4)"><rect x="2" y="2" width="26" height="34" fill="#000" opacity=".15"/><rect width="26" height="34" rx="2" fill="#e2c9a0"/><image href="${PHOTO1}" x="3" y="3" width="20" height="28" preserveAspectRatio="xMidYMid slice"/></g>`;
   if (dec.decor_lights) { s += `<path d="M0 6 Q50 20 100 6 T200 6 T300 6 T400 6" stroke="#5a4a3a" stroke-width="1.2" fill="none"/>`; for (let i = 0; i < 16; i++) { const x = 12 + i * 25, y = 6 + 7 * Math.abs(Math.sin((x / 100) * Math.PI)); s += `${warm ? `<circle cx="${x}" cy="${y + 3}" r="7" fill="#ffd98a" opacity=".35"/>` : ''}<ellipse class="twk" style="animation-delay:-${i * .37}s" cx="${x}" cy="${y + 3}" rx="2.4" ry="3.4" fill="${warm ? '#ffe9a8' : '#f6e2b0'}"/>`; } }
-  if (ni.hol === 'xmas') s += `<path d="M0 8 Q50 26 100 8 T200 8 T300 8 T400 8" stroke="#3f7d4a" stroke-width="6" fill="none"/>` + [30, 80, 130, 180, 230, 280, 330, 380].map((x, i) => `<circle cx="${x}" cy="${12 + (i % 2) * 6}" r="4" fill="${['#e53935', '#ffd34d', '#4fc3f7'][i % 3]}"/>`).join('');
+  if (ni.hol === 'xmas') s += `<path d="M0 8 Q50 26 100 8 T200 8 T300 8 T400 8" stroke="#3f7d4a" stroke-width="6" fill="none"/>` + [30, 80, 130, 180, 230, 280, 330, 380].map((x, i) => `${warm ? `<circle cx="${x}" cy="${12 + (i % 2) * 6}" r="9" fill="${['#e53935', '#ffd34d', '#4fc3f7'][i % 3]}" opacity=".3" class="twk" style="animation-delay:-${i * .5}s"/>` : ''}<circle class="twk" style="animation-delay:-${i * .5}s" cx="${x}" cy="${12 + (i % 2) * 6}" r="4" fill="${['#e53935', '#ffd34d', '#4fc3f7'][i % 3]}"/>`).join('');
   if (ni.hol === 'bday') s += `<g><path d="M200 12 L380 12" stroke="#c97b5a"/><text x="290" y="34" font-size="15" text-anchor="middle" fill="#c0392b" font-weight="700" font-family="Georgia">Su gimtadieniu!</text>` + [[215, 60, '#e57399'], [238, 50, '#4fc3f7'], [258, 64, '#ffd34d']].map(([x, y, c]) => `<path d="M${x} ${y + 18} q-4 20 4 40" stroke="#888" fill="none"/><ellipse cx="${x}" cy="${y}" rx="11" ry="14" fill="${c}"/>`).join('') + `</g>`;
   s += `<rect width="400" height="190" fill="url(#vigG)"/>`;
   if (dec.decor_map) s += `<g transform="translate(182,20)"><rect width="40" height="32" rx="2" fill="#f4ecd8" stroke="#8a5a3a" stroke-width="2"/><g transform="translate(3,3) scale(.098)"><polygon points="${poly(LT_BORDER)}" fill="#a8d57c" stroke="#5e8c41" stroke-width="8"/></g><circle cx="${3 + CITY.vilnius.x * .098}" cy="${3 + CITY.vilnius.y * .098}" r="1.6" fill="#c0392b"/></g>`;
@@ -1629,7 +1662,7 @@ function sceneSVG(opts) {
   // Židinys / krepšys / augalas / eglutė
   if (dec.decor_fire) s += `<g transform="translate(4,128)"><rect width="74" height="64" rx="4" fill="#b5654a"/>${[8, 20, 32, 44].map(y => `<path d="M0 ${y} H74" stroke="#9a4f38" stroke-width="1"/>`).join('')}<rect x="-4" y="-6" width="82" height="9" rx="3" fill="#7a4a30"/><rect x="14" y="22" width="46" height="42" rx="20" fill="#2a1a12"/><path class="flame" d="M26 60 q4 -22 11 -28 q7 12 11 28z" fill="#ff9f43"/><path class="flame" style="animation-delay:-.3s" d="M31 60 q3 -12 6 -16 q4 8 6 16z" fill="#ffd34d"/><rect x="20" y="58" width="34" height="5" rx="2" fill="#6b4a2f"/>${[0, 1, 2, 3].map(i => `<circle class="sparkUp" style="animation-delay:-${i * .6}s" cx="${30 + i * 5}" cy="42" r="1.3" fill="#ffd34d"/>`).join('')}${warm ? '<circle cx="37" cy="50" r="40" fill="url(#glowG)"/>' : ''}</g>`;
   if (dec.decor_basket) s += `<g transform="translate(82,196)"><path d="M0 8 h34 l-4 20 h-26z" fill="#c9a27a"/><path d="M2 14 h30 M3 20 h28" stroke="#a9814a"/><circle cx="10" cy="6" r="7" fill="#e57399"/><circle cx="22" cy="5" r="7" fill="#7fc8b0"/><path d="M4 2 l20 8 M28 -4 l-6 14" stroke="#8a5a3a" stroke-width="1.5"/></g>`;
-  if (ni.hol === 'xmas') s += `<g transform="translate(176,118)"><rect x="17" y="62" width="8" height="12" fill="#6b4a2f"/><path d="M21 0 L42 62 H0 Z" fill="#2f7d4a"/><circle cx="16" cy="30" r="3" fill="#e53935"/><circle cx="27" cy="44" r="3" fill="#ffd34d"/><circle cx="20" cy="54" r="3" fill="#4fc3f7"/><path d="M21 -6 l3 6 h-6z" fill="#ffd34d"/></g>`;
+  if (ni.hol === 'xmas') s += `<g transform="translate(150,66)"><ellipse cx="30" cy="126" rx="38" ry="5" fill="#000" opacity=".15"/><rect x="25" y="106" width="10" height="18" fill="#6b4a2f"/><path d="M30 0 L52 40 H42 L60 74 H48 L66 110 H-6 L12 74 H0 L18 40 H8 Z" fill="#2f7d4a"/><path d="M30 0 L52 40 H42 L60 74 H48 L66 110 H30 Z" fill="#000" opacity=".14"/><path d="M30 0 L18 40 H8 L30 4Z M12 74 H0 L18 40 L22 40Z M-6 110 L12 74 L16 74 L2 110Z" fill="#fff" opacity=".18"/><path d="M14 34 Q32 44 46 32 M6 68 Q30 82 54 66 M0 102 Q30 116 62 100" stroke="#ffd34d" stroke-width="2" fill="none" opacity=".85"/>${[[22, 28, '#e53935'], [38, 24, '#4fc3f7'], [14, 60, '#ffd34d'], [32, 56, '#e53935'], [48, 62, '#8bc34a'], [8, 94, '#4fc3f7'], [24, 90, '#ffd34d'], [42, 96, '#e57399'], [56, 92, '#e53935']].map(([x, y, c], i) => `${warm ? `<circle cx="${x}" cy="${y}" r="6" fill="${c}" opacity=".35" class="twk" style="animation-delay:-${i * .45}s"/>` : ''}<circle class="twk" style="animation-delay:-${i * .45}s" cx="${x}" cy="${y}" r="3" fill="${c}"/>`).join('')}<circle cx="30" cy="-5" r="12" fill="#ffe27a" opacity=".35" class="glowp"/><path d="M30 -14 l3.5 7 7.5 1 -5.5 5.3 1.3 7.6 -6.8 -3.6 -6.8 3.6 1.3 -7.6 -5.5 -5.3 7.5 -1z" fill="#ffd34d" stroke="#e2a12a" stroke-width=".8"/><rect x="-6" y="110" width="20" height="15" rx="2" fill="#d32f2f"/><rect x="2" y="110" width="4" height="15" fill="#ffd34d"/><path d="M4 110 q-6 -6 -8 -1 q4 2 8 1 q6 -6 8 -1 q-4 2 -8 1" fill="#ffd34d"/><rect x="46" y="113" width="22" height="12" rx="2" fill="#4f7fc9"/><rect x="55" y="113" width="4" height="12" fill="#fff"/><rect x="34" y="117" width="12" height="9" rx="2" fill="#3f8a4c"/><rect x="38.5" y="117" width="3" height="9" fill="#e53935"/></g>`;
   else if (dec.decor_plant) s += `<g transform="translate(178,120)"><ellipse cx="25" cy="76" rx="14" ry="3" fill="#000" opacity=".15"/><path d="M14 54 h22 l-3 22 h-16z" fill="#c97b5a"/><path d="M25 54 C10 40 4 20 12 8 C18 24 24 34 25 54 C26 30 30 12 40 4 C44 22 36 40 25 54" fill="#5e8c61"/><path d="M25 54 C18 36 14 24 20 14" stroke="#4a7350" fill="none"/></g>`;
   else s += `<g transform="translate(184,150)"><path d="M8 26 h18 l-3 18 h-12z" fill="#c97b5a"/><path d="M17 26 C8 18 6 8 10 2 C14 10 16 16 17 26 C18 14 22 6 28 2 C30 12 24 20 17 26" fill="#6f9e50"/></g>`;
   // Sofa su audinio tekstūra
@@ -2072,13 +2105,13 @@ SCREENS.home = () => {
 ${sceneSVG()}
 <div class="wrap">${(() => { const L = lvlOf(st.xp), lo = 60 * (L - 1) ** 2, hi = 60 * L ** 2; return `<div class="hud" onclick="A.go('stats')"><div class="lvlbadge" aria-label="Lygis ${L}">${L}</div><div class="xpwrap"><small>Lygis ${L} · iki kito liko ${hi - st.xp} XP</small><div class="xpbar"><i style="width:${Math.max(4, 100 * (st.xp - lo) / (hi - lo))}%"></i></div></div></div>`; })()}
 <div class="center"><div class="greet">${esc(g1)}</div><div class="muted">${esc(g2)}</div></div>
-<div class="bigplay"><button class="btn sud shine" onclick="A.go('sudSetup')">${miniSudoku()}SUDOKU<span class="play">ŽAISTI ▶</span></button>
+${xmasBanner()}<div class="bigplay"><button class="btn sud shine" onclick="A.go('sudSetup')">${miniSudoku()}SUDOKU<span class="play">ŽAISTI ▶</span></button>
 <button class="btn dom shine" onclick="A.go('domSetup')">${miniDomino()}DOMINO<span class="play">ŽAISTI ▶</span></button>
 <button class="btn puz shine" onclick="A.go('puzzles')">${miniPuzzle()}DĖLIONĖS<span class="play">ŽAISTI ▶</span></button>
 <button class="btn trip shine" onclick="A.go('travel')">${miniMap()}KELIONĖ<span class="play">PO LIETUVĄ ▶</span></button></div>
 ${cont}
 ${pzCont()}<div class="row"><button class="btn" onclick="A.go('house')">🍖 Pasirūpinti</button><button class="btn" onclick="A.go('friends')">👫 Mano draugai</button><button class="btn" onclick="A.go('shop')">🎁 Apdovanojimai</button></div>
-</div>${nav()}`;
+</div>${nav()}${nowInfo().hol === 'xmas' ? snowHTML() : ''}`;
 };
 A.petTap = who => {
   who === 'bruno' ? SFX.woof() : SFX.purr();
@@ -3873,11 +3906,100 @@ function sample(k, vol, rate) {
     squeak: () => sample('squeak', .55) || S.tap(),                                      // cypiantis žaislas
     purr: () => sample(Math.random() < .5 ? 'meow' : 'meow2', .7, vary()) || S.purr(),   // Murzės miau
     purrr: () => { if (Date.now() - purrAt < 2400) return; purrAt = Date.now(); sample('purr', .9) || S.purr(); }, // tikras murkimas
-    page: () => sample('page', .45),                                                     // atsiverčia langelis
+    page: () => sample('page', .45),
+    bell: () => sample('bell', .5) || S.unlock(),                                                     // atsiverčia langelis
     win: () => { sample('ding', .4); S.win(); },
     unlock: () => { sample('bell', .5); S.unlock(); }
   });
 }
+
+// ================= Kalėdos: adventas, advento kalendorius, žvakutės, sniegas =================
+// 4-asis advento sekmadienis – paskutinis sekmadienis iki Kalėdų; 1-asis – trimis savaitėmis anksčiau
+function adventStart(y) { const x = new Date(y, 11, 24); x.setDate(24 - x.getDay() - 21); return x; }
+const advYear = (d = new Date()) => d.getMonth() === 0 ? d.getFullYear() - 1 : d.getFullYear();
+const advCandlesLit = (d = new Date()) => { const s = adventStart(advYear(d)), t = new Date(d.getFullYear(), d.getMonth(), d.getDate()); return t < s ? 0 : Math.min(4, Math.floor((t - s) / 864e5 / 7) + 1); };
+const advCan = (n, d = new Date()) => nowInfo(d).hol === 'xmas' && new Date(d.getFullYear(), d.getMonth(), d.getDate()) >= new Date(advYear(d), 11, n);
+function adv() { const y = advYear(); if (st.advent.y !== y) st.advent = { y, open: {}, candles: {} }; return st.advent; }
+const advWaiting = () => { const a = adv(); return Array.from({ length: 24 }, (_, i) => i + 1).filter(n => advCan(n) && !a.open[n]).length + [1, 2, 3, 4].filter(k => k <= advCandlesLit() && !a.candles[k]).length; };
+// [emoji, tekstas] – lietuviškos Kalėdų tradicijos Bruno ir Murzės akimis
+const ADV = {
+  1: ['🕯️', 'Prasideda adventas – ramus laukimo metas. Bruno sako: „Kasdien – po langelį!“'],
+  2: ['🍪', 'Murzė užuodė kvapą iš virtuvės – imbieriniai sausainiai! Gal šiandien iškepsim?'],
+  3: ['⭐', 'Šiaudinukai – lietuviški eglutės žaisliukai iš šiaudų. Murzė norėtų vieną pagauti.'],
+  4: ['❄️', 'Pirmos snaigės! Bruno bando jas sugauti liežuviu.'],
+  5: ['🧦', 'Bruno paslėpė kojinę po sofa. Sako – Kalėdų seneliui.'],
+  6: ['🎅', 'Bruno gavo Kalėdų kepurę! Jau užsidėjo – pažiūrėk namuose.', 'bruno_santa'],
+  7: ['☕', 'Šilta arbata su medumi ir citrina. Murzė prisiglaudžia šalia.'],
+  8: ['🎶', 'Bruno mokosi giedoti „Tyliąją naktį“. Kol kas išeina „vau-vau“.'],
+  9: ['🕯️', 'Žvakelė lange – šviesa tiems, kurie grįžta namo.'],
+  10: ['🧶', 'Murzė „padeda“ megzti šaliką. Siūlų kamuolys jau po stalu.'],
+  11: ['🌲', 'Eglutės kvapas namuose – Bruno uosto kiekvieną šakelę.'],
+  12: ['🎅', 'Murzė irgi gavo Kalėdų kepurę! Atrodo labai išdidžiai.', 'murze_santa'],
+  13: ['📮', 'Atvirukų metas! Gal šiandien parašysi kam nors brangiam?'],
+  14: ['🍊', 'Mandarinų kvapas – tikras Kalėdų ženklas. Bruno juos dievina, Murzė – ne.'],
+  15: ['🔔', 'Skamba varpeliai – Kalėdos vis arčiau.'],
+  16: ['🎁', 'Bruno vyniojo dovaną… ir pats įsivyniojo į popierių.'],
+  17: ['🧩', 'Žiemos vakarui – dėlionė prie arbatos puodelio. Pabandyk šiandien!'],
+  18: ['✨', 'Šiaudiniai sodai – senas lietuviškas papuošimas, kabinamas po lubomis.'],
+  19: ['🥛', 'Aguonų pienas kūčiukams – Murzė jau laižosi.'],
+  20: ['🌟', 'Eglutės viršūnėje – žvaigždė. Bruno saugo, kad niekas jos nenukeltų.'],
+  21: ['🌙', 'Ilgiausia metų naktis. Nuo rytojaus dienos vėl ilgės!'],
+  22: ['🍞', 'Kalėdaitis – plotkelė, kuria dalijamasi per Kūčias, linkint gero.'],
+  23: ['🌾', 'Po staltiese – šieno. Murzė jau rado jame vietelę pamiegoti.'],
+  24: ['🎄', 'Kūčių vakaras: dvylika patiekalų ir visi kartu. Sakoma, šią naktį gyvūnai prabyla. Bruno ir Murzė Tau sako: Linksmų Kalėdų!']
+};
+const ADV_ORDER = [7, 15, 2, 20, 11, 4, 23, 9, 13, 1, 18, 6, 22, 3, 16, 10, 24, 8, 14, 19, 5, 12, 21, 17];
+const ADV_PAWS = n => n === 24 ? 100 : ADV[n][2] ? 20 : 10 + n;
+function wreathSVG(lit, w) {
+  const a = adv(), cx = [62, 100, 138, 176];
+  return `<svg viewBox="0 0 238 150" width="${w || 238}" class="wreath" role="img" aria-label="Advento vainikas">
+<ellipse cx="119" cy="118" rx="104" ry="26" fill="#2f6b3a"/><ellipse cx="119" cy="114" rx="96" ry="21" fill="#3f8a4c"/>
+${Array.from({ length: 30 }, (_, i) => { const t = i / 30 * Math.PI * 2, x = 119 + 98 * Math.cos(t), y = 116 + 23 * Math.sin(t); return `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="10" ry="5" transform="rotate(${(t * 57 + 90).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})" fill="${i % 2 ? '#2f7d44' : '#4f9a58'}"/>`; }).join('')}
+${[0.3, 1.2, 2.2, 3.4, 4.4, 5.5].map(t => `<circle cx="${(119 + 100 * Math.cos(t)).toFixed(1)}" cy="${(118 + 24 * Math.sin(t)).toFixed(1)}" r="5" fill="#d32f2f"/>`).join('')}
+${cx.map((x, i) => { const k = i + 1, on = a.candles[k], can = !on && k <= lit; return `<g class="candle${on ? ' on' : ''}${can ? ' can' : ''}" onclick="A.advCandle(${k})"><rect x="${x - 9}" y="${54 + (i % 2) * 6}" width="18" height="${56 - (i % 2) * 6}" rx="3" fill="#fdf6e8"/><rect x="${x - 9}" y="${54 + (i % 2) * 6}" width="5" height="${56 - (i % 2) * 6}" fill="#000" opacity=".06"/><path d="M${x} ${54 + (i % 2) * 6} v-6" stroke="#3b2f25" stroke-width="1.6"/>${on ? `<circle cx="${x}" cy="${38 + (i % 2) * 6}" r="16" fill="#ffd98a" opacity=".35" class="glowp"/><path class="flame" d="M${x} ${32 + (i % 2) * 6} q7 9 0 16 q-7 -7 0 -16z" fill="#ffb627"/><path class="flame" style="animation-delay:-.4s" d="M${x} ${38 + (i % 2) * 6} q3 5 0 9 q-3 -4 0 -9z" fill="#fff4b0"/>` : can ? `<circle cx="${x}" cy="${44 + (i % 2) * 6}" r="11" fill="#ffd98a" opacity=".5" class="glowp"/>` : ''}<text x="${x}" y="${100}" text-anchor="middle" font-size="12" font-weight="800" fill="#b5543a">${k}</text></g>`; }).join('')}
+<path d="M98 132 q21 10 42 0 l-6 14 l-15 -8 l-15 8z" fill="#c62828"/></svg>`;
+}
+SCREENS.advent = () => {
+  const a = adv(), lit = advCandlesLit(), d = new Date(), before = !advCan(1);
+  const doors = ADV_ORDER.map(n => { const o = a.open[n], can = advCan(n); return `<button class="adoor d${n % 4}${o ? ' open' : can ? ' can' : ''}" onclick="A.advOpen(${n})" aria-label="Langelis ${n}${o ? ', atidarytas' : can ? ', galima atidaryti' : ''}"><span class="in">${o ? ADV[n][0] : ''}</span><span class="flap"><b>${n}</b>${can && !o ? '<i>✨</i>' : ''}</span></button>`; }).join('');
+  const nextC = [1, 2, 3, 4].find(k => k <= lit && !a.candles[k]);
+  return `${topbar('Advento kalendorius')}<div class="wrap">
+<div class="card center xcard">${wreathSVG(lit)}
+<p style="margin:4px 0 0"><b>${nextC ? `Uždek ${nextC}-ąją advento žvakutę! 🕯️` : lit ? `Dega ${lit} iš 4 advento žvakučių` : 'Advento vainikas laukia pirmojo sekmadienio'}</b></p>
+<p class="muted" style="margin:2px 0 0">Kiekvieną advento sekmadienį – nauja žvakutė.</p></div>
+${before ? `<div class="card center"><b>🎁 Pirmasis langelis atsidarys gruodžio 1 d.</b><div class="muted">Iki to laiko – uždek advento žvakutę!</div></div>` : ''}
+<div class="advgrid">${doors}</div>
+<p class="center muted">Praleidai dieną? Nieko tokio – senesni langeliai lieka atidaromi.</p></div>${nav()}`;
+};
+A.advCandle = k => {
+  const a = adv();
+  if (a.candles[k]) { SFX.soft(); return; }
+  if (k > advCandlesLit()) { toast(`🕯️ ${k}-oji žvakutė užsidegs ${k}-ąjį advento sekmadienį.`); return; }
+  a.candles[k] = 1; const p = reward(20); save(); SFX.bell(); haptic(30);
+  render(); toast(`🕯️ ${k}-oji advento žvakutė uždegta! +${p} 🐾`); bumpPaws(); checkAch();
+};
+A.advOpen = n => {
+  const a = adv(), it = ADV[n];
+  const show = (p, first) => modal(`<div class="center" ${first ? 'data-confetti' : ''}${first && n === 24 ? ' data-fireworks' : ''}><div class="ribbon ${n % 2 ? '' : 'green'}">${n === 24 ? 'Linksmų Kalėdų!' : `Gruodžio ${n} d.`}</div><div class="advbig">${it[0]}</div>
+${it[2] ? petSVG(it[2].split('_')[0], 'happy', 'width="96" height="116"') : ''}<p style="font-size:1.08rem">${esc(it[1])}</p>${p ? rewardHTML(p) : ''}</div>`, [{ label: 'Ačiū! 💛', cls: 'primary' }]);
+  if (a.open[n]) { show(0, false); return; }
+  if (!advCan(n)) { SFX.soft(); toast(`🎁 ${n}-asis langelis atsidarys gruodžio ${n} d.`); return; }
+  const el = document.querySelector(`.adoor[onclick="A.advOpen(${n})"]`); if (el) el.classList.add('opening');
+  SFX.bell(); haptic(25);
+  setTimeout(() => {
+    a.open[n] = Date.now();
+    if (it[2]) { st.owned[it[2]] = true; st.equip[petKey(it[2].split('_')[0])][ACC[it[2]].slot] = it[2]; }
+    const p = reward(ADV_PAWS(n)); save(); render(); show(p, true); bumpPaws();
+    if (n === 24) SFX.win();
+  }, st.settings.anim ? 650 : 0);
+};
+// Sniegas per visą ekraną (tik namų ekrane, Kalėdų laikotarpiu)
+const snowHTML = () => !st.settings.anim ? '' : `<div class="snow" aria-hidden="true">${Array.from({ length: 26 }, (_, i) => { const r = Engine.rng(i + 7), s = 3 + r() * 5; return `<i style="left:${(r() * 100).toFixed(1)}%;width:${s.toFixed(1)}px;height:${s.toFixed(1)}px;--dx:${(r() * 60 - 30).toFixed(0)}px;animation-duration:${(7 + r() * 8).toFixed(1)}s;animation-delay:-${(r() * 15).toFixed(1)}s;opacity:${(.55 + r() * .4).toFixed(2)}"></i>`; }).join('')}</div>`;
+const xmasBanner = () => {
+  if (nowInfo().hol !== 'xmas') return '';
+  const w = advWaiting();
+  return `<button class="btn xmasban shine" onclick="A.go('advent')"><span class="xb-ico">🎄</span><span class="xb-t"><b>Advento kalendorius</b><small>${w ? 'Tavęs laukia staigmena! 🎁' : 'Šiandienos langelis jau atidarytas 💛'}</small></span>${w ? `<span class="xb-badge">${w}</span>` : ''}</button>`;
+};
 
 // ================= Įžanga paleidžiant (10–15 s, keičiamos nuotraukos) =================
 async function startIntro(done) {
@@ -3931,7 +4053,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.9';
+const APP_VERSION = '2.0.10';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null;
