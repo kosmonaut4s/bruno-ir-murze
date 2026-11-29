@@ -2810,6 +2810,7 @@ A.admin = () => {
 <div class="admg"><button class="btn" onclick="A.adm('paws')">🐾 +500</button><button class="btn" onclick="A.adm('lvl')">⭐ +1 lygis</button><button class="btn" onclick="A.adm('own')">🔓 Visos prekės</button><button class="btn" onclick="A.adm('care')">🥣 Nauja diena priežiūrai</button></div>
 <p style="margin:10px 0 4px"><b>Paros laikas</b></p><div class="admg">${sel(ADM_TOD, 'tod')}</div>
 <p style="margin:10px 0 4px"><b>Šventė</b></p><div class="admg">${sel(ADM_HOL, 'hol')}</div>
+<p style="margin:12px 0 4px"><b>📖 Mamos knyga internete</b></p>${cloudOn() ? `<p class="muted" style="margin:0 0 6px;font-size:.88rem">Šio telefono šeimos kodas: <b style="user-select:all">${famCode()}</b><br>${st.sync.last ? 'Paskutinė kopija: ' + new Date(st.sync.last).toLocaleString('lt-LT') : 'Kopija dar nesiųsta'}</p><input id="admcode" value="${esc(st.sync.view || '')}" placeholder="Mamos šeimos kodas" style="width:100%;text-transform:uppercase"><div class="admg" style="margin-top:6px"><button class="btn primary" onclick="A.cloudView(document.getElementById('admcode').value)">👀 Rodyti atsakymus</button><button class="btn" onclick="A.cloudNow()">☁️ Siųsti dabar</button></div>` : '<p class="muted" style="margin:0;font-size:.88rem">Neprijungta – laukiama Firebase nustatymų.</p>'}
 <div class="admg" style="margin-top:10px"><button class="btn" onclick="A.checkUpdate()">🔄 Atnaujinimai</button><button class="btn" onclick="A.exportSave()">💾 Kopija</button></div>`, [{ label: 'Uždaryti', cls: 'primary' }]);
 };
 A.adm = (k, v) => {
@@ -4441,7 +4442,7 @@ A.bookIn = (c, q, el) => {
     st.book = st.book || {}; const k = c + '_' + q, prev = st.book[k] || {}, a = el.value.trim().slice(0, 5000);
     st.book[k] = { a, d: today(), r: prev.r || (a.length > 3 ? 1 : 0) };
     if (!prev.r && a.length > 3) { st.paws += 5; toast('💛 Ačiū, kad pasidalinai! +5 🐾'); sample('bell', .2); }
-    save(); if (s) s.textContent = a ? '✓ Išsaugota' : '';
+    save(); cloudSoon(); if (s) s.textContent = a ? '✓ Išsaugota' : '';
   }, 700);
 };
 function bookText() {
@@ -4461,6 +4462,46 @@ A.bookFile = () => {
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' })); a.download = `mamos-knyga-${today()}.html`;
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   toast('Knyga išsaugota į atsisiuntimų aplanką.');
+};
+
+// ---------- Mamos knygos kopija internete (Firebase Firestore per REST) ----------
+// Dokumentas seimos/<šeimos kodas>; kodą žino tik mamos ir sūnaus programėlės (Admin centras). Tuščias projektas – sinchronizavimas išjungtas.
+const CLOUD = { project: '', key: '' };
+const cloudOn = () => !!(CLOUD.project && CLOUD.key);
+const famCode = () => {
+  st.sync = st.sync || {};
+  if (!st.sync.code) { const a = new Uint8Array(12); crypto.getRandomValues(a); st.sync.code = [...a].map(b => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b % 32]).join('').replace(/(.{4})(?=.)/g, '$1-'); save(); }
+  return st.sync.code;
+};
+const cloudURL = code => `https://firestore.googleapis.com/v1/projects/${CLOUD.project}/databases/(default)/documents/seimos/${String(code).toUpperCase().replace(/[^A-Z0-9]/g, '')}?key=${CLOUD.key}`;
+async function cloudPush() {
+  st.sync = st.sync || {};
+  if (!cloudOn() || !navigator.onLine || !(st.sync.dirty || (!st.sync.last && Object.keys(st.book || {}).length))) return; // pirmą kartą – ir anksčiau parašyti atsakymai
+  const body = JSON.stringify({ fields: { name: { stringValue: st.name || '' }, book: { stringValue: JSON.stringify(st.book || {}) }, updated: { timestampValue: new Date().toISOString() } } });
+  try { const r = await fetch(cloudURL(famCode()), { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body }); if (r.ok) { st.sync.dirty = 0; st.sync.last = Date.now(); save(); } } catch (e) { }
+}
+async function cloudPull(code) {
+  const r = await fetch(cloudURL(code), { cache: 'no-store' });
+  if (!r.ok) throw new Error(r.status === 404 ? 'Su šiuo kodu dar nieko neišsaugota.' : 'Nepavyko prisijungti (' + r.status + ').');
+  const f = (await r.json()).fields || {};
+  return { name: (f.name || {}).stringValue || 'Mama', book: JSON.parse((f.book || {}).stringValue || '{}'), updated: (f.updated || {}).timestampValue || '' };
+}
+const cloudSoon = () => { st.sync = st.sync || {}; st.sync.dirty = 1; clearTimeout(cloudSoon.t); cloudSoon.t = setTimeout(cloudPush, 4000); };
+A.cloudNow = async () => { st.sync.dirty = 1; await cloudPush(); toast(st.sync.dirty ? 'Nepavyko išsiųsti – patikrink internetą.' : '☁️ Išsiųsta!'); A.admin(); };
+setTimeout(cloudPush, 6000); addEventListener('online', () => cloudPush());
+// Sūnaus peržiūra (Admin centras): atsakymai iš interneto pagal šeimos kodą, tik skaitymui
+SCREENS.cloudbook = () => `${topbar('Mamos atsakymai')}<div class="wrap"><div id="cbody" class="card center"><p>⏳ Kraunama…</p></div></div>`;
+A.cloudView = async code => {
+  code = String(code || '').trim(); if (!code) return toast('Įvesk šeimos kodą.');
+  st.sync = st.sync || {}; st.sync.view = code; save(); closeModal(); go('cloudbook');
+  const el = () => document.getElementById('cbody');
+  try {
+    const d = await cloudPull(code); if (!el()) return;
+    const n = Object.values(d.book).filter(x => x && x.a).length;
+    el().className = ''; el().innerHTML = `<div class="card bookhead center"><h2>📖 ${esc(d.name)} – Mamos knyga</h2><p><b>Atsakyta ${n} iš 100</b></p><p class="muted">Atnaujinta ${d.updated ? new Date(d.updated).toLocaleString('lt-LT') : '—'}</p></div>`
+      + BOOK.map(([ic, name, qs], c) => { const a = qs.map((q, i) => [c * 10 + i + 1, q, (d.book[c + '_' + i] || {})]).filter(x => x[2].a); return a.length ? `<div class="card"><h3>${ic} ${esc(name)}</h3>${a.map(([no, q, x]) => `<div class="bq-q"><span class="bqn">${no}</span>${esc(q)}</div><p style="white-space:pre-wrap;margin:0 0 14px">${esc(x.a)}<br><small class="muted">${esc(x.d || '')}</small></p>`).join('')}</div>` : ''; }).join('')
+      + (n ? '' : '<div class="card center"><p>Mama dar nieko neparašė.</p></div>');
+  } catch (e) { if (el()) el().innerHTML = `<p>⚠️ ${esc(e.message || 'Nepavyko įkelti.')}</p>`; }
 };
 
 // ================= MAHJONGAS (lietuviškas) =================
@@ -4997,7 +5038,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.30';
+const APP_VERSION = '2.0.31';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null;
