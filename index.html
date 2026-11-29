@@ -861,6 +861,19 @@ h1,h2,h3{font-family:Georgia,"Noto Serif",serif}
 .pet:is(.groom,.wakeup,.liedown) .pp,.pet.murze:is(.eat,.drink) .pp{display:none!important}.pet.groom .pp-groom,.pet.wakeup .pp-wakeup,.pet.liedown .pp-liedown,.pet.murze.eat .pp-eat,.pet.murze.drink .pp-drink{display:inline!important} /* veidrodis apie kadro vidurį (x = 60), ne apie visą kadrų juostą */
 .pet:is(.meow,.think,.crouch,.yarn,.peek) .pp{display:none!important}
 .pet:is(.dance,.bow,.sit,.leap,.fetch) .pp{display:none!important}.pet.dance .pp-dance,.pet.bow .pp-bow,.pet.sit .pp-sit,.pet.leap .pp-leap,.pet.fetch .pp-fetch{display:inline!important}
+/* Sudoku lygių žemėlapis: takelis per Lietuvos miestus */
+.sudmaphead{display:flex;align-items:center;gap:8px;justify-content:space-between;text-align:center}.sudmaphead b{display:block;font-size:1.25rem}.sudmaphead small{display:block;opacity:.8}
+.sudmap{display:block;width:100%;max-width:520px;margin:8px auto;border-radius:18px;background:linear-gradient(#e6f2d0,#f7ecd0 50%,#e3efcd);box-shadow:inset 0 0 0 2px #d9c7a0}
+.sudmap .trail{fill:none;stroke:#c9a06a;stroke-width:18;stroke-linecap:round}.sudmap .trail2{fill:none;stroke:#f6e6c4;stroke-width:4;stroke-dasharray:2 13;stroke-linecap:round}
+.sudmap .sn{cursor:pointer}.sudmap .sn circle{fill:#fff8e8;stroke:#b98a4e;stroke-width:3}
+.sudmap .sn text{font:800 18px "Trebuchet MS","Segoe UI",system-ui,sans-serif;fill:#4a2e16;pointer-events:none}
+.sudmap .sn.done circle{fill:#ffe7a0;stroke:#d39a2c}.sudmap .sn.cur circle{fill:#5fa85a;stroke:#356f33}.sudmap .sn.cur text{fill:#fff}
+.sudmap .sn.lock{cursor:default}.sudmap .sn.lock circle{fill:#e8dfd0;stroke:#c2b49c}.sudmap .sn.lock text{font-size:15px;opacity:.75}
+.sudmap .sn .st{font-size:13px;fill:#b97a08;letter-spacing:1px}
+.sudmap .sn .ring{fill:none!important;stroke:#5fa85a;stroke-width:3;transform-box:fill-box;transform-origin:center;animation:sudring 1.8s ease-out infinite}
+@keyframes sudring{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.7);opacity:0}}
+.sudmap .deco{font-size:26px;pointer-events:none}.sudmap .sign{font:800 15px "Trebuchet MS","Segoe UI",system-ui,sans-serif;fill:#6b4a26}
+.sudmapbar{position:sticky;bottom:calc(8px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;z-index:3}.sudmapbar .btn{flex:1;min-height:52px}
 /* Kambario šviesa ant kailio: šilta lempos ir židinio šviesa, vakare stipresnė – kitaip augintiniai atrodo kaip iš kitos nuotraukos */
 .scene[data-room="photo"] .pw svg.anim{filter:sepia(.14) saturate(1.15) brightness(1.02)}
 .scene[data-room="photo"]:is([data-tod="evening"],[data-tod="night"]) .pw svg.anim{filter:sepia(.3) saturate(1.3) brightness(.93)}
@@ -1358,10 +1371,10 @@ var Engine = (function () {
 
   // Lygis 1..5 -> leidžiama technika ir paliekamų užuominų dalis
   var KEEP = { 1: 0.55, 2: 0.44, 3: 0.37, 4: 0.33, 5: 0.28 };
-  function generateSudoku(n, level, seed, budgetMs) {
+  function generateSudoku(n, level, seed, budgetMs, keep) {
     var r = rng(seed), start = Date.now(), budget = budgetMs || (n === 16 ? 2500 : 1200);
     var maxLvl = level, sol = fullGrid(n, r), cells = n * n;
-    var minGivens = Math.max(Math.round(cells * KEEP[level]), n === 4 ? 4 : 0);
+    var minGivens = Math.max(Math.round(cells * (keep || KEEP[level])), n === 4 ? 4 : 0);
     var best = null, tries = 0;
     while (tries < 12) {
       tries++;
@@ -1379,6 +1392,16 @@ var Engine = (function () {
       if (level <= 2 || n <= 6) break; // lengviems pakanka vieno bandymo
     }
     return { n: n, level: level, seed: seed, puzzle: best.puzzle, solution: sol, hardest: best.hardest, givens: best.givens };
+  }
+  // Lygių kelias 1..1000: sunkumas auga tolygiai – 4×4 (1–20), 6×6 (21–80), 9×9 (81–1000);
+  // technika 1..5 ir vis mažesnė duotų skaičių dalis (keep). Lygis visada duoda tą pačią sėklą.
+  function sudokuLevel(L) {
+    L = Math.max(1, Math.min(1000, L | 0));
+    var seed = (L * 2654435761) >>> 0, t;
+    if (L <= 20) { t = (L - 1) / 19; return { n: 4, level: L <= 10 ? 1 : 2, keep: 0.62 - 0.2 * t, seed: seed }; }
+    if (L <= 80) { t = (L - 21) / 59; return { n: 6, level: L <= 50 ? 1 : 2, keep: 0.6 - 0.18 * t, seed: seed }; }
+    t = (L - 81) / 919;
+    return { n: 9, level: t < 0.12 ? 1 : t < 0.32 ? 2 : t < 0.57 ? 3 : t < 0.8 ? 4 : 5, keep: 0.56 - 0.28 * t, seed: seed };
   }
 
   // Užuomina iš dabartinės lentos: pirma klaidos, tada kitas loginis žingsnis.
@@ -1722,7 +1745,7 @@ var Engine = (function () {
   return {
     rng: rng, hashStr: hashStr, shuffle: shuffle, geom: geom, TECH: TECH,
     isValidGrid: isValidGrid, countSolutions: countSolutions, logicSolve: logicSolve,
-    generateSudoku: generateSudoku, sudokuHint: sudokuHint,
+    generateSudoku: generateSudoku, sudokuLevel: sudokuLevel, sudokuHint: sudokuHint,
     allTiles: allTiles, pips: pips, handPips: handPips, tileKey: tileKey,
     newDominoGame: newDominoGame, legalMoves: legalMoves, canDraw: canDraw, ends: ends,
     play: play, draw: draw, pass: pass, nextRound: nextRound, botAction: botAction, sideOf: sideOf, clone: clone, personaParams: personaParams,
@@ -1740,8 +1763,17 @@ const PHOTO1 = 'data:image/webp;base64,UklGRio7AQBXRUJQVlA4WAoAAAAgAAAA/wUAYAMAS
 const ST_KEY = 'bm_jolita_v1', BK_KEY = 'bm_jolita_backup', APP_ID = 'bruno-ir-murze';
 const LVL = ['Labai lengvas', 'Lengvas', 'Vidutinis', 'Sunkus', 'Ekspertas'];
 const NEUT = { onute: { name: 'Kaimynė Onutė', em: '👵' }, jonas: { name: 'Senelis Jonas', em: '👴' }, kiskis: { name: 'Kiškis Pūkis', em: '🐰' } };
+// Ekonomika: atlygių dydžiai vienoje vietoje (kainos – SHOP, TICKET, ADV_PAWS)
+const ECON = {
+  care: 2, fun: 3, friendUp: 15, ach: 20, daily: 20, dailyAll: 30, levelUp: 10, // letenėlės
+  careXP: 6, funXP: 4, strokeXP: 3, inviteXP: 3, // draugystės XP
+  sud: { base: 5, perLvl: 3, size: { 4: 0, 6: 2, 9: 5, 16: 10 }, noHint: 3, race: 10 },
+  dom: { base: 8, win: 12, perLvl: 3, round: 2 },
+  puz: { count: { 12: 6, 24: 9, 48: 14, 96: 20, 150: 28, 300: 45 }, noHint: 3, race: 8 },
+  mj: { base: [15, 25, 40], min: 5, hint: 1, shuf: 2 }
+};
 const DEF = {
-  v: 1, name: 'Jolita', bday: '', firstRun: true, paws: 0, xp: 0, petTaps: 0, heartSeen: false, greetLast: '',
+  v: 2, name: 'Jolita', bday: '', firstRun: true, paws: 0, xp: 0, pendingLevel: 0, petTaps: 0, heartSeen: false, greetLast: '',
   settings: { fs: 1, contrast: false, theme: 'auto', sound: true, music: true, anim: true, intro: true, comments: true, botSpeed: 1, showErrors: true, timer: true, adapt: true, zoom: 1, vibra: true, style3d: true }, lastGift: '', colors: { palette: '', bg: '', card: '', btn: '', gold: '', num: '' },
   stats: {
     sud: { played: 0, won: 0, noMist: 0, noHint: 0, expert: 0, race: 0, together: 0, s4: 0, s6: 0, s9: 0, s16: 0, best: {}, fast: 0 },
@@ -1750,7 +1782,7 @@ const DEF = {
   },
   ach: {}, owned: {}, equip: { bacc: { head: '', face: '', neck: '' }, macc: { head: '', face: '', neck: '' }, room: 'svetaine', board: 'klasika', table: 'wood', tiles: 'ivory', sofa: '', rug: '', wall: '', floor: '', theme: '', decor: {} },
   daily: {}, saves: { sudoku: null, domino: null }, care: { bruno: { xp: 0 }, murze: { xp: 0 }, day: '', done: {} },
-  lastSud: { mode: 'calm', n: 9, level: 2, opps: ['bruno'], botLvl: 2, helper: 'bruno' },
+  lastSud: { mode: 'calm', n: 9, level: 2, opps: ['bruno'], botLvl: 2, helper: 'bruno' }, sudLvl: { cur: 1, stars: {} }, // sudLvl – lygių kelias: cur – aukščiausias atrakintas (1..1000), stars – žvaigždutės pagal lygį
   lastDom: { mode: '2', opps: ['bruno', 'murze'], partner: 'bruno', variant: 'block', target: 100, lv: { bruno: 2, murze: 2, onute: 2, jonas: 2, kiskis: 2, lape: 3, sofija: 2, mikas: 2 } },
   trip: null, friends: {}, puzSaves: {}, guest: null, lastPuzzleThumb: '', advent: { y: 0, open: {}, candles: {} }
 };
@@ -1764,8 +1796,16 @@ function merge(def, d) {
 function readKey(k) { try { const o = JSON.parse(localStorage.getItem(k)); return o && typeof o === 'object' && o.v ? o : null; } catch (e) { return null; } }
 // Migracija: v1.0 kiekvienas augintinis turėjo vieną aksesuarą (equip.bruno / equip.murze)
 const ACC_SLOT = { bruno_bandana: 'neck', bruno_bow: 'neck', bruno_hat: 'head', murze_ribbon: 'head', murze_bell: 'neck', murze_crown: 'head' };
+// Versijuotos migracijos: MIG[i] perkelia išsaugojimą iš versijos i+1 į i+2 (naujus laukus užpildo merge())
+const MIG = [
+  s => { } // v1 → v2: struktūra nepasikeitė, tik pradedama skaičiuoti versija
+];
 function fromData(d) {
   const s = merge(DEF, d || {});
+  let v = Math.max(1, Math.floor(+s.v) || 1);
+  while (v < DEF.v) MIG[v++ - 1](s);
+  s.v = v; // naujesnės programėlės išsaugojimas lieka su savo versija – nieko netrinam
+  ['paws', 'xp'].forEach(k => { const n = +s[k]; s[k] = Number.isFinite(n) ? Math.max(0, n) : 0; });
   if (s.equip.theme && !s.colors.palette) s.colors.palette = s.equip.theme; // senos parduotuvės temos tampa nemokamomis paletėmis
   // v2.0 migracija: Domino ir Sudoku varžovai tampa draugų sąrašais
   const ld = s.lastDom;
@@ -1777,17 +1817,36 @@ function fromData(d) {
   [['bruno', 'bacc'], ['murze', 'macc']].forEach(([o, n]) => { const id = s.equip[o]; if (typeof id === 'string' && ACC_SLOT[id]) s.equip[n][ACC_SLOT[id]] = id; delete s.equip[o]; });
   return s;
 }
-function load() { return fromData(readKey(ST_KEY) || readKey(BK_KEY)); }
+let loadNote = ''; // pranešimas po paleidimo, jei išsaugojimas buvo sugadintas
+function load() {
+  const main = readKey(ST_KEY), bk = main || readKey(BK_KEY);
+  try {
+    const raw = localStorage.getItem(ST_KEY);
+    if (raw && !main) { loadNote = bk ? '💾 Atkūrėme ankstesnę išsaugotą kopiją – galima žaisti toliau.' : '💾 Nepavyko perskaityti išsaugojimo, todėl pradedame iš naujo. Sena kopija palikta saugiai.'; localStorage.setItem('bm_jolita_corrupt', raw); } // neperskaitomą tekstą pasiliekam – gal pavyks atkurti
+  } catch (e) { }
+  return fromData(bk);
+}
 let st = load();
-let saveFail = false;
+let saveFail = false, saveLock = false; // saveLock – kitas langas išsaugojo naujesnius duomenis, šis nebesaugo
 const ADM = { tod: '', hol: '' }; // slapto administratoriaus meniu laiko/šventės perjungimas (tik šiai sesijai)
 function save() {
+  if (saveLock) return;
+  const write = () => localStorage.setItem(ST_KEY, JSON.stringify(st));
   try {
     const prev = localStorage.getItem(ST_KEY);
     if (prev && readKey(ST_KEY)) localStorage.setItem(BK_KEY, prev); // paskutinė gera kopija
-    localStorage.setItem(ST_KEY, JSON.stringify(st));
-  } catch (e) { if (!saveFail) { saveFail = true; toast('Nepavyko išsaugoti progreso šiame įrenginyje.'); } }
+    write();
+  } catch (e) {
+    try { localStorage.removeItem(BK_KEY); write(); } // pritrūko vietos: atsisakom atsarginės kopijos ir bandom dar kartą
+    catch (e2) { if (!saveFail) { saveFail = true; toast('Nepavyko išsaugoti progreso šiame įrenginyje.'); } }
+  }
 }
+// Tas pats žaidimas kitame lange ar kortelėje ('storage' ateina tik iš kitų langų): šis langas sustoja, kad neperrašytų naujesnių duomenų
+window.addEventListener('storage', e => {
+  if (saveLock || (e.key !== ST_KEY && e.key !== null)) return;
+  modal(`<div class="center"><div style="font-size:2.8rem">🪟</div><h2 style="margin:.2em 0">Žaidimas atidarytas kitame lange</h2><p>Ten jau žaidi toliau, todėl šis langas sustojo. Paspausk mygtuką – ir tęsime nuo naujausios vietos. Niekas nedingo!</p></div>`, [{ label: '🔄 Tęsti čia', cls: 'primary', fn: () => location.reload() }]);
+  saveLock = true;
+});
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const today = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -1900,7 +1959,7 @@ function accLayer(acc, layer) {
 let petUid = 0; // kiekvienam SVG unikalūs gradientų id
 // ---------- Bruno ir Murzė – grafikos paketas (assets/pets): pozos ir kadrinės animacijos ----------
 // PETS – statinės pozos { w, h, d }, ANIMS – kadrinės animacijos (9 kadrų juosta) { d, fw, fh, n, durs, loop }; įstato build.js
-const PETS = {"bruno_calm":{"w":399,"h":440,"d":"pets/bruno_calm.webp"},"bruno_happy":{"w":355,"h":440,"d":"pets/bruno_happy.webp"},"murze_calm":{"w":273,"h":440,"d":"pets/murze_calm.webp"},"murze_happy":{"w":325,"h":440,"d":"pets/murze_happy.webp"},"murze_sit":{"w":206,"h":300,"d":"pets/murze_sit.webp"},"murze_walk":{"w":291,"h":300,"d":"pets/murze_walk.webp"},"murze_leap":{"w":450,"h":300,"d":"pets/murze_leap.webp"},"murze_play_yarn":{"w":291,"h":300,"d":"pets/murze_play_yarn.webp"},"murze_crouch":{"w":297,"h":300,"d":"pets/murze_crouch.webp"},"murze_think":{"w":192,"h":300,"d":"pets/murze_think.webp"},"murze_peek_blanket":{"w":443,"h":300,"d":"pets/murze_peek_blanket.webp"},"murze_sleep":{"w":456,"h":300,"d":"pets/murze_sleep.webp"},"murze_meow":{"w":242,"h":300,"d":"pets/murze_meow.webp"},"duo_happy":{"w":465,"h":360,"d":"pets/duo_happy.webp"},"duo_wave":{"w":480,"h":360,"d":"pets/duo_wave.webp"},"duo_laugh":{"w":480,"h":360,"d":"pets/duo_laugh.webp"},"duo_play_yarn":{"w":520,"h":331,"d":"pets/duo_play_yarn.webp"},"duo_high_five":{"w":520,"h":354,"d":"pets/duo_high_five.webp"},"duo_kiss":{"w":473,"h":360,"d":"pets/duo_kiss.webp"},"duo_sleep":{"w":520,"h":330,"d":"pets/duo_sleep.webp"},"duo_food_bowls":{"w":499,"h":360,"d":"pets/duo_food_bowls.webp"},"duo_celebrate":{"w":516,"h":360,"d":"pets/duo_celebrate.webp"},"ui_sudoku":{"w":420,"h":180,"d":"pets/ui_sudoku.webp"},"ui_domino":{"w":420,"h":180,"d":"pets/ui_domino.webp"},"ui_deliones":{"w":420,"h":193,"d":"pets/ui_deliones.webp"},"ui_kelione":{"w":420,"h":193,"d":"pets/ui_kelione.webp"},"ui_draugai":{"w":420,"h":131,"d":"pets/ui_draugai.webp"},"ui_pasas":{"w":420,"h":133,"d":"pets/ui_pasas.webp"},"ui_logo":{"w":514,"h":175,"d":"pets/ui_logo.webp"},"ui_level":{"w":275,"h":95,"d":"pets/ui_level.webp"},"ui_paws":{"w":230,"h":62,"d":"pets/ui_paws.webp"},"ui_stars":{"w":230,"h":61,"d":"pets/ui_stars.webp"},"ui_nav":{"w":1025,"h":173,"d":"pets/ui_nav.webp"},"ui_nav_home":{"w":170,"h":141,"d":"pets/ui_nav_home.webp"},"ui_nav_daily":{"w":204,"h":147,"d":"pets/ui_nav_daily.webp"},"ui_nav_shop":{"w":202,"h":142,"d":"pets/ui_nav_shop.webp"},"ui_nav_achs":{"w":204,"h":142,"d":"pets/ui_nav_achs.webp"},"ui_nav_settings":{"w":191,"h":142,"d":"pets/ui_nav_settings.webp"},"ui_nav_badge":{"w":48,"h":46,"d":"pets/ui_nav_badge.webp"},"fr_onute":{"w":253,"h":440,"d":"pets/fr_onute.webp"},"fr_jonas":{"w":166,"h":440,"d":"pets/fr_jonas.webp"},"fr_kiskis":{"w":259,"h":440,"d":"pets/fr_kiskis.webp"},"fr_lape":{"w":291,"h":440,"d":"pets/fr_lape.webp"},"fr_sofija":{"w":244,"h":440,"d":"pets/fr_sofija.webp"},"fr_mikas":{"w":343,"h":440,"d":"pets/fr_mikas.webp"},"room_bg":{"w":800,"h":680,"d":"pets/room_bg.webp"},"sofa_blue":{"w":420,"h":246,"d":"pets/sofa_blue.webp"},"sofa_tweed":{"w":420,"h":245,"d":"pets/sofa_tweed.webp"},"sofa_emerald":{"w":420,"h":246,"d":"pets/sofa_emerald.webp"},"sofa_mustard":{"w":420,"h":245,"d":"pets/sofa_mustard.webp"},"sofa_rose":{"w":420,"h":250,"d":"pets/sofa_rose.webp"},"sofa_teal":{"w":420,"h":246,"d":"pets/sofa_teal.webp"},"sofa_leather":{"w":420,"h":240,"d":"pets/sofa_leather.webp"},"rug_beige":{"w":420,"h":316,"d":"pets/rug_beige.webp"},"rug_green":{"w":420,"h":278,"d":"pets/rug_green.webp"},"rug_red":{"w":420,"h":282,"d":"pets/rug_red.webp"},"rug_blue":{"w":420,"h":292,"d":"pets/rug_blue.webp"},"rug_pink":{"w":420,"h":315,"d":"pets/rug_pink.webp"},"rug_round":{"w":420,"h":389,"d":"pets/rug_round.webp"},"dec_decor_table":{"w":261,"h":314,"d":"pets/dec_decor_table.webp"},"dec_decor_fire":{"w":280,"h":276,"d":"pets/dec_decor_fire.webp"},"dec_decor_photo":{"w":280,"h":247,"d":"pets/dec_decor_photo.webp"},"dec_decor_tulips":{"w":228,"h":290,"d":"pets/dec_decor_tulips.webp"},"dec_decor_mugs":{"w":280,"h":141,"d":"pets/dec_decor_mugs.webp"},"dec_decor_postcards":{"w":280,"h":253,"d":"pets/dec_decor_postcards.webp"},"dec_decor_souvenirs":{"w":280,"h":333,"d":"pets/dec_decor_souvenirs.webp"},"dec_decor_puzzle":{"w":280,"h":222,"d":"pets/dec_decor_puzzle.webp"},"dec_decor_suitcase":{"w":280,"h":246,"d":"pets/dec_decor_suitcase.webp"},"dec_decor_map":{"w":280,"h":219,"d":"pets/dec_decor_map.webp"},"dec_decor_castle":{"w":280,"h":198,"d":"pets/dec_decor_castle.webp"},"dec_decor_plant":{"w":219,"h":257,"d":"pets/dec_decor_plant.webp"},"dec_decor_toys":{"w":177,"h":215,"d":"pets/dec_decor_toys.webp"},"dec_decor_painting":{"w":206,"h":217,"d":"pets/dec_decor_painting.webp"},"dec_decor_lamp":{"w":154,"h":243,"d":"pets/dec_decor_lamp.webp"},"dec_decor_sill":{"w":228,"h":136,"d":"pets/dec_decor_sill.webp"},"dec_decor_basket":{"w":212,"h":211,"d":"pets/dec_decor_basket.webp"},"dec_decor_clock":{"w":201,"h":197,"d":"pets/dec_decor_clock.webp"},"dec_decor_candles":{"w":224,"h":216,"d":"pets/dec_decor_candles.webp"},"dec_decor_bedb":{"w":280,"h":215,"d":"pets/dec_decor_bedb.webp"},"dec_decor_bedm":{"w":236,"h":195,"d":"pets/dec_decor_bedm.webp"},"dec_decor_shelf":{"w":199,"h":249,"d":"pets/dec_decor_shelf.webp"},"dec_decor_lights":{"w":280,"h":112,"d":"pets/dec_decor_lights.webp"},"room_bg_norug":{"w":800,"h":680,"d":"pets/room_bg_norug.webp"},"room_bg_nosofa":{"w":800,"h":680,"d":"pets/room_bg_nosofa.webp"},"room_bg_norug_nosofa":{"w":800,"h":680,"d":"pets/room_bg_norug_nosofa.webp"},"room_petbed":{"w":209,"h":172,"d":"pets/room_petbed.webp"}};
+const PETS = {"bruno_calm":{"w":399,"h":440,"d":"pets/bruno_calm.webp"},"bruno_happy":{"w":355,"h":440,"d":"pets/bruno_happy.webp"},"murze_calm":{"w":273,"h":440,"d":"pets/murze_calm.webp"},"murze_happy":{"w":325,"h":440,"d":"pets/murze_happy.webp"},"murze_sit":{"w":206,"h":300,"d":"pets/murze_sit.webp"},"murze_walk":{"w":291,"h":300,"d":"pets/murze_walk.webp"},"murze_leap":{"w":450,"h":300,"d":"pets/murze_leap.webp"},"murze_play_yarn":{"w":291,"h":300,"d":"pets/murze_play_yarn.webp"},"murze_crouch":{"w":297,"h":300,"d":"pets/murze_crouch.webp"},"murze_think":{"w":192,"h":300,"d":"pets/murze_think.webp"},"murze_peek_blanket":{"w":443,"h":300,"d":"pets/murze_peek_blanket.webp"},"murze_sleep":{"w":456,"h":300,"d":"pets/murze_sleep.webp"},"murze_meow":{"w":242,"h":300,"d":"pets/murze_meow.webp"},"duo_happy":{"w":465,"h":360,"d":"pets/duo_happy.webp"},"duo_wave":{"w":480,"h":360,"d":"pets/duo_wave.webp"},"duo_laugh":{"w":480,"h":360,"d":"pets/duo_laugh.webp"},"duo_play_yarn":{"w":520,"h":331,"d":"pets/duo_play_yarn.webp"},"duo_high_five":{"w":520,"h":354,"d":"pets/duo_high_five.webp"},"duo_kiss":{"w":473,"h":360,"d":"pets/duo_kiss.webp"},"duo_sleep":{"w":520,"h":330,"d":"pets/duo_sleep.webp"},"duo_food_bowls":{"w":499,"h":360,"d":"pets/duo_food_bowls.webp"},"duo_celebrate":{"w":516,"h":360,"d":"pets/duo_celebrate.webp"},"ui_sudoku":{"w":420,"h":180,"d":"pets/ui_sudoku.webp"},"ui_domino":{"w":420,"h":180,"d":"pets/ui_domino.webp"},"ui_deliones":{"w":420,"h":193,"d":"pets/ui_deliones.webp"},"ui_kelione":{"w":420,"h":193,"d":"pets/ui_kelione.webp"},"ui_draugai":{"w":420,"h":131,"d":"pets/ui_draugai.webp"},"ui_pasas":{"w":420,"h":133,"d":"pets/ui_pasas.webp"},"ui_logo":{"w":514,"h":175,"d":"pets/ui_logo.webp"},"ui_level":{"w":275,"h":95,"d":"pets/ui_level.webp"},"ui_paws":{"w":230,"h":62,"d":"pets/ui_paws.webp"},"ui_stars":{"w":230,"h":61,"d":"pets/ui_stars.webp"},"ui_nav":{"w":1025,"h":173,"d":"pets/ui_nav.webp"},"ui_nav_home":{"w":170,"h":141,"d":"pets/ui_nav_home.webp"},"ui_nav_daily":{"w":204,"h":147,"d":"pets/ui_nav_daily.webp"},"ui_nav_shop":{"w":202,"h":142,"d":"pets/ui_nav_shop.webp"},"ui_nav_achs":{"w":204,"h":142,"d":"pets/ui_nav_achs.webp"},"ui_nav_settings":{"w":191,"h":142,"d":"pets/ui_nav_settings.webp"},"ui_nav_badge":{"w":48,"h":46,"d":"pets/ui_nav_badge.webp"},"fr_onute":{"w":253,"h":440,"d":"pets/fr_onute.webp"},"fr_jonas":{"w":166,"h":440,"d":"pets/fr_jonas.webp"},"fr_kiskis":{"w":259,"h":440,"d":"pets/fr_kiskis.webp"},"fr_lape":{"w":291,"h":440,"d":"pets/fr_lape.webp"},"fr_sofija":{"w":244,"h":440,"d":"pets/fr_sofija.webp"},"fr_mikas":{"w":343,"h":440,"d":"pets/fr_mikas.webp"},"room_bg":{"w":800,"h":918,"d":"pets/room_bg.webp"},"sofa_blue":{"w":420,"h":246,"d":"pets/sofa_blue.webp"},"sofa_tweed":{"w":420,"h":245,"d":"pets/sofa_tweed.webp"},"sofa_emerald":{"w":420,"h":246,"d":"pets/sofa_emerald.webp"},"sofa_mustard":{"w":420,"h":245,"d":"pets/sofa_mustard.webp"},"sofa_rose":{"w":420,"h":250,"d":"pets/sofa_rose.webp"},"sofa_teal":{"w":420,"h":246,"d":"pets/sofa_teal.webp"},"sofa_leather":{"w":420,"h":240,"d":"pets/sofa_leather.webp"},"rug_beige":{"w":420,"h":316,"d":"pets/rug_beige.webp"},"rug_green":{"w":420,"h":278,"d":"pets/rug_green.webp"},"rug_red":{"w":420,"h":282,"d":"pets/rug_red.webp"},"rug_blue":{"w":420,"h":292,"d":"pets/rug_blue.webp"},"rug_pink":{"w":420,"h":315,"d":"pets/rug_pink.webp"},"rug_round":{"w":420,"h":389,"d":"pets/rug_round.webp"},"dec_decor_table":{"w":261,"h":314,"d":"pets/dec_decor_table.webp"},"dec_decor_fire":{"w":280,"h":276,"d":"pets/dec_decor_fire.webp"},"dec_decor_photo":{"w":280,"h":247,"d":"pets/dec_decor_photo.webp"},"dec_decor_tulips":{"w":228,"h":290,"d":"pets/dec_decor_tulips.webp"},"dec_decor_mugs":{"w":280,"h":141,"d":"pets/dec_decor_mugs.webp"},"dec_decor_postcards":{"w":280,"h":253,"d":"pets/dec_decor_postcards.webp"},"dec_decor_souvenirs":{"w":280,"h":333,"d":"pets/dec_decor_souvenirs.webp"},"dec_decor_puzzle":{"w":280,"h":222,"d":"pets/dec_decor_puzzle.webp"},"dec_decor_suitcase":{"w":280,"h":246,"d":"pets/dec_decor_suitcase.webp"},"dec_decor_map":{"w":280,"h":219,"d":"pets/dec_decor_map.webp"},"dec_decor_castle":{"w":280,"h":198,"d":"pets/dec_decor_castle.webp"},"dec_decor_plant":{"w":219,"h":257,"d":"pets/dec_decor_plant.webp"},"dec_decor_toys":{"w":177,"h":215,"d":"pets/dec_decor_toys.webp"},"dec_decor_painting":{"w":206,"h":217,"d":"pets/dec_decor_painting.webp"},"dec_decor_lamp":{"w":154,"h":243,"d":"pets/dec_decor_lamp.webp"},"dec_decor_sill":{"w":228,"h":136,"d":"pets/dec_decor_sill.webp"},"dec_decor_basket":{"w":212,"h":211,"d":"pets/dec_decor_basket.webp"},"dec_decor_clock":{"w":201,"h":197,"d":"pets/dec_decor_clock.webp"},"dec_decor_candles":{"w":224,"h":216,"d":"pets/dec_decor_candles.webp"},"dec_decor_bedb":{"w":280,"h":215,"d":"pets/dec_decor_bedb.webp"},"dec_decor_bedm":{"w":236,"h":195,"d":"pets/dec_decor_bedm.webp"},"dec_decor_shelf":{"w":199,"h":249,"d":"pets/dec_decor_shelf.webp"},"dec_decor_lights":{"w":280,"h":112,"d":"pets/dec_decor_lights.webp"},"room_bg_norug":{"w":800,"h":918,"d":"pets/room_bg_norug.webp"},"room_bg_nosofa":{"w":800,"h":918,"d":"pets/room_bg_nosofa.webp"},"room_bg_norug_nosofa":{"w":800,"h":918,"d":"pets/room_bg_norug_nosofa.webp"},"room_petbed":{"w":209,"h":172,"d":"pets/room_petbed.webp"}};
 const ANIMS = {"bruno/jump":{"d":"pets/anim_bruno_jump.webp","fw":220,"fh":260,"n":9,"durs":[150,150,150,150,150,150,150,150,150],"loop":true},"bruno/run":{"d":"pets/anim_bruno_run.webp","fw":257,"fh":260,"n":9,"durs":[180,180,180,180,180,180,180,180,180],"loop":true},"murze/stretch":{"d":"pets/anim_murze_stretch.webp","fw":267,"fh":260,"n":9,"durs":[150,150,150,150,150,150,150,150,150],"loop":true},"together/play_yarn_01":{"d":"pets/anim_together_play_yarn_01.webp","fw":520,"fh":204,"n":9,"durs":[200,200,200,200,200,200,200,200,200],"loop":true},"together/play_yarn_02":{"d":"pets/anim_together_play_yarn_02.webp","fw":520,"fh":200,"n":9,"durs":[200,200,200,200,200,200,200,200,200],"loop":true},"together/cuddle_sitting":{"d":"pets/anim_together_cuddle_sitting.webp","fw":269,"fh":260,"n":9,"durs":[200,200,200,200,200,200,200,200,200],"loop":true},"together/cuddle_lying":{"d":"pets/anim_together_cuddle_lying.webp","fw":478,"fh":235,"n":9,"durs":[180,180,180,180,180,180,180,180,180],"loop":true},"together/greeting":{"d":"pets/anim_together_greeting.webp","fw":389,"fh":260,"n":9,"durs":[220,220,220,220,220,220,220,220,220],"loop":true},"together/love_hearts":{"d":"pets/anim_together_love_hearts.webp","fw":339,"fh":260,"n":9,"durs":[220,220,220,220,220,220,220,220,220],"loop":true},"bruno/walk":{"d":"pets/anim_bruno_walk.webp","fw":338,"fh":260,"n":16,"durs":[80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80],"loop":true,"stride":103.1,"ref":260},"together/xmas_cuddle":{"d":"pets/anim_together_xmas_cuddle.webp","fw":275,"fh":260,"n":8,"durs":[130,130,130,130,130,130,130,2600],"loop":false},"murze/walk":{"d":"pets/anim_murze_walk.webp","fw":274,"fh":260,"n":16,"durs":[80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80],"loop":true,"stride":92.4,"ref":260},"murze/jump":{"d":"pets/anim_murze_jump.webp","fw":267,"fh":281,"n":12,"durs":[80,80,80,80,80,80,80,80,80,80,80,80],"loop":false,"ref":260},"murze/groom":{"d":"pets/anim_murze_groom.webp","fw":250,"fh":255,"n":12,"durs":[170,170,170,170,170,170,170,170,170,170,170,170],"loop":true,"ref":260},"murze/drink":{"d":"pets/anim_murze_drink.webp","fw":246,"fh":269,"n":12,"durs":[170,170,170,170,170,170,170,170,170,170,170,170],"loop":true,"ref":260},"murze/eat":{"d":"pets/anim_murze_eat.webp","fw":255,"fh":265,"n":12,"durs":[160,160,160,160,160,160,160,160,160,160,160,160],"loop":true,"ref":260},"murze/wakeup":{"d":"pets/anim_murze_wakeup.webp","fw":283,"fh":247,"n":12,"durs":[140,140,140,140,140,140,140,140,140,140,140,140],"loop":false,"ref":260},"murze/sleep":{"d":"pets/anim_murze_sleep.webp","fw":258,"fh":147,"n":12,"durs":[180,180,180,180,180,180,180,180,180,180,180,180],"loop":true,"ref":260},"murze/liedown":{"d":"pets/anim_murze_liedown.webp","fw":260,"fh":263,"n":12,"durs":[140,140,140,140,140,140,140,140,140,140,140,140],"loop":false,"ref":260},"bruno/dance":{"d":"pets/anim_bruno_dance.webp","fw":332,"fh":359,"n":8,"durs":[120,120,120,120,120,120,120,120],"loop":true,"ref":260},"bruno/liedown":{"d":"pets/anim_bruno_liedown.webp","fw":312,"fh":260,"n":8,"durs":[220,220,220,220,220,220,220,220],"loop":false,"ref":260},"bruno/bow":{"d":"pets/anim_bruno_bow.webp","fw":299,"fh":270,"n":8,"durs":[150,150,150,150,150,150,150,150],"loop":true,"ref":260},"bruno/sit":{"d":"pets/anim_bruno_sit.webp","fw":325,"fh":288,"n":4,"durs":[150,150,150,150],"loop":false,"ref":260},"bruno/leap":{"d":"pets/anim_bruno_leap.webp","fw":365,"fh":316,"n":8,"durs":[150,150,150,150,150,150,150,150],"loop":true,"ref":260},"bruno/fetch":{"d":"pets/anim_bruno_fetch.webp","fw":381,"fh":289,"n":16,"durs":[100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100],"loop":true,"ref":260},"bruno/idle":{"d":"pets/anim_bruno_idle.webp","fw":290,"fh":260,"n":2,"durs":[4500,1600],"loop":true,"ref":260},"murze/idle":{"d":"pets/anim_murze_idle.webp","fw":214,"fh":255,"n":1,"durs":[1000],"loop":true,"ref":260}};
 Object.values(ANIMS).forEach(a => { a.total = a.durs.reduce((x, y) => x + y, 0); });
 // '@' – kadrinė animacija, kitaip – statinė poza
@@ -1929,13 +1988,15 @@ const ANIM = (() => {
   let t = null; const loaded = {};
   function tick() {
     t = null; if (document.hidden) return;
-    const now = performance.now();
+    const now = performance.now(), on = st.settings.anim; let live = false; // live – ekrane yra augintinis ar scena (nors ir kita poza), ne tik paslėpto lango likučiai
     for (const el of document.querySelectorAll('svg.anim')) {
       const A = ANIMS[el.dataset.anim]; if (!A) continue;
-      if (!el.getClientRects().length) { el._t0 = 0; continue; }
+      // išjungus animacijas laikmatis sustos, todėl pirmą kadrą iškart gauna ir dar nematomos pozos
+      if (on && !el.getClientRects().length) { el._t0 = 0; live = live || (el.ownerSVGElement || el).getClientRects().length > 0; continue; }
+      live = true;
       if (!el._ld) { el._ld = 1; el.firstElementChild.setAttribute('href', A.d); }
       let i = 0;
-      if (st.settings.anim) {
+      if (on) {
         if (!el._t0) el._t0 = now;
         let e = now - el._t0;
         if (el.dataset.once && e >= A.total) i = A.n - 1;
@@ -1943,7 +2004,7 @@ const ANIM = (() => {
       }
       if (el._f !== i) { el._f = i; el.setAttribute('viewBox', `${i * A.fw} 0 ${A.fw} ${A.fh}`); }
     }
-    t = setTimeout(tick, 45);
+    if (on && live) t = setTimeout(tick, 45); // nėra ką animuoti – laikmatis ilsisi; vėl paleidžia render(), modal(), say(), duoPlay()
   }
   const start = () => { if (!t && !document.hidden) t = setTimeout(tick, 0); };
   document.addEventListener('visibilitychange', start);
@@ -2502,17 +2563,19 @@ let toastT = null;
 function toast(msg) { const t = document.getElementById('toast'); t.innerHTML = msg; t.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(() => t.style.display = 'none', 3200); }
 let modalResolve = null;
 function modal(html, buttons) {
+  if (saveLock) return new Promise(() => { }); // „atidaryta kitame lange“ langas lieka viršuje, kol perkraunama
   SFX.page();
   const box = document.getElementById('modalbox');
   box.innerHTML = html + (buttons ? `<div class="row" style="margin-top:14px">${buttons.map((b, i) => `<button class="btn ${b.cls || ''}" data-i="${i}">${b.label}</button>`).join('')}</div>` : '');
   document.getElementById('modal').style.display = 'flex';
   return new Promise(res => {
     modalResolve = res;
-    box.querySelectorAll('button[data-i]').forEach(b => b.onclick = () => { SFX.tap(); closeModal(); const bt = buttons[+b.dataset.i]; if (bt.fn) bt.fn(); res(bt.value !== undefined ? bt.value : +b.dataset.i); if (pendingLevel) setTimeout(showLevelUp, 400); });
-    fxAfterModal(box);
+    box.querySelectorAll('button[data-i]').forEach(b => b.onclick = () => { SFX.tap(); closeModal(); const bt = buttons[+b.dataset.i]; if (bt.fn) bt.fn(); res(bt.value !== undefined ? bt.value : +b.dataset.i); if (st.pendingLevel) setTimeout(() => { if (!modalOpen()) showLevelUp(); }, 400); }); // jei mygtukas atidarė kitą langą – lygio langas palauks jo
+    fxAfterModal(box); ANIM.start();
   });
 }
-function closeModal() { document.getElementById('modal').style.display = 'none'; }
+const modalOpen = () => document.getElementById('modal').style.display === 'flex';
+function closeModal() { if (!saveLock) document.getElementById('modal').style.display = 'none'; }
 
 // ================= Efektai (konfeti, žvaigždės, letenėlės, lygis, dovana) =================
 function haptic(ms) { if (st.settings.vibra && navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) try { navigator.vibrate(ms); } catch (e) { } }
@@ -2613,12 +2676,13 @@ function fxAfterModal(box) {
 }
 const starsHTML = n => `<div class="stars" data-n="${n}"><span>⭐</span><span>⭐</span><span>⭐</span></div>`;
 const rewardHTML = p => `<div class="rewardline" data-count="${p}">+0 🐾</div>`;
-let pendingLevel = 0;
+// Laukiantis lygio pakėlimas saugomas (st.pendingLevel): uždarius programėlę prieš langą, premija neprapuola ir duodama vieną kartą
 function showLevelUp() {
-  const L = pendingLevel; pendingLevel = 0; st.paws += 10; save();
+  const L = st.pendingLevel; if (!L) return;
+  st.pendingLevel = 0; st.paws += ECON.levelUp; save();
   SFX.win();
   modal(`<div class="center" data-confetti data-fireworks><div class="ribbon">Naujas lygis!</div><div class="lvlbadge" style="width:96px;height:96px;font-size:2.6rem;margin:10px auto">${L}</div>
-${brunoSVG('happy', st.equip.bacc, 'width="80" height="96"')}${murzeSVG('happy', st.equip.macc, 'width="68" height="82"')}<p>Bruno ir Murzė didžiuojasi Tavimi!</p>${rewardHTML(10)}</div>`, [{ label: 'Puiku!', cls: 'primary' }]);
+${brunoSVG('happy', st.equip.bacc, 'width="80" height="96"')}${murzeSVG('happy', st.equip.macc, 'width="68" height="82"')}<p>Bruno ir Murzė didžiuojasi Tavimi!</p>${rewardHTML(ECON.levelUp)}</div>`, [{ label: 'Puiku!', cls: 'primary' }]);
 }
 function showGift() {
   if (st.lastGift === today() || document.getElementById('modal').style.display === 'flex') return;
@@ -2673,6 +2737,7 @@ function say(who, kind, force) {
     b.innerHTML = favatar(who, 'happy') + `<span>${esc(text)}</span>`; b.style.display = 'flex';
     sayT = setTimeout(() => b.style.display = 'none', 3500);
   }
+  ANIM.start();
 }
 function applySettings() {
   const s = st.settings, root = document.documentElement;
@@ -2757,11 +2822,11 @@ const ACHS = [
 ];
 function checkAch() {
   ACHS.forEach(([id, ic, name, , fn]) => {
-    if (!st.ach[id] && fn(st.stats)) { st.ach[id] = today(); st.paws += 20; setTimeout(() => toast(`${ic} Naujas pasiekimas: <b>${name}</b><br>+20 🐾`), 600); }
+    if (!st.ach[id] && fn(st.stats)) { st.ach[id] = today(); st.paws += ECON.ach; setTimeout(() => toast(`${ic} Naujas pasiekimas: <b>${name}</b><br>+${ECON.ach} 🐾`), 600); }
   });
   save();
 }
-function reward(paws) { paws = Math.round(paws * (1 + 0.1 * upTier('up_paws'))); const before = lvlOf(st.xp); st.paws += paws; st.xp += paws * 2; if (lvlOf(st.xp) > before) pendingLevel = lvlOf(st.xp); return paws; }
+function reward(paws) { paws = Math.round(paws * (1 + 0.1 * upTier('up_paws'))); const before = lvlOf(st.xp); st.paws += paws; st.xp += paws * 2; if (lvlOf(st.xp) > before) st.pendingLevel = lvlOf(st.xp); return paws; }
 const lvlOf = xp => Math.floor(Math.sqrt(xp / 60)) + 1;
 
 // ================= Dienos iššūkis =================
@@ -2795,10 +2860,10 @@ function dailyEvent(e) {
   if (e.daily === 'dom' && !ds.d) { ds.d = true; dailyDone('Dienos Domino'); }
   if (e.daily === 'puz' && !ds.p) { ds.p = true; dailyDone('Dienos dėlionė'); }
   if (!ds.x && DAILY_X[ds.xi][1](e)) { ds.x = true; dailyDone('Papildoma užduotis'); }
-  if (ds.s && ds.d && ds.x && !ds.gift) { ds.gift = true; st.paws += 30; setTimeout(() => toast('🎁 Visi dienos iššūkiai atlikti! +30 🐾'), 1800); }
+  if (ds.s && ds.d && ds.x && !ds.gift) { ds.gift = true; st.paws += ECON.dailyAll; setTimeout(() => toast(`🎁 Visi dienos iššūkiai atlikti! +${ECON.dailyAll} 🐾`), 1800); }
   save();
 }
-function dailyDone(what) { st.paws += 20; st.stats.dailyDone++; setTimeout(() => toast(`📅 ${what} atlikta! +20 🐾`), 1200); }
+function dailyDone(what) { st.paws += ECON.daily; st.stats.dailyDone++; setTimeout(() => toast(`📅 ${what} atlikta! +${ECON.daily} 🐾`), 1200); }
 
 // ================= Parduotuvėlė =================
 // [kategorija, id, ikona, pavadinimas, kaina, reikalingas ankstesnis patobulinimas]
@@ -2847,6 +2912,7 @@ const A = {};
 function go(name, arg, noPush) {
   if (pendingReload && name === 'home' && !updShown) setTimeout(offerUpdate, 700); // grįžus į meniu – pasiūlyti atnaujinimą
   if (scr === 'sudoku' && name !== 'sudoku') sudPauseBots();
+  if (scr === 'domino' && name !== 'domino') clearTimeout(domTimer);
   if (laser) stopLaser();
   if (scr === 'puzzle' && name !== 'puzzle' && PZ && !PZ.done) pzSave();
   if (ALB) { ALB = null; albView(); }
@@ -2870,6 +2936,7 @@ function render() {
   if (scr === 'sudoku') fitSudoku();
   if (scr === 'mahjong') mjMount();
   if (scr === 'house') { const t = document.querySelector('.top'), b = document.getElementById('sb'); if (t && b) b.style.top = t.offsetHeight + 'px'; }
+  ANIM.start();
 }
 // Sudoku lenta sumažėja tiek, kad visi skaičių mygtukai tilptų ekrane (žemi telefonai, didelis tekstas, varžovų juosta)
 function fitSudoku() {
@@ -2939,7 +3006,7 @@ SCREENS.home = () => {
 <nav class="hsrow" aria-label="Namai">${[['heart', '❤️', 'Žinutė'], ['house', '🥣', 'Priežiūra'], ['@interior', '🛋️', 'Interjeras'], ['album', '📷', 'Albumas'], ['book', '📖', 'Knyga'], ['rules', '❔', 'Taisyklės']].map(([to, ic, l]) => `<button onclick="${to[0] === '@' ? 'A.interior()' : `A.go('${to}')`}"><span>${ic}</span>${l}</button>`).join('')}</nav>
 <div class="uiwrap">
 <div class="uigreet" title="${esc(g2)}"><b>${esc(g1)}</b></div>
-<div class="uigrid">${pb('sudSetup', 'ui_sudoku', 'Sudoku')}${pb('domSetup', 'ui_domino', 'Domino')}${pb('puzzles', 'ui_deliones', 'Dėlionės')}${pb('travel', 'ui_kelione', 'Kelionė po Lietuvą')}</div>
+<div class="uigrid">${pb('sudMap', 'ui_sudoku', 'Sudoku')}${pb('domSetup', 'ui_domino', 'Domino')}${pb('puzzles', 'ui_deliones', 'Dėlionės')}${pb('travel', 'ui_kelione', 'Kelionė po Lietuvą')}</div>
 <div class="uigrid small">${pb('friends', 'ui_draugai', 'Mano draugai')}<button class="uibtn uimj" onclick="A.go('mjSetup')" aria-label="Mahjongas"><span class="mjart"><i>Ą</i><i>🌷</i><i class="mjpet">${PETS.bruno_happy ? `<img src="${PETS.bruno_happy.d}" alt="">` : '🐶'}</i></span><b>Mahjongas</b><span class="uipaw">🐾</span></button></div>
 ${chips ? `<div class="uichips">${chips}</div>` : ''}
 </div>${uiNav()}</div>${nowInfo().hol === 'xmas' ? snowHTML() : ''}`;
@@ -3135,10 +3202,10 @@ const DUO_CARE = {
 };
 A.care = act => {
   const who = careWho, c = careState(), P = petXY(who), key = who + '_' + act;
-  const gain = 6 * (st.owned.up_care ? 2 : 1), before = friendLvl(c[who].xp);
+  const gain = ECON.careXP * (st.owned.up_care ? 2 : 1), before = friendLvl(c[who].xp);
   c[who].xp += gain; st.stats.careCount = (st.stats.careCount || 0) + 1;
   const first = !c.done[key]; c.done[key] = true;
-  if (first) { st.paws += 2; fxAt('<b style="font-size:1rem;color:#c27a12">+2 🐾</b>', P.x + 10, P.y - 4, 'float', 300); }
+  if (first) { st.paws += ECON.care; fxAt(`<b style="font-size:1rem;color:#c27a12">+${ECON.care} 🐾</b>`, P.x + 10, P.y - 4, 'float', 300); }
   const anim = st.settings.anim;
   if (act === 'feed' || act === 'water') {
     fxAt(bowl(act === 'feed' ? '#a0522d' : '#5fb0e6'), P.x + (who === 'bruno' ? 0 : -2), P.fy, 'bowl');
@@ -3160,7 +3227,7 @@ A.care = act => {
   const D = DUO_CARE[act]; if (D && st.settings.anim) setTimeout(() => duoPlay(D[0], D[1], D[2]), 350);
 };
 function friendUp(who, L) {
-  st.paws += 15; save();
+  st.paws += ECON.friendUp; save();
   const tr = TRICKS[who].find(t => t[0] === L);
   SFX.win();
   modal(`<div class="center" data-confetti><div class="ribbon">Draugystė auga!</div>${petSVG(who, 'happy', 'width="100" height="120"')}
@@ -3204,7 +3271,7 @@ function careCard() {
 <div class="friend" style="margin-top:10px">${petSVG(who, 'happy')}<div class="bar"><b>Draugystė: lygis ${L}</b><div class="xpbar" style="margin:4px 0"><i style="width:${Math.max(4, 100 * (xp - lo) / (hi - lo))}%;background:linear-gradient(180deg,#ff9fb5,#e2577a)"></i></div><small class="muted">${next ? `Lygyje ${next[0]} – naujas triukas` : 'Visi triukai atrakinti!'}</small></div></div>
 <div class="care" style="margin-top:10px">${Object.entries(CARE).map(([k, v]) => `<button class="btn ${c.done[who + '_' + k] ? 'donetoday' : ''}" onclick="A.care('${k}')"><span>${icons[k] || v[0]}</span>${v[1]}</button>`).join('')}</div>
 <div class="label" style="margin-top:12px">Pramogos</div><div class="care">${FUN[who].map(([k, ic, l]) => `<button class="btn" onclick="A.fun('${k}')"><span>${ic}</span>${l}</button>`).join('')}</div>
-<p class="muted center" style="font-size:.8rem;margin:8px 0 0">Kiekvienas rūpestis pirmą kartą per dieną – +2 🐾, pramoga – +3 🐾. Paglostyk ${who === 'bruno' ? 'Bruno' : 'Murzę'} ir pirštu – brūkštelk per juos kambaryje ❤️</p>
+<p class="muted center" style="font-size:.8rem;margin:8px 0 0">Kiekvienas rūpestis pirmą kartą per dieną – +${ECON.care} 🐾, pramoga – +${ECON.fun} 🐾. Paglostyk ${who === 'bruno' ? 'Bruno' : 'Murzę'} ir pirštu – brūkštelk per juos kambaryje ❤️</p>
 ${tricks.length ? `<div class="label" style="margin-top:10px">Triukai</div><div class="row">${tricks.map(t => `<button class="btn" onclick="A.trick('${t[1]}')">${t[2]}</button>`).join('')}</div>` : ''}</div>`;
 }
 A.careWho = w => { careWho = w; SFX.tap(); updateCareUI(); };
@@ -3233,8 +3300,8 @@ const TALK = {
 function pwAnim(who, cls, ms) { const g = document.querySelector('#sb .pw-' + who); if (!g) return; g.classList.remove(cls); void g.getBoundingClientRect(); g.classList.add(cls); setTimeout(() => g.classList.remove(cls), ms); }
 function funReward(key, who) {
   const c = careState();
-  if (!c.done['fun_' + key + who]) { c.done['fun_' + key + who] = true; st.paws += 3; const P = petXY(who); fxAt('<b style="font-size:1rem;color:#c27a12">+3 🐾</b>', P.x + 10, P.y - 4, 'float', 300); }
-  const before = friendLvl(c[who].xp); c[who].xp += 4 * (st.owned.up_care ? 2 : 1); st.stats.careCount = (st.stats.careCount || 0) + 1;
+  if (!c.done['fun_' + key + who]) { c.done['fun_' + key + who] = true; st.paws += ECON.fun; const P = petXY(who); fxAt(`<b style="font-size:1rem;color:#c27a12">+${ECON.fun} 🐾</b>`, P.x + 10, P.y - 4, 'float', 300); }
+  const before = friendLvl(c[who].xp); c[who].xp += ECON.funXP * (st.owned.up_care ? 2 : 1); st.stats.careCount = (st.stats.careCount || 0) + 1;
   save(); checkAch(); updateCareUI();
   if (friendLvl(c[who].xp) > before) setTimeout(() => friendUp(who, friendLvl(c[who].xp)), 1500);
 }
@@ -3332,7 +3399,7 @@ document.addEventListener('pointermove', e => {
   const box = document.getElementById('sb'); if (!box) { stroke = null; return; }
   const r = box.getBoundingClientRect(); fxAt(pick(['❤️', '💕', '✨']), (e.clientX - r.left) / r.width * 100, (e.clientY - r.top) / r.height * 100, 'float');
   if (stroke.n % 4 === 0) { stroke.who === 'bruno' ? SFX.soft() : SFX.purrr(); petClass(stroke.who, 'happy', 1200); }
-  if (stroke.n === 8) { const c = careState(); c[stroke.who].xp += 3; save(); updateCareUI(); say(stroke.who, stroke.who === 'bruno' ? 'Vau… kaip gera, kai glostai!' : 'Prrr… dar, dar…', true); }
+  if (stroke.n === 8) { const c = careState(); c[stroke.who].xp += ECON.strokeXP; save(); updateCareUI(); say(stroke.who, stroke.who === 'bruno' ? 'Vau… kaip gera, kai glostai!' : 'Prrr… dar, dar…', true); }
 });
 ['pointerup', 'pointercancel'].forEach(ev => document.addEventListener(ev, () => { stroke = null; }));
 
@@ -3434,14 +3501,14 @@ SCREENS.daily = () => {
   const lvl = [2, 2, 3, 3, 3, 4, 2][d.getDay()];
   const done = x => x ? '<b style="color:var(--accent-d)">✓ Atlikta</b>' : '';
   return `${topbar('Dienos iššūkis')}<div class="wrap"><div class="card center"><b>${d.toLocaleDateString('lt-LT', { weekday: 'long', month: 'long', day: 'numeric' })}</b><div class="muted">Kiekvieną dieną – nauji iššūkiai. Praleidus dieną nieko neprarandi.</div></div>
-<div class="card"><h2>🔢 Dienos Sudoku</h2><p>9×9 · ${LVL[lvl - 1]} · +20 🐾</p>${done(ds.s)}<button class="btn primary" style="width:100%;margin-top:6px" onclick="A.dailySud(${lvl})">${ds.s ? 'Žaisti dar kartą' : 'Žaisti'}</button></div>
-<div class="card"><h2>🁫 Dienos Domino</h2><p>Vienas raundas prieš Bruno ir Murzę · +20 🐾</p>${done(ds.d)}<button class="btn primary" style="width:100%;margin-top:6px" onclick="A.dailyDom()">${ds.d ? 'Žaisti dar kartą' : 'Žaisti'}</button></div>
-<div class="card"><h2>🧩 Dienos dėlionė</h2><p>24 detalės · +20 🐾</p>${done(ds.p)}<button class="btn primary" style="width:100%;margin-top:6px" onclick="A.dailyPuz()">${ds.p ? 'Dėlioti dar kartą' : 'Dėlioti'}</button></div>
-<div class="card"><h2>⭐ Papildoma užduotis</h2><p>${DAILY_X[ds.xi][0]} · +20 🐾</p>${done(ds.x)}</div>
-<div class="card center">🎁 Atlikus visas tris – dar <b>+30 🐾</b> dovanų! ${ds.gift ? '<br><b>✓ Dovana gauta</b>' : ''}</div></div>`;
+<div class="card"><h2>🔢 Dienos Sudoku</h2><p>9×9 · ${LVL[lvl - 1]} · +${ECON.daily} 🐾</p>${done(ds.s)}<button class="btn primary" style="width:100%;margin-top:6px" onclick="A.dailySud(${lvl})">${ds.s ? 'Žaisti dar kartą' : 'Žaisti'}</button></div>
+<div class="card"><h2>🁫 Dienos Domino</h2><p>Vienas raundas prieš Bruno ir Murzę · +${ECON.daily} 🐾</p>${done(ds.d)}<button class="btn primary" style="width:100%;margin-top:6px" onclick="A.dailyDom()">${ds.d ? 'Žaisti dar kartą' : 'Žaisti'}</button></div>
+<div class="card"><h2>🧩 Dienos dėlionė</h2><p>24 detalės · +${ECON.daily} 🐾</p>${done(ds.p)}<button class="btn primary" style="width:100%;margin-top:6px" onclick="A.dailyPuz()">${ds.p ? 'Dėlioti dar kartą' : 'Dėlioti'}</button></div>
+<div class="card"><h2>⭐ Papildoma užduotis</h2><p>${DAILY_X[ds.xi][0]} · +${ECON.daily} 🐾</p>${done(ds.x)}</div>
+<div class="card center">🎁 Atlikus visas tris – dar <b>+${ECON.dailyAll} 🐾</b> dovanų! ${ds.gift ? '<br><b>✓ Dovana gauta</b>' : ''}</div></div>`;
 };
-A.dailySud = lvl => sudStart({ mode: 'calm', n: 9, level: lvl, helper: 'bruno', daily: true, seed: Engine.hashStr('sud' + today()) });
-A.dailyDom = () => domStart({ mode: '2', opps: ['bruno', 'murze'], variant: 'block', target: 1, quick: true, lv: { bruno: 3, murze: 3 }, daily: true, seed: Engine.hashStr('dom' + today()) });
+A.dailySud = async lvl => await sudFree() && sudStart({ mode: 'calm', n: 9, level: lvl, helper: 'bruno', daily: true, seed: Engine.hashStr('sud' + today()) });
+A.dailyDom = async () => await domFree() && domStart({ mode: '2', opps: ['bruno', 'murze'], variant: 'block', target: 1, quick: true, lv: { bruno: 3, murze: 3 }, daily: true, seed: Engine.hashStr('dom' + today()) });
 A.dailyPuz = () => { const d = new Date(), cat = ['gamta', 'geles', 'pavasaris', 'vasara', 'ruduo', 'ziema', 'gyvunai'][d.getDay()], k = Engine.hashStr(today()) % 3; pzBegin({ src: { t: 'art', cat, k }, title: 'Dienos dėlionė', count: 24, rotate: false, mode: 'calm', friend: null, lvl: 2, daily: true, seed: Engine.hashStr('pz' + today()) }); };
 
 // ---------- Taisyklės ----------
@@ -3465,6 +3532,35 @@ SCREENS.rules = () => `${topbar('Taisyklės')}<div class="wrap rules">
 
 // ================= SUDOKU =================
 let S = null, botTick = null;
+// ---------- Lygių žemėlapis: 1000 lygių takelis per 25 Lietuvos miestus (po 40 lygių), sunkumą duoda Engine.sudokuLevel ----------
+const SUD_PER = 40, SUD_DECO = ['🌲', '🌳', '🌼', '🍄', '🏡', '🌾', '🦋', '🌻', '🐦', '⛲', '🌷', '🐿️'];
+SCREENS.sudMap = () => {
+  const q = st.sudLvl, last = CITIES.length - 1, ch = Math.max(0, Math.min(last, screenArg == null ? Math.floor((q.cur - 1) / SUD_PER) : +screenArg)), c = CITIES[ch];
+  const first = ch * SUD_PER + 1, H = SUD_PER * 74 + 110, pts = Array.from({ length: SUD_PER }, (_, i) => [180 + 108 * Math.sin(i * .85), H - 60 - i * 74]);
+  const trail = pts.map(([x, y], i) => { if (!i) return `M${f1(x)} ${f1(y)}`; const [px, py] = pts[i - 1], ym = f1((py + y) / 2); return `C${f1(px)} ${ym} ${f1(x)} ${ym} ${f1(x)} ${f1(y)}`; }).join('');
+  let got = 0;
+  const nodes = pts.map(([x, y], i) => {
+    const L = first + i, s = q.stars[L] || 0, state = L < q.cur ? 'done' : L === q.cur ? 'cur' : 'lock'; got += s;
+    return `<g class="sn ${state}"${state === 'cur' ? ' id="sudcur"' : ''} transform="translate(${f1(x)} ${f1(y)})" onclick="A.sudLevel(${L})" role="button" aria-label="Lygis ${L}${state === 'lock' ? ', dar užrakintas' : s ? ', žvaigždutės: ' + s : ''}"><circle r="25"/>${state === 'cur' ? '<circle class="ring" r="25"/>' : ''}<text y="${state === 'lock' ? 6 : 7}" text-anchor="middle">${state === 'lock' ? '🔒' : L}</text>${s ? `<text class="st" y="43" text-anchor="middle">${'★'.repeat(s)}${'☆'.repeat(3 - s)}</text>` : ''}</g>`;
+  }).join('');
+  const ci = q.cur - first, here = ci >= 0 && ci < SUD_PER;
+  const deco = pts.map(([x, y], i) => here && i === ci ? '' : `<text class="deco" x="${x > 180 ? 34 + (i * 37) % 70 : 256 + (i * 37) % 70}" y="${f1(y + (i * 13) % 30 - 6)}" text-anchor="middle">${SUD_DECO[(i * 7 + ch * 3) % SUD_DECO.length]}</text>`).join('');
+  // Bruno ir Murzė laukia prie dabartinio lygio (toje pusėje, kur daugiau vietos)
+  const pets = here ? (([x, y]) => { const bx = x > 180 ? x - 128 : x + 34; return brunoSVG('', st.equip.bacc, `x="${f1(bx)}" y="${f1(y - 44)}" width="52" height="62"`) + murzeSVG('', st.equip.macc, `x="${f1(bx + 46)}" y="${f1(y - 30)}" width="42" height="50"`); })(pts[ci]) : '';
+  setTimeout(() => { const e = document.getElementById('sudcur'); if (e && scr === 'sudMap') e.scrollIntoView({ block: 'center' }); }, 60); // go() nuslenka į viršų – grįžtame prie dabartinio lygio
+  const arrow = (to, lbl, sym) => `<button class="btn icon" ${to < 0 || to > last ? 'disabled' : ''} onclick="A.go('sudMap',${to})" aria-label="${lbl}">${sym}</button>`;
+  return `${topbar('Sudoku lygiai')}<div class="wrap">
+<div class="card sudmaphead">${arrow(ch - 1, 'Ankstesnis miestas', '◀')}<div><b>${esc(c.name)}</b><small>Lygiai ${first}–${first + SUD_PER - 1} · ⭐ ${got} / ${SUD_PER * 3}</small><small>Iš viso įveikta ${q.cur - 1 + (q.stars[1000] ? 1 : 0)} iš 1000</small></div>${arrow(ch + 1, 'Kitas miestas', '▶')}</div>
+<svg class="sudmap" viewBox="0 0 360 ${H}" role="img" aria-label="Sudoku lygių takelis: ${esc(c.name)}"><text class="sign" x="180" y="30" text-anchor="middle">${ch < last ? '🏁 Toliau – ' + esc(CITIES[ch + 1].name) : '🏆 Kelionės pabaiga!'}</text><path class="trail" d="${trail}"/><path class="trail2" d="${trail}"/>${deco}${nodes}${pets}</svg>
+<div class="sudmapbar"><button class="btn" onclick="A.go('sudSetup')">⚙️ Režimas ir laisva lenta</button><button class="btn primary" onclick="A.sudLevel(${q.cur})">▶ Lygis ${q.cur}</button></div></div>`;
+};
+A.sudLevel = async L => {
+  if (L > st.sudLvl.cur) return toast('🔒 Pirma įveik ankstesnius lygius.');
+  const sv = st.saves.sudoku;
+  if (sv && sv.lvlNo === L) return A.resumeSud(); // tas pats lygis jau pradėtas – tęsiame
+  if (sv && !await ask('Turi nebaigtą Sudoku. Pradėti šį lygį? Nebaigtas bus ištrintas.', 'Pradėti', 'Atšaukti')) return;
+  sudStart(Object.assign({}, st.lastSud, Engine.sudokuLevel(L), { lvlNo: L })); // režimas (ramiai / kartu / varžybos) – kaip pasirinkta nustatymuose
+};
 SCREENS.sudSetup = () => {
   const c = st.lastSud;
   return `${topbar('Sudoku')}<div class="wrap">
@@ -3475,12 +3571,15 @@ SCREENS.sudSetup = () => {
 ${c.mode === 'together' ? `<div class="card"><div class="label">Kas padės?</div><div class="frpick">${friendList().map(id => `<button class="btn" aria-pressed="${c.helper === id}" onclick="A.sudSet('helper','${id}')">${favatar(id, '', 'width="40" height="48"')}<small>${FRIENDS[id].name}</small></button>`).join('')}</div>${c.helper === 'sofija' ? '<p class="muted">Pelėda Sofija ypač kantriai paaiškina logines strategijas.</p>' : ''}</div>` : ''}
 ${c.mode === 'race' ? `<div class="card"><div class="label">Su kuo varžysiesi?</div><div class="frpick">${friendList().map(id => `<button class="btn" aria-pressed="${(c.opps || []).includes(id)}" onclick="A.sudOpp('${id}')">${favatar(id, '', 'width="40" height="48"')}<small>${FRIENDS[id].name}</small></button>`).join('')}</div><p class="muted" style="font-size:.8rem;margin:4px 0">Gali pasirinkti vieną arba du varžovus.</p>
 <div class="label" style="margin-top:10px">Varžovo sunkumas</div>${seg(LVL.map((l, i) => [i + 1, l]), c.botLvl, 'A.sudSet.bind(null,\'botLvl\')')}<p class="muted">Kiekvienas draugas sprendžia savo tempu: Kiškis skuba, Sofija – tiksli, Mikas – ramus.</p></div>` : ''}
-<button class="btn primary big" onclick="A.sudGo()">Pradėti ▶</button></div>`;
+<button class="btn primary big" onclick="A.sudGo()">Pradėti laisvą lentą ▶</button>
+<button class="btn big" style="margin-top:8px" onclick="A.go('sudMap')">🗺️ Lygių žemėlapis (lygis ${st.sudLvl.cur})</button></div>`;
 };
 A.sudSet = (k, v) => { st.lastSud[k] = v; save(); SFX.tap(); render(); };
 A.sudOpp = id => { let o = st.lastSud.opps || []; o = o.includes(id) ? o.filter(x => x !== id) : o.concat(id).slice(-2); if (!o.length) o = [id]; st.lastSud.opps = o; save(); SFX.tap(); render(); };
+// Išsaugojimui yra viena vieta: nauja lenta vietoje nebaigtos – tik paklausus
+const sudFree = async () => !st.saves.sudoku || ask('Turi nebaigtą Sudoku. Pradėti naują? Nebaigtas bus ištrintas.', 'Pradėti naują', 'Atšaukti');
 A.sudGo = async () => {
-  if (st.saves.sudoku && !await ask('Turi nebaigtą Sudoku. Pradėti naują? Nebaigtas bus ištrintas.', 'Pradėti naują', 'Atšaukti')) return;
+  if (!await sudFree()) return;
   sudStart(Object.assign({}, st.lastSud));
 };
 A.lesson = () => sudStart({ mode: 'learn', n: 4, level: 1, helper: 'murze' });
@@ -3489,11 +3588,12 @@ function sudStart(cfg) {
   loading(true, pick(['Bruno ruošia lentą…', 'Murzė dėlioja skaičius…']));
   setTimeout(() => {
     const seed = cfg.seed !== undefined ? cfg.seed : (Math.random() * 4294967296) >>> 0;
-    const g = Engine.generateSudoku(cfg.n, cfg.level, seed);
+    const g = Engine.generateSudoku(cfg.n, cfg.level, seed, 0, cfg.keep);
     S = Object.assign({}, cfg, { seed, puzzle: g.puzzle, solution: g.solution, cur: g.puzzle.slice(), notes: new Array(cfg.n * cfg.n).fill(0), sel: -1, pencil: false, undo: [], redo: [], mistakes: 0, hints: 0, elapsed: 0, done: false, bots: [], paused: false });
     if (cfg.mode === 'race') S.bots = (cfg.opps || [cfg.opp || 'bruno']).map(w => ({ who: w, lvl: cfg.botLvl, idx: 0, wait: 0, done: false }));
     countMode(cfg.mode === 'learn' ? 'Sudoku pamoka' : 'Sudoku');
-    st.saves.sudoku = cfg.mode === 'learn' ? null : S; save();
+    if (cfg.mode !== 'learn') st.saves.sudoku = S; // pamoka nebaigto Sudoku neliečia
+    save();
     loading(false); go('sudoku');
     setTimeout(() => say(cfg.helper || (cfg.mode === 'race' ? S.bots[0].who : pick(['bruno', 'murze'])), 'start'), 400);
   }, 80);
@@ -3571,7 +3671,7 @@ SCREENS.sudoku = () => {
   if (coach) coachHtml = `<div class="coachbox">${coach.type === 'error' ? 'Paryškintame langelyje yra klaida. Paliesk jį ir paspausk 🧽 Trintuką.' : `Paliesk mirksintį langelį ir įrašyk <b>${coach.d}</b>. ${hintText(coach)}`}</div>`;
   return `${topbar(title, `<button class="btn icon" onclick="A.sudPause()" aria-label="Pauzė">⏸</button>`)}
 <div class="wrap" style="gap:8px">
-<div class="sudtop"><span>${S.mode === 'learn' ? 'Mokomės kartu su Murze' : LVL[S.level - 1]}${S.daily ? ' · Dienos iššūkis' : ''}</span>${st.settings.timer && S.mode !== 'learn' ? `<span>⏱️ <span id="timer">${fmtTime(S.elapsed)}</span></span>` : ''}<span>Klaidos: ${S.mistakes}</span></div>
+<div class="sudtop"><span>${S.mode === 'learn' ? 'Mokomės kartu su Murze' : S.lvlNo ? 'Lygis ' + S.lvlNo : LVL[S.level - 1]}${S.daily ? ' · Dienos iššūkis' : ''}</span>${st.settings.timer && S.mode !== 'learn' ? `<span>⏱️ <span id="timer">${fmtTime(S.elapsed)}</span></span>` : ''}<span>Klaidos: ${S.mistakes}</span></div>
 ${S.bots.length ? '<div id="race"></div>' : ''}
 <div id="say" class="saybar"></div>${coachHtml}
 <div class="sudlayout">
@@ -3643,7 +3743,7 @@ A.sudPause = () => {
 };
 function sudCheck() {
   if (S.done || !S.cur.every((v, i) => v === S.solution[i])) return;
-  S.done = true; st.saves.sudoku = null;
+  S.done = true; if (S.mode !== 'learn') st.saves.sudoku = null;
   const s = st.stats.sud, race = S.mode === 'race', won = !race || !S.bots.some(b => b.done);
   if (S.mode === 'learn') { SFX.win(); save(); modal(`<div class="center">${brunoSVG('happy', st.equip.bacc, 'width="90" height="108"')}${murzeSVG('happy', st.equip.macc, 'width="76" height="92"')}<h2>Puiku! Pamoka baigta 🎓</h2><p>Dabar jau moki spręsti Sudoku. Pabandyk 4×4 arba 6×6 lentą!</p></div>`, [{ label: 'Į pradžią', fn: () => go('home') }, { label: 'Žaisti Sudoku', cls: 'primary', fn: () => go('sudSetup') }]); return; }
   s.played++; s.won++; s['s' + S.n] = (s['s' + S.n] || 0) + 1;
@@ -3655,7 +3755,9 @@ function sudCheck() {
   if (S.n === 9 && S.elapsed < 600 && !S.hints) s.fast++;
   const key = S.n + '-' + S.level, newBest = !S.hints && st.settings.timer && (!s.best[key] || S.elapsed < s.best[key]);
   if (newBest) s.best[key] = S.elapsed;
-  let paws = 5 + S.level * 3 + { 4: 0, 6: 2, 9: 5, 16: 10 }[S.n] + (S.hints ? 0 : 3) + (race && won ? 10 : 0);
+  const stars = Math.max(1, 3 - (S.mistakes > 0) - (S.hints > 0));
+  if (S.lvlNo) { const q = st.sudLvl; q.stars[S.lvlNo] = Math.max(q.stars[S.lvlNo] || 0, stars); if (S.lvlNo === q.cur && q.cur < 1000) q.cur++; } // išsaugo reward() žemiau
+  let paws = ECON.sud.base + S.level * ECON.sud.perLvl + ECON.sud.size[S.n] + (S.hints ? 0 : ECON.sud.noHint) + (race && won ? ECON.sud.race : 0);
   paws = reward(paws);
   dailyEvent({ t: 'sud', n: S.n, noHint: !S.hints, noMist: !S.mistakes, daily: S.daily ? 'sud' : null, helper: S.mode === 'together' ? S.helper : null });
   if (S.mode === 'together' && S.helper) { friendResult(S.helper, null); if (S.helper === 'sofija') s.withSofija = (s.withSofija || 0) + 1; }
@@ -3663,14 +3765,13 @@ function sudCheck() {
   if (S.trip) tripTask(S.trip, 'sud');
   checkAch(); SFX.win();
   const who = S.helper || (race ? S.bots[0].who : 'bruno');
-  const stars = Math.max(1, 3 - (S.mistakes > 0) - (S.hints > 0));
   S.wave = [...Array(S.n * S.n).keys()]; render();
   setTimeout(() => modal(`<div class="center" data-confetti ${stars === 3 ? 'data-fireworks' : ''}><div class="ribbon">${race ? (won ? 'Varžybos laimėtos!' : 'Lenta išspręsta!') : 'Šaunuolė, ' + nm() + '!'}</div>${starsHTML(stars)}${duoHTML('pose', 'duo_happy', 220, 150)}
 ${brunoSVG('happy', st.equip.bacc, 'width="80" height="96"')}${murzeSVG('happy', st.equip.macc, 'width="68" height="82"')}
 <p><b>${esc(fline(who, 'win').replace('{v}', st.name))}</b></p>
 <p>${st.settings.timer ? `⏱️ ${fmtTime(S.elapsed)}${newBest ? ' · <b>Naujas rekordas!</b>' : ''} · ` : ''}Klaidos: ${S.mistakes} · Užuominos: ${S.hints}</p>
 ${stars < 3 ? '<p class="muted" style="font-size:.85rem">⭐⭐⭐ – be klaidų ir be užuominų</p>' : ''}${rewardHTML(paws)}</div>`,
-    [{ label: '🏠 Į pradžią', fn: () => go('home') }, (S.trip ? { label: '🗺️ Į kelionę', cls: 'primary', fn: ((t) => () => go('city', t))(S.trip) } : { label: 'Nauja lenta', cls: 'primary', fn: () => sudStart(Object.assign({}, st.lastSud)) })]), 1300);
+    [{ label: '🏠 Į pradžią', fn: () => go('home') }, (S.trip ? { label: '🗺️ Į kelionę', cls: 'primary', fn: ((t) => () => go('city', t))(S.trip) } : S.lvlNo ? (S.lvlNo < 1000 ? { label: `Lygis ${S.lvlNo + 1} ▶`, cls: 'primary', fn: ((n) => () => A.sudLevel(n))(S.lvlNo + 1) } : { label: '🗺️ Žemėlapis', cls: 'primary', fn: () => go('sudMap') }) : { label: 'Nauja lenta', cls: 'primary', fn: () => sudStart(Object.assign({}, st.lastSud)) })]), 1300);
 }
 
 // ================= DOMINO =================
@@ -3723,14 +3824,15 @@ A.domSet = (k, v) => { st.lastDom[k] = v; save(); SFX.tap(); render(); };
 A.domLv = (b, v) => { st.lastDom.lv[b] = v; save(); SFX.tap(); render(); };
 A.domOpp = id => { const c = st.lastDom, need = { '1': 1, '2': 2, '3': 3, team: 2, tourn: 3 }[c.mode] || 2; if (c.opps.includes(id)) { if (c.opps.length > 1) c.opps = c.opps.filter(x => x !== id); } else { c.opps = c.opps.concat(id); if (c.opps.length > need) c.opps.shift(); } save(); SFX.tap(); render(); };
 A.domPartner = id => { st.lastDom.partner = id; st.lastDom.opps = st.lastDom.opps.filter(x => x !== id); save(); SFX.tap(); render(); };
+const domFree = async () => !st.saves.domino || ask('Turi nebaigtą Domino partiją. Pradėti naują? Nebaigta bus ištrinta.', 'Pradėti naują', 'Atšaukti');
 A.domGo = async () => {
-  if (st.saves.domino && !await ask('Turi nebaigtą Domino partiją. Pradėti naują? Nebaigta bus ištrinta.', 'Pradėti naują', 'Atšaukti')) return;
+  if (!await domFree()) return;
   const c = JSON.parse(JSON.stringify(st.lastDom));
   if (c.mode === 'tourn') { c.tourn = { game: 1, wins: [0, 0, 0, 0] }; c.target = 50; }
   c.quick = c.target === 1;
   domStart(c);
 };
-A.resumeDom = () => { D = st.saves.domino; D.pick = null; D.hintTi = null; SFX.tap(); go('domino'); };
+A.resumeDom = () => { D = st.saves.domino; D.pick = null; D.hintTi = null; SFX.tap(); go('domino'); if (D.g.roundOver) setTimeout(domRoundEnd, 600); }; // išsaugota pasibaigus raundui – vėl parodom raundo pabaigą
 function domStart(cfg) {
   cfg.mode = cfg.mode || '2'; cfg.opps = (cfg.opps && cfg.opps.length ? cfg.opps : ['bruno', 'murze']).filter(id => FRIENDS[id]);
   const bot = id => ({ name: FRIENDS[id].name, kind: 'bot', lvl: (cfg.lv && cfg.lv[id]) || 2, persona: FRIENDS[id].p, fid: id });
@@ -3907,9 +4009,10 @@ document.addEventListener('pointerup', e => endDrag(e, false));
 document.addEventListener('pointercancel', e => endDrag(e, true));
 A.domMenu = () => modal(`<h2 class="center">Pauzė ☕</h2><p class="center">Partija išsaugota. Galėsi tęsti bet kada.</p>`, [{ label: '🏠 Į pradžią', fn: () => go('home') }, { label: '▶ Tęsti', cls: 'primary', fn: () => render() }]);
 function domRoundEnd() {
+  if (scr !== 'domino' || !D || !D.g.roundOver) return; // išėjus iš Domino langas pasirodys tęsiant; pasenęs laikmatis nieko nedaro
   const g = D.g, rr = g.roundResult, my = rr.winner >= 0 && Engine.sideOf(g, rr.winner) === Engine.sideOf(g, 0), s = st.stats.dom;
-  s.rounds++; if (my) { s.roundsWon++; st.paws += 2; if (rr.blocked) s.blockWin++; }
-  dailyEvent({ t: 'domround', win: my, blocked: rr.blocked });
+  // D.rc – raundas jau įskaitytas: tęsiant išsaugotą partiją langas rodomas dar kartą, bet statistika ir letenėlės – ne
+  if (!D.rc) { D.rc = true; s.rounds++; if (my) { s.roundsWon++; st.paws += ECON.dom.round; if (rr.blocked) s.blockWin++; } dailyEvent({ t: 'domround', win: my, blocked: rr.blocked }); }
   const wname = rr.winner < 0 ? null : rr.winner === 0 ? 'Tu' : g.players[rr.winner].name;
   const wp = rr.winner > 0 ? (g.players[rr.winner].fid || g.players[rr.winner].persona) : null;
   if (my) { SFX.win(); const f = (g.players.find(p => p.fid) || {}).fid || 'bruno'; say(FRIENDS[f] ? f : 'bruno', 'win', true); }
@@ -3918,16 +4021,18 @@ function domRoundEnd() {
   const head = rr.winner < 0 ? 'Lygiosios – taškų niekas negauna.' : `${rr.blocked ? 'Partija užsiblokavo. ' : ''}${wname === 'Tu' ? 'Tu laimėjai raundą! 🎉' : esc(wname) + ' laimėjo raundą.'}${g.teams && rr.winner > 0 && my ? ' (Tavo komanda!)' : ''} +${rr.points} tšk.`;
   save();
   if (g.gameOver) { domGameEnd(head, hands); return; }
-  modal(`${my ? '<div class="ribbon" data-confetti>Raundas laimėtas!</div>' : ''}<h2 class="center">${head}</h2><div class="scorebar" style="margin:8px 0">${scoreLine()}</div>${hands}`, [{ label: 'Kitas raundas ▶', cls: 'primary', fn: () => { Engine.nextRound(g); D.last = {}; D.leftN = 0; D.lastI = null; st.saves.domino = D; save(); render(); } }]);
+  modal(`${my ? '<div class="ribbon" data-confetti>Raundas laimėtas!</div>' : ''}<h2 class="center">${head}</h2><div class="scorebar" style="margin:8px 0">${scoreLine()}</div>${hands}`, [{ label: 'Kitas raundas ▶', cls: 'primary', fn: () => { Engine.nextRound(g); D.rc = false; D.last = {}; D.leftN = 0; D.lastI = null; st.saves.domino = D; save(); render(); } }]);
 }
 function domGameEnd(head, hands) {
+  if (D.over) return; D.over = true;
   const g = D.g, c = D.cfg, s = st.stats.dom, myWin = g.winner === Engine.sideOf(g, 0);
+  st.saves.domino = null; // pirmiausia – kad atlyginta partija neliktų „tęsiama“
   s.played++;
   const lvAvg = Math.round(g.players.slice(1).reduce((a, p) => a + p.lvl, 0) / (g.players.length - 1));
   st.stats.results[lvAvg] = (st.stats.results[lvAvg] || []).concat([myWin]).slice(-10);
-  let paws = 8;
+  let paws = ECON.dom.base;
   if (myWin) {
-    s.won++; paws += 12 + lvAvg * 3;
+    s.won++; paws += ECON.dom.win + lvAvg * ECON.dom.perLvl;
     if (c.mode === '1' && c.opps && c.opps[0] === 'bruno') s.beatBruno++;
     if (c.mode === '1' && c.opps && c.opps[0] === 'murze') s.beatMurze++;
     if (c.mode === 'team') s.team++;
@@ -3939,7 +4044,6 @@ function domGameEnd(head, hands) {
   dailyEvent({ t: 'dom', win: myWin, vs: g.players.slice(1).map(p => p.fid).filter(Boolean), daily: c.daily ? 'dom' : null });
   g.players.forEach((p, i) => { if (i && p.fid) friendResult(p.fid, Engine.sideOf(g, i) === Engine.sideOf(g, 0) ? null : myWin); });
   if (c.trip) tripTask(c.trip, 'dom');
-  st.saves.domino = null;
   let title = myWin ? 'Pergalė! 🏆' : 'Partija baigta';
   let extra = '', buttons = [{ label: '🏠 Į pradžią', fn: () => go('home') }, { label: myWin ? 'Žaisti dar' : 'Revanšas! ▶', cls: 'primary', fn: () => { const nc = JSON.parse(JSON.stringify(c)); delete nc.seed; delete nc.daily; if (nc.tourn) nc.tourn = { game: 1, wins: [0, 0, 0, 0] }; domStart(nc); } }];
   if (c.trip) buttons = [{ label: '🏠 Į pradžią', fn: () => go('home') }, { label: '🗺️ Į kelionę', cls: 'primary', fn: () => go('city', c.trip) }];
@@ -4164,7 +4268,7 @@ const IDB = (() => {
   const open = () => dbp || (dbp = new Promise((res, rej) => {
     try { const q = indexedDB.open('bruno_murze', 1); q.onupgradeneeded = () => q.result.createObjectStore('photos', { keyPath: 'id' }); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); } catch (e) { rej(e); }
   }));
-  const tx = (mode, fn) => open().then(db => new Promise((res, rej) => { const t = db.transaction('photos', mode), r = fn(t.objectStore('photos')); t.oncomplete = () => res(r && r.result); t.onerror = () => rej(t.error); }));
+  const tx = (mode, fn) => open().then(db => new Promise((res, rej) => { const t = db.transaction('photos', mode), r = fn(t.objectStore('photos')); t.oncomplete = () => res(r && r.result); t.onerror = t.onabort = () => rej(t.error); }));
   const ls = () => { try { return JSON.parse(localStorage.getItem('bm_photos') || '[]'); } catch (e) { return []; } };
   const lsSave = a => localStorage.setItem('bm_photos', JSON.stringify(a));
   return {
@@ -4318,12 +4422,13 @@ ${sv.mode === 'help' ? `<button class="btn" onclick="A.pzHint(true)">${favatar(f
 ${sv.bot ? `<div class="racebar">${favatar(fr)}<div class="bar"><i id="pzBot" style="width:${Math.round(100 * sv.bot.idx / PZ.spec.n)}%;background:#c47a3c"></i></div><span id="pzBotT">${Math.round(100 * sv.bot.idx / PZ.spec.n)}%</span></div>` : ''}
 <div class="muted center" style="font-size:.8rem">${PZ.spec.n} detalių${sv.rotate ? ' · paliesk detalę, kad pasuktum' : ''} · tempk pirštu, dviem pirštais – didink</div></div></div>`;
 };
+let pzRO = null; // vienas stebėtojas visoms dėlionėms
 function pzMount() {
   const cv = document.getElementById('pzc'); if (!cv || !PZ) return;
   PZ.cv = cv; PZ.ctx = cv.getContext('2d');
   const fit = () => { const r = cv.parentNode.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); cv.width = r.width * d; cv.height = r.height * d; cv.style.width = r.width + 'px'; cv.style.height = r.height + 'px'; PZ.dpr = d; PZ.vw = r.width; PZ.vh = r.height; PZ.dirty = true; };
   fit(); if (!PZ.camSet) { A.pzFit(); PZ.camSet = true; }
-  new ResizeObserver(fit).observe(cv.parentNode);
+  if (pzRO) pzRO.disconnect(); pzRO = new ResizeObserver(fit); pzRO.observe(cv.parentNode);
   cv.onpointerdown = pzDown; cv.onpointermove = pzMove; cv.onpointerup = cv.onpointercancel = pzUp;
   cv.onwheel = e => { e.preventDefault(); pzZoomAt(e.offsetX, e.offsetY, e.deltaY < 0 ? 1.15 : .87); };
   if (!PZ.loop) { PZ.loop = true; requestAnimationFrame(pzLoop); }
@@ -4466,7 +4571,7 @@ function pzFinish() {
   if (sv.src.t === 'user') s.own = (s.own || 0) + 1;
   const raceWon = sv.bot && !sv.bot.done; if (raceWon) s.race = (s.race || 0) + 1; if (sv.mode === 'help') s.help = (s.help || 0) + 1;
   if (sv.friend) { const f = friendState(sv.friend); f.games++; if (sv.bot) raceWon ? f.wins++ : f.losses++; friendAddXP(sv.friend, 8); st.stats.friendGames = st.stats.friendGames || {}; st.stats.friendGames[sv.friend] = 1; }
-  let paws = { 12: 6, 24: 9, 48: 14, 96: 20, 150: 28, 300: 45 }[sv.count] + (sv.hints ? 0 : 3) + (raceWon ? 8 : 0);
+  let paws = ECON.puz.count[sv.count] + (sv.hints ? 0 : ECON.puz.noHint) + (raceWon ? ECON.puz.race : 0);
   paws = reward(paws);
   try { const t = document.createElement('canvas'); t.width = 160; t.height = 120; t.getContext('2d').drawImage(PZ.img, 0, 0, 160, 120); st.lastPuzzleThumb = t.toDataURL('image/jpeg', .7); } catch (e) { }
   if (sv.trip) tripTask(sv.trip, 'puz');
@@ -4671,7 +4776,7 @@ const MJ_FACES = [
   ...['🌳', '🌾', '🌻', '🍄', '🍓', '🍎', '🌷', '🌲', '🐝', '🍞', '🥟', '🧀', '🍯', '🥛', '🥔', '🍒', '🥒', '🫖', '🏰', '⛪', '🇱🇹', '🐴', '🛶', '🦢', '🕯️'].map((e, i) => ({ k: 'e' + i, h: e === '🇱🇹' ? '<i class="mjflag"></i>' : `<span class="mje">${e}</span>` })),
   { k: 'bruno', pet: 'bruno_happy' }, { k: 'murze', pet: 'murze_happy' }
 ];
-const MJ_LV = [['Lengvas', [[8, 6], [6, 4]], 15], ['Vidutinis', [[8, 7], [6, 5], [4, 2], [2, 1]], 25], ['Sunkus', [[8, 8], [6, 6], [4, 4], [2, 2]], 40]];
+const MJ_LV = [['Lengvas', [[8, 6], [6, 4]]], ['Vidutinis', [[8, 7], [6, 5], [4, 2], [2, 1]]], ['Sunkus', [[8, 8], [6, 6], [4, 4], [2, 2]]]]; // atlygis – ECON.mj.base
 let MJ = null;
 const mjFace = k => { const f = MJ_FACES.find(x => x.k === k); return !f ? '' : f.pet ? (PETS[f.pet] ? `<img src="${PETS[f.pet].d}" alt="${f.k === 'bruno' ? 'Bruno' : 'Murzė'}">` : (f.k === 'bruno' ? '🐶' : '🐱')) : f.h; };
 const mjShuf = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -4700,9 +4805,12 @@ function mjNew(lv) {
   MJ = { lv, T, sel: null, hint: null, hist: [], hints: 0, shuf: 0, t0: Date.now(), el: 0 };
   st.stats.mj = st.stats.mj || { played: 0, won: 0 }; st.stats.mj.played++; mjSave();
 }
-const mjSave = () => { if (!MJ) return; st.saves.mahjong = { lv: MJ.lv, T: MJ.T.map(t => [t.x, t.y, t.z, t.f, t.gone ? 1 : 0]), hints: MJ.hints, shuf: MJ.shuf, el: MJ.el + (Date.now() - MJ.t0) }; save(); };
+const mjSave = () => { if (!MJ || MJ.done) return; st.saves.mahjong = { lv: MJ.lv, T: MJ.T.map(t => [t.x, t.y, t.z, t.f, t.gone ? 1 : 0]), hints: MJ.hints, shuf: MJ.shuf, el: MJ.el + (Date.now() - MJ.t0) }; save(); };
 A.mjResume = () => { const s = st.saves.mahjong; if (!s) return go('mjSetup'); MJ = { lv: s.lv, T: s.T.map(([x, y, z, f, g]) => ({ x, y, z, f, gone: !!g })), sel: null, hint: null, hist: [], hints: s.hints, shuf: s.shuf, t0: Date.now(), el: s.el || 0 }; SFX.tap(); go('mahjong'); };
-A.mjStart = () => { mjNew(st.lastMj || 0); SFX.tap(); go('mahjong'); };
+A.mjStart = async () => {
+  if (st.saves.mahjong && !await ask('Turi nebaigtą Mahjongą. Pradėti naują? Nebaigtas bus ištrintas.', 'Pradėti naują', 'Atšaukti')) return;
+  mjNew(st.lastMj || 0); SFX.tap(); go('mahjong');
+};
 A.mjLv = v => { st.lastMj = v; save(); SFX.tap(); render(); };
 SCREENS.mjSetup = () => `${topbar('Mahjongas')}<div class="wrap">
 <div class="card center mjintro">${duoHTML('pose', 'duo_happy', 200, 120)}<h2>Lietuviškas Mahjongas</h2><p>Rask dvi vienodas plyteles ir paliesk jas – jos dings. Paimti galima tik <b>laisvą</b> plytelę: ant jos nieko neturi būti, o kairėje <i>arba</i> dešinėje turi būti tuščia.</p>
@@ -4727,7 +4835,7 @@ function mjDraw() {
 }
 const mjPairs = () => { const fr = MJ.T.map((t, i) => [t, i]).filter(([t]) => !t.gone && mjFree(MJ.T, t)), by = {}; fr.forEach(([t, i]) => (by[t.f] = by[t.f] || []).push(i)); return Object.values(by).filter(a => a.length > 1); };
 A.mjTap = i => {
-  const t = MJ.T[i]; if (!t || t.gone) return;
+  const t = MJ.T[i]; if (MJ.done || !t || t.gone) return;
   if (!mjFree(MJ.T, t)) { SFX.soft(); haptic(30); say('murze', pick(['Mrr… ši plytelė dar užspausta. Ieškok kraštuose!', 'Ant jos dar kažkas guli – paimk viršutinę.']), true); return; }
   if (MJ.sel === null || MJ.sel === i || MJ.T[MJ.sel].f !== t.f) { MJ.sel = MJ.sel === i ? null : i; SFX.place(); return mjDraw(); }
   const s = MJ.T[MJ.sel]; s.gone = t.gone = true; MJ.hist.push([MJ.sel, i]); MJ.sel = null; MJ.hint = null;
@@ -4744,9 +4852,10 @@ A.mjShuffle = free => {
   mjDeal(rem, rem.map(t => t.f)); MJ.sel = null; MJ.hint = null; MJ.hist = []; if (!free) MJ.shuf++;
   sample('purr', .25); if (!free) say('murze', 'Murrr… sumaišiau! Dabar bus lengviau.', true); mjSave(); mjDraw();
 };
-A.mjUndo = () => { const h = MJ.hist.pop(); if (!h) return; h.forEach(i => { MJ.T[i].gone = false; }); MJ.sel = null; MJ.hint = null; SFX.soft(); mjSave(); mjDraw(); };
+A.mjUndo = () => { const h = !MJ.done && MJ.hist.pop(); if (!h) return; h.forEach(i => { MJ.T[i].gone = false; }); MJ.sel = null; MJ.hint = null; SFX.soft(); mjSave(); mjDraw(); };
 function mjWin() {
-  const el = Math.round((MJ.el + Date.now() - MJ.t0) / 1000), [name, , base] = MJ_LV[MJ.lv], paws = reward(Math.max(5, base - MJ.hints - MJ.shuf * 2));
+  if (MJ.done) return; MJ.done = true; // „Atšaukti“ per 600 ms iki lango nebegrąžina plytelių – antro atlygio nebus
+  const el = Math.round((MJ.el + Date.now() - MJ.t0) / 1000), name = MJ_LV[MJ.lv][0], paws = reward(Math.max(ECON.mj.min, ECON.mj.base[MJ.lv] - MJ.hints * ECON.mj.hint - MJ.shuf * ECON.mj.shuf));
   st.stats.mj = st.stats.mj || { played: 1, won: 0 }; st.stats.mj.won++; delete st.saves.mahjong; save(); checkAch(); SFX.win(); sample('ding', .3);
   setTimeout(() => modal(`<div class="center" data-confetti><div class="ribbon">Visos plytelės surinktos!</div>${duoHTML('pose', 'duo_celebrate', 220, 140)}<p><b>${name}</b> · ⏱️ ${fmtTime(el)}${MJ.hints ? ' · užuominos: ' + MJ.hints : ''}</p>${rewardHTML(paws)}</div>`,
     [{ label: '🏠 Į pradžią', fn: () => { MJ = null; go('home'); } }, { label: '🀄 Žaisti dar', cls: 'primary', fn: () => { mjNew(MJ.lv); render(); } }]), 600);
@@ -4853,7 +4962,7 @@ A.travelTo = id => {
   const skip = document.createElement('button'); skip.className = 'btn skipbtn'; skip.textContent = '⏭ Praleisti'; skip.onclick = () => { v.remove(); skip.remove(); done(); }; box.appendChild(skip);
   ({ train: SFX.train, boat: SFX.waves, bike: SFX.birds, camper: SFX.car, bus: SFX.car, car: SFX.car })[tr[0]]();
   requestAnimationFrame(() => requestAnimationFrame(() => { v.style.left = b[0] + 'px'; v.style.top = b[1] + 'px'; }));
-  setTimeout(() => { v.remove(); skip.remove(); done(); }, 2900);
+  setTimeout(() => { if (!v.isConnected) return; v.remove(); skip.remove(); done(); }, 2900); // išėjus iš žemėlapio transporto nebėra – niekur nebevedam
 };
 function arrive(id) {
   const t = trip(), first = !t.visited[id];
@@ -4880,9 +4989,9 @@ ${task('dom', '🁫', `Sužaisk Domino su ${FRIENDS[fr].name}`, `<button class="
 <p class="muted" style="font-size:.85rem;margin:6px 0 0">Antspaudas – už pirmą žvaigždutę, suvenyras – surinkus visas tris.</p></div>
 <div class="row"><button class="btn primary" onclick="A.go('travel')">🗺️ Žemėlapis</button><button class="btn" onclick="A.go('passport')">📘 Pasas</button></div></div>`;
 };
-A.citySud = (id, n, lvl) => sudStart({ mode: 'calm', n, level: lvl, helper: 'bruno', seed: Engine.hashStr(id + n + lvl), trip: id });
+A.citySud = async (id, n, lvl) => await sudFree() && sudStart({ mode: 'calm', n, level: lvl, helper: 'bruno', seed: Engine.hashStr(id + n + lvl), trip: id });
 A.cityPuz = (id, count) => pzBegin({ src: { t: 'city', id }, title: CITY[id].name, count, rotate: false, mode: 'calm', friend: null, lvl: 2, trip: id, seed: Engine.hashStr('pz' + id + count) });
-A.cityDom = id => { const f = CITY[id].friend; domStart({ mode: '1', opps: [f], partner: 'bruno', variant: 'block', target: 1, quick: true, lv: { [f]: 2 }, trip: id }); };
+A.cityDom = async id => { if (!await domFree()) return; const f = CITY[id].friend; domStart({ mode: '1', opps: [f], partner: 'bruno', variant: 'block', target: 1, quick: true, lv: { [f]: 2 }, trip: id }); };
 function stampSVG(c, owned, size) {
   const hue = Engine.hashStr(c.id) % 360, col = owned ? `hsl(${hue},55%,40%)` : '#b9b1a3', rot = (Engine.hashStr(c.id) % 21) - 10;
   return `<svg viewBox="0 0 100 100" width="${size || 80}" height="${size || 80}" class="stamp" style="transform:rotate(${rot}deg)"><circle cx="50" cy="50" r="46" fill="${owned ? 'rgba(255,255,255,.6)' : 'transparent'}" stroke="${col}" stroke-width="4"/><circle cx="50" cy="50" r="38" fill="none" stroke="${col}" stroke-width="1.5" stroke-dasharray="3 3"/>
@@ -4938,7 +5047,8 @@ A.friendGame = (id, game) => {
   else { pzCfg.mode = 'help'; pzCfg.friend = id; pzCat = 'gyvunai'; go('puzzles'); }
 };
 A.invite = id => {
-  st.guest = id; st.stats.guests = (st.stats.guests || 0) + 1; friendAddXP(id, 3); save(); SFX.hello();
+  const c = careState(); if (!c.done['inv_' + id]) { c.done['inv_' + id] = true; friendAddXP(id, ECON.inviteXP); }
+  st.guest = id; st.stats.guests = (st.stats.guests || 0) + 1; save(); SFX.hello();
   dailyEvent({ t: 'guest', friend: id }); checkAch(); go('house');
   setTimeout(() => say(id, `Labas, ${st.name}! Ačiū už kvietimą. Gal sužaiskime ${FAV_LT[FRIENDS[id].fav]}?`, true), 600);
 };
@@ -5187,8 +5297,12 @@ async function startIntro(done) {
 applySettings();
 matchMedia('(prefers-color-scheme: dark)').addEventListener && matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applySettings);
 document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+addEventListener('pagehide', () => save()); // kai kurios naršyklės uždarydamos nepraneša visibilitychange
+// prašome naršyklės netrinti žaidimo duomenų, kai pritrūksta vietos (tyliai; jei neleidžia – niekas nesikeičia)
+if (navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(p => p || navigator.storage.persist()).catch(() => { });
 history.replaceState({ s: 'home' }, '');
-startIntro(showGift); greetOnce();
+// po įžangos: dienos dovana; jei jos nėra – praeitą kartą neparodytas lygio pakėlimas ir pranešimas apie atkurtą išsaugojimą
+startIntro(() => { showGift(); if (st.pendingLevel && !modalOpen()) showLevelUp(); if (loadNote) setTimeout(() => toast(loadNote), 1200); }); greetOnce();
 // PWA: veikia tik per https arba localhost (iš failo service worker neregistruojamas)
 let installEvt = null, pendingReload = false;
 // Be priartinimo, be dešinio pelės klavišo meniu, visas ekranas
@@ -5200,7 +5314,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.45';
+const APP_VERSION = '2.0.46';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
