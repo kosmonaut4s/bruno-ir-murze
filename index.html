@@ -952,6 +952,36 @@ body.noanim .duo-pose{animation:none}
 :root[data-theme="dark"] .card.passhead{background:var(--noise),linear-gradient(135deg,#2f5a3a,#1f3f2a);color:#f6eee2;border-color:#e2b84a}
 .sqbtn{font-size:22px;padding:0;display:grid;place-items:center}
 :root:not([data-theme="dark"]) .sqbtn,:root:not([data-theme="dark"]) .woodbtn{background:linear-gradient(#fffdf7,#f2dcb4);color:#4a2e16;border-color:#c9923a;box-shadow:0 4px 0 #b07a45}
+/* ===== Pagrindinis meniu iš originalių PNG (assets/meniu) ===== */
+body:has(.uihome),:root[data-theme] body:has(.uihome){background:radial-gradient(120% 70% at 50% 12%,rgba(255,226,160,.55),transparent 60%) fixed,repeating-linear-gradient(90deg,transparent 0 70px,rgba(90,45,15,.22) 70px 72px,transparent 72px 140px) fixed,var(--noise),linear-gradient(180deg,#d9a36a,#c58a52 55%,#a86d3c) fixed}
+.uihome{max-width:640px;margin:0 auto;padding-bottom:calc(8px + var(--sb))}
+.uihome img{display:block;width:100%;height:auto;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.uihead{padding:8px 10px 2px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.uilogo{width:min(300px,78vw);animation:signSway 6s ease-in-out infinite;transform-origin:50% 10%;filter:drop-shadow(0 4px 4px rgba(60,30,10,.3))}
+.uistats{width:100%;display:grid;grid-template-columns:1.15fr 1fr;gap:6px;align-items:center}
+.uilvl,.uicounter,.uibtn,.uinav button{position:relative;border:0;padding:0;background:none;cursor:pointer;font:inherit;container-type:inline-size;transition:transform .25s cubic-bezier(.34,1.8,.64,1);-webkit-tap-highlight-color:transparent}
+.uilvl:active,.uicounter:active,.uibtn:active{transform:translateY(3px) scale(.97)}
+.uinav button:active{transform:scale(.94)}
+.uilv{position:absolute;left:16.7%;top:69%;transform:translate(-50%,-50%);font-size:9.6cqw;font-weight:900;color:#fff;white-space:nowrap;text-shadow:0 1px 0 #1f4a12,0 -1px 0 #1f4a12,1px 0 0 #1f4a12,-1px 0 0 #1f4a12,0 2px 3px rgba(0,0,0,.4)}
+.uixp{position:absolute;left:33.6%;top:37.2%;width:60.6%;height:26.4%;border-radius:20cqw;overflow:hidden}
+.uixp i{display:block;height:100%;border-radius:20cqw;background:linear-gradient(#9bd86c,#4f9a32 55%,#3d8226);box-shadow:inset 0 2px 0 rgba(255,255,255,.45),inset 0 -2px 0 rgba(0,0,0,.18)}
+.uicnt{display:flex;flex-direction:column;gap:2px}
+.uicounter b{position:absolute;left:57.4%;top:47%;transform:translate(-50%,-50%);font-size:12.5cqw;font-weight:900;color:#fff;white-space:nowrap;text-shadow:0 2px 2px rgba(0,0,0,.45)}
+.uicounter b.bump{animation:pawBump .5s cubic-bezier(.34,1.8,.64,1)}@keyframes pawBump{50%{transform:translate(-50%,-50%) scale(1.25)}}
+.uiroom{margin:6px 10px 0}
+.uiroom #hsb{border:0;box-shadow:0 10px 22px rgba(60,30,10,.35);border-radius:24px}
+.uiroom #hsb .scene{border-radius:24px}
+.uiwrap{padding:8px 10px 0;display:flex;flex-direction:column;gap:8px}
+.uigreet b,.uigreet i{color:#fff8ea!important;text-shadow:0 2px 3px rgba(60,25,5,.6)}.uigreet b{font-size:min(1.25rem,5.2vw)}.uigreet i{font-size:min(.9rem,3.7vw)}
+.uigrid{display:grid;grid-template-columns:1fr 1fr;gap:2px 4px}
+.uibtn img{filter:drop-shadow(0 3px 4px rgba(60,30,10,.25))}
+.scr-in .uibtn{animation:popIn .7s cubic-bezier(.34,1.56,.64,1) both}.scr-in .uibtn:nth-child(2){animation-delay:.07s}.scr-in .uibtn:nth-child(3){animation-delay:.14s}.scr-in .uibtn:nth-child(4){animation-delay:.21s}
+.uinav{position:sticky;bottom:calc(6px + var(--sb));margin:8px 6px 0;z-index:6;filter:drop-shadow(0 6px 10px rgba(50,25,5,.4))}
+.uinav button{position:absolute}
+.uinav button img{width:100%;height:100%}
+.uidone{position:absolute;left:32.2%;top:5%;width:4.6%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#8fd47e,#3f8a3c);border:2px solid #fff;color:#fff;font-weight:900;display:grid;place-items:center;font-size:min(.8rem,3.4vw);box-shadow:0 2px 4px rgba(0,0,0,.35);pointer-events:none}
+.uihome .hs{font-size:min(.74rem,3vw)}
+body.noanim .uilogo{animation:none}
 </style>
 </head>
 <body>
@@ -1740,7 +1770,7 @@ function accLayer(acc, layer) {
 let petUid = 0; // kiekvienam SVG unikalūs gradientų id
 // ---------- Bruno ir Murzė – grafikos paketas (assets/pets): pozos ir kadrinės animacijos ----------
 // PETS – statinės pozos { w, h, d }, ANIMS – kadrinės animacijos (9 kadrų juosta) { d, fw, fh, n, durs, loop }; įstato build.js
-const PETS = {"bruno_calm":{"w":399,"h":440,"d":"pets/bruno_calm.webp"},"bruno_happy":{"w":355,"h":440,"d":"pets/bruno_happy.webp"},"murze_calm":{"w":273,"h":440,"d":"pets/murze_calm.webp"},"murze_happy":{"w":325,"h":440,"d":"pets/murze_happy.webp"},"murze_sit":{"w":206,"h":300,"d":"pets/murze_sit.webp"},"murze_walk":{"w":291,"h":300,"d":"pets/murze_walk.webp"},"murze_leap":{"w":450,"h":300,"d":"pets/murze_leap.webp"},"murze_play_yarn":{"w":291,"h":300,"d":"pets/murze_play_yarn.webp"},"murze_crouch":{"w":297,"h":300,"d":"pets/murze_crouch.webp"},"murze_think":{"w":192,"h":300,"d":"pets/murze_think.webp"},"murze_peek_blanket":{"w":443,"h":300,"d":"pets/murze_peek_blanket.webp"},"murze_sleep":{"w":456,"h":300,"d":"pets/murze_sleep.webp"},"murze_meow":{"w":242,"h":300,"d":"pets/murze_meow.webp"},"duo_happy":{"w":465,"h":360,"d":"pets/duo_happy.webp"},"duo_wave":{"w":480,"h":360,"d":"pets/duo_wave.webp"},"duo_laugh":{"w":480,"h":360,"d":"pets/duo_laugh.webp"},"duo_play_yarn":{"w":520,"h":331,"d":"pets/duo_play_yarn.webp"},"duo_high_five":{"w":520,"h":354,"d":"pets/duo_high_five.webp"},"duo_kiss":{"w":473,"h":360,"d":"pets/duo_kiss.webp"},"duo_sleep":{"w":520,"h":330,"d":"pets/duo_sleep.webp"},"duo_food_bowls":{"w":499,"h":360,"d":"pets/duo_food_bowls.webp"},"duo_celebrate":{"w":516,"h":360,"d":"pets/duo_celebrate.webp"}};
+const PETS = {"bruno_calm":{"w":399,"h":440,"d":"pets/bruno_calm.webp"},"bruno_happy":{"w":355,"h":440,"d":"pets/bruno_happy.webp"},"murze_calm":{"w":273,"h":440,"d":"pets/murze_calm.webp"},"murze_happy":{"w":325,"h":440,"d":"pets/murze_happy.webp"},"murze_sit":{"w":206,"h":300,"d":"pets/murze_sit.webp"},"murze_walk":{"w":291,"h":300,"d":"pets/murze_walk.webp"},"murze_leap":{"w":450,"h":300,"d":"pets/murze_leap.webp"},"murze_play_yarn":{"w":291,"h":300,"d":"pets/murze_play_yarn.webp"},"murze_crouch":{"w":297,"h":300,"d":"pets/murze_crouch.webp"},"murze_think":{"w":192,"h":300,"d":"pets/murze_think.webp"},"murze_peek_blanket":{"w":443,"h":300,"d":"pets/murze_peek_blanket.webp"},"murze_sleep":{"w":456,"h":300,"d":"pets/murze_sleep.webp"},"murze_meow":{"w":242,"h":300,"d":"pets/murze_meow.webp"},"duo_happy":{"w":465,"h":360,"d":"pets/duo_happy.webp"},"duo_wave":{"w":480,"h":360,"d":"pets/duo_wave.webp"},"duo_laugh":{"w":480,"h":360,"d":"pets/duo_laugh.webp"},"duo_play_yarn":{"w":520,"h":331,"d":"pets/duo_play_yarn.webp"},"duo_high_five":{"w":520,"h":354,"d":"pets/duo_high_five.webp"},"duo_kiss":{"w":473,"h":360,"d":"pets/duo_kiss.webp"},"duo_sleep":{"w":520,"h":330,"d":"pets/duo_sleep.webp"},"duo_food_bowls":{"w":499,"h":360,"d":"pets/duo_food_bowls.webp"},"duo_celebrate":{"w":516,"h":360,"d":"pets/duo_celebrate.webp"},"ui_sudoku":{"w":420,"h":180,"d":"pets/ui_sudoku.webp"},"ui_domino":{"w":420,"h":180,"d":"pets/ui_domino.webp"},"ui_deliones":{"w":420,"h":193,"d":"pets/ui_deliones.webp"},"ui_kelione":{"w":420,"h":193,"d":"pets/ui_kelione.webp"},"ui_draugai":{"w":420,"h":131,"d":"pets/ui_draugai.webp"},"ui_pasas":{"w":420,"h":133,"d":"pets/ui_pasas.webp"},"ui_logo":{"w":514,"h":175,"d":"pets/ui_logo.webp"},"ui_level":{"w":275,"h":95,"d":"pets/ui_level.webp"},"ui_paws":{"w":230,"h":62,"d":"pets/ui_paws.webp"},"ui_stars":{"w":230,"h":61,"d":"pets/ui_stars.webp"},"ui_nav":{"w":1025,"h":173,"d":"pets/ui_nav.webp"},"ui_nav_home":{"w":170,"h":141,"d":"pets/ui_nav_home.webp"},"ui_nav_daily":{"w":204,"h":147,"d":"pets/ui_nav_daily.webp"},"ui_nav_shop":{"w":202,"h":142,"d":"pets/ui_nav_shop.webp"},"ui_nav_achs":{"w":204,"h":142,"d":"pets/ui_nav_achs.webp"},"ui_nav_settings":{"w":191,"h":142,"d":"pets/ui_nav_settings.webp"},"ui_nav_badge":{"w":48,"h":46,"d":"pets/ui_nav_badge.webp"}};
 const ANIMS = {"bruno/jump":{"d":"pets/anim_bruno_jump.webp","fw":220,"fh":260,"n":9,"durs":[150,150,150,150,150,150,150,150,150],"loop":true},"bruno/run":{"d":"pets/anim_bruno_run.webp","fw":257,"fh":260,"n":9,"durs":[180,180,180,180,180,180,180,180,180],"loop":true},"murze/stretch":{"d":"pets/anim_murze_stretch.webp","fw":267,"fh":260,"n":9,"durs":[150,150,150,150,150,150,150,150,150],"loop":true},"together/play_yarn_01":{"d":"pets/anim_together_play_yarn_01.webp","fw":520,"fh":204,"n":9,"durs":[200,200,200,200,200,200,200,200,200],"loop":true},"together/play_yarn_02":{"d":"pets/anim_together_play_yarn_02.webp","fw":520,"fh":200,"n":9,"durs":[200,200,200,200,200,200,200,200,200],"loop":true},"together/cuddle_sitting":{"d":"pets/anim_together_cuddle_sitting.webp","fw":269,"fh":260,"n":9,"durs":[200,200,200,200,200,200,200,200,200],"loop":true},"together/cuddle_lying":{"d":"pets/anim_together_cuddle_lying.webp","fw":478,"fh":235,"n":9,"durs":[180,180,180,180,180,180,180,180,180],"loop":true},"together/greeting":{"d":"pets/anim_together_greeting.webp","fw":389,"fh":260,"n":9,"durs":[220,220,220,220,220,220,220,220,220],"loop":true},"together/love_hearts":{"d":"pets/anim_together_love_hearts.webp","fw":339,"fh":260,"n":9,"durs":[220,220,220,220,220,220,220,220,220],"loop":true}};
 Object.values(ANIMS).forEach(a => { a.total = a.durs.reduce((x, y) => x + y, 0); });
 // Galvos centras ir veido spindulys paveikslėlio taškais – kad kepurės, kaspinai ir šalikai sėdėtų vietoje
@@ -2144,7 +2174,7 @@ function tiltBtn(e) {
 document.addEventListener('pointerdown', tiltBtn);
 document.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') tiltBtn(e); });
 ['pointerup', 'pointercancel', 'pointerout'].forEach(ev => document.addEventListener(ev, e => { const b = e.target.closest && e.target.closest('.bigplay .btn'); if (b) { b.style.removeProperty('--rx'); b.style.removeProperty('--ry'); } }));
-function bumpPaws() { document.querySelectorAll('.paws').forEach(p => { p.textContent = '🐾 ' + st.paws; p.classList.remove('bump'); void p.offsetWidth; p.classList.add('bump'); }); }
+function bumpPaws() { document.querySelectorAll('.ui-paws-n').forEach(e => { e.textContent = fmtNum(st.paws); e.classList.remove('bump'); void e.offsetWidth; e.classList.add('bump'); }); document.querySelectorAll('.paws').forEach(p => { p.textContent = '🐾 ' + st.paws; p.classList.remove('bump'); void p.offsetWidth; p.classList.add('bump'); }); }
 // Modalų turinys su data-* žymėmis: žvaigždės, skaičiuojamas atlygis, konfeti
 function fxAfterModal(box) {
   const stars = box.querySelector('.stars');
@@ -2453,25 +2483,35 @@ ${[22, 42].map(p => `<path d="M${p} 6 V58 M6 ${p} H58" stroke="#d8c2a0" stroke-w
 ${v.map((d, i) => d ? `<text x="${12 + (i % 3) * 20}" y="${19 + Math.floor(i / 3) * 20}" font-size="14" font-weight="800" text-anchor="middle" fill="${i === 4 ? '#3f7a3c' : '#5a3300'}">${d}</text>` : '').join('')}</svg>`;
 }
 function miniDomino() { return `<span class="art" style="display:flex;gap:4px;transform:rotate(-8deg)">${tileSVG(6, 3, true, 26)}${tileSVG(3, 3, true, 26)}</span>`; }
+// Pagrindinis meniu iš originalaus dizaino PNG elementų (assets/meniu → assets/pets/ui_*.webp).
+// Skaičiai (lygis, XP, letenėlės, žvaigždutės, iššūkių ženkliukas) – tikri, rašomi ant išvalytų PNG.
+const uiImg = (n, alt) => `<img src="${PETS[n] ? PETS[n].d : ''}" width="${PETS[n] ? PETS[n].w : ''}" height="${PETS[n] ? PETS[n].h : ''}" alt="${alt || ''}" draggable="false">`;
+const fmtNum = n => Math.round(n).toLocaleString('lt-LT');
+// navigacijos langelių vietos originaliame juostos paveikslėlyje (1025×173), pagal paketo manifest.json
+const UINAV = [['home', 'ui_nav_home', 'Namai', 21, 8, 170, 141], ['daily', 'ui_nav_daily', 'Iššūkiai', 207, 7, 204, 147], ['shop', 'ui_nav_shop', 'Parduotuvė', 411, 12, 202, 142], ['achs', 'ui_nav_achs', 'Pasiekimai', 613, 12, 204, 142], ['settings', 'ui_nav_settings', 'Nustatymai', 817, 12, 191, 142]];
+const uiNav = () => { const d = dailyState(), left = ['s', 'd', 'x'].filter(k => !d[k]).length, pc = (v, t) => (100 * v / t).toFixed(2) + '%';
+  return `<nav class="uinav" aria-label="Meniu">${uiImg('ui_nav')}${UINAV.map(([to, img, name, x, y, w, h]) => `<button style="left:${pc(x, 1025)};top:${pc(y, 173)};width:${pc(w, 1025)};height:${pc(h, 173)}" onclick="A.go('${to}')" aria-label="${name}">${uiImg(img)}</button>`).join('')}${left ? '' : '<span class="uidone" aria-label="Visi iššūkiai atlikti">✓</span>'}</nav>`; };
 SCREENS.home = () => {
   const [g1, g2] = greeting();
   if (st.firstRun) { st.firstRun = false; save(); }
-  const sv = st.saves, L = lvlOf(st.xp), lo = 60 * (L - 1) ** 2, hi = 60 * L ** 2;
-  const game = (cls, to, art, t1, t2) => `<button class="gtile ${cls}" onclick="A.go('${to}')"><span class="g-art">${art}</span><span class="g-txt"><b>${t1}</b>${t2 ? `<b class="g-t2">${t2}</b>` : ''}<span class="g-play">ŽAISTI ▶</span></span></button>`;
+  const sv = st.saves, L = lvlOf(st.xp), lo = 60 * (L - 1) ** 2, hi = 60 * L ** 2, stars = CITIES.reduce((a, c) => a + cityStars(c.id), 0);
   const cont = (sv.sudoku || sv.domino) ? `<div class="hcont">${sv.sudoku ? `<button class="woodbtn" onclick="A.resumeSud()"><span class="tri">▶</span>Tęsti Sudoku</button>` : ''}${sv.domino ? `<button class="woodbtn" onclick="A.resumeDom()"><span class="tri">▶</span>Tęsti Domino</button>` : ''}</div>` : '';
-  return `<header class="hhead"><div class="hlogo"><svg class="hhouse" viewBox="0 0 48 44" width="44" height="40" aria-hidden="true"><path d="M4 22 L24 5 L44 22" fill="none" stroke="#8a4a22" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 20 V40 H39 V20 L24 8Z" fill="#f2d49a"/><path d="M9 20 V40 H39 V20 L24 8Z" fill="none" stroke="#a8692e" stroke-width="2"/><rect x="13" y="23" width="10" height="8" rx="1.5" fill="#ffd36b" stroke="#a8692e" stroke-width="1.4"/><path d="M26 40 V28 a4 4 0 0 1 8 0 V40" fill="#a8692e"/><circle cx="32.2" cy="34" r=".9" fill="#ffd36b"/><rect x="31" y="9" width="5" height="9" fill="#8a4a22"/><circle cx="24" cy="29" r="9" fill="#ffd36b" opacity=".25"/></svg><span><b>Mamos namai</b><i>su Bruno ir Murze</i></span></div>
-<button class="sqbtn" onclick="A.go('heart')" aria-label="Žinutė mamai">❤️</button><button class="hpaws" onclick="A.go('shop')" aria-label="Letenėlės"><span class="paws">🐾 ${st.paws}</span></button><button class="sqbtn" onclick="A.go('settings')" aria-label="Nustatymai">⚙️</button></header>
-<div class="hroom"><div class="scenebox" id="hsb">${sceneSVG()}</div>
-<button class="hs hs-fr" onclick="A.go('friends')"><span>🖼️</span>Mano draugai</button><button class="hs hs-aw" onclick="A.go('shop')"><span>🏆</span>Apdovanojimai</button>
+  const pb = (to, img, alt) => `<button class="uibtn" onclick="A.go('${to}')" aria-label="${alt}">${uiImg(img, alt)}</button>`;
+  return `<div class="uihome">
+<header class="uihead"><div class="uilogo">${uiImg('ui_logo', 'Bruno ir Murzė')}</div>
+<div class="uistats">
+<button class="uilvl" onclick="A.go('stats')" aria-label="Lygis ${L}, iki kito lygio liko ${hi - st.xp} XP. Statistika">${uiImg('ui_level')}<b class="uilv">Lv. ${L}</b><span class="uixp"><i style="width:${Math.max(7, 100 * (st.xp - lo) / (hi - lo)).toFixed(1)}%"></i></span></button>
+<div class="uicnt"><button class="uicounter" onclick="A.go('shop')" aria-label="Letenėlės: ${st.paws}. Parduotuvė">${uiImg('ui_paws')}<b class="ui-paws-n">${fmtNum(st.paws)}</b></button>
+<button class="uicounter" onclick="A.go('passport')" aria-label="Žvaigždutės: ${stars}. Kelionės pasas">${uiImg('ui_stars')}<b>${fmtNum(stars)}</b></button></div></div></header>
+<div class="hroom uiroom"><div class="scenebox" id="hsb">${sceneSVG()}</div>
+<button class="hs hs-fr" onclick="A.go('heart')"><span>❤️</span>Žinutė</button><button class="hs hs-aw" onclick="A.go('rules')"><span>📖</span>Taisyklės</button>
 <button class="hs hs-care" onclick="A.go('house')"><span>🥣</span>Pasirūpinti</button><button class="hs hs-int" onclick="A.interior()"><span>🛋️</span>Interjeras</button></div>
-<div class="hwrap">
-<button class="hlvl" onclick="A.go('stats')" aria-label="Lygis ${L}. Statistika"><span class="lvl-c">${L}</span><span class="lvl-r"><small>Lygis ${L} · iki kito lygio liko ${hi - st.xp} XP</small><span class="lvl-bar"><i style="width:${Math.max(5, 100 * (st.xp - lo) / (hi - lo))}%"></i></span></span></button>
-<div class="hgreet"><b>${esc(g1)}</b><i>${esc(g2)}</i></div>
-${xmasBanner()}
-<div class="ggrid">${game('g-sud', 'sudSetup', miniSudoku(), 'SUDOKU')}${game('g-dom', 'domSetup', miniDomino(), 'DOMINO')}${game('g-puz', 'puzzles', miniPuzzle(), 'DĖLIONĖS')}${game('g-trip', 'travel', miniMap(), 'KELIONĖ', 'PO LIETUVĄ')}</div>
-${cont}${pzCont()}
-<div class="hsmall"><button onclick="A.go('house')"><span>🥣</span>Pasirūpinti</button><button onclick="A.go('friends')"><span>👫</span>Mano draugai</button><button onclick="A.go('shop')"><span>🏆</span>Apdovanojimai</button></div>
-</div>${nav('home')}${nowInfo().hol === 'xmas' ? snowHTML() : ''}`;
+<div class="uiwrap">
+<div class="hgreet uigreet"><b>${esc(g1)}</b><i>${esc(g2)}</i></div>
+<div class="uigrid">${pb('sudSetup', 'ui_sudoku', 'Sudoku')}${pb('domSetup', 'ui_domino', 'Domino')}${pb('puzzles', 'ui_deliones', 'Dėlionės')}${pb('travel', 'ui_kelione', 'Kelionė po Lietuvą')}</div>
+<div class="uigrid small">${pb('friends', 'ui_draugai', 'Mano draugai')}${pb('passport', 'ui_pasas', 'Kelionės pasas')}</div>
+${cont}${pzCont()}${xmasBanner()}
+</div>${uiNav()}</div>${nowInfo().hol === 'xmas' ? snowHTML() : ''}`;
 };
 A.interior = () => { shopCat = 'decor'; A.go('shop'); };
 A.petTap = who => {
@@ -4457,7 +4497,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.15';
+const APP_VERSION = '2.0.16';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null;
