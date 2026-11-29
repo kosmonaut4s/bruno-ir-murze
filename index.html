@@ -662,13 +662,14 @@ body:not(.flat) .scene .pet .fz,body:not(.flat) .pet[width="100"] .fz,body:not(.
 .table.t-linas{background:repeating-linear-gradient(0deg,rgba(0,0,0,.05) 0 2px,transparent 2px 5px),repeating-linear-gradient(90deg,rgba(0,0,0,.05) 0 2px,transparent 2px 5px),#e8dfcf}
 .table.t-amber{background:radial-gradient(circle at 30% 30%,#f6c25a,#c97a12 60%,#8a4a08)}
 /* Įžanga */
-#intro{position:fixed;inset:0;z-index:200;background:#1d140e;overflow:hidden;cursor:pointer;transition:opacity .8s ease;will-change:opacity;transform:translateZ(0)}
+#intro{position:fixed;inset:0;z-index:200;background:#1d140e;overflow:hidden;cursor:pointer;transition:opacity .6s ease;will-change:opacity;transform:translateZ(0)}
 #intro.out{opacity:0;pointer-events:none}
 #intro .sl{position:absolute;inset:-4%;background-size:cover;background-position:center;opacity:0;transition:opacity 1.3s ease}
 #intro .sl.on{opacity:1;animation:kenburns var(--d) linear forwards}
 /* paskutinė skaidrė (SVG scena) nejuda – telefone mastelio animacija SVG perpiešinėja ir mirga */
 #intro .sl.svg.on{animation:none;transform:scale(1.03)}
 #intro .sl.svg svg{width:100%;height:100%;display:block}
+#intro .sl.duo{background:radial-gradient(90% 70% at 50% 55%,#f6c98a,#b8743f 60%,#5a3520);display:flex;align-items:center;justify-content:center}#intro .sl.duo img{width:min(86vw,460px);height:auto;margin-top:6vh;filter:drop-shadow(0 10px 18px rgba(40,20,5,.45))}
 @keyframes kenburns{from{transform:scale(1.2) translate(var(--x0),var(--y0))}to{transform:scale(1.03) translate(0,0)}}
 #intro .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,10,5,.55) 0%,rgba(20,10,5,0) 34%,rgba(20,10,5,0) 52%,rgba(20,10,5,.88) 100%)}
 #intro .brand{position:absolute;top:calc(6vh + env(safe-area-inset-top));left:0;right:0;text-align:center;color:#fff;animation:brandIn 1.4s cubic-bezier(.2,1.3,.4,1) both}
@@ -1846,7 +1847,7 @@ setInterval(() => {
 document.addEventListener('pointerdown', () => ac(), { once: true });
 // Kambario fonai ir meniu paveikslai laikomi iškoduoti atmintyje – grįžus į meniu jie nupiešiami iš karto, be mirktelėjimo
 const KEEP_IMG = [];
-setTimeout(() => Object.keys(PETS).filter(k => /^(room_|ui_)/.test(k)).forEach(k => { const im = new Image(); im.src = PETS[k].d; if (im.decode) im.decode().catch(() => { }); KEEP_IMG.push(im); }), 2500);
+setTimeout(() => Object.keys(PETS).filter(k => /^(room_|ui_|duo_happy)/.test(k)).forEach(k => { const im = new Image(); im.src = PETS[k].d; if (im.decode) im.decode().catch(() => { }); KEEP_IMG.push(im); }), 0); // iškart – kol rodoma įžanga
 // Muzika iškart paleidžiant: įdiegtoje programėlėje (pradžios ekrane) Chrome leidžia garsą be paspaudimo; kitaip – nuo pirmo prisilietimo
 if (st.settings.music) ac();
 document.addEventListener('visibilitychange', () => { if (!document.hidden && AC && st.settings.music) AC.resume().catch(() => { }); });
@@ -5121,7 +5122,7 @@ async function startIntro(done) {
   const total = Math.min(15000, Math.max(10000, slides.length * 2600)), per = total / slides.length;
   const el = document.createElement('div'); el.id = 'intro'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Įžanga');
   el.innerHTML = slides.map((sl, i) => { const x = (i % 2 ? 1 : -1) * 3, y = (i % 3 - 1) * 2;
-    return sl.svg ? `<div class="sl svg" style="--d:${per + 1500}ms;--x0:${x}%;--y0:${y}%">${sceneSVG()}</div>` : `<div class="sl" style="background-image:url('${sl.img}');--d:${per + 1500}ms;--x0:${x}%;--y0:${y}%"></div>`; }).join('')
+    return sl.svg ? `<div class="sl duo" style="--d:${per + 1500}ms;--x0:0%;--y0:0%">${PETS.duo_happy ? `<img src="${PETS.duo_happy.d}" alt="">` : ''}</div>` : `<div class="sl" style="background-image:url('${sl.img}');--d:${per + 1500}ms;--x0:${x}%;--y0:${y}%"></div>`; }).join('')
     + `<div class="shade"></div><div class="brand"><svg class="ilogo" viewBox="0 0 100 100" width="84" height="84"><rect x="4" y="4" width="92" height="92" rx="22" fill="url(#ig)"/><defs><linearGradient id="ig" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd66e"/><stop offset="1" stop-color="#e8705a"/></linearGradient></defs><g fill="#fffaf0"><ellipse cx="50" cy="64" rx="21" ry="17"/><ellipse cx="29" cy="44" rx="7.5" ry="9.5"/><ellipse cx="41" cy="32" rx="7.5" ry="10"/><ellipse cx="59" cy="32" rx="7.5" ry="10"/><ellipse cx="71" cy="44" rx="7.5" ry="9.5"/></g><path d="M50 74 C40 66 41 58 46 58 C49 58 50 61 50 61 C50 61 51 58 54 58 C59 58 60 66 50 74Z" fill="#e8577a"/></svg>
 <div class="t1">Mamos namai</div><div class="t2">BRUNO IR MURZĖ</div></div>
 <div class="cap" id="icap"></div><div class="idots">${slides.map(() => '<i></i>').join('')}</div>
@@ -5132,7 +5133,8 @@ async function startIntro(done) {
   // nauja skaidrė išryškėja virš senos; sena paslepiama tik po to – be tamsaus tarpo tarp nuotraukų
   const show = k => { sls[k].classList.add('on'); setTimeout(() => sls.forEach((x, j) => j < k && x.classList.remove('on')), 1400); dots.forEach((x, j) => x.classList.toggle('on', j <= k)); cap.style.opacity = 0; setTimeout(() => { cap.innerHTML = slides[k].cap; cap.style.opacity = 1; }, 300); if (k === slides.length - 1) { SFX.soft(); } };
   // done() iš karto: dovanos langas atsiranda po blėstančia įžanga – be šviesaus tarpo (mirgėjimo)
-  const finish = () => { if (ended) return; ended = true; timers.forEach(clearTimeout); el.classList.add('out'); done(); let gone = false; const rm = () => { if (gone) return; gone = true; el.remove(); }; el.addEventListener('transitionend', e => { if (e.target === el) rm(); }); setTimeout(rm, 1300); };
+  // pabaiga: įžanga ramiai išblėsta virš jau paruošto meniu; dovanos langas – tik jai visai išnykus (kad niekas nemirgėtų)
+  const finish = () => { if (ended) return; ended = true; timers.forEach(clearTimeout); el.classList.add('out'); let gone = false; const rm = () => { if (gone) return; gone = true; el.remove(); setTimeout(done, 250); }; el.addEventListener('transitionend', e => { if (e.target === el) rm(); }); setTimeout(rm, 1100); };
   slides.forEach((_, k) => timers.push(setTimeout(() => show(k), k * per)));
   requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.transition = paw.style.transition = `width ${total}ms linear, left ${total}ms linear`; bar.style.width = '100%'; paw.style.left = 'calc(100% - 14px)'; }));
   timers.push(setTimeout(finish, total + 300));
@@ -5156,7 +5158,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.39';
+const APP_VERSION = '2.0.40';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null;
