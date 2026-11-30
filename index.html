@@ -5167,8 +5167,8 @@ function reward(paws) { paws = pawMul(paws); const before = lvlOf(st.xp); st.paw
 const lvlOf = xp => Math.floor(Math.sqrt(xp / 60)) + 1;
 
 // ================= Širdelės: žaidimų kaita =================
-// Kiekvienas žaidimas turi savo širdeles (skaičiai – ECON.lives). Naujas žaidimas kainuoja vieną; tęsti nebaigtą, pamoka, dienos iššūkis
-// ir Kelionės užduotys – visada nemokamai. Širdelės sugrįžta pačios, o baigus partiją viename žaidime – po vieną iškart ir kituose.
+// Širdelės turi tik žaidimai, kuriuos galima pralaimėti (LIFE_LOSE). Žaisti pradėti nieko nekainuoja – širdelė dingsta tik pralaimėjus (livesLose);
+// kai jų nebelieka, Bruno ir Murzė pasiūlo kitą žaidimą. Širdelės sugrįžta pačios, o baigus partiją kitame žaidime – po vieną iškart.
 // Naujas žaidimas prisijungia viena eilute: LIFE_GAMES.rescue = { name, gen, acc, em, scr, play, saved } (gen – kilmininkas „ko širdelės“, acc – galininkas „tęsti nebaigtą ką“).
 const LIFE_GAMES = { // scr – pradžios ekranas, play – žaidimo ekranas, saved() – funkcija nebaigtam žaidimui tęsti (arba null)
   sudoku: { name: 'Sudoku', gen: 'Sudoku', acc: 'Sudoku', em: '🔢', scr: 'sudSetup', play: 'sudoku', saved: () => st.saves.sudoku ? A.resumeSud : null },
@@ -5196,16 +5196,17 @@ function livesInfo(id) {
 // Nemokamos pradžios: Sudoku pamoka ir dar neatliktas dienos iššūkis ar Kelionės miesto užduotis (k – 'sud' | 'dom' | 'puz').
 // Jau atliktos užduoties kartojimas – įprastas naujas žaidimas, kitaip miesto Domino būtų galima žaisti be galo. ECON.lives.replayFree = true – kartojimai vėl nemokami.
 function livesFree(c, k) { return c.mode === 'learn' || !!(c.daily && (ECON.lives.replayFree || !dailyState()[k[0]])) || !!(c.trip && (ECON.lives.replayFree || !(trip().stars[c.trip] || {})[k])); }
+const LIFE_LOSE = ['domino', 'rescue']; // Sudoku, dėlionės ir Mahjongo pralaimėti negalima – ten širdelių nėra
 // Ar galima pradėti naują žaidimą? Nieko nenuima; jei širdelių nėra – parodo draugišką pasiūlymą ir grąžina false.
-function livesOk(id) { if (livesInfo(id).n >= ECON.lives.cost) return true; livesAsk(id); return false; }
-// Nuima vieną širdelę naujam žaidimui (true) arba parodo pasiūlymą pakeisti žaidimą (false). Kviesti po visų „ar tikrai?“ klausimų.
-function livesUse(id) {
-  if (!st.settings.lives) return true;
-  if (!livesOk(id)) return false;
-  const L = st.lives[id];
+function livesOk(id) { if (!LIFE_LOSE.includes(id)) return true; if (livesInfo(id).n >= ECON.lives.cost) return true; livesAsk(id); return false; }
+// Ar galima pradėti naują žaidimą (true), ar parodyti pasiūlymą pakeisti žaidimą (false). Širdelės nenuima – ją nuima tik pralaimėjimas.
+function livesUse(id) { return !st.settings.lives || livesOk(id); }
+// Pralaimėtas lygis ar partija: dingsta viena širdelė
+function livesLose(id) {
+  if (!st.settings.lives || !LIFE_LOSE.includes(id)) return;
+  livesInfo(id); const L = st.lives[id];
   if (L.n >= ECON.lives.max) L.t = Date.now();
-  L.n -= ECON.lives.cost; save();
-  return true;
+  L.n = Math.max(0, L.n - ECON.lives.cost); save();
 }
 // Baigta partija žaidime id: kiti žaidimai iškart gauna po širdelę. Kviesti ten, kur atlygis skiriamas vieną kartą.
 function livesWin(id) {
@@ -5216,7 +5217,7 @@ function livesWin(id) {
 // Mažas rodiklis „❤️ 3 / 5 · kita po 12 min.“; kol toks matomas, tekstas atnaujinamas kas 30 s
 let livesTi = 0;
 function livesBadge(id) {
-  if (!st.settings.lives) return '';
+  if (!st.settings.lives || !LIFE_LOSE.includes(id)) return '';
   const i = livesInfo(id), G = LIFE_GAMES[id] || { gen: '' };
   if (!livesTi) livesTi = setInterval(() => {
     const els = document.querySelectorAll('[data-lives]');
@@ -5228,9 +5229,9 @@ function livesBadge(id) {
 // Širdelių nebėra: nieko neprarandama – Bruno ir Murzė pasiūlo kitą žaidimą
 function livesAsk(id) {
   const G = LIFE_GAMES[id] || { name: id, gen: id }, me = livesInfo(id), ids = Object.keys(LIFE_GAMES);
-  const others = ids.filter(k => k !== id && livesInfo(k).n >= ECON.lives.cost), cont = G.saved && G.saved();
+  const others = ids.filter(k => k !== id && (!LIFE_LOSE.includes(k) || livesInfo(k).n >= ECON.lives.cost)), cont = G.saved && G.saved();
   const first = ids.map(k => [livesInfo(k).nextMin, k]).sort((a, b) => a[0] - b[0])[0] || [0, id]; // kuri širdelė sugrįš pirmoji
-  const btns = others.map(k => ({ label: `${LIFE_GAMES[k].em} ${LIFE_GAMES[k].name} <small>❤️ ${livesInfo(k).n}</small>`, cls: 'primary', fn: () => go(LIFE_GAMES[k].scr) }));
+  const btns = others.map(k => ({ label: `${LIFE_GAMES[k].em} ${LIFE_GAMES[k].name}${LIFE_LOSE.includes(k) ? ` <small>❤️ ${livesInfo(k).n}</small>` : ''}`, cls: 'primary', fn: () => go(LIFE_GAMES[k].scr) }));
   if (!others.length) btns.push({ label: '🏡 Pas Bruno ir Murzę', cls: 'primary', fn: () => go('home') });
   if (cont) btns.push({ label: `▶ Tęsti nebaigtą ${G.acc || 'žaidimą'}`, cls: 'gold', fn: cont });
   btns.push({ label: 'Uždaryti', fn: () => { if (G.play && scr === G.play) go(G.scr); } }); // po laimėtos partijos negrįžtame į tuščią lentą
@@ -7064,7 +7065,7 @@ function domGameEnd(head, hands) {
     if (g.players.some((p, i) => i > 0 && p.lvl === 5 && Engine.sideOf(g, i) !== Engine.sideOf(g, 0))) s.expertBeat++;
   }
   paws = reward(paws);
-  livesWin('domino');
+  if (myWin) livesWin('domino'); else livesLose('domino');
   dailyEvent({ t: 'dom', win: myWin, vs: g.players.slice(1).map(p => p.fid).filter(Boolean), daily: c.daily ? 'dom' : null });
   g.players.forEach((p, i) => { if (i && p.fid) friendResult(p.fid, Engine.sideOf(g, i) === Engine.sideOf(g, 0) ? null : myWin); });
   if (c.trip) tripTask(c.trip, 'dom');
@@ -8866,7 +8867,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.52';
+const APP_VERSION = '2.0.53';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
@@ -9592,7 +9593,7 @@ ${kinds.length ? `<p class="muted">Šiame lygyje: ${kinds.join(', ')}.</p>` : ''
       if (!before.done) mm('rescue_first', 'Pirmą kartą išgelbėjau Bruno ir Murzę!');
       const w = Math.ceil(n / RW); if (r.first && wdone(w) === RW) mm('rescue_w' + w, `Įveikiau visą pasaulį „${Rescue.WORLDS[w - 1].name}“!`);
       checkAch();
-    }
+    } else livesLose('rescue'); // baigėsi ėjimai
     if (typeof rescueStat === 'function') rescueStat(r); else if (r.won) dailyEvent({ t: 'rescue', win: true, stars: r.stars, mode: 'story' });
     return r;
   }
@@ -9750,7 +9751,7 @@ function rxxEnd(r) {
     const ids = x.paidIds || (x.paidIds = []), id = c.kind + ':' + c.key;
     if (!ids.includes(id)) { ids.push(id); if (ids.length > 200) ids.shift(); paws = reward(E[c.kind]); }
   }
-  if (r.won && c.kind !== 'custom' && c.kind !== 'practice') livesWin('rescue');
+  if (c.kind !== 'custom' && c.kind !== 'practice') r.won ? livesWin('rescue') : livesLose('rescue');
   save();
   if (paws) return { html: rewardHTML(paws) };
 }
