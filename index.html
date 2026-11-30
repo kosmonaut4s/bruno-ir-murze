@@ -7797,7 +7797,7 @@ SCREENS.book = () => {
 ${td ? `<div class="card bkday"><div class="label">🌼 Šiandienos klausimas</div><p class="bq-q">${esc(BOOK[td[0]][2][td[1]])}</p><button class="btn primary" onclick="A.go('bookch',${td[0]})">✏️ Atsakyti</button></div>` : '<div class="card center"><p><b>🎉 Visi 100 atsakymų parašyti! Ačiū tau, mama.</b></p></div>'}
 <div class="bkchapters">${BOOK.map(([ic, name, qs], c) => `<button class="bkch" onclick="A.go('bookch',${c})"><span class="bkci">${ic}</span><b>${name}</b><small>${bookDone(c)} / ${qs.length}</small></button>`).join('')}</div>
 <div class="card"><button class="btn primary big" onclick="A.bookShare()">📤 Pasidalinti atsakymais su vaikais</button><button class="btn" style="width:100%;margin-top:8px" onclick="A.bookFile()">💾 Išsaugoti knygą faile</button>
-<p class="muted" style="font-size:.88rem;margin-bottom:0">Atsakymai saugomi šiame telefone. Kartas nuo karto pasidalink jais – taip jie niekada nepradings.</p></div></div>`;
+<p class="muted" style="font-size:.88rem;margin-bottom:0">Atsakymai saugomi šiame telefone, o kai yra internetas – jų kopija nusiunčiama ir į internetą. Ją gali perskaityti tik tas, kas žino šeimos kodą – tavo vaikai. Taip atsakymai niekada nepradings.</p></div></div>`;
 };
 SCREENS.bookch = c => {
   c = +c || 0; const [ic, name, qs] = BOOK[c];
@@ -8866,7 +8866,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.50';
+const APP_VERSION = '2.0.51';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
