@@ -8866,7 +8866,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.51';
+const APP_VERSION = '2.0.52';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
@@ -9519,9 +9519,9 @@ function rsStuck() {
       scrollTo(0, M.top ? 0 : e ? e.parentNode.offsetTop + PT[ci][1] - innerHeight * .55 : document.documentElement.scrollHeight); M.top = 0; // skaičiuojame patys: scrollIntoView klysta, kol ekranas dar „įvažiuoja“
     }, 60);
     M.keep = 0;
-    const img = k => `url(${art(k)})`, arrow = (to, lbl, sym) => `<button class="btn icon" ${to < 1 || to > 10 ? 'disabled' : ''} onclick="A.rescueWorld(${to})" aria-label="${lbl}">${sym}</button>`;
+    const img = k => { const u = art(k); return `url('${/^(data|blob|https?):/.test(u) ? u : new URL(u, location.href).href}')`; }, arrow = (to, lbl, sym) => `<button class="btn icon" ${to < 1 || to > 10 ? 'disabled' : ''} onclick="A.rescueWorld(${to})" aria-label="${lbl}">${sym}</button>`;
     const [c1, c2, c3] = C[1].split(',');
-    return `<div class="rm-map" style="--c1:${c1};--c2:${c2};--c3:${c3};--tr:${C[2]};--rst:${img('rewards/star')};--rss:${img('rewards/star_silver')};--rtile:${img('ui/tile_parchment')};--rstone:${img('ui/tile_stone')};--rgift:${img('obstacles/gift_box')};--rcup:${img('ui/btn_trophy')};--rflag:${img('ui/flag_' + ['red', 'blue', 'purple', 'green', 'yellow'][w % 5])};--rb:${img('backgrounds/' + C[0])};${C[3].map((k, i) => `--rd${i}:${img(k)}`).join(';')}">
+    return `<style>.rm-map{--c1:${c1};--c2:${c2};--c3:${c3};--tr:${C[2]};--rst:${img('rewards/star')};--rss:${img('rewards/star_silver')};--rtile:${img('ui/tile_parchment')};--rstone:${img('ui/tile_stone')};--rgift:${img('obstacles/gift_box')};--rcup:${img('ui/btn_trophy')};--rflag:${img('ui/flag_' + ['red', 'blue', 'purple', 'green', 'yellow'][w % 5])};--rb:${img('backgrounds/' + C[0])};${C[3].map((k, i) => `--rd${i}:${img(k)}`).join(';')}}</style><div class="rm-map">
 <div class="rm-top">${topbar(esc(W.name), `<div class="rm-pw">${coin()}<b>${st.paws}</b></div>`)}<div class="rm-bar">${arrow(w - 1, 'Ankstesnis pasaulis', '◀')}<div><b>${w} pasaulis · lygiai ${first}–${first + RW - 1}</b><small><u></u>${ws} / ${RW * 3} · iš viso <u></u>${all.stars}</small></div>${arrow(w + 1, 'Kitas pasaulis', '▶')}</div></div>
 <div class="rm-lane" style="height:${MH}px"><svg class="rm-trail" viewBox="0 0 360 ${MH}" preserveAspectRatio="none" aria-hidden="true"><path class="a" d="${curve(pts.length)}"/>${doneTo >= 0 ? `<path class="c" d="${curve(doneTo + 2)}"/>` : ''}<path class="b" d="${curve(pts.length)}"/></svg>${h}</div>
 <div class="rm-bot"><button class="btn" onclick="A.rescueShop()"><img src="${art('ui/btn_sq_shop')}" alt="">Krautuvėlė</button>${modes ? `<button class="btn" onclick="A.go('rescueModes')"><img src="${art('icons/flag')}" alt="">Iššūkiai</button>` : ''}${sv ? `<button class="btn primary" onclick="A.rescueContinue()">▶ Tęsti</button>` : `<button class="btn primary" onclick="A.rescueLevel(${s.cur})">▶ Lygis ${s.cur}</button>`}</div></div>`;
