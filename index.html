@@ -577,7 +577,10 @@ body:not(.flat) .scene .pet .fz,body:not(.flat) .pet[width="100"] .fz,body:not(.
 .laser{position:absolute;width:14px;height:14px;border-radius:50%;background:#ff2a2a;box-shadow:0 0 10px 4px rgba(255,40,40,.6);transform:translate(-50%,-50%);transition:left .35s ease,top .35s ease;z-index:4;pointer-events:none}
 #sb{touch-action:none}
 .shell{position:relative;height:120px;margin:10px 0}
-.cup{position:absolute;bottom:0;width:33.3%;border:0;outline:0;background:none;padding:0;transition:left .4s ease;cursor:pointer;display:flex;justify-content:center}
+/* puodeliai slenka transform'u (sklandu net užimtame telefone), o vienas iš keičiamos poros pašoka virš kito – jie niekada nesusilieja į vieną */
+.cup{position:absolute;bottom:0;left:0;width:33.3%;border:0;outline:0;background:none;padding:0;cursor:pointer;display:flex;justify-content:center}
+/* atidarius langą kambarys už jo sustoja: kitaip 144 Hz telefone visas kambarys perpiešiamas kiekvieną kadrą ir puodeliai trūkčioja */
+body:has(>#modal[style*="flex"]) :is(#sb,#hsb,.top) *{animation-play-state:paused!important}
 .cup svg{position:relative;z-index:1;transition:transform .35s ease;filter:drop-shadow(0 4px 3px rgba(0,0,0,.25))}
 .cup.up svg{transform:translateY(-40px)}
 .cup .tr{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);font-size:1.9rem}
@@ -3833,9 +3836,10 @@ const ANIM = (() => {
   let t = null; const loaded = {}, ready = {};
   function tick() {
     t = null; if (document.hidden) return;
-    const now = performance.now(), on = st.settings.anim; let live = false; // live – ekrane yra augintinis ar scena (nors ir kita poza), ne tik paslėpto lango likučiai
+    const now = performance.now(), on = st.settings.anim, mo = modalOpen(); let live = false; // live – ekrane yra augintinis ar scena (nors ir kita poza), ne tik paslėpto lango likučiai
     for (const el of document.querySelectorAll('svg.anim')) {
       const A = ANIMS[el.dataset.anim]; if (!A) continue;
+      if (on && mo && !el.closest('#modal')) { if (!el._ld && ready[el.dataset.anim]) { el._ld = 1; el.firstElementChild.setAttribute('href', A.d); } live = true; continue; } // už lango kadrai nekeičiami (kambarys sustojęs), laikmatis lieka – uždarius langą judės toliau
       // išjungus animacijas laikmatis sustos, todėl pirmą kadrą iškart gauna ir dar nematomos pozos
       if (on && !el.getClientRects().length) {
         el._t0 = 0; live = live || (el.ownerSVGElement || el).getClientRects().length > 0;
@@ -4395,7 +4399,7 @@ function petHear(who, src) { // (anksčiau vadinosi petNotice – taip pat kaip 
 // Sprendimai: kas ~12 s vienas augintinis gal ką nors nuveiks; dažnai tiesiog ilsisi (ramybė irgi svarbi). Gyvena ir pagrindiniame, ir priežiūros ekrane
 const liveScr = () => scr === 'home' || scr === 'house';
 setInterval(() => {
-  if (liveScr()) bubSync();
+  if (liveScr() && !modalOpen()) bubSync(); // po atidarytu langu burbuliukai neperpiešiami
   if (!st.settings.anim || document.hidden || !liveScr() || nowInfo().tod === 'night' || duoBusy || funOn() || document.getElementById('modal').style.display === 'flex') return;
   // mama ką tik bendravo – tas augintinis sprendžia pirmas ir nelaukia pertraukos (Bruno dažniausiai prieina arčiau, Murzė – kaip panorės)
   const now = Date.now(), fresh = ['bruno', 'murze'].filter(w => (PET[w].attn || 0) > now && !ACT[w]);
@@ -4933,8 +4937,8 @@ let tilt = null;
 window.addEventListener('deviceorientation', e => { if (e.gamma == null) return; tilt = { x: Math.max(-1, Math.min(1, e.gamma / 25)), y: Math.max(-1, Math.min(1, ((e.beta || 40) - 40) / 25)) }; });
 document.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') tilt = { x: e.clientX / innerWidth * 2 - 1, y: e.clientY / innerHeight * 2 - 1 }; });
 setInterval(() => {
-  if (!st.settings.anim || !st.settings.style3d || document.hidden) return;
-  const sc = document.querySelectorAll('.scene'); if (!sc.length) return;
+  if (!st.settings.anim || !st.settings.style3d || document.hidden || modalOpen()) return;
+  const sc = document.querySelectorAll('.scene:not([data-room="photo"])'); if (!sc.length) return; // nuotraukų kambaryje sluoksniai nejuda (.L1,.L3 transform:none) – rašymas tik perskaičiuotų visą SVG
   const t = Date.now() / 1000, v = tilt || { x: Math.sin(t / 2.4) * .7, y: Math.cos(t / 3.3) * .4 }; // be jutiklio – lėtas „kameros“ siūbavimas
   sc.forEach(el => { el.style.setProperty('--px', v.x.toFixed(3)); el.style.setProperty('--py', v.y.toFixed(3)); });
 }, 150);
@@ -5966,15 +5970,18 @@ const CUP = '<svg viewBox="0 0 60 60" width="70" height="70"><path d="M8 10 h44 
 A.shell = () => {
   const who = careWho, treat = who === 'bruno' ? '🦴' : '🐟', win = Math.floor(Math.random() * 3);
   modal(`<div class="center"><div class="ribbon green">Kur skanėstas?</div><p id="shmsg">Žiūrėk atidžiai – skanėstas po šiuo puodeliu!</p>
-<div class="shell" id="shell">${[0, 1, 2].map(i => `<button class="cup ${i === win ? 'up' : ''}" data-i="${i}" style="left:${i * 33.3}%"><span class="tr">${i === win ? treat : ''}</span>${CUP}</button>`).join('')}</div>${petSVG(who, '', 'width="70" height="84"')}</div>`, [{ label: 'Uždaryti' }]);
+<div class="shell" id="shell">${[0, 1, 2].map(i => `<button class="cup ${i === win ? 'up' : ''}" data-i="${i}" style="transform:translateX(${i * 100}%)"><span class="tr">${i === win ? treat : ''}</span>${CUP}</button>`).join('')}</div>${petSVG(who, '', 'width="70" height="84"')}</div>`, [{ label: 'Uždaryti' }]);
   const cups = [...document.querySelectorAll('#shell .cup')], pos = [0, 1, 2];
   let ready = false;
   setTimeout(() => { cups[win].classList.remove('up'); document.getElementById('shmsg').textContent = 'Maišome…'; }, 1300);
-  for (let s = 0; s < 6; s++) setTimeout(() => {
-    const a = Math.floor(Math.random() * 3), b = (a + 1 + Math.floor(Math.random() * 2)) % 3, ca = pos.indexOf(a), cb = pos.indexOf(b);
-    pos[ca] = b; pos[cb] = a; cups[ca].style.left = b * 33.3 + '%'; cups[cb].style.left = a * 33.3 + '%'; SFX.tap();
-  }, 1800 + s * 480);
-  setTimeout(() => { ready = true; const m = document.getElementById('shmsg'); if (m) m.textContent = 'Paliesk puodelį, po kuriuo skanėstas!'; }, 1800 + 6 * 480);
+  // keičiasi tik gretimi puodeliai, vienas pašoka virš kito – per vidurinį niekas nepereina; kitas keitimas – tik pasibaigus ankstesniam (net jei telefonas užimtas)
+  const swap = s => {
+    if (s === 5) return setTimeout(() => { ready = true; const m = document.getElementById('shmsg'); if (m) m.textContent = 'Paliesk puodelį, po kuriuo skanėstas!'; }, 600);
+    const a = Math.floor(Math.random() * 2), b = a + 1, ca = pos.indexOf(a), cb = pos.indexOf(b), h = cups[Math.random() < .5 ? ca : cb];
+    const mv = (c, from, to) => { c.style.zIndex = c === h ? 2 : ''; c.style.transform = `translateX(${to * 100}%)`; return c.animate([{ transform: `translateX(${from * 100}%)`, translate: '0 0' }, { translate: c === h ? '0 -40px' : '0 0' }, { transform: `translateX(${to * 100}%)`, translate: '0 0' }], { duration: 550, easing: 'ease-in-out' }); };
+    pos[ca] = b; pos[cb] = a; mv(cups[ca], a, b); mv(cups[cb], b, a).finished.then(() => setTimeout(() => swap(s + 1), 150)); SFX.tap();
+  };
+  setTimeout(() => swap(0), 1800);
   cups.forEach((c, i) => c.onclick = () => {
     if (!ready) return; ready = false;
     cups.forEach(x => x.classList.add('up'));
@@ -8848,7 +8855,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.60';
+const APP_VERSION = '2.0.61';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
