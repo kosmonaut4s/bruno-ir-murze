@@ -689,7 +689,7 @@ body:has(>#modal[style*="flex"]) #app :not(.fxe,.fxe *,.snapfl,.chest){animation
 body.noanim #intro .sl.on{animation:none;transform:scale(1.03)}
 /* Kalėdos */
 .snow{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}
-.snow i{position:absolute;top:-12px;border-radius:50%;background:#65482f;box-shadow:0 0 3px rgba(101,72,47,0.9),0 0 1px rgba(80,60,40,.35);animation:snowfall linear infinite}
+.snow i{position:absolute;top:-12px;border-radius:50%;background:radial-gradient(circle,#fff 0 45%,rgba(255,255,255,.85) 60%,rgba(235,244,255,0) 72%);animation:snowfall linear infinite}
 @keyframes snowfall{to{transform:translate(var(--dx),calc(100vh + 24px))}}
 .btn.xmasban,:root[data-theme] .btn.xmasban{width:100%;display:flex;align-items:center;gap:12px;text-align:left;margin:0 0 12px;padding:14px 16px;border-radius:20px;color:#fff;border:3px solid transparent;outline:3px solid #f2c14e;outline-offset:-3px;background:radial-gradient(circle at 12% 0%,rgba(101,72,47,0.9) 0 3px,transparent 4px),radial-gradient(circle at 38% 10%,rgba(101,72,47,0.8) 0 2px,transparent 3px),radial-gradient(circle at 70% 4%,rgba(101,72,47,0.9) 0 3px,transparent 4px),radial-gradient(circle at 92% 14%,rgba(101,72,47,0.7) 0 2px,transparent 3px),linear-gradient(135deg,#b71c1c,#d84343 45%,#2e7d32 46%,#1b5e20);box-shadow:0 6px 0 #7f1414,0 12px 24px rgba(120,20,20,.3);position:relative}
 .xmasban .xb-ico{font-size:2.4rem;filter:drop-shadow(0 3px 2px rgba(0,0,0,.3));animation:bob 2.4s ease-in-out infinite}
@@ -735,7 +735,8 @@ body.noanim .snow{display:none}body.noanim .adoor.can{animation:none}
 body.noanim .pbub .pbi{animation:none}
 .top>.btn,.top>.paws{flex:none}.top .title,.logo{min-width:0;overflow-wrap:anywhere}.logo b{font-size:clamp(1rem,5vw,1.3rem)}
 /* Gyvumas ir naujas pagrindinio meniu dizainas */
-.snow i{background:#65482f!important;box-shadow:0 0 3px 1px rgba(101,72,47,0.95),0 1px 4px rgba(110,140,180,.35)!important}
+/* snaigės baltos: spindulinis gradientas (be kieto krašto) + švelnus šešėlis, kad matytųsi ir ant šviesaus lango */
+.snow i{filter:drop-shadow(0 0 1.5px rgba(70,90,120,.55))}
 .pw,.pmv{transition:transform 2.4s cubic-bezier(.34,1.35,.64,1)}
 #sb{position:sticky;z-index:5}
 .steam{animation:steam 3s ease-in-out infinite}@keyframes steam{0%{transform:translateY(0);opacity:0}30%{opacity:.7}100%{transform:translateY(-8px);opacity:0}}
@@ -8856,7 +8857,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.62';
+const APP_VERSION = '2.0.63';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
