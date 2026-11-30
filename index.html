@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#efe2cf">
-<meta name="color-scheme" content="only light"><!-- naršyklės „priverstinis tamsus režimas“ nebeperdažo žaidimo ir nenuima fono paveikslėlių; savo tamsią temą žaidimas turi pats -->
+<meta name="color-scheme" content="light dark"><!-- žaidimas pats valdo šviesią ir tamsią temą: Samsung ir Chrome tada jo priverstinai netamsina ir nenuima fono paveikslėlių („only light“ Samsung naršyklė nesupranta) -->
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mamos namai">
@@ -1272,7 +1272,7 @@ body.rearr #sb::after{content:"🪑 Tempk dekoraciją pirštu";position:absolute
 .smson{fill:url(#smGold);stroke:#b86b00;stroke-width:1.3;stroke-linejoin:round}.smsoff{fill:#8a6238;stroke:#5a3b1c;stroke-width:1.3;stroke-linejoin:round;opacity:.9}
 .smgold{fill:url(#smGold);stroke:#b86b00;stroke-width:1;stroke-linejoin:round}
 /* žemėlapis: žemė (besikartojanti plytelė) slenka kartu su taku; pasaulio scena stovi lango viršuje už antraštės ir švelniai pereina į žemę */
-html:has(.smscr){overflow-x:hidden;color-scheme:only light}
+html:has(.smscr){overflow-x:hidden}
 .smscr{--smsw:600px;--smbh:min(calc(var(--smsa,60) * 1vw),calc(var(--smsa,60) * 6px),64vh);position:relative;isolation:isolate;display:flex;flex-direction:column;min-height:100vh;margin:0 calc(50% - 50vw);padding:0 calc(50vw - 50%);background:var(--smgr,none) center top/160px repeat,var(--smgc)}
 .smbg{position:sticky;top:0;z-index:-1;height:var(--smbh);margin:0 calc(50% - 50vw) calc(-1 * var(--smbh));background:var(--smsc,none) center top/min(100%,var(--smsw)) auto no-repeat;pointer-events:none;-webkit-mask-image:linear-gradient(#000 86%,transparent 100%);mask-image:linear-gradient(#000 86%,transparent 100%)}
 @media (min-width:640px){.smscr{background:linear-gradient(90deg,rgba(45,25,8,.6),rgba(45,25,8,.3) calc(50% - 300px),transparent calc(50% - 260px),transparent calc(50% + 260px),rgba(45,25,8,.3) calc(50% + 300px),rgba(45,25,8,.6)),var(--smgr,none) center top/160px repeat,var(--smgc)}.smbg{-webkit-mask-image:linear-gradient(#000 86%,transparent 100%),linear-gradient(90deg,transparent calc(50% - 300px),#000 calc(50% - 200px),#000 calc(50% + 200px),transparent calc(50% + 300px));-webkit-mask-composite:source-in;mask-image:linear-gradient(#000 86%,transparent 100%),linear-gradient(90deg,transparent calc(50% - 300px),#000 calc(50% - 200px),#000 calc(50% + 200px),transparent calc(50% + 300px));mask-composite:intersect}}
@@ -8878,7 +8878,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.54';
+const APP_VERSION = '2.0.55';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
