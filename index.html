@@ -25,6 +25,7 @@
 :root[data-contrast="1"]{--ink:#000;--muted:#2a2a2a;--line:#000;--grid:#555;--grid-strong:#000;--num:#0038a8;--given:#000;--err:#c00000}
 :root[data-theme="dark-old"][data-contrast="1"]{--ink:#fff;--muted:#eee;--line:#fff;--grid:#aaa;--grid-strong:#fff;--num:#9fd0ff;--given:#fff}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+@media (prefers-color-scheme:dark){:root{color-scheme:light dark}} /* žaidimas pats valdo savo tamsią temą (Nustatymai) – naršyklė jo netamsina */
 :root{--sb:env(safe-area-inset-bottom,0px)}
 /* Visame ekrane apatinis telefono kraštas (užapvalinti kampai, gestų juosta) uždengia meniu – paliekame vietos */
 :root:fullscreen{--sb:max(22px,env(safe-area-inset-bottom,0px))}
@@ -6467,6 +6468,7 @@ function smLayout(w) {
 let smKeep = false; // perpiešiant tą patį žemėlapį (atidarius skrynią) – nešokti prie dabartinio lygio
 const smStarsAt = (s, y) => s ? `<use href="#smS${s}" x="-25" y="${y}" width="50" height="25"/>` : '';
 const SM_PW = [290, 240, 206, 176]; // gulinčių Bruno ir Murzės plotis žemėlapio vienetais: didžiausias, kuriam randama laisva vieta (aukštis – pagal paveikslėlį)
+function cssU(u) { return `url('${/^(data|blob|https?):/.test(u) ? u : new URL(u, location.href).href}')`; }
 SCREENS.sudMap = () => {
   const q = sudQ(), wMax = sudWorldOf(q.cur), w = Math.max(0, Math.min(wMax, screenArg == null ? wMax : +screenArg || 0)), T = SUD_WORLDS[w], lay = smLayout(w), first = w * SUD_PER + 1, stat = sudWorldStat(q, w);
   const nodes = lay.pts.map(([x, y], i) => {
@@ -6521,7 +6523,7 @@ SCREENS.sudMap = () => {
   const fin = stat.done === SUD_PER, nx = SUD_WORLDS[w + 1], sc = PETS[w ? 'sm_world_' + (w + 1) : 'sm_scene_1'], gr = PETS['sm_ground_' + (w + 1)];
   let allStars = 0; for (const k in q.stars) allStars += q.stars[k] || 0;
   const arrow = (to, lbl, sym) => `<button class="smarr" ${to < 0 || to > 9 ? 'disabled' : ''} onclick="A.sudWorld(${to})" aria-label="${lbl}">${sym}</button>`;
-  return `${SM_DEFS}<div class="smscr" style="--smgc:${T[2]};--smpe:${T[3]};--smps:${T[4]}${gr ? `;--smgr:url(${gr.d})` : ''}${sc ? `;--smsc:url(${sc.d});--smsa:${f1(sc.h / sc.w * 100)}` : ''}"><div class="smbg"></div>
+  return `${SM_DEFS}<style>.smscr{--smgc:${T[2]};--smpe:${T[3]};--smps:${T[4]}${gr ? `;--smgr:${cssU(gr.d)}` : ''}${sc ? `;--smsc:${cssU(sc.d)};--smsa:${f1(sc.h / sc.w * 100)}` : ''}}</style><div class="smscr"><div class="smbg"></div>
 <div class="smhead"><div class="top"><button class="btn icon" onclick="A.back()" aria-label="Atgal į pradžią">←</button><button class="smwbtn" onclick="A.go('sudWorlds')"><span class="gl">🌍 </span>Pasauliai</button><span class="smcnt" aria-label="Letenėlės: ${st.paws}"><i class="smcoin">${smIcon('smPaw', 15, 15, 'style="color:#fff6d0"')}</i><span class="ui-paws-n">${fmtNum(st.paws)}</span></span><span class="smcnt small" aria-label="Sudoku žvaigždutės: ${allStars}"><i class="smcoin st">${smIcon('smStar', 20)}</i>${fmtNum(allStars)}</span></div>
 <div class="smplq">${arrow(w - 1, 'Ankstesnis pasaulis', '◀')}<div><b>${w + 1}. ${T[0]}</b><small aria-label="Lygiai nuo ${first} iki ${first + SUD_PER - 1}. Šio pasaulio žvaigždutės: ${stat.stars} iš ${SUD_PER * 3}"><span>Lygiai ${first} – ${first + SUD_PER - 1}</span> <span>· ${smIcon('smStar', 17)} ${stat.stars}</span></small></div>${arrow(w + 1, 'Kitas pasaulis', '▶')}</div></div>
 <div class="smfin">${fin ? `<b>🏆 Šis pasaulis įveiktas!</b>${nx ? '' : '<span>Visi 1000 lygių – Tavo. Bruno ir Murzė Tavimi labai didžiuojasi!</span>'}${sudX('worlds')[w] ? '' : `<button class="btn primary" onclick="A.sudTrophy(${w})">🎁 Atsiimti pasaulio dovaną</button>`}${nx ? `<button class="btn" onclick="A.sudWorld(${w + 1})">Toliau – ${nx[0]} ▶</button>` : ''}` : `<b>🏁 Kelio gale – ${first + SUD_PER - 1} lygis</b><span>${nx ? `Už jo laukia „${nx[0]}“.` : 'Tai paskutinis nuotykių pasaulis.'}</span>`}</div>
@@ -6536,7 +6538,7 @@ SCREENS.sudWorlds = () => {
     const s = sudWorldStat(q, w), open = w <= wCur, im = PETS['sm_world_' + (w + 1)]; all += s.done; allStars += s.stars;
     return `<button class="smrow${w === wCur ? ' cur' : ''}${open ? '' : ' lock'}" onclick="A.sudWorld(${w})" aria-label="${w + 1}. ${T[0]}: ${open ? `įveikta ${s.done} iš ${SUD_PER} lygių, žvaigždutės: ${s.stars}` : 'dar užrakintas'}">${im ? `<img src="${im.d}" alt="" style="object-position:${T[1]}% 30%" draggable="false">` : ''}${s.done === SUD_PER ? '<span class="smtr">🏆</span>' : ''}<span class="smrt"><b>${w + 1}. ${T[0]}</b><span class="smprog"><span class="smpill"><i style="width:${s.done}%"></i><em>${s.done} / ${SUD_PER}</em></span><span class="smst">${smIcon('smStar', 18)}${s.stars}</span></span></span><span class="${open ? 'smgo' : 'smlk'}">${open ? '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M8 5v14l12-7Z" fill="#fff"/></svg>' : smIcon('smLock', 22, 26)}</span></button>`;
   }).join('');
-  return `${SM_DEFS}<div class="smlist"><div class="smhero"${bg ? ` style="background-image:url(${bg.d})"` : ''}><div class="top"><button class="btn icon" onclick="A.back()" aria-label="Atgal į pradžią">←</button></div><span role="img" aria-label="Sudoku nuotykiai: Bruno ir Murzė"></span></div>
+  return `${SM_DEFS}<div class="smlist"><div class="smhero"${bg ? ` style="background-image:${cssU(bg.d)}"` : ''}><div class="top"><button class="btn icon" onclick="A.back()" aria-label="Atgal į pradžią">←</button></div><span role="img" aria-label="Sudoku nuotykiai: Bruno ir Murzė"></span></div>
 <div class="smpanel"><div class="smtot"><span>Įveikta <b>${all}</b> iš 1000 lygių</span><span>· ${smIcon('smStar', 18)} <b>${allStars}</b></span></div>${rows}</div>
 <div class="sudmapbar"><button class="btn" onclick="A.go('sudSetup')">⚙️ Laisva lenta</button><button class="btn primary" onclick="A.sudLevel(${q.cur})">▶ Lygis ${q.cur}</button></div></div>`;
 };
@@ -8878,7 +8880,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.55';
+const APP_VERSION = '2.0.56';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
@@ -8984,7 +8986,7 @@ SCREENS.rescue = () => {
   if (!RS && !rsRestore()) return topbar('Išgelbėk Bruno ir Murzę!') + '<div class="card center" style="margin:16px">Šiuo metu nėra pradėto lygio.</div>';
   const c = RS.cfg, s = RS.s, bg = Object.keys(RART).find(k => RART[k].world === (c.level.world || Rescue.world(c.n || 1).id));
   queueMicrotask(rsMount); // drobė paruošiama, kai render() jau įdėjo HTML
-  return `<div class="rs"><div class="rs-bg" style="background-image:url(${rsU(bg)})"></div><div class="rs-col">
+  return `<div class="rs"><div class="rs-bg" style="background-image:${cssU(rsU(bg))}"></div><div class="rs-col">
 <div class="rs-top"><button class="rs-ib" onclick="A.rsPause()" aria-label="Atgal">${rsImgTag('ui/btn_back')}</button>
 <div class="rs-title"><img src="${rsU('ui/title_sign')}" alt="Išgelbėk Bruno ir Murzę!" draggable="false"></div>
 <div class="rs-cnt"><div class="rs-pill" aria-label="Letenėlės">${rsImgTag('rewards/coin_paw')}<b id="rsPaws">${st.paws}</b></div><div class="rs-pill" aria-label="Taškai">${rsImgTag('rewards/star')}<b id="rsScore">${s.score}</b></div></div></div>
