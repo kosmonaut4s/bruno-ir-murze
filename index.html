@@ -1169,7 +1169,7 @@ body.noanim .outw{display:inline}body.noanim .outw>:not(.wx){display:none}
 .shoplock{line-height:1.25}.shoplock small{display:block;margin-top:4px}
 .state.off.shoplock{font-size:.9rem}.item .shoplock small{font-size:.85rem}
 #modalbox p,#toast{overflow-wrap:break-word}
-body.rearr #sb .L3,body.rearr #sb .L3 *{pointer-events:none!important}body.rearr #sb .L3{opacity:.3}
+body.rearr #sb .L3,body.rearr #sb .L3 *{pointer-events:none!important}body.rearr #sb .L3{opacity:.3}body.rearr #sb image.zi{display:none}
 body.rearr #sb .decmv{cursor:grab;filter:drop-shadow(0 0 1.2px #fff) drop-shadow(0 0 2.5px #ffc94d)}body.rearr #sb .decdrag{cursor:grabbing;filter:drop-shadow(0 0 1.2px #fff) drop-shadow(0 0 4px #ff9d2e)}
 .decring{fill:none;pointer-events:none}body.rearr #sb .decring{fill:rgba(255,214,102,.16);stroke:#fff;stroke-width:1.5;stroke-dasharray:5 3;pointer-events:all;cursor:grab;filter:drop-shadow(0 0 1.5px #8a4a00)}
 body.rearr #sb~.wrap .snaprow{visibility:hidden} /* perstatant nefotografuojama – nuotraukoje matytųsi punktyriniai rėmeliai */
@@ -2532,6 +2532,79 @@ var Engine = (function () {
     pzWorld: pzWorld, pzBoard: pzBoard, pzSetPivot: pzSetPivot, pzTrySnap: pzTrySnap, pzTryLock: pzTryLock, pzBotOrder: pzBotOrder
   };
 })();
+// ---------- Laisvas kelias grindimis (augintiniai vaikšto po visą kambarį) ----------
+// Stambus tinklelis: langelis laisvas, jei jo centras yra leistiname stačiakampyje ir ne kliūtyje. Skaičiuojama vieną kartą kambariui, ne kiekvienam kadrui.
+// o: { x0, y0, nx, ny, c – langelio kraštinė, box: [x0, y0, x1, y1], obs: [[x0, y0, x1, y1, k] – stačiakampis arba [cx, cy, rx, ry, k, 1] – elipsė], px, py – atsarga aplink kliūtis (px × k) }
+Engine.floorGrid = function (o) {
+  var f = new Uint8Array(o.nx * o.ny), free = [], i, j, n, x, y, q, ax, ok;
+  for (j = 0; j < o.ny; j++) for (i = 0; i < o.nx; i++) {
+    x = o.x0 + (i + 0.5) * o.c; y = o.y0 + (j + 0.5) * o.c; ok = x >= o.box[0] && x <= o.box[2] && y >= o.box[1] && y <= o.box[3];
+    for (n = 0; ok && n < o.obs.length; n++) {
+      q = o.obs[n]; ax = o.px * (q[4] == null ? 1 : q[4]);
+      if (q[5] ? Math.pow((x - q[0]) / (q[2] + ax), 2) + Math.pow((y - q[1]) / (q[3] + o.py), 2) < 1 : x > q[0] - ax && x < q[2] + ax && y > q[1] - o.py && y < q[3] + o.py) ok = false;
+    }
+    if (ok) { f[j * o.nx + i] = 1; free.push(j * o.nx + i); }
+  }
+  return { f: f, free: free, nx: o.nx, ny: o.ny, c: o.c, x0: o.x0, y0: o.y0 };
+};
+Engine.floorXY = function (g, k) { return [g.x0 + (k % g.nx + 0.5) * g.c, g.y0 + (Math.floor(k / g.nx) + 0.5) * g.c]; };
+Engine.floorFree = function (g, x, y) { var i = Math.floor((x - g.x0) / g.c), j = Math.floor((y - g.y0) / g.c); return i >= 0 && j >= 0 && i < g.nx && j < g.ny && g.f[j * g.nx + i] === 1; };
+// Artimiausio laisvo langelio centras (ok – papildoma sąlyga); nėra – null
+Engine.floorNear = function (g, x, y, ok) {
+  var best = null, bd = Infinity, n, p, d;
+  for (n = 0; n < g.free.length; n++) { p = Engine.floorXY(g, g.free[n]); d = (p[0] - x) * (p[0] - x) + (p[1] - y) * (p[1] - y); if (d < bd && (!ok || ok(p[0], p[1]))) { bd = d; best = p; } }
+  return best;
+};
+// Kelias iš A į B aplink kliūtis: tiesiai, jei niekas neužstoja; kitaip paieška į plotį per laisvus langelius ir ištiesinimas (lieka tik posūkių taškai).
+// Taškas kliūtyje (guolis, vieta prie pat baldo) prijungiamas tiesia atkarpa prie artimiausio laisvo langelio.
+Engine.floorPath = function (g, A, B) {
+  var E = Engine, nx = g.nx, free = function (p) { return E.floorFree(g, p[0], p[1]); };
+  var clear = function (p, q) { var n = Math.max(1, Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / (g.c * 0.25))), i; for (i = 0; i <= n; i++) if (!free([p[0] + (q[0] - p[0]) * i / n, p[1] + (q[1] - p[1]) * i / n])) return false; return true; };
+  if (free(A) && free(B) && clear(A, B)) return [A, B];
+  var a = free(A) ? A : E.floorNear(g, A[0], A[1]), b = free(B) ? B : E.floorNear(g, B[0], B[1]);
+  if (!a || !b) return [A, B];
+  var cell = function (p) { return Math.floor((p[1] - g.y0) / g.c) * nx + Math.floor((p[0] - g.x0) / g.c); };
+  var s = cell(a), t = cell(b), prev = new Int16Array(nx * g.ny).fill(-1), q = [s], h = 0, k, i, j, di, dj, m, pts, out;
+  prev[s] = s;
+  while (h < q.length && prev[t] < 0) {
+    k = q[h++]; i = k % nx; j = (k - i) / nx;
+    for (dj = -1; dj <= 1; dj++) for (di = -1; di <= 1; di++) {
+      if ((!di && !dj) || i + di < 0 || i + di >= nx || j + dj < 0 || j + dj >= g.ny) continue;
+      m = k + dj * nx + di;
+      if (!g.f[m] || prev[m] >= 0 || (di && dj && !(g.f[k + di] && g.f[k + dj * nx]))) continue; // įstrižai – tik jei abu gretimi laisvi (nekerta kampo)
+      prev[m] = k; q.push(m);
+    }
+  }
+  if (prev[t] < 0) return [A, B]; // shortcut: grindų dalys atskirtos – eina tiesiai; programėlė to išvengia floorKeep (lieka viena sujungta dalis)
+  pts = [b]; for (k = t; k !== s;) { k = prev[k]; pts.push(k === s ? a : E.floorXY(g, k)); }
+  if (t === s) pts.push(a);
+  pts.reverse(); out = [a];
+  for (i = 0; i < pts.length - 1; i = j) { j = pts.length - 1; while (j > i + 1 && !clear(pts[i], pts[j])) j--; out.push(pts[j]); }
+  if (a !== A) out.unshift(A);
+  if (b !== B) out.push(B);
+  return out;
+};
+// Lieka tik didžiausia sujungta grindų dalis: dekoracijų užtvertame kampe vieta nesirenkama (kitaip į ją būtų einama per dekoraciją). Kartą sukūrus tinklelį.
+Engine.floorKeep = function (g) {
+  var nx = g.nx, lab = new Int16Array(nx * g.ny).fill(-1), size = [], best = 0, n, s, q, h, k, i, j, di, dj, m;
+  for (n = 0; n < g.free.length; n++) {
+    s = g.free[n]; if (lab[s] >= 0) continue;
+    q = [s]; lab[s] = size.length; h = 0;
+    while (h < q.length) {
+      k = q[h++]; i = k % nx; j = (k - i) / nx;
+      for (dj = -1; dj <= 1; dj++) for (di = -1; di <= 1; di++) {
+        if ((!di && !dj) || i + di < 0 || i + di >= nx || j + dj < 0 || j + dj >= g.ny) continue;
+        m = k + dj * nx + di;
+        if (!g.f[m] || lab[m] >= 0 || (di && dj && !(g.f[k + di] && g.f[k + dj * nx]))) continue; // kaip floorPath: įstrižai tik nekertant kampo
+        lab[m] = size.length; q.push(m);
+      }
+    }
+    if (q.length > (size[best] || 0)) best = size.length;
+    size.push(q.length);
+  }
+  g.free = g.free.filter(function (k) { if (lab[k] === best) return true; g.f[k] = 0; return false; });
+  return g;
+};
 if (typeof module !== 'undefined') module.exports = Engine;
 
 // „Išgelbėk Bruno ir Murzę!“ – žaidimo variklis (be DOM). Veikia naršyklėje ir Node testuose.
@@ -3909,14 +3982,30 @@ let duoT = null, duoBusy = false;
 // Scenoje abu augintiniai trumpam virsta bendra scena, po to sklandžiai grįžta į savo vietas (ramybės būseną)
 async function duoPlay(kind, name, opt = {}) {
   if (typeof name === 'function') name = name();
-  const scenes = [...document.querySelectorAll('#hsb svg.scene,#sb svg.scene')].filter(sc => !sc.classList.contains('night'));
-  if (!scenes.length) return;
-  duoBusy = true; await ANIM.preload(name);
+  const live = () => [...document.querySelectorAll('#hsb svg.scene,#sb svg.scene')].filter(sc => !sc.classList.contains('night'));
+  if (!live().length) return;
+  duoBusy = true; await Promise.all([ANIM.preload(name), Promise.race([petsHome(), new Promise(r => setTimeout(r, 3000))])]); // toli esantys ilgai nelaukiami: po 3 s scena išryškėja, o jie (nematomi) pareina iki galo
+  const scenes = live(); if (!scenes.length) { duoBusy = false; return; } // kol jie ėjo, ekranas pasikeitė
   const A = ANIMS[name], times = opt.times || 1, ms = opt.ms || (kind === 'anim' ? A.total * times + (times === 1 ? 500 : 0) : 2800);
   clearTimeout(duoT);
   scenes.forEach(sc => { const g = sc.querySelector('.duo-in'); if (!g) return; g.innerHTML = duoInner(kind, name, 230, 150, kind === 'anim' && times === 1); sc.classList.add('duo-on'); });
   ANIM.start();
   duoT = setTimeout(duoEnd, ms);
+}
+// Bendra scena piešiama ant kilimo priešais sofą. Nuotraukų kambaryje augintiniai vaikšto po visą kambarį, todėl prieš ją abu tikru žingsniu (risčia) pareina
+// į savo vietas – niekas neišnyksta vienoje vietoje ir neatsiranda kitoje. Pramogos (kamuoliukas, siūlai) pirma leidžiama baigtis.
+function petsHome() {
+  const on = () => st.settings.anim && (ANIMS['bruno/walk'] || {}).stride && document.querySelector('.scene[data-room="photo"]:not(.night) .pw-bruno');
+  if (!on()) return Promise.resolve();
+  return new Promise(res => {
+    const t0 = Date.now(), tick = () => {
+      const away = ['bruno', 'murze'].filter(w => PET[w].at !== HOME[w] || PET[w].mv);
+      if (!on() || !away.length || Date.now() - t0 > 20000) return res();
+      away.forEach(w => { if (PET[w].at !== HOME[w] && !PET[w].hop && !(ACT[w] && ACT[w].walking)) { petStop(w); PET[w].rate = 1.8; petGoTo(w, HOME[w], () => { PET[w].rate = 1; }); } });
+      setTimeout(tick, 150);
+    };
+    tick();
+  });
 }
 function duoEnd() {
   duoBusy = false;
@@ -3940,7 +4029,7 @@ const murzeSVG = (mood, acc, attrs) => petPhoto('murze', mood, acc, attrs);
 // Tik išjungus animacijas arba neradus kelio persikeliama ramiu „išnyko–pasirodė“. Ko dar trūksta – docs/TRUKSTAMI_RESURSAI.md.
 const PET_STATES = {
   idle: { bruno: '', murze: '' }, groom: { murze: 'groom' }, lie: { bruno: 'liedown', murze: 'liedown' }, nose: { murze: 'eat' }, happy: { bruno: 'dance', murze: 'happy' }, sit: { murze: 'think' }, watch: { bruno: 'sit', murze: 'think' },
-  sleep: { murze: 'sleep' }, stretch: { bruno: 'bow', murze: 'stretch' }, play: { bruno: 'fetch', murze: 'yarn' }, sniff: { bruno: '' },
+  sleep: { murze: 'sleep' }, stretch: { bruno: 'bow', murze: 'stretch' }, play: { bruno: 'fetch', murze: 'yarn' }, sniff: { bruno: '' }, leap: { bruno: 'leap' },
   meow: { murze: 'meow' }, crouch: { murze: 'liedown' }, peek: { murze: 'peek' }, pounce: { murze: 'jump' }
 };
 // Vietos (poslinkis nuo įprastos vietos scenos vienetais) ir keliai tarp jų. up – reikia užšokti (tik Murzė), Bruno – tik grindys.
@@ -3953,41 +4042,132 @@ const PET_NAV = {
   },
   edges: [['rug', 'front'], ['rug', 'window'], ['window', 'tree_xmas'], ['rug', 'bed_b'], ['sofa', 'sofa_foot'], ['sofa_foot', 'sill_foot'], ['sofa_foot', 'bed'], ['sill_foot', 'rug_m'], ['sill_foot', 'sill'], ['sofa', 'sofa_back'], ['sofa_back', 'cat_tree']]
 };
-// Laikini grindų taškai (kamuoliukas, siūlai, lazeris, „prieik arčiau“): po du kiekvienam, kad būtų galima eiti iš vieno laikino taško į kitą
-[['bruno', ['rug']], ['murze', ['sofa_foot', 'sill_foot', 'rug_m', 'bed']]].forEach(([w, fl]) => { [0, 1].forEach(k => { PET_NAV.nodes[w + '_' + k] = [0, 0, 'floor']; fl.forEach(n => PET_NAV.edges.push([n, w + '_' + k])); }); PET_NAV.edges.push([w + '_0', w + '_1']); });
+// Laisvas grindų taškas 'free' – bet kuri laisva grindų vieta (kamuoliukas, siūlai, lazeris, pasivaikščiojimas, veikla „kur stoviu“): kiekvienam augintiniui savas,
+// PET[who].spot – poslinkis nuo jo įprastos vietos, kaip ir vardinių taškų. Vardiniai taškai lieka daiktams (langas, guolis, sofa, palangė, draskyklė).
+const nodeXY = (who, n) => n === 'free' ? PET[who].spot || [0, 0] : PET_NAV.nodes[n] || [0, 0];
+const onFloor = n => n === 'free' || (PET_NAV.nodes[n] || [])[2] === 'floor';
 // Vietos, kuriose vienas užstotų kitą (taškai skaičiuojami nuo kiekvieno augintinio savo vietos, todėl vardai skiriasi)
 const CLASH = { rug_m: ['window', 'tree_xmas'], window: ['rug_m'], tree_xmas: ['rug_m'], bed: ['bed_b'], bed_b: ['bed'], front: ['sofa_foot'], sofa_foot: ['front'] };
-function navPath(from, to, who) { // paieška į plotį – trumpiausias kelias per leidžiamus taškus (Bruno – tik grindimis; laikinas taškas – tik kelio galas)
-  const q = [[from]], seen = { [from]: 1 };
-  while (q.length) { const p = q.shift(), n = p[p.length - 1]; if (n === to) return p; PET_NAV.edges.forEach(([x, y]) => { const m = x === n ? y : y === n ? x : null; if (m && !seen[m] && !(who === 'bruno' && PET_NAV.nodes[m][2] !== 'floor') && !(/_\d$/.test(m) && m !== to)) { seen[m] = 1; q.push([...p, m]); } }); }
+function navPath(from, goal) { // paieška į plotį per vardinius taškus – šuoliams ant baldų ir nuo jų; goal – taško vardas arba sąlyga (pvz., artimiausios grindys)
+  const q = [[from]], seen = { [from]: 1 }, hit = typeof goal === 'function' ? goal : n => n === goal;
+  while (q.length) { const p = q.shift(), n = p[p.length - 1]; if (hit(n)) return p; PET_NAV.edges.forEach(([x, y]) => { const m = x === n ? y : y === n ? x : null; if (m && !seen[m]) { seen[m] = 1; q.push([...p, m]); } }); }
   return null;
+}
+// ---------- Laisvas vaikščiojimas po visą kambarį (nuotraukų svetainė) ----------
+// Grindys ir ant jų stovintys daiktai išmatuoti paveiksle scenos vienetais (viewBox 0 -45 400 450), letenų taškui. Grindys – nuo grindjuostės (y ≈ 190)
+// iki matomos scenos apačios. Kliūtys – stačiakampis [x0, y0, x1, y1] arba elipsė [cx, cy, rx, ry, k, 1]: eglutė su gėle ir žaislų krepšiu, žibintas,
+// apvalus stalelis su puodeliu (stalviršis ir kojos – trys stačiakampiai), sofos priekis su pledu, guolis (jo kraštas piešiamas atskirai ir šalia stovintį pridengia, todėl atsarga maža).
+const NAV_BOX = [0, 190, 400, 405];
+const NAV_OBS = [[0, 176, 84, 210], [0, 202, 42, 272], [0, 250, 123, 340], [0, 340, 84, 356], [0, 352, 34, 376], [200, 176, 320, 205], [358, 210, 46, 24, .3, 1]];
+// [atsarga šonuose – kūno pusplotis (šalia baldo stovintis augintinis jo neuždengia), atsarga priekyje ir gale, atstumas nuo matomo scenos krašto]
+const NAV_PAD = { bruno: [40, 6, 38], murze: [26, 5, 24] }, NAV_MIN = [64, 64]; // NAV_MIN – mažiausias tarpas tarp besiilsinčių augintinių [šonu, gyliu] (Bruno ant kilimo mastelyje; išmatuota: Bruno ~86×77, Murzė ~52×61 – šonu tik prisiliečia, kaip ir senos vietos kilimas / rug_m)
+let NAVG = {}; // tinkleliai (kiekvienam savas – pagal kūno plotį): skaičiuojami vieną kartą perpiešus sceną ar pasikeitus lango dydžiui, ne kiekvienam kadrui
+addEventListener('resize', () => { NAVG = {}; });
+const petHome = who => [PETXY[who][0] + FEET[who][0], PETXY[who][1] + FEET[who][1]]; // įprastos vietos letenų taškas scenoje
+const nodeAbs = (who, n) => { const h = petHome(who), p = nodeXY(who, n); return [h[0] + p[0], h[1] + p[1]]; };
+const petAbs = who => nodeAbs(who, PET[who].at); // kur augintinis yra arba į kur eina (scenos vienetais)
+// Augintiniai aukšti ir siauri: vienas kitą užstoja, kai stovi vienas už kito (tas pats x), todėl šonu reikia toliau nei gyliu; arčiau žiūrovo – didesni, tad ir tarpas didesnis
+const apart = (p, q) => { const k = 1 + ((p[1] + q[1]) / 2 - petHome('bruno')[1]) * .0035; return ((p[0] - q[0]) / (NAV_MIN[0] * k)) ** 2 + ((p[1] - q[1]) / (NAV_MIN[1] * k)) ** 2 >= 1; };
+// Matoma scenos dalis scenos vienetais: namų ekrane kraštai nukirpti, priežiūros ekrane matyti tik kambario viršus; jei apačią dengtų meniu juosta – tik iki jos
+function navVis() {
+  const sc = document.querySelector('.scene[data-room="photo"]'), m = sc && sc.getScreenCTM(); if (!m || !m.a) return null;
+  const r = sc.getBoundingClientRect(), n = document.querySelector('.nav'), q = n && n.getBoundingClientRect();
+  const bot = q && q.width > r.width / 2 && q.top > r.top && q.top < r.bottom && q.left < r.right && q.right > r.left ? q.top : r.bottom;
+  return [(r.left - m.e) / m.a, (r.top - m.f) / m.d, (r.right - m.e) / m.a, (bot - m.f) / m.d];
+}
+function navGrid(who) {
+  if (NAVG[who]) return NAVG[who];
+  const v = navVis(); if (!v) return null; // pieštuose kambariuose laisvai nevaikštoma
+  const [px, py, mx] = NAV_PAD[who], dec = st.equip.decor || {};
+  // žaidėjos pastatytos grindų dekoracijos – kliūtys jų dabartinėse vietose (pagrindo elipsė); mažmožiai (siūlų kamuoliukas) netrukdo
+  const obs = NAV_OBS.concat(Object.keys(ROOM_DEC).filter(k => dec[k] && PETS['dec_' + k] && ROOM_DEC[k][1] >= 176 && ROOM_DEC[k][2] >= 14).map(k => { const [cx, by, w] = ROOM_DEC[k], ry = Math.max(4, w * .12); return [cx, by - ry, w / 2, ry, .3, 1]; }));
+  const g = Engine.floorGrid({ x0: 0, y0: 186, nx: 50, ny: 28, c: 8, box: [NAV_BOX[0], NAV_BOX[1], NAV_BOX[2], Math.min(NAV_BOX[3], v[3] - 8)], obs, px, py }), hy = petHome(who)[1];
+  // prie matomo krašto: arčiau žiūrovo augintinis didesnis, todėl ir tarpas iki krašto didesnis – kūnas lieka matomas visas
+  g.free = g.free.filter(k => { const [x, y] = Engine.floorXY(g, k), m = mx * (1 + (y - hy) * .0035), ok = x >= v[0] + m && x <= v[2] - m; if (!ok) g.f[k] = 0; return ok; });
+  return NAVG[who] = Engine.floorKeep(g);
+}
+// Grindų kelias tarp dviejų taškų (poslinkiai nuo augintinio vietos) aplink baldus ir dekoracijas; pieštuose kambariuose – tiesiai
+function navFree(who, a, b) {
+  const g = navGrid(who), [hx, hy] = petHome(who); if (!g) return [a, b];
+  return Engine.floorPath(g, [a[0] + hx, a[1] + hy], [b[0] + hx, b[1] + hy]).map(p => [p[0] - hx, p[1] - hy]);
+}
+// Laisva vieta grindyse (poslinkis nuo augintinio vietos) – ne arčiau kaip NAV_MIN nuo kito augintinio. want [x, y] scenos vienetais – artimiausia jai;
+// be want – nauja vieta kuo įvairiau: toliau nuo paskutinių savo vietų, mieliau į šoną nei tiesiai gilyn ar artyn (ėjimo kadrai – šoniniai)
+function navPick(who, want) {
+  const g = navGrid(who); if (!g || !g.free.length) return null;
+  const P = PET[who], h = petHome(who), o = petAbs(OTHER[who]), c = P.pos || [0, 0], cur = [h[0] + c[0], h[1] + c[1]], ok = (x, y) => apart([x, y], o);
+  let best = want ? Engine.floorNear(g, want[0], want[1], ok) : null, bs = -Infinity;
+  if (!want) {
+    const hist = P.hist || (P.hist = []);
+    for (let i = 0; i < 10; i++) {
+      const [x, y] = Engine.floorXY(g, g.free[Math.floor(Math.random() * g.free.length)]), dx = Math.abs(x - cur[0]), dy = Math.abs(y - cur[1]);
+      if (!ok(x, y) || dx + dy < 40) continue;
+      const sc = Math.min(160, ...hist.map(q => Math.hypot(x - q[0], y - q[1]))) - (dx < dy * .8 ? 80 : 0) + Math.random() * 50;
+      if (sc > bs) { bs = sc; best = [x, y]; }
+    }
+    if (!best) best = Engine.floorNear(g, cur[0] + (cur[0] < 200 ? 90 : -90), cur[1], (x, y) => ok(x, y) && Math.abs(x - cur[0]) + Math.abs(y - cur[1]) >= 40);
+    if (best) { hist.push(best); if (hist.length > 4) hist.shift(); }
+  }
+  return best && [best[0] - h[0], best[1] - h[1]];
+}
+// Arčiausia laisva grindų vieta prie taško, nurodyto poslinkiu nuo augintinio vietos (pieštuose kambariuose – pats taškas)
+const navNear = (who, off) => { const h = petHome(who); return navPick(who, [h[0] + off[0], h[1] + off[1]]) || off; };
+// Ar augintinis dabar stovi laisvoje grindų vietoje (tinka veiklai „čia pat“)
+const hereOk = who => { const g = navGrid(who), h = petHome(who), c = PET[who].pos || [0, 0]; return !!g && !PET[who].up && Engine.floorFree(g, h[0] + c[0], h[1] + c[1]) && apart([h[0] + c[0], h[1] + c[1]], petAbs(OTHER[who])); };
+// Kelias iki taško dalimis: { w: 1, p: [[x, y], …] } – ėjimas grindimis laisvu keliu, { p: [a, b] } – šuolis tarp vardinių taškų. '@' – grindų vieta, kur augintinis dabar yra.
+// Nuo baldo pirma nušokama iki artimiausių grindų, ant baldo užšokama nuo grindų prie jo; Bruno ant baldų nelipa (null)
+function petRoute(who, node) {
+  const P = PET[who], fl = n => n === '@' || onFloor(n), xy = n => n === '@' ? P.pos || [0, 0] : nodeXY(who, n);
+  if (who === 'bruno' && !onFloor(node)) return null;
+  const dn = P.up && onFloor(node) ? navPath(P.up, onFloor) || [P.up] : null;
+  const wp = dn ? (dn[dn.length - 1] === node ? dn : dn.concat(node)) : P.up ? navPath(P.up, node) : onFloor(node) ? ['@', node] : ['@'].concat((navPath(node, onFloor) || [node]).reverse());
+  if (!wp) return null;
+  const parts = [];
+  for (let i = 1; i < wp.length; i++) {
+    if (!fl(wp[i - 1]) || !fl(wp[i])) { parts.push({ p: [wp[i - 1], wp[i]] }); continue; }
+    let j = i; while (j + 1 < wp.length && fl(wp[j + 1])) j++;
+    parts.push({ w: 1, p: navFree(who, xy(wp[i - 1]), xy(wp[j])) }); i = j;
+  }
+  return parts;
 }
 // Veiklos: w – svoris, k – rūšis (pagal ją veikia būdas TRAITS ir poreikiai), cd – po kiek ms vėl gali kartotis, ms – kiek trunka, at – kur. face: -1 – atėjęs atsisuka į kairę
 // (į lesyklą už lango, į eglutę). w: 0 – pats nesirenka, tik bendrose scenelėse (DUO). Renkasi Engine.pickAct: įvertis = svoris × būdas × poreikis × paros metas × poilsis.
+// at: 'free' – veiklai nereikia jokio daikto: ji vyksta bet kurioje laisvoje grindų vietoje (ir kambario priekyje); vardinė vieta – tik kai reikia daikto (langas, guolis, sofa, palangė, draskyklė).
 const PET_ACTS = {
   bruno: [
-    { id: 'rest', k: 'rest', w: 4, cd: 60000, st: 'idle', at: 'rug', ms: [20000, 45000] },
+    { id: 'rest', k: 'rest', w: 3, cd: 60000, st: 'idle', at: 'rug', ms: [14000, 30000] },
     { id: 'window', k: 'watch', w: 3, cd: 120000, st: 'watch', at: 'window', face: -1, ms: [12000, 22000], snd: 'bark', left: 1, say: ['Vau! Kažkas eina pro langą!', 'Saugau namus – viskas ramu 🐾'] },
     { id: 'sniff', k: 'explore', w: 2, cd: 150000, st: 'sniff', at: 'tree_xmas', face: -1, ms: [8000, 14000], snd: 'sniff', left: 1, say: ['Uostau eglutę… kvepia mišku!', 'Šnipšt šnipšt… gal dovanos?'] },
-    { id: 'toy', k: 'play', w: 3, cd: 120000, st: 'play', at: 'rug', ms: [5000, 8000], snd: 'squeak', rep: 3, say: ['Kamuoliukas! Žaidžiam!', 'Kur mano žaislas? A, štai jis!'] },
+    { id: 'toy', k: 'play', w: 3, cd: 120000, st: 'play', at: 'free', ms: [5000, 8000], snd: 'squeak', rep: 3, say: ['Kamuoliukas! Žaidžiam!', 'Kur mano žaislas? A, štai jis!'] },
     { id: 'nap', k: 'sleep', w: 2, cd: 300000, st: 'lie', post: 'bow', at: 'bed_b', ms: [20000, 40000], tod: ['day', 'evening'], say: ['Nusnūsiu savo guolyje…', 'Vau… pavargau saugoti namus.'] },
-    { id: 'stretch', k: 'rest', w: 1, cd: 120000, st: 'stretch', at: 'rug', ms: [4000, 7000], say: ['Pasirąžysiu…'] },
-    { id: 'happy', k: 'play', w: 2, cd: 120000, st: 'happy', at: 'rug', ms: [4000, 7000], tod: ['morning', 'day'], say: ['Vizgina uodegą…', 'Vau! Gera diena!'] },
+    { id: 'stretch', k: 'rest', w: 1, cd: 120000, st: 'stretch', at: 'free', ms: [4000, 7000], say: ['Pasirąžysiu…'] },
+    { id: 'happy', k: 'play', w: 2, cd: 120000, st: 'happy', at: 'free', ms: [4000, 7000], tod: ['morning', 'day'], say: ['Vizgina uodegą…', 'Vau! Gera diena!'] },
     { id: 'come', k: 'social', w: 1, cd: 90000, st: 'happy', at: 'front', ms: [5000, 8000], snd: 'bark', say: ['Vau! Atėjau pas tave!', 'Aš čia! Gal paglostysi?'] },
     { id: 'invite', k: 'play', w: 0, st: 'stretch', at: 'rug', face: 1, ms: [3200, 3600], snd: 'bark', say: ['Murze, pažaiskim!', 'Vau! Murze, eime žaisti!'] },
-    { id: 'greet', k: 'social', w: 0, st: 'watch', at: 'rug', face: 1, ms: [14000, 20000], say: ['Vau! Murzė atėjo pas mane!', 'Gera pabūti kartu.'] }
+    { id: 'greet', k: 'social', w: 0, st: 'watch', at: 'rug', face: 1, ms: [14000, 20000], say: ['Vau! Murzė atėjo pas mane!', 'Gera pabūti kartu.'] },
+    // kai nėra ką veikti – pasivaikšto ir apsidairo, užuot ilgai stovėjęs vienoje vietoje; pasėdi, priguli, nusnūsta ar pašokinėja ten, kur yra
+    { id: 'wander', k: 'explore', w: 4, cd: 30000, st: 'idle', at: 'free', ms: [5000, 11000], say: ['Einu pažiūrėti, kas ten…', 'Apeisiu kambarį – ar viskas savo vietose?'] },
+    { id: 'sit', k: 'rest', w: 2, cd: 90000, st: 'watch', at: 'free', ms: [8000, 16000], say: ['Pasėdėsiu čia.'] },
+    { id: 'lie', k: 'rest', w: 2, cd: 150000, st: 'lie', post: 'bow', at: 'free', ms: [12000, 26000], say: ['Prigulsiu čia…'] },
+    { id: 'nap_f', k: 'sleep', w: 2, cd: 300000, st: 'lie', post: 'bow', at: 'free', ms: [20000, 40000], tod: ['day', 'evening'], say: ['Nusnūsiu čia, ant šiltų grindų…'] },
+    { id: 'leap', k: 'play', w: 2, cd: 150000, st: 'leap', at: 'free', ms: [2400, 3600], snd: 'bark', say: ['Op! Op! Kaip smagu!', 'Vau! Šokinėju iš džiaugsmo!'] }
   ],
   murze: [
-    { id: 'rest', k: 'rest', w: 5, cd: 60000, st: 'idle', at: 'sofa', ms: [25000, 50000] },
+    { id: 'rest', k: 'rest', w: 3, cd: 60000, st: 'idle', at: 'sofa', ms: [15000, 32000] },
     { id: 'birds', k: 'watch', w: 3, cd: 150000, st: 'watch', at: 'sill', face: -1, ms: [14000, 26000], snd: 'meow2', say: ['Mrr… paukštytė už lango!', 'Stebiu, kaip sninga…'] },
     { id: 'nap_tree', k: 'sleep', w: 2, cd: 300000, st: 'sleep', pre: 'liedown', post: 'wakeup', at: 'cat_tree', ms: [25000, 45000], tod: ['day', 'evening'], say: ['Mano bokštas – iš čia viską matau.'] },
     { id: 'nap_bed', k: 'sleep', w: 2, cd: 300000, st: 'sleep', pre: 'liedown', post: 'wakeup', at: 'bed', ms: [25000, 45000], snd: 'purr', tod: ['day', 'evening'], say: ['Murrr… Bruno guolis toks šiltas.'] },
     { id: 'groom', k: 'groom', w: 3, cd: 120000, st: 'groom', at: 'sofa', ms: [8000, 14000], say: ['Prausiuosi – katė turi būti graži.', 'Laižau letenėlę…'] },
     { id: 'lie_rug', k: 'rest', w: 2, cd: 180000, st: 'lie', post: 'wakeup', at: 'rug_m', ms: [15000, 30000], say: ['Pagulėsiu ant kilimo…'] },
-    { id: 'sniff', k: 'explore', w: 1, cd: 150000, st: 'nose', at: 'rug_m', ms: [5000, 8000], say: ['Šnipšt… kas čia nukrito?'] },
+    { id: 'sniff', k: 'explore', w: 1, cd: 150000, st: 'nose', at: 'free', ms: [5000, 8000], say: ['Šnipšt… kas čia nukrito?'] },
     { id: 'purr', k: 'rest', w: 2, cd: 120000, st: 'crouch', at: 'sofa', ms: [10000, 18000], snd: 'purr', say: ['Murrr…'] },
-    { id: 'pounce', k: 'play', w: 2, cd: 150000, st: 'pounce', at: 'sofa_foot', ms: [1100, 1300], say: ['Miau! Pagavau dulkelę!', 'Op! Medžioju saulės zuikutį.'] }, // nušoka nuo sofos, stryktelėja ir užšoka atgal
-    { id: 'come', k: 'social', w: 1, cd: 120000, st: 'lie', post: 'wakeup', at: 'sofa_foot', face: -1, ms: [9000, 15000], snd: 'purr', say: ['Murrr… atėjau pabūti šalia.', 'Miau. Gali mane paglostyti.'] }
+    { id: 'pounce', k: 'play', w: 2, cd: 150000, st: 'pounce', at: 'free', ms: [1100, 1300], say: ['Miau! Pagavau dulkelę!', 'Op! Medžioju saulės zuikutį.'] }, // nueina į laisvą vietą ir stryktelėja
+    { id: 'come', k: 'social', w: 1, cd: 120000, st: 'lie', post: 'wakeup', at: 'sofa_foot', face: -1, ms: [9000, 15000], snd: 'purr', say: ['Murrr… atėjau pabūti šalia.', 'Miau. Gali mane paglostyti.'] },
+    { id: 'wander', k: 'explore', w: 3, cd: 40000, st: 'idle', at: 'free', ms: [6000, 14000], say: ['Mrr… apžiūrėsiu savo valdas.', 'Mrr? Kas ten kampe?'] },
+    { id: 'groom_f', k: 'groom', w: 2, cd: 150000, st: 'groom', at: 'free', ms: [8000, 14000], say: ['Nusiprausiu čia pat.'] },
+    { id: 'lie_f', k: 'rest', w: 2, cd: 150000, st: 'lie', post: 'wakeup', at: 'free', ms: [12000, 26000], say: ['Pagulėsiu čia…'] },
+    { id: 'nap_f', k: 'sleep', w: 2, cd: 300000, st: 'sleep', pre: 'liedown', post: 'wakeup', at: 'free', ms: [20000, 40000], snd: 'purr', tod: ['day', 'evening'], say: ['Mrr… nusnūsiu ten, kur šilta.'] },
+    { id: 'greet', k: 'social', w: 0, st: 'idle', at: 'free', ms: [9000, 14000], say: ['Mrr… Bruno atėjo.', 'Miau. Labas, Bruno.'] }
   ]
 };
 // Būdas – kiek kuris linkęs į kurią veiklos rūšį. Bruno: draugiškas, energingas, žaismingas, mėgsta dėmesį. Murzė: smalsi, nepriklausoma, žaisminga.
@@ -3998,13 +4178,16 @@ const TRAITS = {
 };
 // Ką veikla duoda pačiam augintiniui (pridedama jai baigiantis): miegas grąžina jėgas, žaidimas jas naudoja ir numalšina norą žaisti
 const ACT_FX = { rest: { energy: 6 }, sleep: { energy: 35 }, play: { energy: -8, play: 30, mood: 5 }, watch: { mood: 5 }, explore: { mood: 5, play: 5 }, groom: { mood: 8 }, social: { mood: 10 } };
+// „Namai“ – kiekvieno mėgstama vieta: Bruno – kilimo vidurys, Murzė – sofa. Ten juos pastato ką tik nupiešta scena, ten jie susirenka bendroms scenelėms ir nakčiai;
+// po veiklos pareina tik kartais – šiaip vaikšto po visą kambarį.
 const HOME = { bruno: 'rug', murze: 'sofa' };
 // PET: at – taškas, į kurį eina ar kuriame yra; pos/sc – vieta ir mastelis; mv – dabar juda; tok – judesio numeris (naujas judesys atšaukia seną);
 // done – ką padaryti atėjus; hop – ore; rate – žingsnio tempas (risčia); rc – trumpa reakcija į mamos veiksmą; t – veiklos pabaigos laikmatis
 // cd – kada kuri veikla paskutinį kartą daryta (kad nesikartotų), pause – iki kada ilsisi tarp veiklų, attn – iki kada jaučia mamos dėmesį (ji ką tik palietė ar pasirūpino)
-const ACT = {}, PET = { bruno: { at: 'rug', last: '', cd: {} }, murze: { at: 'sofa', last: '', cd: {} } };
+// spot – laisvo grindų taško 'free' vieta; up – ant kurio baldo dabar tupi ('' – ant grindų); flip – ar žiūri į kairę; hist – paskutinės laisvai pasirinktos vietos (įvairovei)
+const ACT = {}, PET = { bruno: { at: 'rug', up: '', last: '', cd: {} }, murze: { at: 'sofa', up: 'sofa', last: '', cd: {} } };
 const petEls = who => [...document.querySelectorAll('.scene .pw-' + who + ',.pmv-' + who)];
-const petPose = (who, c, on) => c && document.querySelectorAll('.scene .pw-' + who + ' .pet').forEach(p => p.classList.toggle(c, on));
+const petPose = (who, c, on) => { if (c === 'flip') PET[who].flip = !!on; return c && document.querySelectorAll('.scene .pw-' + who + ' .pet').forEach(p => p.classList.toggle(c, on)); };
 const petState = (who, stn, on) => petPose(who, (PET_STATES[stn] || {})[who], on);
 const clip0 = (who, c) => document.querySelectorAll('.scene .pw-' + who + ' .pp-' + c + ' svg.anim').forEach(e => { e._t0 = 0; }); // vienkartinė animacija – vėl nuo pirmo kadro
 const aMs = n => (ANIMS[n] || {}).total || 0;
@@ -4014,20 +4197,49 @@ const depth = node => PET_NAV.nodes[node] && PET_NAV.nodes[node][2] !== 'floor' 
 function petPlace(who, x, y, bubbles, scale, lift) {
   const sc = scale || (PET[who].sc = PET[who].sc || 1), [fx, fy] = FEET[who], o = `${PETXY[who][0] + fx}px ${PETXY[who][1] + fy}px`, h = lift || 0; PET[who].pos = [x, y]; PET[who].sc = sc;
   petEls(who).forEach(e => {
-    e.style.transformOrigin = o; e.style.transform = x || y || h || sc !== 1 ? `translate(${x}px,${y - h}px) scale(${sc.toFixed(3)})` : ''; if (!e.classList.contains('pw') && bubbles !== undefined) e.style.opacity = bubbles ? '' : 0;
+    e.style.transformOrigin = o; e.style.transform = x || y || h || sc !== 1 ? `translate(${x.toFixed(2)}px,${(y - h).toFixed(2)}px) scale(${sc.toFixed(3)})` : ''; if (!e.classList.contains('pw') && bubbles !== undefined) e.style.opacity = bubbles ? '' : 0;
     const sh = e.querySelector(':scope > .psh'); if (sh) { sh.style.transform = h ? `translateY(${(h / sc).toFixed(1)}px) scale(${(1 - Math.min(.45, h / 90)).toFixed(2)})` : ''; sh.style.setProperty('--air', h ? (1 - Math.min(.55, h / 70)).toFixed(2) : 1); }
   });
-  const feetY = w => PETXY[w][1] + FEET[w][1] + ((PET[w].pos || [0, 0])[1]), mFront = feetY('murze') > feetY('bruno'); // priekyje tas, kurio letenos žemiau
-  document.querySelectorAll('.scene[data-room="photo"]').forEach(sc => { const b = sc.querySelector('.pw-bruno'), m = sc.querySelector('.pw-murze'); if (b && m && (b.nextElementSibling === m) !== mFront) mFront ? b.after(m) : b.before(m); });
+  if (bubbles) bubFit(who);
+  petZ();
+}
+// Gylio tvarka nuotraukų kambaryje: priekyje tas, kurio letenos (ar pagrindas) žemiau – tarp abiejų augintinių ir grindų daiktų (.zi: grindų dekoracijų kopijos ir guolio kraštas).
+// ZY – daiktų pagrindų y (didėjančiai, nustato photoScene). Kiekvienam kadrui tik palyginami skaičiai; DOM perrikiuojamas tik tvarkai pasikeitus.
+let ZY = [];
+function petZ(force) {
+  const fy = w => PETXY[w][1] + FEET[w][1] + (PET[w].pos || [0, 0])[1], b = fy('bruno') + .002, m = fy('murze') + .001, rank = y => { let n = 0; while (n < ZY.length && ZY[n] <= y) n++; return n; };
+  const k = rank(b) + '|' + rank(m) + '|' + (m > b);
+  if (k === petZ.k && !force) return; petZ.k = k;
+  document.querySelectorAll('.scene[data-room="photo"] .L3').forEach(L => {
+    const cur = [...L.querySelectorAll(':scope > .zi,:scope > .pw-bruno,:scope > .pw-murze')], z = e => e.classList.contains('pw-bruno') ? b : e.classList.contains('pw-murze') ? m : +e.dataset.y; // raktas ir rikiavimas – tie patys skaičiai (kitaip ties daikto riba tvarka gali likti sena)
+    const want = cur.slice().sort((p, q) => z(p) - z(q)), end = cur.length ? cur[cur.length - 1].nextSibling : null;
+    if (want.some((e, i) => e !== cur[i])) want.forEach(e => L.insertBefore(e, end));
+  });
+}
+// Burbuliukas keliauja kartu su augintiniu; prie dešinio scenos krašto ar pačiame viršuje (ant draskyklės) pastumiamas tiek, kad liktų matomas
+function bubFit(who) {
+  const g = document.querySelector('.scene[data-room="photo"] .pmv-' + who + ' .pbub'), v = g && navVis(); if (!v) return;
+  const [bx, by] = BUBPOS(who), h = petHome(who), P = PET[who], sc = P.sc || 1, p = P.pos || [0, 0], ax = h[0] + p[0] + (bx - h[0]) * sc, ay = h[1] + p[1] + (by - h[1]) * sc; // burbuliuko vidurys scenoje
+  g.setAttribute('transform', `translate(${f1(bx + Math.min(0, v[2] - 5 - ax - 26) / sc)},${f1(by + Math.max(0, v[1] + 5 - ay + 16) / sc)}) scale(${(1 / sc).toFixed(3)})`); // burbuliukas – visada to paties dydžio, nors augintinis arčiau didesnis
 }
 // Scena perpiešta (ar programėlė paslėpta): augintiniai vėl savo vietose, seni ėjimai ir laikmačiai atšaukiami – kitaip jie judintų gyvūną iš nebe tos vietos.
 // Nebaigto ėjimo „atėjus“ veiksmas vis tiek įvykdomas (pvz., kad mama gautų letenėles už pramogą).
 function petReset() {
+  // orai ar paros metas pasikeitė (roomTick.keep): ramiai stovintys augintiniai lieka ten, kur buvo – naujoje scenoje tik pastatomi į tą pačią vietą, niekas nešokteli
+  const keep = roomTick.keep && !!document.querySelector('.scene[data-room="photo"]:not(.night) .pw-bruno');
+  NAVG = {}; petZ.k = '';
   ['bruno', 'murze'].forEach(who => {
     const P = PET[who], d = P.done; clearTimeout(P.t); if (P.rc) clearTimeout(P.rc.t);
-    Object.assign(P, { at: HOME[who], pos: [0, 0], sc: 1, busyTill: 0, tok: (P.tok || 0) + 1, mv: 0, hop: 0, rate: 1, done: null, rc: null }); ACT[who] = null;
+    if (keep && P.pos && !P.hop && !(P.mv && P.up)) {
+      if (P.mv) { Object.assign(P, { tok: (P.tok || 0) + 1, mv: 0, at: 'free', spot: P.pos.slice(), busyTill: 0, rate: 1, done: null }); d && setTimeout(d); } // ėjo grindimis – sustoja ten, kur yra (ne atgal į savo vietą)
+      P.rc = null; ACT[who] = null; petPose(who, 'flip', !!P.flip); petPlace(who, P.pos[0], P.pos[1], true, P.sc); return;
+    }
+    Object.assign(P, { at: HOME[who], up: onFloor(HOME[who]) ? '' : HOME[who], pos: [0, 0], sc: 1, flip: false, busyTill: 0, tok: (P.tok || 0) + 1, mv: 0, hop: 0, rate: 1, done: null, rc: null }); ACT[who] = null;
     d && setTimeout(d);
   });
+  petZ(true);
+  // dekoracija perstatyta ant augintinio vietos – jis ramiai paeina į artimiausią laisvą vietą
+  if (keep) ['bruno', 'murze'].forEach(who => { const P = PET[who], g = P.at === 'free' && navGrid(who), h = petHome(who); if (g && !Engine.floorFree(g, h[0] + P.pos[0], h[1] + P.pos[1])) petGoTo(who, 'free', null, navNear(who, P.pos)); });
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden && document.querySelector('#hsb,#sb')) render(); }); // fone kadrai nepiešiami – augintinis neturi likti pusiaukelėje
 // Mamos prisilietimas svarbesnis už savarankišką veiklą: veikla baigiasi, augintinis lieka ten, kur buvo
@@ -4035,60 +4247,70 @@ function petStop(who) { const a = ACT[who]; if (!a || a.walking) return; clearTi
 const rcEnd = who => { const r = PET[who].rc; if (!r) return; clearTimeout(r.t); PET[who].rc = null; petPose(who, r.c, false); };
 const funOn = () => !!laser || ['bruno', 'murze'].some(w => ACT[w] && ACT[w].walking); // vyksta pramoga (atnešk, siūlai, lazeris) – savarankiška veikla palaukia
 // Nueiti į tašką: tikru ėjimu (ir šuoliais), o išjungus animacijas ar neradus kelio – ramiai išnyksta ir pasirodo naujoje vietoje. Grąžina trukmę (ms).
-function petGoTo(who, node, setPose) {
-  const P = PET[who], from = P.at, [x, y] = PET_NAV.nodes[node], els = petEls(who);
-  if (from === node) { if (P.mv) P.done = setPose; else setPose && setPose(); return P.mv ? Math.max(0, P.busyTill - Date.now()) : 0; } // jau eina ten pat – pakeičiame tik „atėjus“ veiksmą
-  if (P.mv && (P.hop || !/_\d$/.test(from))) { P.done = () => petGoTo(who, node, setPose); return Math.max(0, P.busyTill - Date.now()); } // kelią pusiaukelėje keičia tik eidamas grindimis į laikiną tašką (lazeris); kitaip pirma nueina, tada pasuka
-  const tok = P.tok = (P.tok || 0) + 1, arrive =() => { P.mv = 0; const d = P.done; P.done = null; d && d(); };
-  rcEnd(who); P.at = node; P.mv = 1; P.done = setPose;
-  const path = navPath(from, node, who);
-  if ((ANIMS[who + '/walk'] || {}).stride && st.settings.anim && path && path.length > 1) { const ms = petWalk(who, path, arrive, tok); P.busyTill = Date.now() + ms; return ms; }
+// xy – laisvo grindų taško 'free' vieta (poslinkis nuo augintinio vietos). Kelias skaičiuojamas vieną kartą – nuo ten, kur augintinis dabar yra (petRoute).
+function petGoTo(who, node, setPose, xy) {
+  const P = PET[who], els = petEls(who), c = P.pos || [0, 0];
+  if (xy && !P.mv && !P.up && Math.hypot(xy[0] - c[0], xy[1] - c[1]) < 1) { P.at = node; P.spot = xy; setPose && setPose(); return 0; } // jau stovi toje vietoje
+  if (P.at === node && !xy) { if (P.mv) P.done = setPose; else setPose && setPose(); return P.mv ? Math.max(0, P.busyTill - Date.now()) : 0; } // jau eina ten pat – pakeičiame tik „atėjus“ veiksmą
+  if (P.mv && P.hop) { P.done = () => petGoTo(who, node, setPose, xy); return Math.max(0, P.busyTill - Date.now()); } // ore krypties nekeičia – pirma nusileidžia ir nueina; eidamas grindimis pasuka iškart
+  const tok = P.tok = (P.tok || 0) + 1, arrive =() => { P.mv = 0; if (node === HOME[who]) petPose(who, 'flip', false); const d = P.done; P.done = null; d && d(); }; // savo vietoje atsisuka taip, kaip jį piešia scena – perpiešiant niekas nepasikeičia
+  rcEnd(who); P.at = node; if (xy) P.spot = xy; P.mv = 1; P.done = setPose;
+  const [x, y] = nodeXY(who, node), parts = petRoute(who, node);
+  if ((ANIMS[who + '/walk'] || {}).stride && st.settings.anim && parts && parts.length) { const ms = petWalk(who, parts, arrive, tok); P.busyTill = Date.now() + ms; return ms; }
   els.forEach(e => { e.style.opacity = 0; }); P.busyTill = Date.now() + 520;
-  setTimeout(() => { if (P.tok !== tok) return; petPose(who, 'walk', false); petPlace(who, x, y, !(x || y), depth(node)); els.forEach(e => { if (e.classList.contains('pw')) e.style.opacity = ''; }); arrive(); }, 520);
+  setTimeout(() => { if (P.tok !== tok) return; petPose(who, 'walk', false); P.up = onFloor(node) ? '' : node; petPlace(who, x, y, true, onFloor(node) ? 1 + y * .0035 : 1); els.forEach(e => { if (e.classList.contains('pw')) e.style.opacity = ''; }); arrive(); }, 520);
   return 520;
 }
-// Laikinas grindų taškas xy (poslinkis nuo augintinio vietos): nueina ten tikru ėjimu
-function petSpot(who, xy, done) { const n = who + (PET[who].at === who + '_0' ? '_1' : '_0'); PET_NAV.nodes[n] = [xy[0], xy[1], 'floor']; return petGoTo(who, n, done); }
-// Kambario priekyje prasideda pramoga (kamuoliukas, siūlai, lazeris): ten atėjęs (ar dar ateinantis – tada apsisuka vos atėjęs) kitas augintinis užleidžia kelią – ramiai grįžta į savo vietą
-const giveWay = o => { if (['front', 'sofa_foot'].includes(PET[o].at)) { petStop(o); rcEnd(o); petGoTo(o, HOME[o]); } };
-// Augintinis nueina iki taško ir tikru ėjimu grįžta į savo vietą (atnešti, pasivaikščioti, siūlų kamuolys). Be ėjimo kadrų, kitame kambaryje (nebent any) ar kol dar eina – false
+// Laisvas grindų taškas xy (poslinkis nuo augintinio vietos): nueina ten tikru ėjimu, aplenkdamas baldus
+function petSpot(who, xy, done) { return petGoTo(who, 'free', done, xy); }
+// Prasideda pramoga (kamuoliukas, siūlai, lazeris): jei kitas augintinis ilsisi ant grindų per arti tos vietos, jis užleidžia kelią – ramiai paeina į laisvą vietą toliau
+const giveWay = o => { if (PET[o].up || (ACT[o] && ACT[o].walking) || apart(petAbs(o), petAbs(OTHER[o]))) return; const xy = navPick(o); if (xy) { petStop(o); rcEnd(o); petGoTo(o, 'free', null, xy); } };
+// Augintinis nueina iki taško ir tikru ėjimu grįžta ten, iš kur išėjo (atnešti, pasivaikščioti, siūlų kamuolys). Be ėjimo kadrų, kitame kambaryje (nebent any) ar kol dar eina – false
 function petTrip(who, xy, atThere, back, wait, any) {
   if (!document.querySelector((any ? '' : '.scene[data-room="photo"] ') + '.pw-' + who) || !(ANIMS[who + '/walk'] || {}).stride || !st.settings.anim || PET[who].mv) return false;
-  petStop(who); const a = ACT[who] = { walking: 1 }; giveWay(OTHER[who]);
+  let ret = PET[who].at, rxy = ret === 'free' ? PET[who].spot : undefined;
+  const r0 = nodeAbs(who, ret);
+  petStop(who); const a = ACT[who] = { walking: 1 };
   petSpot(who, xy, () => {
     atThere && atThere(); PET[who].rate = 1;
-    setTimeout(() => { if (ACT[who] !== a) return back && back(); petGoTo(who, HOME[who], () => { if (ACT[who] === a) ACT[who] = null; back && back(); }); }, wait || 700); // scena perpiešta – jis jau namie
+    setTimeout(() => {
+      if (ACT[who] !== a) return back && back(); // scena perpiešta – jis jau savo vietoje
+      if (!apart(r0, petAbs(OTHER[who]))) { const q = navPick(who, r0); if (q) { ret = 'free'; rxy = q; } } // kol jo nebuvo, ten atsigulė kitas – grįžta šalia
+      petGoTo(who, ret, () => { if (ACT[who] === a) ACT[who] = null; back && back(); }, rxy);
+    }, wait || 700);
   });
+  giveWay(OTHER[who]);
+  const wd = () => { if (ACT[who] !== a) return; if (PET[who].mv) return setTimeout(wd, 5000); ACT[who] = null; }; setTimeout(wd, 60000); // atsarga: jei kelionės pabaiga kažkodėl neįvyktų, savarankiška veikla neužstringa
   return true;
 }
 // Tikras vaikščiojimas kadrų ciklu: greitis = žingsnio ilgis / ciklo trukmė (letenos neslysta), kryptis pagal judėjimą (kadrai žiūri į dešinę – į kairę apverčiama),
-// eina tik leidžiamu keliu (PET_NAV), requestAnimationFrame + deltaTime. Arčiau žiūrovo gyvūnas piešiamas didesnis (1 + y × 0,0035) – tiek pat greičiau juda ir kūnas.
-function petWalk(who, path, done, tok) {
+// eina paruoštu keliu (petRoute: grindimis – aplink baldus, ant baldų – šuoliais), requestAnimationFrame + deltaTime. Arčiau žiūrovo gyvūnas piešiamas didesnis
+// (1 + y × 0,0035) – tiek pat greičiau juda ir kūnas; gilyn ar artyn (ekrane – aukštyn ar žemyn) grindys matomos sutrumpėjusios, todėl ta kryptimi kūnas juda lėčiau (DEPTH_K).
+const DEPTH_K = 1.6;
+function petWalk(who, parts, done, tok) {
   const A = ANIMS[who + '/walk'], h = petBox(POSES[who].calm).h * WALK_H[who], cyc = A.total / 1000, k = PET[who].rate || 1;
   const v = A.stride * (h / A.fh) * (PETW[who] / 120) / cyc * k; // scenos vienetai per sekundę prie mastelio 1 (žingsnis / ciklas – letenos neslysta)
-  const N = PET_NAV.nodes, floor = n => N[n][2] === 'floor', jT = aMs(who + '/jump');
-  const parts = [];
-  for (let i = 1; i < path.length; i++) { const w = floor(path[i - 1]) && floor(path[i]), l = parts[parts.length - 1]; if (w && l && l.w) l.p.push(path[i]); else parts.push({ w, p: [path[i - 1], path[i]] }); }
-  const len = p => p.slice(1).reduce((n, q, i) => n + Math.hypot(N[q][0] - N[p[i]][0], N[q][1] - N[p[i]][1]) / (1 + (N[q][1] + N[p[i]][1]) / 2 * .0035), 0); // kelias, padalytas iš vidutinio mastelio
+  const jT = aMs(who + '/jump');
+  const len = p => p.slice(1).reduce((n, q, i) => n + Math.hypot(q[0] - p[i][0], (q[1] - p[i][1]) * DEPTH_K) / (1 + (q[1] + p[i][1]) / 2 * .0035), 0); // kelias, padalytas iš vidutinio mastelio
   const est = parts.reduce((n, pt) => n + (pt.w ? len(pt.p) / v * 1000 + 400 : jT || 520), 0);
   document.querySelectorAll('.scene .pw-' + who + ' .pp-walk svg.anim').forEach(e => { e._k = k; });
   const next = i => {
     if (PET[who].tok !== tok) return;
-    if (i >= parts.length) { const [x, y] = PET[who].pos; petPose(who, 'walk', false); petPlace(who, x, y, !(x || y)); done && done(); return; } // kryptis (flip) lieka – atsisuks, kai eis į kitą pusę
+    if (i >= parts.length) { const [x, y] = PET[who].pos; petPose(who, 'walk', false); petPlace(who, x, y, true); done && done(); return; } // kryptis (flip) lieka – atsisuks, kai eis į kitą pusę; burbuliukas vėl pasirodo šalia
     const pt = parts[i]; pt.w ? walkRun(who, pt.p, v, () => next(i + 1), tok) : hopRun(who, pt.p, () => next(i + 1), tok);
   };
   next(0);
   return Math.round(est);
 }
-function walkRun(who, path, v, done, tok) {
-  const pts = path.map(n => PET_NAV.nodes[n].slice(0, 2)); let [x, y] = PET[who].pos || pts[0], i = 1, last = performance.now();
+function walkRun(who, pts, v, done, tok) {
+  let [x, y] = PET[who].pos || pts[0], i = 1, last = performance.now(), seg = 0;
   petPlace(who, x, y, false, 1 + y * .0035); petPose(who, 'walk', true); ANIM.start();
   const step = now => {
     if (PET[who].tok !== tok) return; // atšaukta: šį augintinį jau veda naujas judesys arba scena perpiešta
-    const dt = Math.min(.25, (now - last) / 1000); last = now; // lėtame telefone kadrai retesni – kūnas vis tiek turi neatsilikti nuo letenų
+    const dt = Math.max(0, Math.min(.25, (now - last) / 1000)); last = now; // kadro laikas gali būti ankstesnis už ėjimo pradžią (tada 0, kitaip 0/0 = NaN); lėtame telefone kadrai retesni – kūnas vis tiek turi neatsilikti nuo letenų
     const [tx, ty] = pts[i], dx = tx - x, dy = ty - y, d = Math.hypot(dx, dy);
-    if (Math.abs(dx) > .5) petPose(who, 'flip', dx < 0);
-    const mv = v * dt * (1 + y * .0035); // be įsibėgėjimo: kadrai žengia pastoviu greičiu, todėl ir kūnas – kitaip letenos slysta; arčiau – didesnis žingsnis
+    if (seg !== i) { seg = i; if (Math.abs(dx) > 3) petPose(who, 'flip', dx < 0); } // atsisuka tik atkarpos pradžioje – į tą pusę, kur ir šonu eina (net einant beveik gilyn ar artyn neina atbulas); kampuose kryptis nesikeičia, jei šonu eina ta pačia
+    const mv = v * dt * (1 + y * .0035) * (d ? d / Math.hypot(dx, dy * DEPTH_K) : 1); // be įsibėgėjimo: kadrai žengia pastoviu greičiu, todėl ir kūnas – kitaip letenos slysta; arčiau – didesnis žingsnis
     if (mv >= d) { x = tx; y = ty; i++; } else { x += dx / d * mv; y += dy / d * mv; }
     petPlace(who, x, y, false, 1 + y * .0035);
     if (i >= pts.length) { petPose(who, 'walk', false); done(); return; }
@@ -4098,7 +4320,7 @@ function walkRun(who, path, v, done, tok) {
 }
 function hopRun(who, [a, b], done, tok) {
   const P = PET[who], J = ANIMS[who + '/jump'], [x0, y0] = P.pos || PET_NAV.nodes[a], [x1, y1] = PET_NAV.nodes[b], s0 = P.sc || depth(a), s1 = depth(b);
-  if (!J) { const els = petEls(who); els.forEach(e => { e.style.opacity = 0; }); setTimeout(() => { if (P.tok !== tok) return; petPlace(who, x1, y1, false, s1); els.forEach(e => { if (e.classList.contains('pw')) e.style.opacity = ''; }); done(); }, 520); return; }
+  if (!J) { const els = petEls(who); els.forEach(e => { e.style.opacity = 0; }); setTimeout(() => { if (P.tok !== tok) return; P.up = onFloor(b) ? '' : b; petPlace(who, x1, y1, false, s1); els.forEach(e => { if (e.classList.contains('pw')) e.style.opacity = ''; }); done(); }, 520); return; }
   // šuolio kadrai: pritūpimas vietoje, judėjimas tik kol katė ore (≈30–80 % trukmės), nusileidimas vietoje
   const T = J.total, up = T * .3, dn = T * .8, arc = 14 + Math.abs(y1 - y0) * .3, start = performance.now();
   petPose(who, 'walk', false); if (Math.abs(x1 - x0) > 4) petPose(who, 'flip', x1 < x0); petPose(who, 'jump', true); clip0(who, 'jump'); P.hop = 1; ANIM.start();
@@ -4106,14 +4328,15 @@ function hopRun(who, [a, b], done, tok) {
     if (P.tok !== tok) return;
     const t = now - start, u = Math.max(0, Math.min(1, (t - up) / (dn - up))), e = u * u * (3 - 2 * u);
     petPlace(who, x0 + (x1 - x0) * e, y0 + (y1 - y0) * e, false, s0 + (s1 - s0) * e, arc * Math.sin(Math.PI * u));
-    if (t < T) requestAnimationFrame(step); else { P.hop = 0; petPose(who, 'jump', false); petPlace(who, x1, y1, false, s1); done(); }
+    if (t < T) requestAnimationFrame(step); else { P.hop = 0; P.up = onFloor(b) ? '' : b; petPose(who, 'jump', false); petPlace(who, x1, y1, false, s1); done(); }
   };
   requestAnimationFrame(step);
 }
 const rnd = ([a, b]) => a + Math.random() * (b - a);
 const OTHER = { bruno: 'murze', murze: 'bruno' };
-// Ar veikla dabar įmanoma: kairėje nesėdi svečias, vieta laisva ir neužstotų kito augintinio (CLASH), yra kelias
-const actOk = (who, a) => !(a.left && st.guest) && PET[OTHER[who]].at !== a.at && !(CLASH[a.at] || []).includes(PET[OTHER[who]].at) && !!navPath(PET[who].at, a.at, who);
+// Ar veikla dabar įmanoma: kairėje nesėdi svečias, vieta laisva, neužstotų kito augintinio (CLASH) ir nėra per arti jo (NAV_MIN), Bruno – tik ant grindų.
+// Laisvos vietos veiklai ('free') vieta parenkama pradedant (petAct) – ji visada toliau nuo kito augintinio
+const actOk = (who, a) => !(a.left && st.guest) && (a.at === 'free' || (PET[OTHER[who]].at !== a.at && !(CLASH[a.at] || []).includes(PET[OTHER[who]].at) && (who !== 'bruno' || onFloor(a.at)) && apart(nodeAbs(who, a.at), petAbs(OTHER[who]))));
 const petCtx = who => ({ needs: needs(who), traits: TRAITS[who], tod: nowInfo().tod, now: Date.now(), last: PET[who].cd, attention: (PET[who].attn || 0) > Date.now() });
 // Ką augintinis dabar veiktų (tik pasirinkimas, nieko nepradeda): labai pavargęs pirmiausia eina miegoti, kitaip – pagal įverčius
 const petPick = who => { const c = petCtx(who); return Engine.pickAct(PET_ACTS[who].filter(a => actOk(who, a)).map(a => a.k === 'sleep' && c.needs.energy < 30 ? { ...a, prio: 1 } : a), c, Math.random); };
@@ -4122,34 +4345,37 @@ function petAct(who, forced) {
   if (PET[who].mv || PET[who].rc || (PET[who].busyTill || 0) > Date.now()) return; // dar eina, šoka ar atsako mamai – nauja veikla tik po to
   const a = forced || petPick(who);
   if (!a) return;
+  // laisvos vietos veikla: kartais čia pat, kur stovi (jei vieta tinkama), dažniau – naujoje laisvoje grindų vietoje; a.xy – vieta nurodyta iš anksto (bendros scenelės)
+  const xy = a.at !== 'free' ? undefined : a.xy || (a.st !== 'idle' && hereOk(who) && Math.random() < .3 ? (PET[who].pos || [0, 0]).slice() : navPick(who));
+  if (a.at === 'free' && !xy) return;
   ACT[who] = a; PET[who].last = a.id; PET[who].cd[a.id] = Date.now();
   const ms = n => aMs(who + '/' + n), live = () => ACT[who] === a; // veikla nutraukta (scena perpiešta, mama palietė) – pavėlavę laikmačiai nieko nebedaro
   clearTimeout(PET[who].t);
   // garsas, žodžiai ir veiklos pabaiga skaičiuojami nuo tikro atėjimo, ne nuo spėjamos kelio trukmės (lėtame telefone kelias užtrunka ilgiau)
   petGoTo(who, a.at, () => {
-    if (!live()) return; if (a.face) petPose(who, 'flip', a.face < 0);
+    if (!live()) return; if (a.face) petPose(who, 'flip', (typeof a.face === 'function' ? a.face() : a.face) < 0);
     const on = () => { petState(who, a.st, true); clip0(who, (PET_STATES[a.st] || {})[who]); }; // vienkartinė poza (pvz., šuoliukas iškart po nušokimo) – vėl nuo pirmo kadro
     if (a.pre && ms(a.pre)) { petPose(who, a.pre, true); setTimeout(() => { if (!live()) return; petPose(who, a.pre, false); on(); }, ms(a.pre)); } else on();
     setTimeout(() => {
       if (!live()) return;
-      if (a.snd) { if (st.settings.sound) sample(a.snd, .28, .95 + Math.random() * .1); petNotice(OTHER[who], who); }
+      if (a.snd) { if (st.settings.sound) sample(a.snd, .28, .95 + Math.random() * .1); petHear(OTHER[who], who); }
       if (a.rep) for (let i = 1; i < a.rep; i++) setTimeout(() => { if (live() && st.settings.sound) sample(a.snd, .22, 1 + i * .05); }, i * 1400);
       if (a.say && Math.random() < .55) say(who, pick(a.say));
     }, 200);
     PET[who].t = setTimeout(() => {
-      const goHome = () => { // veikla baigta: pasikeičia poreikiai, ji kurį laiką nesikartos, prieš kitą – natūrali pertrauka; dažniausiai grįžta į savo vietą
+      const goHome = () => { // veikla baigta: pasikeičia poreikiai, ji kurį laiką nesikartos, prieš kitą – natūrali pertrauka; dažniausiai lieka ten, kur buvo, kartais pareina į mėgstamą vietą (Bruno – ant kilimo, Murzė – ant sofos)
         if (!live()) return; petState(who, a.st, false); ACT[who] = null;
         needAdd(who, ACT_FX[a.k]); PET[who].cd[a.id] = Date.now(); PET[who].pause = Date.now() + rnd(TRAITS[who].pause);
-        if (a.at !== HOME[who] && Math.random() < .7) petGoTo(who, HOME[who]);
+        if (a.at !== HOME[who] && !a.stay && apart(nodeAbs(who, HOME[who]), petAbs(OTHER[who]))) { const r = Math.random(); if (r >= .45 && r < .7) petGoTo(who, HOME[who]); }
         a.then && a.then();
       };
       if (a.post && ms(a.post)) { petState(who, a.st, false); petPose(who, a.post, true); setTimeout(() => { if (!live()) return; petPose(who, a.post, false); goHome(); }, ms(a.post)); } else goHome();
     }, rnd(a.ms));
-  });
+  }, xy);
   return a;
 }
 // Vienas sulojo ar sumiauksėjo – kitas kartais atsisuka pažiūrėti (jei pats nieko neveikia); Bruno dar ir atsisėda
-function petNotice(who, src) {
+function petHear(who, src) { // (anksčiau vadinosi petNotice – taip pat kaip žemiau esanti orų funkcija, todėl niekada nebuvo kviečiama)
   if (ACT[who] || PET[who].mv || PET[who].rc || duoBusy || Math.random() > TRAITS[who].notice) return;
   const x = w => PETXY[w][0] + FEET[w][0] + (PET[w].pos || [0, 0])[0], P = petXY(who);
   fxAt('👀', P.x, P.y - 8, 'float'); // tik žvilgsnis: pozos nekeičia, kad nesumaišytų ramybės būsenos ir kitų veiklų
@@ -4161,10 +4387,13 @@ setInterval(() => {
   if (!st.settings.anim || document.hidden || !liveScr() || nowInfo().tod === 'night' || duoBusy || funOn() || document.getElementById('modal').style.display === 'flex') return;
   // mama ką tik bendravo – tas augintinis sprendžia pirmas ir nelaukia pertraukos (Bruno dažniausiai prieina arčiau, Murzė – kaip panorės)
   const now = Date.now(), fresh = ['bruno', 'murze'].filter(w => (PET[w].attn || 0) > now && !ACT[w]);
-  const who = pick(fresh.length ? fresh : ['bruno', 'murze']), g = document.querySelector('.scene .pw-' + who);
-  if (!g || ACT[who] || !g.closest('[data-room="photo"]')) return;
-  if (fresh.length) { if (petAct(who)) PET[who].attn = 0; }
-  else if ((PET[who].pause || 0) < now && Math.random() < .7) petAct(who);
+  // nuotraukų kambaryje sprendžia abu (kiekvienas po savo pertraukos) – kitaip vienas ilgai stovėtų vietoje
+  (fresh.length ? [pick(fresh)] : ['bruno', 'murze']).forEach(who => {
+    const g = document.querySelector('.scene .pw-' + who);
+    if (!g || ACT[who] || !g.closest('[data-room="photo"]')) return;
+    if (fresh.length) { if (petAct(who)) PET[who].attn = 0; }
+    else if ((PET[who].pause || 0) < now && Math.random() < .7) petAct(who);
+  });
 }, 12000);
 // Smulkus gyvumas vietoje: tik tikros pozos (nusišypso, Murzė sumiaukia, susimąsto, pasirąžo) – be šokinėjimo
 setInterval(() => {
@@ -4184,8 +4413,8 @@ const bondUp = n => { const c = careState(); c.bond = Math.min(100, (+c.bond || 
 const DUO = [
   {
     id: 'invite', k: 'play', w: 3, cd: 240000, photo: 1, home: 1, run: () => petAct('bruno', {
-      ...actOf('bruno', 'invite'), then: () => {
-        if (idle('murze') && PET.murze.at === 'sofa' && !duoBusy && Math.random() < Math.min(.9, TRAITS.murze.join + careState().bond * .005)) {
+      ...actOf('bruno', 'invite'), face: () => petAbs('murze')[0] < petAbs('bruno')[0] ? -1 : 1, then: () => { // kviečia atsisukęs į Murzę, kad ir kur ji būtų; sutikusi ji pareina – bendra scena piešiama ant kilimo (duoPlay)
+        if (idle('murze') && !duoBusy && Math.random() < Math.min(.9, TRAITS.murze.join + careState().bond * .005)) {
           duoPlay('anim', pick(['together/play_yarn_01', 'together/play_yarn_02']), { times: 2 }); ['bruno', 'murze'].forEach(w => needAdd(w, ACT_FX.play)); bondUp(2);
         } else { if (idle('murze') && actOk('murze', actOf('murze', 'groom'))) { petStop('murze'); petAct('murze', actOf('murze', 'groom')); } petAct('bruno', actOf('bruno', 'toy')); }
       }
@@ -4193,7 +4422,14 @@ const DUO = [
   },
   { id: 'window', k: 'watch', w: 3, cd: 300000, photo: 1, ok: () => actOk('bruno', actOf('bruno', 'window')) && actOk('murze', actOf('murze', 'birds')), run: () => { petAct('bruno', { ...actOf('bruno', 'window'), ms: [24000, 32000] }); petAct('murze', actOf('murze', 'birds')); bondUp(1); } }, // Bruno ateina greičiau – palaukia, kol Murzė užšoks ant palangės
   { id: 'nap', k: 'sleep', w: 6, cd: 240000, tod: ['evening'], home: 1, run: () => { duoPlay('pose', 'duo_sleep', { ms: 9000 }); ['bruno', 'murze'].forEach(w => needAdd(w, { energy: 20 })); bondUp(2); } },
-  { id: 'visit', k: 'social', w: 2, cd: 300000, photo: 1, ok: () => PET.bruno.at === 'rug' && actOk('murze', actOf('murze', 'come')), run: () => { petAct('murze', { ...actOf('murze', 'come'), then: () => bondUp(1) }); petAct('bruno', actOf('bruno', 'greet')); } },
+  {
+    id: 'visit', k: 'social', w: 2, cd: 300000, photo: 1, ok: () => !!visitPlan(), run: () => {
+      const v = visitPlan(); if (!v) return;
+      const [w, xy, host] = v, face = () => petAbs(host)[0] < petAbs(w)[0] ? -1 : 1;
+      petAct(w, { ...actOf(w, 'come'), at: 'free', xy, face, then: () => bondUp(1) });
+      petAct(host, { ...actOf(host, 'greet'), at: PET[host].at, xy: PET[host].at === 'free' ? PET[host].spot : undefined, face: () => -face(), stay: 1 }); // šeimininkas lieka, kur buvo, ir atsisuka į svečią
+    }
+  },
   {
     id: 'cuddle', k: 'social', w: 3, cd: 180000, home: 1, run: () => {
       const n = nowInfo().hols.includes('xmas') && ANIMS['together/xmas_cuddle'] && Math.random() < .4 ? 'together/xmas_cuddle' : pick(['together/cuddle_sitting', 'together/cuddle_lying', 'together/greeting']); // Kalėdos: kalėdinės kepurės ir apsikabinimas
@@ -4201,12 +4437,20 @@ const DUO = [
     }
   }
 ];
+// Vienas prieina prie kito, kad ir kur šis būtų: [kas eina, vieta šalia jo (poslinkis nuo einančiojo vietos), pas ką]. Murzė ant sofos – Bruno prieina prie sofos;
+// ant palangės ar draskyklės tupinčios Murzės niekas netrukdo. Vietos šalia nėra (baldai, kambario kraštas) – null
+function visitPlan() {
+  const w = PET.murze.up || Math.random() < .5 ? 'bruno' : 'murze', host = OTHER[w], p = petAbs(host), h = petHome(w);
+  if (PET[host].up && PET[host].up !== 'sofa') return null;
+  const want = PET[host].up ? [p[0] - 22, 216] : [p[0] + (petAbs(w)[0] < p[0] ? -72 : 72), p[1] + 2], xy = navPick(w, want);
+  return xy && Math.hypot(xy[0] + h[0] - want[0], xy[1] + h[1] - want[1]) < 48 ? [w, xy, host] : null;
+}
 const DUO_T = {}; // kada kuri scenelė paskutinį kartą vyko
 function duoRun(s) { DUO_T[s.id] = Date.now(); ['bruno', 'murze'].forEach(petStop); s.run(); }
 setInterval(() => {
   if (!st.settings.anim || document.hidden || !liveScr() || duoBusy || funOn() || !idle('bruno') || !idle('murze') || document.getElementById('modal').style.display === 'flex') return;
   if (nowInfo().tod === 'night' || Math.random() < .35) return;
-  const photo = !!document.querySelector('.scene[data-room="photo"] .pw-bruno'), home = PET.bruno.at === 'rug' && PET.murze.at === 'sofa';
+  const photo = !!document.querySelector('.scene[data-room="photo"] .pw-bruno'), home = photo || (PET.bruno.at === 'rug' && PET.murze.at === 'sofa'); // nuotraukų kambaryje į bendrą sceną abu pareina iš bet kur (petsHome)
   const s = Engine.pickAct(DUO.filter(d => (photo || !d.photo) && (home || !d.home) && (!d.ok || d.ok())), { ...petCtx('bruno'), last: DUO_T, attention: false }, Math.random); // renkasi kaip ir pavienes veiklas – pagal Bruno norus ir paros metą
   if (s) duoRun(s);
 }, 55000);
@@ -4371,8 +4615,13 @@ function photoScene(ni, E, dec, sleep) {
     + (ni.tod === 'morning' || ni.tod === 'day' ? '<path class="rsun" d="M40 -30 L200 -30 L330 285 L70 285 Z" fill="#fff6d8"/>' : '') + '</g>';
   s += '</g><g class="L3">';
   if (st.guest && FRIENDS[st.guest] && st.guest !== 'bruno' && st.guest !== 'murze') s += '<g class="pw pw-guest">' + friendSVG(st.guest, '', 'x="12" y="116" width="82" height="98" onclick="A.guestTap()"') + '</g>';
-  s += petLayer(E, sleep, 'translate(88,134) scale(.82)');
-  s += '<clipPath id="bedrim"><path d="M311 189 Q352 217 400 189 L400 236 L311 236 Z"/></clipPath><g clip-path="url(#bedrim)" pointer-events="none">' + im('room_petbed', 311.2, 161.5, 88.8, 73.1) + '</g>'; // bendros scenos ir miegas – ant kilimo priešais sofą
+  // gylio sluoksniai (petZ): grindų dekoracijų kopijos ir guolio priekinis kraštas rikiuojami kartu su augintiniais pagal pagrindo y –
+  // už daikto stovintį augintinį daiktas pridengia, priešais stovintis jį uždengia (guolyje gulintis lieka UŽ krašto)
+  const zi = Object.keys(ROOM_DEC).filter(k => dec[k] && PETS['dec_' + k] && ROOM_DEC[k][1] >= 140).map(k => { const [cx, by, w] = ROOM_DEC[k], p = PETS['dec_' + k], h = w * p.h / p.w; return [by, im('dec_' + k, cx - w / 2, by - h, w, h, ` class="zi" data-y="${by}" pointer-events="none"`)]; });
+  zi.push([234, '<g class="zi" data-y="234" clip-path="url(#bedrim)" pointer-events="none">' + im('room_petbed', 311.2, 161.5, 88.8, 73.1) + '</g>']);
+  ZY = zi.map(z => z[0]).sort((a, b) => a - b);
+  s += '<clipPath id="bedrim"><path d="M311 189 Q352 217 400 189 L400 236 L311 236 Z"/></clipPath>' + zi.sort((a, b) => a[0] - b[0]).map(z => z[1]).join('');
+  s += petLayer(E, sleep, 'translate(88,134) scale(.82)'); // bendros scenos ir miegas – ant kilimo priešais sofą
   s += '</g>';
   if (ni.tod === 'night') s += '<rect x="0" y="-45" width="400" height="450" fill="#0b1030" opacity=".34" pointer-events="none"/>';
   if (E.light === false) s += lightOff(-45, 450, ni.tod === 'night');
@@ -4527,8 +4776,8 @@ function eventGift() {
 const WX_SAY = { snow: { bruno: 'Vau! Žiūrėk – sninga!', murze: 'Mrr… snaigės už lango!' }, night: { bruno: 'Jau temsta… pasaugosiu namus 🐾', murze: 'Mrr… lauke jau tamsu.' } };
 function petWxNotice(kind) {
   const who = pick(['bruno', 'murze']), other = who === 'bruno' ? 'murze' : 'bruno', a = PET_ACTS[who].find(x => x.id === (who === 'bruno' ? 'window' : 'birds'));
-  if (!a || !st.settings.anim || scr !== 'home' || duoBusy || modalOpen() || ACT[who] || (PET[who].busyTill || 0) > Date.now() || PET[who].at !== HOME[who]) return false;
-  if ((a.left && st.guest) || PET[other].at === a.at || (CLASH[a.at] || []).includes(PET[other].at) || !navPath(PET[who].at, a.at, who)) return false; // tos pačios sąlygos kaip petAct sąraše
+  if (!a || !st.settings.anim || scr !== 'home' || duoBusy || modalOpen() || ACT[who] || PET[who].mv || (PET[who].busyTill || 0) > Date.now()) return false; // nueina iš bet kurios kambario vietos
+  if (!actOk(who, a)) return false; // tos pačios sąlygos kaip petAct sąraše
   if (!document.querySelector('#hsb .scene[data-room="photo"]:not(.night) .pw-' + who)) return false;
   petAct(who, { ...a, say: [WX_SAY[kind][who]] });
   return true;
@@ -4542,15 +4791,17 @@ function roomTick() {
   const g = document.querySelector('#hsb .wx,#sb .wx'), ni = nowInfo(), k = wxKey(ni), now = Date.now();
   if (!g || g.dataset.k === k) return;
   // perpiešiam tik ramiu metu: mama ką tik nieko nelietė, augintiniai niekur neina ir nieko neveikia
-  if (now - wxTouch < 8000 || laser || aim || decDrag || document.querySelector('.petmenu') || duoBusy || ACT.bruno || ACT.murze || (PET.bruno.busyTill || 0) > now || (PET.murze.busyTill || 0) > now) return;
+  if (now - wxTouch < 8000 || laser || aim || decDrag || document.querySelector('.petmenu') || duoBusy || ACT.bruno || ACT.murze || PET.bruno.mv || PET.murze.mv || (PET.bruno.busyTill || 0) > now || (PET.murze.busyTill || 0) > now) return;
   const away = ['bruno', 'murze'].filter(w => { const e = document.querySelector('#hsb .pw-' + w + ',#sb .pw-' + w); return e && e.style.transform && PET[w].at !== HOME[w]; });
-  if (away.length) { away.forEach(w => petGoTo(w, HOME[w])); return; } // prie lango ar kitur likęs augintinis pirma ramiai pareina – perpiešiant nebešoka per kambarį
+  // sutemus scena virsta miegu ant kilimo – kitur esantis augintinis pirma ramiai pareina; kitais atvejais (orai, rytas, vakaras) perpiešiant visi lieka savo vietose (petReset su roomTick.keep)
+  if (ni.tod === 'night' && away.length) { away.forEach(w => petGoTo(w, HOME[w])); return; }
   const [oTod, oWx] = g.dataset.k.split('|');
   if (ni.tod === 'night' && oTod !== 'night' && wxSeen !== k) { wxSeen = k; if (petWxNotice('night')) return; } // prieš sutemstant vienas dar nueina pažiūrėti pro langą
   roomTick.keep = 1; render(); roomTick.keep = 0;
   if (ni.weather === 'snow' && oWx !== 'snow' && (ni.season === 'winter' || ni.hols.includes('xmas'))) setTimeout(() => petWxNotice('snow'), 1500);
 }
 setInterval(roomTick, 5000);
+function renderKeep() { roomTick.keep = 1; try { render(); } finally { roomTick.keep = 0; } } // kambarys perpiešiamas (šviesa, dekoracijos) – augintiniai lieka ten, kur yra
 
 // ================= Bendri UI elementai =================
 let toastT = null;
@@ -5281,6 +5532,8 @@ const TAPS = {
   bruno: [['leap', 'bark', '❤️', 'Vau! Labas, {v}!'], ['happy', 'sniff', '🐾', 'Duodu letenėlę!'], ['eat', 'sniff', '💗', 'Šnipšt… tu kvepi namais.'], ['fetch', 'squeak', '🎾', 'Gal pažaiskime?'], ['walk', 'bark', '💕', 'Einu arčiau prie tavęs!']],
   murze: [['meow', 'meow', '💬', 'Miau!'], ['groom', 'purr', '💕', 'Murrr… dabar nusiprausiu.'], ['think', 'meow2', '❔', 'Mrr? Ko norėtum?'], ['happy', 'purr', '❤️', 'Murrr, kaip gera!'], ['peek', 'meow2', '✨', 'Kukū! Ar matai mane?']]
 };
+// Kur Bruno paeina palietus („Einu arčiau prie tavęs!“): kelis žingsnius į priekį nuo ten, kur stovi – jei ten laisva
+const tapStep = () => { const c = PET.bruno.pos || [0, 0], h = petHome('bruno'); if (!navGrid('bruno')) return PET.bruno.at === 'rug' ? [34, 14] : null; const xy = navPick('bruno', [h[0] + c[0] + 34, h[1] + c[1] + 14]); return xy && Math.hypot(xy[0] - c[0] - 34, xy[1] - c[1] - 14) < 30 ? xy : null; };
 A.petTap = who => {
   if ((ACT[who] && ACT[who].walking) || PET[who].mv || (PET[who].busyTill || 0) > Date.now()) return; // eidamas nereaguoja – nebent sustojęs
   setTimeout(() => { if (typeof A.petMenu === 'function' && (document.getElementById('sb') || document.getElementById('hsb')) && !(ACT[who] && ACT[who].walking) && !PET[who].mv) A.petMenu(who); }, 0); // kambaryje – meniu šalia augintinio
@@ -5288,7 +5541,8 @@ A.petTap = who => {
   if (st.settings.sound) sample(snd, .3, .97 + Math.random() * .06);
   [0, 300].forEach((d, i) => fxAt(fx, P.x - 4 + i * 8, P.y - 6, 'float', d));
   // Bruno paeina kelis žingsnius pirmyn ir grįžta (tikras ėjimas); jei eiti negali – tiesiog apsidžiaugia
-  if (!(pose === 'walk' && who === 'bruno' && PET.bruno.at === 'rug' && !ACT.bruno && petTrip('bruno', [34, 14], () => petClass('bruno', 'happy', 1400), null, 1500, 1)) && pose) petClass(who, pose === 'walk' ? 'happy' : pose === 'peek' && PET.murze.at !== 'sofa' ? 'happy' : pose, 2400);
+  const step = pose === 'walk' && who === 'bruno' && !ACT.bruno && tapStep();
+  if (!(step && petTrip('bruno', step, () => petClass('bruno', 'happy', 1400), null, 1500, 1)) && pose) petClass(who, pose === 'walk' ? 'happy' : pose === 'peek' && PET.murze.at !== 'sofa' ? 'happy' : pose, 2400);
   say(who, line, true); st.petTaps++; attend(who); checkAch();
 };
 
@@ -5508,8 +5762,8 @@ A.trick = id => {
   petClass(who, 'happy', 1500);
   say(who, t[3], true);
 };
-// Burbuliukai perpiešiami savo vietose: nuėjusio nuo savo vietos augintinio burbuliukas lieka paslėptas
-function bubDraw() { document.querySelectorAll('.pbubs').forEach(g => { g.innerHTML = petBubbles(); });['bruno', 'murze'].forEach(w => { const p = PET[w].pos; if (p && !PET[w].mv && !laser) petPlace(w, p[0], p[1], !(p[0] || p[1])); }); }
+// Burbuliukai perpiešiami ir vėl pastatomi šalia augintinio, kad ir kur jis ilsėtųsi (einančio ar šokančio burbuliukas paslėptas)
+function bubDraw() { document.querySelectorAll('.pbubs').forEach(g => { g.innerHTML = petBubbles(); });['bruno', 'murze'].forEach(w => { const p = PET[w].pos; if (p && !PET[w].mv && !laser) petPlace(w, p[0], p[1], true); }); }
 // Poreikiai keičiasi ir patys (laikas, augintinių veikla) – burbuliukai perpiešiami tik pasikeitus norui (tikrinama kas ~12 s kartu su sprendimais)
 function bubSync() { const k = petNeed('bruno')[0] + petNeed('murze')[0]; if (k !== bubSync.k) { bubSync.k = k; bubDraw(); } }
 function updateCareUI() { const el = document.getElementById('careCard'); if (el) el.outerHTML = careCard(); bubDraw(); const pw = document.querySelector('.top .paws'); if (pw && pw.textContent.startsWith('🐾')) pw.textContent = '🐾 ' + st.paws; } // letenėlių skaičius viršuje atsinaujina iškart
@@ -5586,12 +5840,12 @@ function rearrMark() {
   });
   L.insertAdjacentHTML('beforeend', rings.sort((a, b) => b[0] - a[0]).map(r => r[1]).join(''));
 }
-function sceneRefresh() { const b = document.getElementById('sb'); if (!b || scr !== 'house') return; b.innerHTML = sceneSVG(); ANIM.start(); rearrMark(); }
-A.rearr = on => { rearrSet(on); if (on) aimStop(); SFX.tap(); render(); };
+function sceneRefresh() { const b = document.getElementById('sb'); if (!b || scr !== 'house') return; b.innerHTML = sceneSVG(); roomTick.keep = 1; petReset(); roomTick.keep = 0; ANIM.start(); rearrMark(); } // dekoracija perstatyta – keliai skaičiuojami iš naujo, augintiniai lieka savo vietose (užstatytas paeina šalin)
+A.rearr = on => { rearrSet(on); if (on) aimStop(); SFX.tap(); renderKeep(); };
 A.rearrReset = async () => {
   if (!Object.keys(st.decorPos || {}).length) { toast('Visos dekoracijos jau stovi savo vietose'); return; }
   if (!await ask('Sugrąžinti visas dekoracijas į pradines vietas?', 'Atstatyti', 'Ne')) return;
-  st.decorPos = {}; save(); render(); toast('↩️ Dekoracijos grįžo į savo vietas');
+  st.decorPos = {}; save(); renderKeep(); toast('↩️ Dekoracijos grįžo į savo vietas');
 };
 document.addEventListener('pointerdown', e => {
   if (!rearr || scr !== 'house' || decDrag || laser) return;
@@ -5650,8 +5904,8 @@ ${guestCard()}${careCard()}
 <div class="card"><div class="label">Dekoracijos</div>${decor.length ? decor.map(i => `<div class="toggle"><span>${i[2]} ${i[3]}</span><button class="btn" aria-pressed="${!!st.equip.decor[i[1]]}" onclick="A.decor('${i[1]}')">${st.equip.decor[i[1]] ? 'Pastatyta' : 'Padėta į šoną'}</button></div>`).join('') : '<p class="muted">Dekoracijų dar nėra – atrakink jas už letenėles.</p>'}</div>
 <div class="row"><button class="btn gold" onclick="A.go('shop')">🎁 Atrakinti daugiau</button><button class="btn" onclick="A.go('pets')">📷 Albumas</button></div></div>`;
 };
-A.decor = id => { st.equip.decor[id] = !st.equip.decor[id]; save(); SFX.tap(); render(); };
-A.equip = (k, v) => { st.equip[k] = v; save(); SFX.tap(); render(); };
+A.decor = id => { st.equip.decor[id] = !st.equip.decor[id]; save(); SFX.tap(); renderKeep(); };
+A.equip = (k, v) => { st.equip[k] = v; save(); SFX.tap(); renderKeep(); };
 
 // ---------- Pramogos su Bruno ir Murze ----------
 const FUN = {
@@ -5694,12 +5948,12 @@ A.fun = k => {
     fxAt('🎾', 44, 66, 'throwR');
     const done = () => { SFX.woof(); fxAt('🎾', 42, 60, 'float'); petClass('bruno', 'happy', 1800); say('bruno', 'Vau! Atnešiau! Mesk dar kartą!', true); funReward(k, who); };
     // tikru ėjimu nueina prie kamuoliuko, pauosto, paima ir parneša
-    if (!petTrip('bruno', [92, 6], () => { sample('sniff', .3); }, done, 900)) { setTimeout(() => pwAnim('bruno', 'fetch', 2600), 250); setTimeout(done, 2900); }
+    if (!petTrip('bruno', navNear('bruno', [92, 6]), () => { sample('sniff', .3); }, done, 900)) { setTimeout(() => pwAnim('bruno', 'fetch', 2600), 250); setTimeout(done, 2900); }
   } else if (k === 'walk') {
     toast('🚶 Bruno išėjo trumpam pasivaikščioti…');
     const done = () => { const gft = pick([['🍂', 'lapelį'], ['🌼', 'gėlytę'], ['🪵', 'pagaliuką'], ['🌰', 'kaštoną'], ['🪶', 'plunksnelę']]); fxAt(gft[0], 42, 56, 'float'); SFX.woof(); say('bruno', `Vau! Parnešiau Tau ${gft[1]}!`, true); funReward(k, who); };
     // nueina iki kambario krašto, trumpam išeina (pro duris už kadro) ir sugrįžta pėsčiomis
-    if (!petTrip('bruno', [-150, -4], () => { petEls('bruno').forEach(e => { if (e.classList.contains('pw')) e.style.opacity = 0; }); setTimeout(() => petEls('bruno').forEach(e => { if (e.classList.contains('pw')) e.style.opacity = ''; }), 3000); }, done, 3600)) { pwAnim('bruno', 'walkout', 5400); setTimeout(done, 5500); }
+    if (!petTrip('bruno', navNear('bruno', [-150, -4]), () => { petEls('bruno').forEach(e => { if (e.classList.contains('pw')) e.style.opacity = 0; }); setTimeout(() => petEls('bruno').forEach(e => { if (e.classList.contains('pw')) e.style.opacity = ''; }), 3000); }, done, 3600)) { pwAnim('bruno', 'walkout', 5400); setTimeout(done, 5500); }
   } else if (k === 'together') {
     duoPlay('anim', pick(['together/play_yarn_01', 'together/play_yarn_02']), { times: 1 });
     SFX.purr(); setTimeout(SFX.woof, 700); [600, 1400, 2200].forEach(d => fxAt('💛', 50, 55, 'float', d));
@@ -5709,7 +5963,7 @@ A.fun = k => {
     // nuotraukiniame kambaryje Murzė nušoka nuo sofos, risčia pribėga prie kamuolio, stryktelėja ir pareina; kamuolys guli, kol ji ateina
     const y = document.createElement('div'); y.className = 'fxe'; y.textContent = '🧶'; y.style.cssText = 'left:97%;top:92%;transition:left 1.6s ease-out,transform 1.6s ease-out';
     PET.murze.rate = 1.8;
-    if (petTrip('murze', [-48, 116], () => { petClass('murze', 'jump', 0); setTimeout(() => y.remove(), 1100); got(); }, null, 1300)) { document.getElementById('sb').appendChild(y); void y.offsetWidth; y.style.left = '53.5%'; y.style.transform = 'translate(-50%,-50%) rotate(-540deg)'; setTimeout(() => y.remove(), 30000); }
+    if (petTrip('murze', navNear('murze', [-48, 116]), () => { petClass('murze', 'jump', 0); setTimeout(() => y.remove(), 1100); got(); }, null, 1300)) { document.getElementById('sb').appendChild(y); void y.offsetWidth; y.style.left = '53.5%'; y.style.transform = 'translate(-50%,-50%) rotate(-540deg)'; setTimeout(() => y.remove(), 30000); }
     else { PET.murze.rate = 1; fxAt('🧶', 85, 86, 'rollL'); setTimeout(() => pwAnim('murze', 'yarnchase', 3000), 200); setTimeout(() => { petClass('murze', 'happy', 1500); got(); }, 3300); }
   } else if (k === 'laser') startLaser();
 };
@@ -5722,7 +5976,7 @@ function startLaser() {
   toast('🔴 Paliesk kambarį – Murzė vysis tašką!');
   const chase = () => {
     if (!laser) return; if (PET.murze.hop) return void setTimeout(chase, 120); // ore krypties nekeičia – pasisuks nusileidusi
-    const xy = laser.xy; laser.at = 0;
+    const xy = laser.xy; laser.at = 0; if (!xy) return;
     petSpot('murze', xy, () => { if (!laser) return; if (laser.xy !== xy) return chase(); laser.at = Date.now(); petClass('murze', 'jump', 0); });
   };
   const move = (x, y) => {
@@ -5730,7 +5984,7 @@ function startLaser() {
     if (laser.n % 3 === 0) SFX.purr();
     if (sc) { // taškas ekrane → grindų vieta scenoje (poslinkis nuo Murzės vietos); ant sienos ar baldų ji nelipa – laukia apačioje
       const r = box.getBoundingClientRect(), p = new DOMPoint(r.left + r.width * x / 100, r.top + r.height * y / 100).matrixTransform(sc.getScreenCTM().inverse());
-      laser.xy = [Math.max(70, Math.min(300, p.x)) - PETXY.murze[0] - FEET.murze[0], Math.max(206, Math.min(272, p.y)) - PETXY.murze[1] - FEET.murze[1]]; chase(); return;
+      laser.xy = navPick('murze', [p.x, p.y]) || laser.xy; chase(); return; // arčiausia laisva grindų vieta prie taško (ne ant baldų ir ne per arti Bruno)
     }
     const g = document.querySelector('#sb .pw-murze');
     if (g) { g.style.transform = `translate(${Math.max(-190, Math.min(110, (x - 66) * 4))}px,${Math.max(-30, Math.min(80, (y - 55) * 2.6))}px)`; petClass('murze', 'jump', 700); }
@@ -5821,7 +6075,7 @@ A.petMenu = who => {
   // Vieta: arčiausiai augintinio, bet jo neuždengiant; jei įmanoma – neuždengiant ir kito augintinio bei ne daugiau kaip ~45 % kambario (tada meniu išlenda už kambario krašto)
   const b = box.getBoundingClientRect(), r = pet.getBoundingClientRect(), o = box.querySelector('.pw-' + (who === 'bruno' ? 'murze' : 'bruno') + ' .pet'), q = o ? o.getBoundingClientRect() : null, w = m.offsetWidth, h = m.offsetHeight;
   const ov = (x, y, t) => t ? Math.max(0, Math.min(x + w, t.right) - Math.max(x, t.left)) * Math.max(0, Math.min(y + h, t.bottom) - Math.max(y, t.top)) : 0;
-  const x0 = Math.max(4, Math.min(b.left, innerWidth - w - 4)), x1 = Math.max(x0, Math.min(innerWidth - 4, b.right) - w), y0 = Math.max(4, Math.min(b.top + 2, innerHeight - h - 4)), y1 = Math.max(y0, innerHeight - h - 4);
+  const x0 = Math.max(4, Math.min(b.left, innerWidth - w - 4)), x1 = Math.max(x0, Math.min(innerWidth - 4, b.right) - w), y0 = Math.max(4, Math.min(b.top + 2, innerHeight - h - 4)), y1 = Math.max(y0, Math.min(innerHeight - h - 4, w * h <= b.width * b.height * .45 ? b.bottom - h - 2 : Infinity)); // augintinis gali stovėti ir pačiame kambario priekyje – meniu vis tiek lieka kambario rėmuose (jei telpa)
   let best = [x0, y0], bc = Infinity;
   for (let y = y0; y <= y1; y += 6) for (let x = x0; x <= x1; x += 6) {
     const c = ov(x, y, r) * 1000 + ov(x, y, q) * 20 + Math.max(0, ov(x, y, b) - b.width * b.height * .45) * 5 + (w * h - ov(x, y, b)) * .003 + Math.hypot(x + w / 2 - r.left - r.width / 2, y + h / 2 - r.top - r.height / 2);
@@ -5850,18 +6104,20 @@ A.call = who => {
   const pose = (c, ms) => { petPose(who, c, true); setTimeout(() => petPose(who, c, false), ms); };
   if (b) {
     const here = () => { const Q = petXY('bruno'); fxAt('💗', Q.x, Q.y - 6, 'float'); say('bruno', 'Vau! Aš čia!', true); funReward('call', 'bruno'); pose('sit', 3800); }; // poza – paskiausiai: plačių kadrų juostų matmenys iškreipia petXY
-    if (brunoTrip([14, 30], here, null, 4000)) say('bruno', pick(['Vau! Atbėgu!', 'Vau vau! Jau lekiu pas Tave!']), true);
-    else { fxAt('💗', P.x, P.y - 6, 'float'); say('bruno', 'Vau! Aš čia!', true); funReward('call', 'bruno'); pose('happy', 2400); } // kituose kambariuose ar be animacijų – atsiliepia vietoje
+    PET.bruno.rate = 1.5; // atbėga risčia į kambario priekį (arčiausią laisvą vietą), pabūna ir grįžta ten, kur buvo
+    const x0 = petAbs('bruno')[0], s = PET.bruno.flip ? -60 : 60, c = (PET.bruno.pos || [0, 0])[0]; // ne tiesiai artyn, o įstrižai ta kryptimi, kur žiūri (ten užstatyta – į kitą pusę): ėjimo kadrai šoniniai
+    const to = [s, -s].map(d => navPick('bruno', [x0 + d, 292])).find(q => q && Math.abs(q[0] - c) >= 40) || navPick('bruno', [x0 + s, 292]);
+    if (petTrip('bruno', to || [14, 30], here, null, 4000)) say('bruno', pick(['Vau! Atbėgu!', 'Vau vau! Jau lekiu pas Tave!']), true);
+    else { PET.bruno.rate = 1; fxAt('💗', P.x, P.y - 6, 'float'); say('bruno', 'Vau! Aš čia!', true); funReward('call', 'bruno'); pose('happy', 2400); } // kituose kambariuose ar be animacijų – atsiliepia vietoje
     return;
   }
-  const g = document.querySelector('.scene[data-room="photo"] .pw-murze');
-  if (g && st.settings.anim && !ACT.murze && (ANIMS['murze/walk'] || {}).stride && !(CLASH.rug_m || []).includes(PET.bruno.at) && Math.random() < .55) {
-    if (!g.style.transform) { PET.murze.at = HOME.murze; PET.murze.pos = [0, 0]; PET.murze.sc = 1; } // scena ką tik nupiešta – Murzė savo vietoje
-    clearTimeout(PET.murze.t); ACT.murze = { walking: 1 };
+  const g = document.querySelector('.scene[data-room="photo"] .pw-murze'), xy = g && navPick('murze', [156, 268]); // kambario priekis kairiau – arčiausia laisva vieta, ne per arti Bruno
+  if (xy && st.settings.anim && !ACT.murze && !PET.murze.mv && (ANIMS['murze/walk'] || {}).stride && Math.random() < .55) {
+    clearTimeout(PET.murze.t); const a = ACT.murze = { walking: 1 };
     say('murze', pick(['Miau! Ateinu…', 'Mrr… gerai, jau einu.']), true);
-    petGoTo('murze', 'rug_m', () => {
+    petSpot('murze', xy, () => {
       const Q = petXY('murze'); fxAt('💗', Q.x, Q.y - 6, 'float'); if (st.settings.sound) sample('purr', .28); funReward('call', 'murze');
-      setTimeout(() => petGoTo('murze', HOME.murze, () => { ACT.murze = null; }), 5000);
+      setTimeout(() => { if (ACT.murze === a) ACT.murze = null; }, 5000); // pabūna šalia; toliau – kaip pati panorės
     });
   } else { // tik pažiūri – katės taip daro, ir tai gerai
     say('murze', pick(['Miau? Girdžiu, girdžiu…', 'Mrr… man ir čia jauku. Ateik Tu pas mane!', 'Miau. Matau Tave!']), true);
@@ -5870,7 +6126,6 @@ A.call = who => {
 };
 
 // ---------- Mesti kamuoliuką: palietus grindis ten nukrenta kamuoliukas, Bruno tikru ėjimu nubėga, pažaidžia ir grįžta ----------
-const FLOOR = { x: [150, 330], y: [220, 274] }; // laisvas grindų plotas nuotraukų kambaryje (scenos vienetais), be baldų
 const ballSVG = (x, y) => `<g class="tball" transform="translate(${f1(x)} ${f1(y)}) scale(1.35)" pointer-events="none"><radialGradient id="tbg" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#ff6a5c"/><stop offset=".6" stop-color="#d42a25"/><stop offset="1" stop-color="#8f1414"/></radialGradient><ellipse cy="5" rx="6" ry="1.7" fill="#1c0e05" opacity=".32"/><g class="tb"><circle r="5.2" fill="url(#tbg)"/><ellipse cx="-1.8" cy="-2.2" rx="1.7" ry="1.2" fill="#fff" opacity=".6"/></g></g>`;
 let aim = null; // laukiama palietimo ant grindų (tas pats būdas kaip lazerio žaidime)
 function aimStop() { if (!aim) return; clearTimeout(aim.t); aim.box.removeEventListener('pointerdown', aim.onTap); aim.box.classList.remove('aim'); aim = null; }
@@ -5886,15 +6141,17 @@ A.throwBall = () => {
     noTapTill = Date.now() + 400; // tas pats palietimas nebeatidaro augintinio meniu
     if (petBusy('bruno')) { toast('🐾 Bruno dar užsiėmęs – tuoj galėsi mesti kamuoliuką.'); return; } // taikymas lieka įjungtas
     const L = g.parentNode, p = new DOMPoint(e.clientX, e.clientY).matrixTransform(L.getScreenCTM().inverse()); // ekrano taškas → scenos vienetai
-    const x = clampN(p.x, FLOOR.x[0], FLOOR.x[1]), y = clampN(p.y, FLOOR.y[0], FLOOR.y[1]); // visada ant laisvų grindų
-    if (Math.hypot(p.x - x, p.y - y) > 40) { toast('🎾 Paliesk grindis kambario viduryje – ten Bruno pasieks kamuoliuką.'); return; } // siena ar baldai – kamuoliukas nešokinėja kitur, tiesiog paprašom dar kartą
+    // Bruno atsistos kairiau kamuoliuko (kaip „fetch“ kadruose) – arčiausioje laisvoje grindų vietoje; kamuoliukas nukrenta jam prie pat nosies
+    const h = petHome('bruno'), stand = navPick('bruno', [p.x - 38, p.y + 5]), x = stand ? stand[0] + h[0] + 38 : p.x, y = stand ? stand[1] + h[1] - 5 : p.y;
+    if (!stand || Math.hypot(p.x - x, p.y - y) > 40) { toast('🎾 Paliesk laisvas grindis – ten Bruno pasieks kamuoliuką.'); return; } // siena ar baldai – kamuoliukas nešokinėja kitur, tiesiog paprašom dar kartą
     aimStop();
     L.insertAdjacentHTML('beforeend', ballSVG(x, y)); const ball = L.lastElementChild;
     careWho = 'bruno'; petCount('bruno', 'ball'); if (st.settings.sound) sample('squeak', .25);
     const done = () => { ball.remove(); SFX.woof(); petClass('bruno', 'happy', 1800); say('bruno', pick(['Vau! Pagavau! Mesk dar kartą!', 'Vau vau! Koks smagus kamuoliukas!']), true); funReward('ball', 'bruno'); };
     // Bruno sustoja taip, kad kamuoliukas būtų prie pat nosies (kaip „fetch“ kadruose), pažaidžia ir grįžta
-    const got = () => { ball.remove(); petPose('bruno', 'fetch', true); if (st.settings.sound) sample('squeak', .3); setTimeout(() => petPose('bruno', 'fetch', false), 2600); };
-    if (!brunoTrip([x - 38 - PETXY.bruno[0] - FEET.bruno[0], y + 5 - PETXY.bruno[1] - FEET.bruno[1]], got, done, 2800)) setTimeout(done, 1600); // be animacijų – tik kamuoliukas ir džiaugsmas
+    const got = () => { ball.remove(); petPose('bruno', 'flip', false); petPose('bruno', 'fetch', true); if (st.settings.sound) sample('squeak', .3); setTimeout(() => petPose('bruno', 'fetch', false), 2600); };
+    PET.bruno.rate = 1.5; // risčia, aplenkdamas baldus
+    if (!petTrip('bruno', stand, got, done, 2800)) { PET.bruno.rate = 1; setTimeout(done, 1600); } // be animacijų – tik kamuoliukas ir džiaugsmas
   } };
   box.addEventListener('pointerdown', aim.onTap);
 };
@@ -5903,7 +6160,7 @@ A.throwBall = () => {
 function lightOff(y, h, night) { // prietema: kambario vidurys šviesesnis, kampai tamsesni (ne lygus pilkas šydas); naktį – švelniau, nes jau yra nakties šešėlis
   return `<radialGradient id="lofg" cx=".5" cy=".55" r=".75"><stop offset="0" stop-color="#2a1a2e" stop-opacity="${night ? .2 : .22}"/><stop offset="1" stop-color="#0a0818" stop-opacity="${night ? .5 : .62}"/></radialGradient><rect class="lightoff" x="0" y="${y}" width="400" height="${h}" fill="url(#lofg)" pointer-events="none"/>`;
 }
-A.light = () => { st.equip.light = st.equip.light === false; save(); SFX.tap(); render(); };
+A.light = () => { st.equip.light = st.equip.light === false; save(); SFX.tap(); renderKeep(); };
 function roomBar() {
   const on = st.equip.light !== false, photo = (st.equip.room || 'svetaine') === 'svetaine' && PETS.room_bg;
   return `<div class="card">${photo ? '<button class="btn primary" style="width:100%" onclick="A.throwBall()">🎾 Mesti kamuoliuką</button>' : ''}
@@ -8609,7 +8866,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.49';
+const APP_VERSION = '2.0.50';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
