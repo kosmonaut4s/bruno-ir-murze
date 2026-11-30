@@ -696,26 +696,61 @@ body.noanim #intro .sl.on{animation:none;transform:scale(1.03)}
 .xmasban .xb-t{display:flex;flex-direction:column;flex:1}.xmasban b{font-size:1.25rem;text-shadow:0 2px 0 rgba(0,0,0,.25)}.xmasban small{font-weight:700;opacity:.95}
 .xb-badge{min-width:34px;height:34px;border-radius:17px;background:#f2c14e;color:#f3b4b4;font-weight:900;display:grid;place-items:center;font-size:1.1rem;box-shadow:0 0 0 4px rgba(242,193,78,.35);animation:pulseB 1.4s ease-in-out infinite}
 @keyframes pulseB{50%{transform:scale(1.15);box-shadow:0 0 0 9px rgba(242,193,78,0)}}
-.xcard{background:radial-gradient(circle at 50% 30%,#5d4128,#4a331f)}
-.wreath{max-width:100%;height:auto}.wreath .candle{cursor:pointer}.wreath .candle.can rect:first-child{stroke:#f2c14e;stroke-width:2}
-.glowp{animation:glowp 2.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes glowp{50%{opacity:.15;transform:scale(1.25)}}
-.advgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0;perspective:700px}
-.adoor{position:relative;aspect-ratio:1;border:0;outline:0;padding:0;border-radius:16px;background:radial-gradient(circle,#b88a3e,#94661f);font:inherit;cursor:pointer;box-shadow:inset 0 3px 8px rgba(0,0,0,.25)}
-.adoor .in{position:absolute;inset:0;display:grid;place-items:center;font-size:2rem}
-.adoor .flap{position:absolute;inset:0;border-radius:16px;display:grid;place-items:center;transform-origin:0 50%;transition:transform .65s cubic-bezier(.4,1.4,.6,1);backface-visibility:hidden;box-shadow:0 4px 0 rgba(0,0,0,.25),inset 0 0 0 3px rgba(221,184,136,0.35);color:#fff;font-size:1.6rem}
-.adoor .flap b{text-shadow:0 2px 0 rgba(0,0,0,.3)}
-.adoor .flap i{position:absolute;top:4px;right:6px;font-style:normal;font-size:.95rem;animation:twk 1.2s ease-in-out infinite}
-.adoor.d0 .flap{background:repeating-linear-gradient(45deg,#c62828 0 10px,#b71c1c 10px 20px)}
-.adoor.d1 .flap{background:radial-gradient(circle at 30% 30%,rgba(221,184,136,0.16) 0 3px,transparent 4px) 0 0/16px 16px,#2e7d32}
-.adoor.d2 .flap{background:linear-gradient(#65482f 0 0) 50% 0/6px 100% no-repeat,linear-gradient(#65482f 0 0) 0 50%/100% 6px no-repeat,#1565c0}
-.adoor.d3 .flap{background:radial-gradient(circle at 70% 70%,rgba(221,184,136,0.16) 0 2px,transparent 3px) 0 0/12px 12px,#d4a017}
-.adoor.can{animation:doorPulse 1.6s ease-in-out infinite}
-@keyframes doorPulse{50%{transform:scale(1.05);filter:drop-shadow(0 0 10px #ffd34d)}}
-.adoor.open .flap,.adoor.opening .flap{transform:rotateY(-105deg)}
-.adoor:not(.can):not(.open) .flap{filter:saturate(.75) brightness(.92)}
+/* Advento kalendorius: kaimo naktis (fonas ekrano turinyje, ne fiksuotas), eglutė ant arkos, 4 žvakės, Bruno ir Murzė ant lentynos, 24 dovanos.
+   Matmenys – cqw (.advbox plotis = 100), todėl visa kompozicija mastelį keičia kartu. Nuolatiniai efektai – tik vienoje drobėje .advfx (sniegas, liepsnos, žiburėliai). */
+#app[data-scr="advent"]{max-width:none}
+.advx{position:relative;flex:1;display:flex;flex-direction:column;background:#101a3c center top/cover no-repeat}
+.advfx{position:sticky;top:0;display:block;width:100%;height:100vh;height:100dvh;margin-bottom:-100vh;margin-bottom:-100dvh;pointer-events:none;z-index:5}
+.advcol{flex:1;display:flex;flex-direction:column;width:100%;max-width:min(520px,max(400px,(100vh - 150px) * .56));margin:0 auto}
+.advbox{container-type:inline-size;position:relative;isolation:isolate;overflow-x:clip}
+.advbox img{display:block;height:auto;pointer-events:none;-webkit-user-select:none;user-select:none}
+.advstage{position:relative;height:63cqw}
+.advstage>img,.acandles{position:absolute}
+.atree{left:33cqw;width:34cqw;top:0}
+.aarch{left:21cqw;width:58cqw;top:14cqw;clip-path:polygon(0 0,39% 0,39% 16.5%,61% 16.5%,61% 0,100% 0,100% 100%,0 100%)}
+.acandles{left:27cqw;width:46cqw;top:43.4cqw}.acandles>img{width:100%}
+.acand{position:absolute;top:0;width:25%;height:100%;padding:0;border:0;background:none;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.acand b{position:absolute;left:0;right:0;top:33%;margin-top:-.6em;font:900 clamp(17px,5.4cqw,28px)/1.2 Georgia,"Noto Serif",serif;color:#ffe08a;text-shadow:0 0 2px #3a0d05,0 1px 0 #3a0d05,0 2px 4px rgba(0,0,0,.6)}
+.acand:not(.on):not(.can) b{color:#f3d7a6}
+.acand:focus-visible,.agift:focus-visible{outline:3px solid #ffd76a;outline-offset:2px;border-radius:10px}
+.cue{position:absolute;left:50%;translate:-50% 0;white-space:nowrap;font:900 16px/1 Roboto,"Segoe UI",system-ui,sans-serif;font-style:normal;color:#ffe9a6;background:rgba(38,18,6,.9);border:2px solid #e2b04a;border-radius:12px;padding:5px 8px 6px;box-shadow:0 2px 6px rgba(0,0,0,.45);pointer-events:none}
+.acand .cue{bottom:calc(100% + 3.4cqw)}
+.apet{position:absolute}
+.acat{left:.5cqw;width:27cqw;top:22cqw}
+.adog{left:72cqw;width:27cqw;top:18.6cqw}
+.ashelf{position:relative;margin:0 3.6cqw;padding:3cqw 3.4cqw 2.4cqw;border-radius:1.6cqw;background:linear-gradient(90deg,#4a2c16,#8d5b32 1.4%,#a06a3c 2.2%,#5a361c 3.6%,#2c190c 3.9% 96.1%,#5a361c 96.4%,#a06a3c 97.8%,#8d5b32 98.6%,#4a2c16);box-shadow:0 2cqw 4cqw rgba(0,0,0,.5)}
+.ashelf::before{content:"";position:absolute;left:-1.6cqw;right:-1.6cqw;top:-2.2cqw;height:4.4cqw;border-radius:3cqw 3cqw 1.6cqw 1.6cqw;background:linear-gradient(#fff 40%,#d9e3f3);box-shadow:0 .7cqw 0 #7a4c28,0 1.4cqw 1.4cqw rgba(0,0,0,.35)}
+.asnow{position:absolute;top:-4.6cqw}.asnow.s1{left:-1cqw;width:22cqw}.asnow.s2{left:38cqw;width:18cqw}.asnow.s3{right:-1cqw;width:17cqw}
+.agrid{position:relative;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:17.8cqw;background:linear-gradient(transparent calc(100% - 2.6cqw),#eef3fb calc(100% - 2.6cqw) calc(100% - 2.05cqw),#a56f42 calc(100% - 2.05cqw),#7a4c2a calc(100% - 1cqw),#4a2b15) 0 0/100% 17.8cqw,linear-gradient(90deg,#1c0f06,#5e3b1f .5cqw,#45291432 1.4cqw,transparent 1.6cqw) .4cqw 0/25% 100%,radial-gradient(ellipse 60% 55% at 50% 58%,rgba(255,176,90,.16),transparent) 0 0/25% 17.8cqw,repeating-linear-gradient(90deg,#3b2312 0 5.2cqw,#2c1a0c 5.2cqw 5.45cqw)}
+.agarl{position:absolute;width:10.5cqw}.agarl.r{transform:scaleX(-1)}
+.agift{position:relative;z-index:calc(7 - var(--r));padding:0;margin:0;border:0;background:none;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.agift>img{position:absolute;left:calc(50% - 10cqw);bottom:2.3cqw;width:20cqw;transform-origin:50% 100%}
+.agift.fut>.g{filter:brightness(.74) saturate(.8)}
+.agift>.ao{left:calc(50% - 9.6cqw);width:19.2cqw;bottom:2.1cqw}
+.agift.cy>.ao{filter:sepia(1) saturate(3.2) hue-rotate(-6deg) brightness(1.22)}
+.agift .rw{position:absolute;left:calc(50% - 4.2cqw);bottom:7.8cqw;width:8.4cqw;height:8.4cqw;display:grid;place-items:center;font-size:7cqw;line-height:1;pointer-events:none}
+.agift .rw img.ei{width:100%;height:100%;filter:drop-shadow(0 0 1.2cqw rgba(255,220,120,.9))}
+.agift .num{position:absolute;left:0;right:0;bottom:3.1cqw;font:900 clamp(16px,5.2cqw,27px)/1 Georgia,"Noto Serif",serif;color:#ffe7a0;text-shadow:0 0 2px #2a0c04,0 1px 1px #2a0c04,0 2px 5px rgba(0,0,0,.7);pointer-events:none}
+.agift .cue{bottom:-2.8cqw;z-index:1}
+.agift.opening{z-index:9}.agift.opening .cue{display:none}
+.agift.opening>.g{animation:aWig .38s ease-in-out both,aGone 0s .38s both}
+.agift>.lid{clip-path:inset(0 0 56% 0);animation:aLid .75s .38s cubic-bezier(.25,.7,.35,1) both}
+.agift.opening>.ao{animation:aPop .6s .38s cubic-bezier(.3,1.55,.5,1) both}
+@keyframes aWig{20%{transform:rotate(-5deg) scale(1.04)}45%{transform:rotate(4deg) scale(1.07)}70%{transform:rotate(-3deg) scale(1.09)}to{transform:scale(1.1)}}
+@keyframes aGone{to{opacity:0}}
+@keyframes aLid{from{transform:scale(1.1)}to{opacity:0;transform:translate(-2cqw,-16cqw) rotate(-26deg) scale(1.1)}}
+@keyframes aPop{from{opacity:0;transform:scale(.7)}50%{opacity:1}to{opacity:1;transform:none}}
+.apet.hop{animation:aHop .75s .4s cubic-bezier(.3,1.4,.5,1) both}.adog.hop{animation-delay:.52s}
+@keyframes aHop{35%{transform:translateY(-3.2cqw) rotate(-2deg)}65%{transform:translateY(0)}80%{transform:translateY(-1cqw)}}
+.alant{position:absolute;bottom:-4cqw}.alant.l{left:-6.4cqw;width:8.6cqw}.alant.r{right:-6.6cqw;width:9cqw}
+.adecor{position:relative;height:11cqw;margin-top:-3.6cqw;pointer-events:none}.adecor>img{position:absolute;bottom:0}
+.adecor .p1{left:-1cqw;width:30cqw}.adecor .p2{left:30cqw;width:40cqw;bottom:-1cqw}.adecor .p3{right:16cqw;width:15cqw}.adecor .p4{right:-1cqw;width:21cqw}
+.advnote{position:relative;margin:6px 12px 10px;padding:12px 14px;border-radius:18px;background:rgba(24,13,6,.86);border:2px solid rgba(214,166,84,.6);color:#fff3df;text-align:center;font-size:17px;line-height:1.35}
+.advnote p{margin:0}.advnote p+p,.advnote .btn+p{margin-top:8px}.advnote small{display:block;margin-top:8px;font-size:16px;color:#ecdcc0}
+.advnote .btn{width:100%;min-height:56px;font-size:18px}
 .advbig{font-size:4rem;line-height:1.1;animation:advpop .6s cubic-bezier(.3,1.6,.5,1)}
 @keyframes advpop{from{transform:scale(.2) rotate(-20deg);opacity:0}}
-body.noanim .snow{display:none}body.noanim .adoor.can{animation:none}
+body.noanim .snow{display:none}body.noanim :is(.agift,.apet,.agift>img){animation:none!important}
 /* Jaukumas ir tilpimas */
 .logo b{background:linear-gradient(180deg,#d9822b,#9a4a1c);-webkit-background-clip:text;background-clip:text;color:transparent}
 .btn{min-width:0;overflow-wrap:anywhere;hyphens:auto;line-height:1.15}
@@ -1212,7 +1247,6 @@ body.rearr #sb::after{content:"Tempk dekoraciją pirštu";position:absolute;left
 .toggle>span:first-child{min-width:0}.toggle>.row .btn{min-width:52px}
 /* -- Lietimo taikiniai ne mažesni kaip 44 px -- */
 .dhand .tiles button,.btn.icon{min-width:44px}
-.xcard .wreath{width:min(100%,290px)} /* didesnis vainikas: kiekviena žvakė – bent 44 px pločio taikinys (permatomas stačiakampis žvakės grupėje) */
 /* -- Kontrastas (matuota pagal tikrus ekrano pikselius, scn/contrast.js): įprastam tekstui ne mažiau kaip 4,5:1 -- */
 /* žali pagrindiniai mygtukai: baltas tekstas ant šviesiai žalios turėjo tik ~2:1 – žalia lieka, tik sodresnė */
 :root{--p1:#3f7d35;--p2:#2f6a28;--p3:#1f4c1a}
@@ -1223,16 +1257,16 @@ body.rearr #sb::after{content:"Tempk dekoraciją pirštu";position:absolute;left
 .ach.locked{opacity:1}.ach.locked .ic{opacity:.55}
 .item.cant{opacity:1}.item.cant :is(.ic,svg,img,.swatch,.board,.mini-table){opacity:.8}
 .r0 .rar{background:#6f5f4d}.r1 .rar{background:#2f6da8}.r2 .rar{background:#6f43b0}
-.adoor.d3 .flap{background-color:#a87a0c}.passhead .label,:root[data-theme="dark"] .passhead .label{color:#f0cb66}
+.passhead .label,:root[data-theme="dark"] .passhead .label{color:#f0cb66}
 /* „Didesnis kontrastas“ numatytoje (medžio) temoje iki šiol beveik nieko nekeitė – čia tamsesnis tekstas, ryškesnės linijos, dar sodresni mygtukai */
 /* -- Platus ekranas (nuo 900 px), visi ekranai be pradžios: tinklelių ekranai gauna platesnę drobę (daugiau stulpelių), ilgi kortelių sąrašai – du stulpelius, formos lieka patogaus pločio stulpelyje -- */
 @media (min-width:900px){
-  #app:is([data-scr="achs"],[data-scr="shop"],[data-scr="puzzles"],[data-scr="album"],[data-scr="friends"],[data-scr="passport"],[data-scr="book"],[data-scr="advent"],[data-scr="colors"],[data-scr="settings"],[data-scr="stats"],[data-scr="rules"],[data-scr="bookch"],[data-scr="daily"],[data-scr="domino"],[data-scr="puzzle"],[data-scr="mahjong"],[data-scr="travel"]){max-width:1120px}
+  #app:is([data-scr="achs"],[data-scr="shop"],[data-scr="puzzles"],[data-scr="album"],[data-scr="friends"],[data-scr="passport"],[data-scr="book"],[data-scr="colors"],[data-scr="settings"],[data-scr="stats"],[data-scr="rules"],[data-scr="bookch"],[data-scr="daily"],[data-scr="domino"],[data-scr="puzzle"],[data-scr="mahjong"],[data-scr="travel"]){max-width:1120px}
   #app:is([data-scr="settings"],[data-scr="stats"],[data-scr="rules"],[data-scr="bookch"],[data-scr="daily"],[data-scr="passport"]) .wrap{display:block;columns:2;column-gap:14px}
   #app:is([data-scr="settings"],[data-scr="stats"],[data-scr="rules"],[data-scr="bookch"],[data-scr="daily"],[data-scr="passport"]) .wrap>*{break-inside:avoid;margin:0 0 12px;width:100%}
   #app:is([data-scr="settings"],[data-scr="stats"],[data-scr="rules"],[data-scr="bookch"],[data-scr="daily"],[data-scr="passport"]) .wrap>.btn{display:block}
   #app:is([data-scr="bookch"],[data-scr="daily"],[data-scr="passport"]) .wrap>:first-child{column-span:all}
-  .advgrid{grid-template-columns:repeat(8,1fr)}.bkchapters{grid-template-columns:repeat(4,1fr)}
+  .bkchapters{grid-template-columns:repeat(4,1fr)}
 }
 /* einant burbuliukas paslėptas (opacity:0), bet jo tekstas vis tiek perdėliojamas kiekvieną kartą, kai keičiasi gylio mastelis (~5 ms) – nematomo visai nedėliojam */
 .scene .pmv[style*="opacity: 0;"]{display:none}
@@ -3797,6 +3831,9 @@ UIPICS.p_photos = UIPICS.p_frames;
 UIPICS.p_teddy = UIPICS.p_shelf;
 const uipUrl = n => { const u = UIPICS[n] || ''; return u && !u.startsWith('data:') ? new URL(u, location.href).href : u; }; // absoliutus – CSS (cssU) ir SVG <image>
 const uip = (n, cls) => UIPICS[n] ? `<img class="uip${cls ? ' ' + cls : ''}" src="${UIPICS[n]}" alt="" draggable="false" data-uip="${n}">` : '';
+const ADV_ART = {"cat":"advent/cat.webp","dog":"advent/dog.webp","arch":"advent/arch.webp","tree":"advent/tree.webp","moon_sleigh":"advent/moon_sleigh.webp","star":"advent/star.webp","holly_top":"advent/holly_top.webp","holly_cone":"advent/holly_cone.webp","poinsettia":"advent/poinsettia.webp","bell":"advent/bell.webp","ornament":"advent/ornament.webp","holly_sprig":"advent/holly_sprig.webp","lantern_1":"advent/lantern_1.webp","lantern_2":"advent/lantern_2.webp","snow_1":"advent/snow_1.webp","snow_2":"advent/snow_2.webp","snow_3":"advent/snow_3.webp","sign_fence":"advent/sign_fence.webp","poinsettia_big":"advent/poinsettia_big.webp","holly_1":"advent/holly_1.webp","holly_2":"advent/holly_2.webp","holly_3":"advent/holly_3.webp","poinsettia_small":"advent/poinsettia_small.webp","berries":"advent/berries.webp","pinecones":"advent/pinecones.webp","pinecones_holly":"advent/pinecones_holly.webp","box_open_red":"advent/box_open_red.webp","box_open_green":"advent/box_open_green.webp","gift_01":"advent/gift_01.webp","gift_02":"advent/gift_02.webp","gift_03":"advent/gift_03.webp","gift_04":"advent/gift_04.webp","gift_05":"advent/gift_05.webp","gift_06":"advent/gift_06.webp","gift_07":"advent/gift_07.webp","gift_08":"advent/gift_08.webp","gift_09":"advent/gift_09.webp","gift_10":"advent/gift_10.webp","gift_11":"advent/gift_11.webp","gift_12":"advent/gift_12.webp","gift_13":"advent/gift_13.webp","gift_14":"advent/gift_14.webp","gift_15":"advent/gift_15.webp","gift_16":"advent/gift_16.webp","gift_17":"advent/gift_17.webp","gift_18":"advent/gift_18.webp","gift_19":"advent/gift_19.webp","gift_20":"advent/gift_20.webp","gift_21":"advent/gift_21.webp","gift_22":"advent/gift_22.webp","gift_23":"advent/gift_23.webp","gift_24":"advent/gift_24.webp","candles":"advent/candles.webp","candles_unlit":"advent/candles_unlit.webp","flame":"advent/flame.webp","box_open_coins_red":"advent/box_open_coins_red.webp","box_open_potion_green":"advent/box_open_potion_green.webp","box_open_potion_red":"advent/box_open_potion_red.webp","bg_village":"advent/bg_village.webp"};
+const ADV_INFO = {"cat":{"w":231,"h":376},"dog":{"w":234,"h":408},"arch":{"w":454,"h":460},"tree":{"w":245,"h":431},"moon_sleigh":{"w":152,"h":149},"star":{"w":62,"h":65},"holly_top":{"w":99,"h":108},"holly_cone":{"w":157,"h":100},"poinsettia":{"w":148,"h":102},"bell":{"w":106,"h":129},"ornament":{"w":79,"h":131},"holly_sprig":{"w":57,"h":97},"lantern_1":{"w":83,"h":319},"lantern_2":{"w":88,"h":296},"snow_1":{"w":169,"h":53},"snow_2":{"w":137,"h":42},"snow_3":{"w":124,"h":35},"sign_fence":{"w":281,"h":172},"poinsettia_big":{"w":169,"h":97},"holly_1":{"w":104,"h":86},"holly_2":{"w":104,"h":75},"holly_3":{"w":116,"h":79},"poinsettia_small":{"w":109,"h":93},"berries":{"w":138,"h":79},"pinecones":{"w":116,"h":74},"pinecones_holly":{"w":92,"h":85},"box_open_red":{"w":188,"h":188},"box_open_green":{"w":178,"h":196},"gift_01":{"w":155,"h":132,"baseline":130},"gift_02":{"w":155,"h":132,"baseline":130},"gift_03":{"w":155,"h":132,"baseline":130},"gift_04":{"w":155,"h":132,"baseline":130},"gift_05":{"w":155,"h":132,"baseline":130},"gift_06":{"w":155,"h":132,"baseline":130},"gift_07":{"w":155,"h":132,"baseline":130},"gift_08":{"w":155,"h":132,"baseline":130},"gift_09":{"w":155,"h":132,"baseline":130},"gift_10":{"w":155,"h":132,"baseline":130},"gift_11":{"w":155,"h":132,"baseline":130},"gift_12":{"w":155,"h":132,"baseline":130},"gift_13":{"w":155,"h":132,"baseline":130},"gift_14":{"w":155,"h":132,"baseline":130},"gift_15":{"w":155,"h":132,"baseline":130},"gift_16":{"w":155,"h":132,"baseline":130},"gift_17":{"w":155,"h":132,"baseline":130},"gift_18":{"w":155,"h":132,"baseline":130},"gift_19":{"w":155,"h":132,"baseline":130},"gift_20":{"w":155,"h":132,"baseline":130},"gift_21":{"w":155,"h":132,"baseline":130},"gift_22":{"w":155,"h":132,"baseline":130},"gift_23":{"w":155,"h":132,"baseline":130},"gift_24":{"w":155,"h":132,"baseline":130},"candles":{"w":479,"h":215,"flames":[[70,21],[178,20],[284,20],[390,21]]},"candles_unlit":{"w":479,"h":215,"flames":[[70,21],[178,20],[284,20],[390,21]]},"flame":{"w":15,"h":28,"anchor":"bottom-center"},"box_open_coins_red":{"w":198,"h":209},"box_open_potion_green":{"w":189,"h":213},"box_open_potion_red":{"w":240,"h":244},"bg_village":{"w":1080,"h":1919}};
+const advUrl = n => { const u = ADV_ART[n] || ''; return u && !u.startsWith('data:') ? new URL(u, location.href).href : u; }; // absoliutus – CSS (cssU)
 const ICONS = {"paw":"icons/paw.webp","paw_gold":"icons/paw_gold.webp","heart":"icons/heart.webp","star":"icons/star.webp","gift":"icons/gift.webp","arrow_right":"icons/arrow_right.webp","arrow_left":"icons/arrow_left.webp","arrow_up":"icons/arrow_up.webp","arrow_down":"icons/arrow_down.webp","trophy":"icons/trophy.webp","map":"icons/map.webp","puzzle":"icons/puzzle.webp","lock":"icons/lock.webp","ball":"icons/ball.webp","home":"icons/home.webp","save":"icons/save.webp","leaf":"icons/leaf.webp","leaf_autumn":"icons/leaf_autumn.webp","cup":"icons/cup.webp","heart_cluster":"icons/heart_cluster.webp","crown":"icons/crown.webp","key":"icons/key.webp","settings":"icons/settings.webp","shop":"icons/shop.webp","sudoku":"icons/sudoku.webp","compass":"icons/compass.webp","album":"icons/album.webp","picture":"icons/picture.webp","arrow_skip":"icons/arrow_skip.webp","pencil":"icons/pencil.webp","stopwatch":"icons/stopwatch.webp","grandma":"icons/grandma.webp","dog":"icons/dog.webp","music":"icons/music.webp","music_notes":"icons/music_notes.webp","music_sheet":"icons/music_sheet.webp","water":"icons/water.webp","brush":"icons/brush.webp","laser":"icons/laser.webp","tulips":"icons/tulips.webp","wave":"icons/wave.webp","brick":"icons/brick.webp","candle":"icons/candle.webp","letter":"icons/letter.webp","letter_stamp":"icons/letter_stamp.webp","christmas_hat":"icons/christmas_hat.webp","christmas_sock":"icons/christmas_sock.webp","flag_lt":"icons/flag_lt.webp","animals_bee":"icons/animals_bee.webp","animals_horse":"icons/animals_horse.webp","animals_swan":"icons/animals_swan.webp","medal":"icons/medal.webp","medal_silver":"icons/medal_silver.webp","medal_bronze":"icons/medal_bronze.webp","medal_hero":"icons/medal_hero.webp","info_help":"icons/info_help.webp","info_help_question":"icons/info_help_question.webp","calendar":"icons/calendar.webp","mahjong":"icons/mahjong.webp","mahjong_pair":"icons/mahjong_pair.webp","mahjong_dragon":"icons/mahjong_dragon.webp","globe":"icons/globe.webp","passport":"icons/passport.webp","camera":"icons/camera.webp","camera_flash":"icons/camera_flash.webp","share":"icons/share.webp","plus":"icons/plus.webp","magnifier":"icons/magnifier.webp","people":"icons/people.webp","people_family":"icons/people_family.webp","people_baby":"icons/people_baby.webp","bear":"icons/bear.webp","sound":"icons/sound.webp","sound_off":"icons/sound_off.webp","sound_bell":"icons/sound_bell.webp","pet_food":"icons/pet_food.webp","pet_food_bone":"icons/pet_food_bone.webp","pet_food_fish":"icons/pet_food_fish.webp","pet_food_bowl":"icons/pet_food_bowl.webp","yarn":"icons/yarn.webp","nut":"icons/nut.webp","flower":"icons/flower.webp","flower_pink":"icons/flower_pink.webp","flower_sun":"icons/flower_sun.webp","mountain":"icons/mountain.webp","wood":"icons/wood.webp","floor":"icons/floor.webp","chair":"icons/chair.webp","teddy":"icons/teddy.webp","cake":"icons/cake.webp","gem":"icons/gem.webp","food_strawberry":"icons/food_strawberry.webp","food_apple":"icons/food_apple.webp","food_cherry":"icons/food_cherry.webp","food_mandarin":"icons/food_mandarin.webp","food_boletus":"icons/food_boletus.webp","food_kibinas":"icons/food_kibinas.webp","food_cheese":"icons/food_cheese.webp","food_honey":"icons/food_honey.webp","food_milk":"icons/food_milk.webp","food_potato":"icons/food_potato.webp","food_pickle":"icons/food_pickle.webp","food_bread":"icons/food_bread.webp","food_wheat":"icons/food_wheat.webp","food_cookie":"icons/food_cookie.webp","broom":"icons/broom.webp","star_flash":"icons/star_flash.webp","star_twinkle":"icons/star_twinkle.webp","star_shooting":"icons/star_shooting.webp","star_shooting_l":"icons/star_shooting_l.webp","star_party":"icons/star_party.webp","check":"icons/check.webp","dice":"icons/dice.webp","puzzle_blue":"icons/puzzle_blue.webp","puzzle_amber":"icons/puzzle_amber.webp","puzzle_teal":"icons/puzzle_teal.webp","pin":"icons/pin.webp","bookshelf":"icons/bookshelf.webp","pause":"icons/pause.webp","eraser":"icons/eraser.webp","flag":"icons/flag.webp","owl":"icons/owl.webp","cat":"icons/cat.webp","speech":"icons/speech.webp","speech_horn":"icons/speech_horn.webp","pet_hug":"icons/pet_hug.webp","bubbles":"icons/bubbles.webp","feather":"icons/feather.webp","trees":"icons/trees.webp","trees_fir":"icons/trees_fir.webp","trees_xmas":"icons/trees_xmas.webp","snow":"icons/snow.webp","rug":"icons/rug.webp","bags_satchel":"icons/bags_satchel.webp","bags_briefcase":"icons/bags_briefcase.webp","palette":"icons/palette.webp","castle":"icons/castle.webp","transport_car":"icons/transport_car.webp","transport_bus":"icons/transport_bus.webp","transport_train":"icons/transport_train.webp","transport_bike":"icons/transport_bike.webp","transport_camper":"icons/transport_camper.webp","transport_boat":"icons/transport_boat.webp","transport_ferry":"icons/transport_ferry.webp","transport_canoe":"icons/transport_canoe.webp","bow":"icons/bow.webp","cross":"icons/cross.webp","cottage":"icons/cottage.webp","domino":"icons/domino.webp","domino_back":"icons/domino_back.webp","map_lt":"icons/map_lt.webp","open_book":"icons/open_book.webp","scroll":"icons/scroll.webp","trash":"icons/trash.webp","refresh":"icons/refresh.webp","idea":"icons/idea.webp","together":"icons/together.webp","fox":"icons/fox.webp","stats":"icons/stats.webp","sleep":"icons/sleep.webp","sleep_zz":"icons/sleep_zz.webp","sleep_moon":"icons/sleep_moon.webp","pet_tricks":"icons/pet_tricks.webp","pet_tricks_stretch":"icons/pet_tricks_stretch.webp","pet_tricks_dance":"icons/pet_tricks_dance.webp","pet_tricks_walk":"icons/pet_tricks_walk.webp","leaf_sprout":"icons/leaf_sprout.webp","plant":"icons/plant.webp","sun":"icons/sun.webp","sofa":"icons/sofa.webp","teapot":"icons/teapot.webp","grad_cap":"icons/grad_cap.webp","amber":"icons/amber.webp","landmarks_hillfort":"icons/landmarks_hillfort.webp","landmarks_tower":"icons/landmarks_tower.webp","landmarks_bridge":"icons/landmarks_bridge.webp","landmarks_lake":"icons/landmarks_lake.webp","landmarks_telescope":"icons/landmarks_telescope.webp","landmarks_mask":"icons/landmarks_mask.webp","landmarks_palm":"icons/landmarks_palm.webp","landmarks_anchor":"icons/landmarks_anchor.webp","landmarks_boat":"icons/landmarks_boat.webp","landmarks_shield":"icons/landmarks_shield.webp","landmarks_church":"icons/landmarks_church.webp","landmarks_boulder":"icons/landmarks_boulder.webp","ticket":"icons/ticket.webp"}, EMOJI2ICON = {"🐾":"paw","❤":"heart","💗":"heart","💖":"heart","💛":"heart","⭐":"star","🎁":"gift","▶":"arrow_right","◀":"arrow_left","⬆":"arrow_up","⬇":"arrow_down","🏆":"trophy","🗺":"map","🧩":"puzzle","🔒":"lock","🎾":"ball","🏠":"home","💾":"save","🌿":"leaf","🍂":"leaf_autumn","☕":"cup","💕":"heart_cluster","💞":"heart_cluster","👑":"crown","👸":"crown","🗝":"key","⚙":"settings","🛍":"shop","🔢":"sudoku","🧭":"compass","📔":"album","🖼":"picture","⏭":"arrow_skip","✏":"pencil","⏱":"stopwatch","👵":"grandma","🐶":"dog","🎵":"music","🎶":"music_notes","🎼":"music_sheet","💧":"water","🪮":"brush","🔴":"laser","🌷":"tulips","🌊":"wave","🧱":"brick","🕯":"candle","💌":"letter","📮":"letter_stamp","🎅":"christmas_hat","🧦":"christmas_sock","🇱🇹":"flag_lt","🐝":"animals_bee","🐴":"animals_horse","🦢":"animals_swan","🥇":"medal","🏅":"medal","🎖":"medal","🥈":"medal_silver","🥉":"medal_bronze","🦸":"medal_hero","ℹ":"info_help","❔":"info_help_question","📅":"calendar","🗓":"calendar","🀄":"mahjong","🎋":"mahjong_pair","🐉":"mahjong_dragon","🌍":"globe","📘":"passport","📷":"camera","📸":"camera_flash","📤":"share","➕":"plus","🔍":"magnifier","👁":"magnifier","👫":"people","👪":"people_family","👶":"people_baby","🐻":"bear","🔊":"sound","🔇":"sound_off","🔔":"sound_bell","🍖":"pet_food","🦴":"pet_food_bone","🐟":"pet_food_fish","🥣":"pet_food_bowl","🧶":"yarn","🥜":"nut","🌰":"nut","🌼":"flower","🌸":"flower_pink","🌻":"flower_sun","🏔":"mountain","🪵":"wood","🪑":"chair","🧸":"teddy","🎂":"cake","💎":"gem","🍓":"food_strawberry","🍎":"food_apple","🍒":"food_cherry","🍊":"food_mandarin","🍄":"food_boletus","🥟":"food_kibinas","🧀":"food_cheese","🍯":"food_honey","🥛":"food_milk","🥔":"food_potato","🥒":"food_pickle","🍞":"food_bread","🌾":"food_wheat","🍪":"food_cookie","🧹":"broom","🌟":"star_flash","✨":"star_twinkle","💫":"star_shooting","🌠":"star_shooting_l","🎉":"star_party","✅":"check","🎲":"dice","🔷":"puzzle_blue","🔶":"puzzle_amber","💠":"puzzle_teal","📍":"pin","📌":"pin","📚":"bookshelf","⏸":"pause","🧽":"eraser","🏁":"flag","🦉":"owl","🐱":"cat","😉":"cat","💬":"speech","📣":"speech_horn","🤗":"pet_hug","🫧":"bubbles","🪶":"feather","🌳":"trees","🌲":"trees_fir","🎄":"trees_xmas","❄":"snow","🟫":"rug","🎒":"bags_satchel","💼":"bags_briefcase","🎨":"palette","🏰":"castle","🚗":"transport_car","🚌":"transport_bus","🚆":"transport_train","🚲":"transport_bike","🚐":"transport_camper","🛥":"transport_boat","⛴":"transport_ferry","🛶":"transport_canoe","🎀":"bow","✖":"cross","🏡":"cottage","🃏":"domino","🁫":"domino","🁢":"domino","🂠":"domino_back","📖":"open_book","📜":"scroll","🗑":"trash","🔄":"refresh","🔁":"refresh","🔀":"refresh","↩":"refresh","💡":"idea","🧠":"idea","🤝":"together","🫶":"together","🦊":"fox","📊":"stats","😴":"sleep","💤":"sleep_zz","🌙":"sleep_moon","🌀":"pet_tricks","🙆":"pet_tricks_stretch","💃":"pet_tricks_dance","🚶":"pet_tricks_walk","🌱":"leaf_sprout","🪴":"plant","☀":"sun","🛋":"sofa","🫖":"teapot","🎓":"grad_cap","🟠":"amber","🗿":"landmarks_hillfort","🏛":"landmarks_tower","🌉":"landmarks_bridge","🏞":"landmarks_lake","🔭":"landmarks_telescope","🎭":"landmarks_mask","🌴":"landmarks_palm","⚓":"landmarks_anchor","⛵":"landmarks_boat","🛡":"landmarks_shield","⛪":"landmarks_church","🪨":"landmarks_boulder","🎟":"ticket"};
 const icName = e => { const k = String(e || '').replace(/\uFE0F/g, ''); return ICONS[k] ? k : EMOJI2ICON[k] || EMOJI2ICON[k.split('\u200D')[0]] || ''; }; // vardas arba jaustukas -> vardas
 const icUrl = e => { const u = ICONS[icName(e)] || ''; return u && !u.startsWith('data:') ? new URL(u, location.href).href : u; }; // absoliutus – SVG <image> ir CSS
@@ -4876,7 +4913,7 @@ function modal(html, buttons) {
   });
 }
 const modalOpen = () => document.getElementById('modal').style.display === 'flex';
-function closeModal() { if (!saveLock) document.getElementById('modal').style.display = 'none'; }
+function closeModal() { if (!saveLock) document.getElementById('modal').style.display = 'none'; if (scr === 'advent') advFxKick(); }
 // Klaviatūra: atsidaręs langas perkelia fokusą į pagrindinį mygtuką; Esc spaudžia tik saugų atsisakymą (niekada – patvirtinimą), o kai lango nėra – grįžta atgal
 function modalKeys(box, buttons) {
   const no = buttons ? buttons.findIndex(b => b.value === false) : -1;
@@ -5401,6 +5438,7 @@ function render() {
   if (scr === 'sudoku' && S && S.bots.length) renderRace();
   if (scr === 'sudoku') fitSudoku();
   if (scr === 'mahjong') mjMount();
+  advFxStop(); if (scr === 'advent') advFxMount(); // advento drobė: senas kadrų ciklas nutraukiamas kiekvieną kartą perpiešiant
   if (scr === 'house') { const t = document.querySelector('.top'), b = document.getElementById('sb'); if (t && b) b.style.top = t.offsetHeight + 'px'; }
   ANIM.start();
 }
@@ -8779,35 +8817,142 @@ const ADV = {
   23: ['🌾', 'Po staltiese – šieno. Murzė jau rado jame vietelę pamiegoti.'],
   24: ['🎄', 'Kūčių vakaras: dvylika patiekalų ir visi kartu. Sakoma, šią naktį gyvūnai prabyla. Bruno ir Murzė Tau sako: Linksmų Kalėdų!']
 };
-const ADV_ORDER = [7, 15, 2, 20, 11, 4, 23, 9, 13, 1, 18, 6, 22, 3, 16, 10, 24, 8, 14, 19, 5, 12, 21, 17];
 const ADV_PAWS = n => n === 24 ? 100 : ADV[n][2] ? 20 : 10 + n;
-function wreathSVG(lit, w) {
-  const a = adv(), cx = [62, 100, 138, 176];
-  return `<svg viewBox="0 0 238 150" width="${w || 238}" class="wreath" role="img" aria-label="Advento vainikas">
-<ellipse cx="119" cy="118" rx="104" ry="26" fill="#2f6b3a"/><ellipse cx="119" cy="114" rx="96" ry="21" fill="#3f8a4c"/>
-${Array.from({ length: 30 }, (_, i) => { const t = i / 30 * Math.PI * 2, x = 119 + 98 * Math.cos(t), y = 116 + 23 * Math.sin(t); return `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="10" ry="5" transform="rotate(${(t * 57 + 90).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})" fill="${i % 2 ? '#2f7d44' : '#4f9a58'}"/>`; }).join('')}
-${[0.3, 1.2, 2.2, 3.4, 4.4, 5.5].map(t => `<circle cx="${(119 + 100 * Math.cos(t)).toFixed(1)}" cy="${(118 + 24 * Math.sin(t)).toFixed(1)}" r="5" fill="#d32f2f"/>`).join('')}
-${cx.map((x, i) => { const k = i + 1, on = a.candles[k], can = !on && k <= lit; return `<g class="candle${on ? ' on' : ''}${can ? ' can' : ''}" onclick="A.advCandle(${k})"><rect x="${x - 9}" y="${54 + (i % 2) * 6}" width="18" height="${56 - (i % 2) * 6}" rx="3" fill="#fdf6e8"/><rect x="${x - 9}" y="${54 + (i % 2) * 6}" width="5" height="${56 - (i % 2) * 6}" fill="#000" opacity=".06"/><path d="M${x} ${54 + (i % 2) * 6} v-6" stroke="#3b2f25" stroke-width="1.6"/>${on ? `<circle cx="${x}" cy="${38 + (i % 2) * 6}" r="16" fill="#ffd98a" opacity=".35" class="glowp"/><path class="flame" d="M${x} ${32 + (i % 2) * 6} q7 9 0 16 q-7 -7 0 -16z" fill="#ffb627"/><path class="flame" style="animation-delay:-.4s" d="M${x} ${38 + (i % 2) * 6} q3 5 0 9 q-3 -4 0 -9z" fill="#fff4b0"/>` : can ? `<circle cx="${x}" cy="${44 + (i % 2) * 6}" r="11" fill="#ffd98a" opacity=".5" class="glowp"/>` : ''}<text x="${x}" y="${100}" text-anchor="middle" font-size="12" font-weight="800" fill="#b5543a">${k}</text><rect x="${x - 19}" y="24" width="38" height="84" fill="transparent"/></g>`; }).join('')}
-<path d="M98 132 q21 10 42 0 l-6 14 l-15 -8 l-15 8z" fill="#c62828"/></svg>`;
-}
+// Advento ekranas iš mūsų piešinių (tools/advent_art.py -> ADV_ART / ADV_INFO). Dovanų spalvos piešinyje: r – raudona, g – žalia, y – auksinė (atidaryta auksinė – raudona dėžutė, nuspalvinta auksu)
+const ADV_COL = 'rgyrgryrgyrgrgrygyrygyrg';
+const advImg = (n, cls, extra = '') => { const i = ADV_INFO[n] || {}; return `<img class="${cls}" src="${ADV_ART[n] || ''}" width="${i.w || ''}" height="${i.h || ''}" alt="" draggable="false"${extra}>`; };
+const advBox = n => ADV_COL[n - 1] === 'g' ? 'box_open_green' : 'box_open_red';
+const advGift = n => 'gift_' + String(n).padStart(2, '0');
+if (ADV_ART.bg_village) document.head.insertAdjacentHTML('beforeend', `<style>.advx{background-image:${cssU(advUrl('bg_village'))}}</style>`);
 SCREENS.advent = () => {
-  const a = adv(), lit = advCandlesLit(), d = new Date(), before = !advCan(1);
-  const doors = ADV_ORDER.map(n => { const o = a.open[n], can = advCan(n); return `<button class="adoor d${n % 4}${o ? ' open' : can ? ' can' : ''}" onclick="A.advOpen(${n})" aria-label="Langelis ${n}${o ? ', atidarytas' : can ? ', galima atidaryti' : ''}"><span class="in">${o ? ADV[n][0] : ''}</span><span class="flap"><b>${n}</b>${can && !o ? '<i>✨</i>' : ''}</span></button>`; }).join('');
-  const nextC = [1, 2, 3, 4].find(k => k <= lit && !a.candles[k]);
-  return `${topbar('Advento kalendorius')}<div class="wrap">
-<div class="card center xcard">${wreathSVG(lit)}
-<p style="margin:4px 0 0"><b>${nextC ? `Uždek ${nextC}-ąją advento žvakutę! 🕯️` : lit ? `Dega ${lit} iš 4 advento žvakučių` : 'Advento vainikas laukia pirmojo sekmadienio'}</b></p>
-<p class="muted" style="margin:2px 0 0">Kiekvieną advento sekmadienį – nauja žvakutė.</p></div>
-${before ? `<div class="card center"><b>🎁 Pirmasis langelis atsidarys gruodžio 1 d.</b><div class="muted">Iki to laiko – uždek advento žvakutę!</div></div>` : ''}
-<div class="advgrid">${doors}</div>
-<p class="center muted">Praleidai dieną? Nieko tokio – senesni langeliai lieka atidaromi.</p></div>${nav()}`;
+  const a = adv(), lit = advCandlesLit(), d = new Date(), before = !advCan(1), days = Array.from({ length: 24 }, (_, i) => i + 1);
+  const cans = days.filter(n => !a.open[n] && advCan(n)), cue = d.getMonth() === 11 && cans.includes(d.getDate()) ? d.getDate() : cans[cans.length - 1];
+  const gifts = days.map(n => { const o = a.open[n], can = !o && advCan(n);
+    return `<button style="--r:${Math.ceil(n / 4)}" class="agift c${ADV_COL[n - 1]}${o ? ' open' : can ? ' can' : ' fut'}" data-n="${n}" onclick="A.advOpen(${n})" aria-label="Langelis ${n}${o ? ', atidarytas' : can ? ', galima atidaryti' : ''}">${o ? `${advImg(advBox(n), 'ao')}<span class="rw">${ADV[n][0]}</span><b class="num">${n}</b>` : advImg(advGift(n), 'g')}${n === cue ? '<i class="cue">Atidaryk!</i>' : ''}</button>`; }).join('');
+  const nextC = [1, 2, 3, 4].find(k => k <= lit && !a.candles[k]), ci = ADV_INFO.candles_unlit || {}, fl = ci.flames || [[70], [178], [284], [390]], cw = ci.w || 479;
+  const cands = [1, 2, 3, 4].map(k => { const on = a.candles[k], can = !on && k <= lit;
+    return `<button class="acand${on ? ' on' : can ? ' can' : ''}" style="left:${(fl[k - 1][0] / cw * 100 - 12.5).toFixed(1)}%" onclick="A.advCandle(${k})" aria-label="${k}-oji advento žvakutė${on ? ', dega' : can ? ', galima uždegti' : ''}"><b>${k}</b>${k === nextC ? '<i class="cue">Uždek!</i>' : ''}</button>`; }).join('');
+  const garl = ['holly_1', 'berries', 'holly_3', 'holly_2', 'pinecones_holly'].map((g, i) => `${advImg(g, 'agarl l', ` style="left:-5cqw;top:${i * 23 - 3}%"`)}${advImg(['holly_2', 'holly_3', 'berries', 'holly_1', 'holly_cone'][i], 'agarl r', ` style="right:-5cqw;top:${i * 23 + 6}%"`)}`).join('');
+  return `<div class="advx"><canvas class="advfx" aria-hidden="true"></canvas><div class="advcol">${topbar('Advento kalendorius')}
+<div class="advbox"><div class="advstage">${advImg('tree', 'atree')}${advImg('arch', 'aarch')}<div class="acandles">${advImg('candles_unlit', '')}${cands}</div>${advImg('cat', 'apet acat')}${advImg('dog', 'apet adog')}</div>
+<div class="ashelf">${advImg('snow_1', 'asnow s1')}${advImg('snow_2', 'asnow s2')}${advImg('snow_3', 'asnow s3')}<div class="agrid">${gifts}</div>${garl}${advImg('lantern_1', 'alant l')}${advImg('lantern_2', 'alant r')}</div>
+<div class="adecor">${advImg('poinsettia_big', 'p1')}${advImg('snow_1', 'p2')}${advImg('pinecones', 'p3')}${advImg('poinsettia_small', 'p4')}</div></div>
+<div class="advnote">${nextC ? `<button class="btn gold" onclick="A.advCandle(${nextC})">Uždek ${nextC}-ąją advento žvakutę! 🕯️</button>` : `<p><b>${lit ? `Dega ${lit} iš 4 advento žvakučių` : 'Advento vainikas laukia pirmojo sekmadienio'}</b></p>`}
+<p>Kiekvieną advento sekmadienį – nauja žvakutė.</p>
+${before ? `<p><b>🎁 Pirmasis langelis atsidarys gruodžio 1&nbsp;d.</b><br>Iki to laiko – uždek advento žvakutę!</p>` : ''}<small>Praleidai dieną? Nieko tokio – senesni langeliai lieka atidaromi.</small></div>
+${nav()}</div></div>`;
 };
+// ---- Advento ekrano efektai: VIENA drobė per matomą ekraną (sniegas, žvaigždės, mėnulio ir žibintų šviesa, žvakių liepsnos, žiburėliai,
+// šiandienos dovanos švytėjimas, atidarymo spinduliai). Daug atskirai CSS animuojamų elementų telefone tampa GPU sluoksniais (mirgėjo) – todėl čia.
+// Animacijos išjungtos -> vienas nejudantis kadras (liepsnos ir švytėjimas lieka, sniego nėra). Sustoja: kitas ekranas, atidarytas langas, programa fone.
+const ADVFX = { raf: 0, stat: { n: 0, sum: 0, max: 0 } };
+const ADV_STARS = [[.406, .086], [.438, .128], [.475, .157], [.652, .193], [.30, .06], [.55, .10], [.20, .15], [.36, .21], [.12, .05], [.62, .04]];
+function advDot(r, g, b, hard) { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, `rgba(${r},${g},${b},1)`); gr.addColorStop(hard ? .45 : .3, `rgba(${r},${g},${b},${hard ? .85 : .42})`); gr.addColorStop(1, `rgba(${r},${g},${b},0)`); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return c; }
+function advSpark() { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); x.drawImage(advDot(255, 220, 140), 16, 16, 32, 32); x.fillStyle = '#fff6d8'; x.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, r = i % 2 ? 4 : 31; x.lineTo(32 + Math.cos(a) * r, 32 + Math.sin(a) * r); } x.fill(); return c; }
+function advFxStop() { if (ADVFX.raf) cancelAnimationFrame(ADVFX.raf); ADVFX.raf = 0; }
+function advFxKick() { const F = ADVFX; if (!F.raf && F.cv && F.cv.isConnected && scr === 'advent' && !document.hidden) F.raf = requestAnimationFrame(advFxFrame); }
+function advFxMount() {
+  advFxStop(); const F = ADVFX, cv = document.querySelector('.advfx'); F.cv = cv; if (!cv) return;
+  F.ctx = cv.getContext('2d'); F.root = cv.parentNode; F.t0 = performance.now(); F.burst = null; F.wicks = null;
+  if (!F.spr) F.spr = { warm: advDot(255, 186, 92), gold: advDot(255, 214, 120), pale: advDot(255, 244, 205), flake: advDot(255, 255, 255, 1), red: advDot(255, 120, 90), spark: advSpark() };
+  if (!F.snow) F.snow = Array.from({ length: 120 }, (_, i) => { const r = Engine.rng(i * 7 + 101); return { x: r(), y: r(), z: .3 + r() * .7, ph: r() * 6.28 }; });
+  advFxKick();
+}
+function advFxMeasure(F) {
+  const R = F.root.getBoundingClientRect(), rel = el => { const r = el.getBoundingClientRect(); return { x: r.left - R.left, y: r.top - R.top, w: r.width, h: r.height }; };
+  const ci = document.querySelector('.acandles>img'), inf = ADV_INFO.candles_unlit;
+  F.wicks = ci && inf ? [...document.querySelectorAll('.acand')].map((el, i) => { const b = rel(ci), k = b.w / inf.w; return { x: b.x + inf.flames[i][0] * k, y: b.y + inf.flames[i][1] * k, k: b.w, el }; }) : [];
+  F.gifts = [...document.querySelectorAll('.agift.can')].map(el => { const b = rel(el.querySelector('img')); return { x: b.x + b.w / 2, y: b.y + b.h * .55, w: b.w, el, ph: +el.dataset.n }; });
+  F.lamps = [...document.querySelectorAll('.alant')].map((el, i) => { const b = rel(el); return { x: b.x + b.w * (i ? .5 : .56), y: b.y + b.h * (i ? .135 : .12), r: b.w }; });
+  const sh = document.querySelector('.ashelf'), lights = [];
+  if (sh) {
+    const s = rel(sh), n = Math.round(s.h / (s.w * .062));
+    for (let i = 0; i <= n; i++) { const y = s.y + s.w * .02 + (s.h - s.w * .04) * i / n, z = (i % 2 ? 1 : -1) * s.w * .01; lights.push({ x: s.x + s.w * .012 + z, y, c: i % 3 }, { x: s.x + s.w * .988 - z, y: y + s.w * .03, c: (i + 1) % 3 }); }
+    for (let i = 1; i < 14; i++) { const t = i / 14; lights.push({ x: s.x + s.w * t, y: s.y - s.w * .028 + Math.sin(t * Math.PI * 7) ** 2 * s.w * .012, c: i % 3 }); }
+  }
+  F.lights = lights.map((l, i) => ({ ...l, ph: i * 2.39, sp: .8 + (i * 37 % 10) / 12 }));
+  const k = Math.max(R.width / 1080, R.height / 1919), ox = (R.width - 1080 * k) / 2; // fonas: cover, center top
+  F.moon = { x: ox + 843 * k, y: 218 * k, r: 150 * k };
+  F.stars = ADV_STARS.map(([x, y], i) => ({ x: ox + x * 1080 * k, y: y * 1919 * k, ph: i * 1.7 }));
+}
+function advFlame(c, x, y, h, T, i, grow) {
+  const f = 1 + .07 * Math.sin(T * 9.1 + i * 2) + .05 * Math.sin(T * 23.7 + i * 5), s = h * (.07 * Math.sin(T * 3.3 + i * 1.7) + .04 * Math.sin(T * 7.9 + i)), H = h * f * grow, W = h * .42 * grow;
+  const tear = (hh, ww, sw) => { c.beginPath(); c.moveTo(x + sw, y - hh); c.bezierCurveTo(x + ww * .62, y - hh * .5, x + ww * .55, y, x, y); c.bezierCurveTo(x - ww * .55, y, x - ww * .62, y - hh * .5, x + sw, y - hh); c.fill(); };
+  c.fillStyle = 'rgba(255,150,40,.92)'; tear(H, W, s);
+  c.fillStyle = 'rgba(255,214,110,.95)'; tear(H * .72, W * .66, s * .7);
+  c.fillStyle = 'rgba(255,253,236,.98)'; tear(H * .42, W * .38, s * .4);
+}
+function advFxFrame(now) {
+  const F = ADVFX; F.raf = 0;
+  if (!F.cv || !F.cv.isConnected || scr !== 'advent' || document.hidden || modalOpen()) return; // vėl paleidžia advFxKick (grįžus, uždarius langą)
+  const t0 = performance.now(), live = !!st.settings.anim, dpr = Math.min(devicePixelRatio || 1, 2), cv = F.cv, w = cv.clientWidth, h = cv.clientHeight;
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); F.dirty = 1; }
+  if (F.dirty || !F.wicks || now - F.t0 < 900) { advFxMeasure(F); F.dirty = 0; } // įėjimo animacijos metu ekranas dar juda
+  const R = F.root.getBoundingClientRect(), C = cv.getBoundingClientRect(), ox = R.left - C.left, oy = R.top - C.top, T = live ? now / 1000 : 2, c = F.ctx, S = F.spr;
+  const vis = (y, m) => y + oy > -m && y + oy < h + m;
+  const dot = (sp, x, y, r, al) => { if (al > .004) { c.globalAlpha = Math.min(1, al); c.drawImage(sp, x - r, y - r, r * 2, r * 2); } };
+  const ign = i => F.ignite && F.ignite.k === i + 1 ? Math.min(1, (now - F.ignite.t0) / 700) : 1;
+  c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h); c.translate(ox, oy); c.globalCompositeOperation = 'lighter';
+  const m = F.moon; if (vis(m.y, m.r * 2)) dot(S.pale, m.x, m.y, m.r * 2.1, .2 + .05 * Math.sin(T * .7));
+  if (live) for (const s of F.stars) if (vis(s.y, 20)) { const a = Math.max(0, Math.sin(T * .9 + s.ph)) ** 6; dot(S.spark, s.x, s.y, 5 + 5 * a, a * .9); }
+  for (const l of F.lamps) if (vis(l.y, l.r * 2)) dot(S.warm, l.x, l.y, l.r * 1.25 * (1 + .04 * Math.sin(T * 5.3 + l.x) + .03 * Math.sin(T * 11.7)), .5);
+  for (const l of F.lights) if (vis(l.y, 12)) { const a = live ? .55 + .45 * Math.sin(T * l.sp * 1.6 + l.ph) : .8, sp = l.c === 2 ? S.red : l.c ? S.gold : S.pale; dot(sp, l.x, l.y, 7, a * .55); dot(sp, l.x, l.y, 2.4, .4 + a * .6); }
+  for (const g of F.gifts) if (vis(g.y, g.w) && !g.el.classList.contains('opening')) {
+    const b = live ? Math.sin(T * 1.7 + g.ph) : 0; dot(S.gold, g.x, g.y, g.w * (.78 + .06 * b), .34 + .1 * b);
+    if (live) for (let i = 0; i < 5; i++) { const q = T * .45 + i / 5 + g.ph * .13, p = q % 1, an = i * 2.4 + Math.floor(q) * 1.3 + g.ph, a = Math.sin(p * Math.PI) ** 2; dot(S.spark, g.x + Math.cos(an) * g.w * .46, g.y - g.w * .1 + Math.sin(an) * g.w * .34 - p * g.w * .12, 3 + 5 * a, a * .95); }
+  }
+  for (let i = 0; i < F.wicks.length; i++) {
+    const k = F.wicks[i], fh = k.k * .11; if (!vis(k.y, 60)) continue;
+    const ig = ign(i), grow = 1 - (1 - ig) ** 3;
+    if (k.el.classList.contains('on')) { dot(S.warm, k.x, k.y - fh * .5, fh * 3.2 * (1 + .05 * Math.sin(T * 8.3 + i)), .55 * grow); if (ig < 1) dot(S.spark, k.x, k.y - fh * .4, fh * 3 * (1 - ig), (1 - ig) * 1.2); }
+    else if (k.el.classList.contains('can')) { const b = live ? Math.sin(T * 2.2) : 0; dot(S.gold, k.x, k.y - 2, fh * (2 + .35 * b), .55 + .2 * b); }
+  }
+  c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
+  for (let i = 0; i < F.wicks.length; i++) { const k = F.wicks[i]; if (vis(k.y, 60) && k.el.classList.contains('on')) advFlame(c, k.x, k.y + 1, k.k * .11, T, i, 1 - (1 - ign(i)) ** 3); }
+  if (F.ignite && now - F.ignite.t0 > 800) F.ignite = null;
+  const B = F.burst;
+  if (B) {
+    const e = (now - B.t0) / 1000;
+    if (e > 1.45) F.burst = null;
+    else if (e > 0) {
+      const env = Math.min(1, e / .18) * (1 - Math.max(0, (e - .75) / .7)) ** 2, L = B.w * (.5 + 1.05 * (1 - (1 - Math.min(1, e / .55)) ** 3));
+      c.globalCompositeOperation = 'lighter'; c.save(); c.translate(B.x, B.y - B.w * .1); c.rotate(e * .5);
+      const gr = c.createRadialGradient(0, 0, 0, 0, 0, L); gr.addColorStop(0, 'rgba(255,236,170,.6)'); gr.addColorStop(1, 'rgba(255,200,90,0)'); c.fillStyle = gr; c.globalAlpha = env * .85;
+      c.beginPath(); for (let r = 0; r < 12; r++) { const a = r * Math.PI / 6; c.moveTo(0, 0); c.lineTo(Math.cos(a - .085) * L, Math.sin(a - .085) * L); c.lineTo(Math.cos(a + .085) * L, Math.sin(a + .085) * L); } c.fill(); c.restore();
+      dot(S.pale, B.x, B.y - B.w * .1, B.w * (.5 + 1.1 * Math.min(1, e / .3)), env * .9);
+      for (const p of B.parts) { const v = p.v * B.w * 1.15, x = B.x + Math.cos(p.a) * v * e, y = B.y - B.w * .15 + Math.sin(p.a) * v * e * .8 + B.w * 1.4 * e * e, a = (1 - e / 1.3) * (.65 + .35 * Math.sin(e * 18 + p.ph)); dot(S.spark, x, y, B.w * .07 * p.s * (1 + e), a); }
+      c.globalCompositeOperation = 'source-over';
+      if (B.img && B.img.complete && B.img.naturalWidth) { const q = 1 - (1 - Math.min(1, e / 1.1)) ** 3, sz = B.w * (.3 + .4 * q), y = B.y - B.w * .05 - q * B.w * 1.05; c.globalAlpha = Math.min(1, e / .15) * (1 - Math.max(0, (e - 1.15) / .3)); c.drawImage(B.img, B.x - sz / 2, y - sz / 2, sz, sz); }
+    }
+  }
+  c.globalAlpha = 1;
+  if (live) {
+    c.setTransform(dpr, 0, 0, dpr, 0, 0); const n = Math.min(F.snow.length, Math.round(w * h / 6500));
+    for (let i = 0; i < n; i++) { const f = F.snow[i], y = (f.y * (h + 20) + T * (16 + 30 * f.z)) % (h + 20) - 10, x = ((f.x * w + Math.sin(T * (.35 + f.z * .4) + f.ph) * 14 * f.z + T * 4 * f.z) % w + w) % w; dot(S.flake, x, y, 1.3 + 3 * f.z, .35 + .5 * f.z); }
+  }
+  c.globalAlpha = 1;
+  const ms = performance.now() - t0, Q = F.stat; Q.n++; Q.sum += ms; Q.max = Math.max(Q.max, ms);
+  if (live || F.burst || F.ignite) F.raf = requestAnimationFrame(advFxFrame);
+}
+addEventListener('resize', () => { ADVFX.dirty = 1; advFxKick(); });
+addEventListener('scroll', () => { if (!st.settings.anim) advFxKick(); }, { passive: true }); // nejudantis kadras perpiešiamas tik slenkant
+document.addEventListener('visibilitychange', advFxKick);
+// Dovanos atidarymas (vieną kartą): dėžutė sujuda, dangtelis nuskrenda, atsiranda atvira dėžutė; drobėje – spinduliai, žiežirbos ir kylanti dovana. Grąžina laukimo ms.
+function advFxOpen(el, n) {
+  const g = el.querySelector('.g'), F = ADVFX; if (!g || !F.root) return 0;
+  const R = F.root.getBoundingClientRect(), b = g.getBoundingClientRect(), nm = icName(ADV[n][0]);
+  el.classList.add('opening'); el.insertAdjacentHTML('beforeend', advImg(advGift(n), 'lid') + advImg(advBox(n), 'ao'));
+  document.querySelectorAll('.apet').forEach(p => p.classList.add('hop'));
+  let img = null; if (nm && ICONS[nm]) { img = new Image(); img.src = ICONS[nm]; }
+  F.burst = { x: b.left - R.left + b.width / 2, y: b.top - R.top + b.height * .5, w: b.width, t0: performance.now() + 380, img, parts: Array.from({ length: 26 }, (_, i) => { const r = Engine.rng(n * 31 + i); return { a: -Math.PI * (.08 + r() * .84) + (r() < .25 ? Math.PI : 0), v: .5 + r() * 1.1, s: .6 + r() * .9, ph: r() * 6 }; }) };
+  advFxKick(); return 1700;
+}
 A.advCandle = k => {
   const a = adv();
   if (a.candles[k]) { SFX.soft(); return; }
   if (k > advCandlesLit()) { toast(`🕯️ ${k}-oji žvakutė užsidegs ${k}-ąjį advento sekmadienį.`); return; }
   a.candles[k] = 1; const p = reward(20); save(); SFX.bell(); haptic(30);
-  render(); toast(`🕯️ ${k}-oji advento žvakutė uždegta! +${p} 🐾`); bumpPaws(); checkAch();
+  render(); ADVFX.ignite = { k, t0: performance.now() }; toast(`🕯️ ${k}-oji advento žvakutė uždegta! +${p} 🐾`); bumpPaws(); checkAch();
 };
 A.advOpen = n => {
   const a = adv(), it = ADV[n];
@@ -8815,15 +8960,17 @@ A.advOpen = n => {
 ${it[2] ? petSVG(it[2].split('_')[0], 'happy', 'width="96" height="116"') : ''}<p style="font-size:1.08rem">${esc(it[1])}</p>${p ? rewardHTML(p) : ''}</div>`, [{ label: 'Ačiū! 💛', cls: 'primary' }]);
   if (a.open[n]) { show(0, false); return; }
   if (!advCan(n)) { SFX.soft(); toast(`🎁 ${n}-asis langelis atsidarys gruodžio ${n} d.`); return; }
-  const el = document.querySelector(`.adoor[onclick="A.advOpen(${n})"]`); if (el) el.classList.add('opening');
-  SFX.bell(); haptic(25);
+  if (A.advOpen.busy) return; // kol vyksta atidarymo animacija, antras palietimas nieko nedaro (dovana – tik vieną kartą)
+  const el = document.querySelector(`.agift[data-n="${n}"]`), wait = st.settings.anim && el ? advFxOpen(el, n) : 0;
+  SFX.bell(); haptic(25); A.advOpen.busy = 1;
   setTimeout(() => {
+    A.advOpen.busy = 0;
     a.open[n] = Date.now();
     memo('adv' + a.y, `🎁 Atidarytas pirmasis ${a.y} m. advento kalendoriaus langelis`);
     if (it[2]) { st.owned[it[2]] = true; st.equip[petKey(it[2].split('_')[0])][ACC[it[2]].slot] = it[2]; }
     const p = reward(ADV_PAWS(n)); save(); render(); show(p, true); bumpPaws();
     if (n === 24) SFX.win();
-  }, st.settings.anim ? 650 : 0);
+  }, wait);
 };
 // Sniegas per visą ekraną (tik namų ekrane, Kalėdų laikotarpiu)
 const snowHTML = () => !st.settings.anim ? '' : `<div class="snow" aria-hidden="true">${Array.from({ length: 26 }, (_, i) => { const r = Engine.rng(i + 7), s = 3 + r() * 5; return `<i style="left:${(r() * 100).toFixed(1)}%;width:${s.toFixed(1)}px;height:${s.toFixed(1)}px;--dx:${(r() * 60 - 30).toFixed(0)}px;animation-duration:${(7 + r() * 8).toFixed(1)}s;animation-delay:-${(r() * 15).toFixed(1)}s;opacity:${(.55 + r() * .4).toFixed(2)}"></i>`; }).join('')}</div>`;
@@ -8890,7 +9037,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.65';
+const APP_VERSION = '2.0.66';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
