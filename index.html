@@ -6002,7 +6002,7 @@ SCREENS.house = () => {
 ${snapRow()}
 ${roomBar()}
 ${guestCard()}${careCard()}
-<div class="row"><button class="btn gold pbtn" onclick="A.go('shop')">${uip('p_gift')}Atrakinti daugiau</button><button class="btn pbtn" onclick="A.go('pets')">${uip('p_frames')}Albumas</button></div></div>`;
+<div class="row"><button class="btn gold pbtn" style="flex:1" onclick="A.interior()">${uip('p_sofa')}Interjeras</button></div><div class="row"><button class="btn gold pbtn" onclick="A.go('shop')">${uip('p_gift')}Atrakinti daugiau</button><button class="btn pbtn" onclick="A.go('pets')">${uip('p_frames')}Albumas</button></div></div>`;
 };
 A.equip = (k, v) => { st.equip[k] = v; save(); SFX.tap(); renderKeep(); };
 
@@ -9095,7 +9095,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.75';
+const APP_VERSION = '2.0.76';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
