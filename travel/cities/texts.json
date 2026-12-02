@@ -9,7 +9,9 @@
    "facts": [
     "Ukmergė pirmą kartą paminėta 1333 metais.",
     "Iki Pirmojo pasaulinio karo miestas oficialiai vadinosi Vilkmerge.",
-    "1931 metais Ukmergėje, antrame Lietuvos mieste po Kauno, pradėtas įrengti vandentiekis."
+    "1931 metais Ukmergėje, antrame Lietuvos mieste po Kauno, pradėtas įrengti vandentiekis.",
+    "Šventoji, prie kurios stovi Ukmergė, – ilgiausia upė, tekanti tik per Lietuvą.",
+    "Pro Ukmergę eina kelias A2, jungiantis Vilnių su Panevėžiu."
    ],
    "hero": {
     "title": "Ukmergės senamiestis nuo piliakalnio",
@@ -50,7 +52,9 @@
     "https://lt.wikipedia.org/wiki/Ukmergės_piliakalnis",
     "https://lt.wikipedia.org/wiki/Ukmergės_šv._apaštalų_Petro_ir_Povilo_bažnyčia",
     "https://lt.wikipedia.org/wiki/Ukmergės_Švč._Trejybės_bažnyčia",
-    "https://lt.wikipedia.org/wiki/Aukštaitija"
+    "https://lt.wikipedia.org/wiki/Aukštaitija",
+    "https://en.wikipedia.org/wiki/Šventoji_(Neris)",
+    "https://en.wikipedia.org/wiki/A2_highway_(Lithuania)"
    ]
   },
   "vilnius": {
@@ -61,7 +65,10 @@
    "facts": [
     "Vilnius pirmą kartą paminėtas 1323 metais kunigaikščio Gedimino laiške.",
     "Vilniaus senamiestis į UNESCO pasaulio paveldo sąrašą įtrauktas 1994 metais.",
-    "Apie miesto įkūrimą pasakoja Geležinio Vilko legenda."
+    "Apie miesto įkūrimą pasakoja Geležinio Vilko legenda.",
+    "Vilniaus universitetas įkurtas 1579 metais – tai seniausias universitetas Lietuvoje.",
+    "Vilniaus televizijos bokštas yra 326,5 metro aukščio – tai aukščiausias statinys Lietuvoje.",
+    "Užupio rajonas kasmet balandžio 1-ąją linksmai švenčia „Užupio respublikos“ dieną."
    ],
    "hero": {
     "title": "Vilniaus senamiestis",
@@ -113,7 +120,9 @@
     "https://lt.wikipedia.org/wiki/Vilniaus_universitetas",
     "https://lt.wikipedia.org/wiki/Vilniaus_šv._Jono_Krikštytojo_ir_šv._Jono_apaštalo_ir_evangelisto_bažnyčia",
     "https://lt.wikipedia.org/wiki/Lietuvos_etnografiniai_regionai",
-    "https://www.ekgt.lt/etnografiniai-regionai/zemelapis"
+    "https://www.ekgt.lt/etnografiniai-regionai/zemelapis",
+    "https://lt.wikipedia.org/wiki/Vilniaus_televizijos_bokštas",
+    "https://lt.wikipedia.org/wiki/Užupis"
    ]
   },
   "trakai": {
@@ -123,7 +132,10 @@
    "facts": [
     "Trakus iš visų pusių supa ežerai: Galvė, Lukos (Bernardinų), Gilušis ir Totoriškių.",
     "1409 metais Trakams suteiktos Magdeburgo miesto teisės.",
-    "Kibinai – pusmėnulio formos pyragėliai su aviena, kuriuos į Lietuvą atnešė karaimai."
+    "Kibinai – pusmėnulio formos pyragėliai su aviena, kuriuos į Lietuvą atnešė karaimai.",
+    "Galvės ežeras siekia beveik 47 metrų gylį, o jame yra net 21 sala.",
+    "Trakų istorinis nacionalinis parkas įkurtas 1991 metais.",
+    "Manoma, kad Lietuvos didysis kunigaikštis Vytautas gimė Senųjų Trakų pilyje."
    ],
    "hero": {
     "title": "Trakų salos pilis Galvės ežere",
@@ -165,7 +177,10 @@
     "https://lt.wikipedia.org/wiki/Užutrakio_dvaras",
     "https://lt.wikipedia.org/wiki/Trakų_kenesa",
     "https://lt.wikipedia.org/wiki/Karaimai",
-    "https://lt.wikipedia.org/wiki/Dzūkija"
+    "https://lt.wikipedia.org/wiki/Dzūkija",
+    "https://lt.wikipedia.org/wiki/Galvė",
+    "https://www.vle.lt/straipsnis/traku-istorinis-nacionalinis-parkas/",
+    "https://lt.wikipedia.org/wiki/Vytautas"
    ]
   },
   "kaunas": {
@@ -176,7 +191,10 @@
    "facts": [
     "Kaunas pirmą kartą paminėtas 1361 metais.",
     "1920–1939 metais Kaunas buvo laikinoji Lietuvos sostinė.",
-    "2023 metais Kauno modernizmo architektūra įtraukta į UNESCO pasaulio paveldo sąrašą."
+    "2023 metais Kauno modernizmo architektūra įtraukta į UNESCO pasaulio paveldo sąrašą.",
+    "Kaune veikia Velnių muziejus – jo pradžia yra dailininko Antano Žmuidzinavičiaus surinkta kolekcija.",
+    "Žaliakalnio funikulierius kelia keleivius į kalną nuo 1931 metų.",
+    "1939 metais Kaune vykusiame Europos krepšinio čempionate Lietuva antrą kartą tapo čempione."
    ],
    "hero": {
     "title": "Kauno senamiestis iš paukščio skrydžio",
@@ -227,7 +245,10 @@
     "https://lt.wikipedia.org/wiki/Laisvės_alėja",
     "https://lt.wikipedia.org/wiki/Perkūno_namas",
     "https://lt.wikipedia.org/wiki/Aukštaitija",
-    "https://www.ekgt.lt/etnografiniai-regionai/zemelapis"
+    "https://www.ekgt.lt/etnografiniai-regionai/zemelapis",
+    "https://lt.wikipedia.org/wiki/Velnių_muziejus",
+    "https://lt.wikipedia.org/wiki/Žaliakalnio_funikulierius",
+    "https://en.wikipedia.org/wiki/EuroBasket_1939"
    ]
   },
   "jonava": {
@@ -289,7 +310,10 @@
    "facts": [
     "Kėdainiai rašytiniuose šaltiniuose pirmą kartą paminėti 1372 metais.",
     "Kėdainių senamiestyje kadaise susiformavo net šešios turgaus aikštės.",
-    "Agurkus Kėdainiuose imta auginti XIX amžiuje, o dabar čia kasmet švenčiama Agurkų šventė."
+    "Agurkus Kėdainiuose imta auginti XIX amžiuje, o dabar čia kasmet švenčiama Agurkų šventė.",
+    "Netoli Kėdainių, Ruoščių kaime, yra Lietuvos geografinis centras.",
+    "XVII amžiuje Kėdainiai priklausė kunigaikščiams Radviloms.",
+    "Kėdainių rajone, Šetenių kaime, gimė Nobelio premijos laureatas poetas Česlovas Milošas."
    ],
    "sights": [
     {
@@ -328,7 +352,9 @@
     "https://lt.wikipedia.org/wiki/Kėdainių_evangelikų_reformatų_bažnyčia",
     "https://lt.wikipedia.org/wiki/Kėdainių_Šv._Jurgio_bažnyčia",
     "https://www.vle.lt/straipsnis/kedainiai/",
-    "https://lt.wikipedia.org/wiki/Aukštaitija"
+    "https://lt.wikipedia.org/wiki/Aukštaitija",
+    "https://en.wikipedia.org/wiki/Geographical_centre_of_Lithuania",
+    "https://lt.wikipedia.org/wiki/Česlovas_Milošas"
    ]
   },
   "anyksciai": {
@@ -338,7 +364,9 @@
    "facts": [
     "Anykščiai pirmą kartą paminėti 1442 metais.",
     "Antanas Baranauskas poemą „Anykščių šilelis“ parašė 1858–1859 metais klėtelėje, kuri išliko iki šiol.",
-    "Netoli Anykščių esantis Puntukas – antras pagal dydį riedulys Lietuvoje; ant jo iškalti lakūnų Dariaus ir Girėno bareljefai."
+    "Netoli Anykščių esantis Puntukas – antras pagal dydį riedulys Lietuvoje; ant jo iškalti lakūnų Dariaus ir Girėno bareljefai.",
+    "Anykščiuose 1835 metais gimė poetas ir vyskupas Antanas Baranauskas.",
+    "Anykščiuose gyveno rašytojas Antanas Vienuolis – jo namuose veikia memorialinis muziejus."
    ],
    "sights": [
     {
@@ -379,7 +407,9 @@
     "https://lt.wikipedia.org/wiki/Aukštaitijos_siaurasis_geležinkelis",
     "https://lt.wikipedia.org/wiki/Arklio_muziejus",
     "https://lt.wikipedia.org/wiki/Niūronys",
-    "https://lt.wikipedia.org/wiki/Aukštaitija"
+    "https://lt.wikipedia.org/wiki/Aukštaitija",
+    "https://lt.wikipedia.org/wiki/Antanas_Baranauskas",
+    "https://lt.wikipedia.org/wiki/Antanas_Žukauskas-Vienuolis"
    ]
   },
   "utena": {
@@ -389,7 +419,10 @@
    "facts": [
     "Utenos vardas pirmą kartą paminėtas 1261 metais karaliaus Mindaugo laiške.",
     "Senosios kronikos pasakoja, kad miestą įkūrė kunigaikštis Utenis – nuo jo vardo kilęs ir miesto pavadinimas.",
-    "XIX amžiuje per Uteną ėjo pašto kelias iš Sankt Peterburgo į Varšuvą."
+    "XIX amžiuje per Uteną ėjo pašto kelias iš Sankt Peterburgo į Varšuvą.",
+    "Utena garsėja alumi – mieste veikia alaus darykla „Utenos alus“.",
+    "Dalis Aukštaitijos nacionalinio parko yra Utenos rajone.",
+    "Vos už 3 kilometrų nuo Utenos stūkso Narkūnų piliakalnis."
    ],
    "sights": [
     {
@@ -427,7 +460,10 @@
     "https://lt.wikipedia.org/wiki/Utenos_Kristaus_Žengimo_į_dangų_bažnyčia",
     "https://www.visitutena.lt/en/sightseeing-places/the-old-post-station-complex",
     "https://lt.wikipedia.org/wiki/Alaušas",
-    "https://lt.wikipedia.org/wiki/Aukštaitija"
+    "https://lt.wikipedia.org/wiki/Aukštaitija",
+    "https://lt.wikipedia.org/wiki/Utenos_alus",
+    "https://lt.wikipedia.org/wiki/Aukštaitijos_nacionalinis_parkas",
+    "https://www.vle.lt/straipsnis/narkunu-piliakalnis/"
    ]
   },
   "moletai": {
@@ -437,7 +473,8 @@
    "facts": [
     "Molėtai pirmą kartą paminėti 1387 metais, kai Jogaila juos padovanojo Vilniaus vyskupijai.",
     "Molėtų rajone tyvuliuoja apie 300 ežerų.",
-    "Nuo 1998 metų Molėtuose veikia skulptūrų parkas."
+    "Nuo 1998 metų Molėtuose veikia skulptūrų parkas.",
+    "Molėtų astronomijos observatorija pradėjo veikti 1969 metais."
    ],
    "sights": [
     {
@@ -479,7 +516,9 @@
    "facts": [
     "Savo pradžią Zarasai skaičiuoja nuo 1506 metų.",
     "Zarasų gatvės iš pagrindinės aikštės išsiskleidžia spinduliais – toks miesto planas patvirtintas 1837 metais.",
-    "Kurorto teises Zarasai gavo dar 1932 metais."
+    "Kurorto teises Zarasai gavo dar 1932 metais.",
+    "Zarasai ne kartą keitė vardą: XIX amžiuje miestas vadintas Novoaleksandrovsku, o 1919–1929 metais – Ežerėnais.",
+    "Zarasų rajone yra Gražutės regioninis parkas su daugybe ežerų ir miškų."
    ],
    "sights": [
     {
@@ -518,7 +557,8 @@
     "https://www.vle.lt/straipsnis/zarasu-apzvalgos-ratas/",
     "https://lt.wikipedia.org/wiki/Zarasų_Švč._Mergelės_Marijos_Ėmimo_į_dangų_bažnyčia",
     "https://lt.wikipedia.org/wiki/Stelmužės_ąžuolas",
-    "https://lt.wikipedia.org/wiki/Aukštaitija"
+    "https://lt.wikipedia.org/wiki/Aukštaitija",
+    "https://lt.wikipedia.org/wiki/Gražutės_regioninis_parkas"
    ]
   },
   "rokiskis": {
@@ -528,7 +568,9 @@
    "facts": [
     "Rokiškis pirmą kartą paminėtas 1499 metais.",
     "Mieste veikia sūrių gamykla – iš čia kilęs „Rokiškio sūris“.",
-    "1883 metais Rokiškyje atidaryta muzikos mokykla, kurioje mokėsi kompozitoriai Juozas Tallat-Kelpša, Juozas Gruodis ir Mikas Petrauskas."
+    "1883 metais Rokiškyje atidaryta muzikos mokykla, kurioje mokėsi kompozitoriai Juozas Tallat-Kelpša, Juozas Gruodis ir Mikas Petrauskas.",
+    "Rokiškio dvaras priklausė Tyzenhauzams, o vėliau – grafams Pšezdzieckiams.",
+    "Rokiškio Šv. apaštalo evangelisto Mato bažnyčia pastatyta neogotikos stiliumi."
    ],
    "sights": [
     {
@@ -569,7 +611,9 @@
    "facts": [
     "Biržų vardas pirmą kartą paminėtas 1416 metais, o miesto teises Biržai gavo 1589 metais.",
     "Širvėnos ežeras – seniausias dirbtinis vandens telkinys Lietuvoje: jis atsirado XVI amžiuje užtvenkus Apaščios ir Agluonos upes.",
-    "Biržų krašte žemė kartais įgriūva: požeminiam vandeniui ištirpdžius gipso klodus, atsiranda smegduobės."
+    "Biržų krašte žemė kartais įgriūva: požeminiam vandeniui ištirpdžius gipso klodus, atsiranda smegduobės.",
+    "Biržų kraštas garsėja senomis alaus darymo tradicijomis.",
+    "Atstatytuose Biržų pilies rūmuose nuo 1989 metų veikia Biržų krašto muziejus „Sėla“."
    ],
    "sights": [
     {
@@ -611,7 +655,8 @@
     "https://lt.wikipedia.org/wiki/Kirkilų_ežeras",
     "https://lt.wikipedia.org/wiki/Biržų_regioninis_parkas",
     "https://www.visitbirzai.lt/",
-    "https://ekgt.lt/media/dokumentai/veikla/protokolai/2023-03-14_ instituciju sarasai.pdf"
+    "https://ekgt.lt/media/dokumentai/veikla/protokolai/2023-03-14_ instituciju sarasai.pdf",
+    "https://en.wikipedia.org/wiki/Beer_in_Lithuania"
    ]
   },
   "panevezys": {
@@ -621,7 +666,9 @@
    "facts": [
     "Panevėžys pirmą kartą paminėtas 1503 metų rugsėjo 7 dieną – ši diena švenčiama kaip miesto gimtadienis.",
     "Seniausias miesto pastatas – 1614 metais pastatytas Upytės pavieto teismo archyvas.",
-    "Panevėžyje veikia vienintelis Lietuvoje Lėlių vežimo teatras."
+    "Panevėžyje veikia vienintelis Lietuvoje Lėlių vežimo teatras.",
+    "Juozas Miltinis Panevėžio teatrą įkūrė 1940 metais.",
+    "Iš Panevėžio prasideda Aukštaitijos siaurasis geležinkelis, vedantis per Anykščius iki Rubikių."
    ],
    "sights": [
     {
@@ -661,7 +708,9 @@
     "https://lt.wikipedia.org/wiki/Senvagė_(Panevėžys)",
     "https://lt.wikipedia.org/wiki/Aukštaitija",
     "https://lt.wikipedia.org/wiki/Lietuvos_etnografiniai_regionai",
-    "https://ekgt.lt/media/dokumentai/veikla/protokolai/2023-03-14_ instituciju sarasai.pdf"
+    "https://ekgt.lt/media/dokumentai/veikla/protokolai/2023-03-14_ instituciju sarasai.pdf",
+    "https://lt.wikipedia.org/wiki/Juozas_Miltinis",
+    "https://lt.wikipedia.org/wiki/Aukštaitijos_siaurasis_geležinkelis"
    ]
   },
   "siauliai": {
@@ -672,7 +721,10 @@
    "facts": [
     "Šiaulių vardas pirmą kartą paminėtas aprašant 1236 metų Saulės mūšį.",
     "Miesto gimtadienis švenčiamas rugsėjo 22-ąją – Saulės mūšio dieną.",
-    "1975 metais Šiaulių centre įrengtas pėsčiųjų bulvaras."
+    "1975 metais Šiaulių centre įrengtas pėsčiųjų bulvaras.",
+    "Šiauliuose veikia Dviračių muziejus – vienintelis toks Lietuvoje.",
+    "Šiauliuose nuo 1913 metų gaminami „Rūtos“ saldainiai.",
+    "Kryžių kalnas yra maždaug 12 kilometrų į šiaurę nuo Šiaulių."
    ],
    "sights": [
     {
@@ -719,7 +771,9 @@
     "https://lt.wikipedia.org/wiki/Frenkelio_vila",
     "https://lt.wikipedia.org/wiki/Talkša",
     "https://lt.wikipedia.org/wiki/Žemaitija",
-    "https://ekgt.lt/media/dokumentai/veikla/protokolai/2023-03-14_ instituciju sarasai.pdf"
+    "https://ekgt.lt/media/dokumentai/veikla/protokolai/2023-03-14_ instituciju sarasai.pdf",
+    "https://lt.wikipedia.org/wiki/Dviračių_muziejus",
+    "https://lt.wikipedia.org/wiki/Rūta_(įmonė)"
    ]
   },
   "telsiai": {
@@ -729,7 +783,9 @@
    "facts": [
     "Miesto teises Telšiai gavo 1791 metais.",
     "Žemaičių muziejus „Alka“ Telšiuose veikia nuo 1932 metų.",
-    "2016 metais Telšiai buvo Lietuvos kultūros sostinė."
+    "2016 metais Telšiai buvo Lietuvos kultūros sostinė.",
+    "Sakoma, kad Telšiai, kaip ir Roma, įsikūrę ant septynių kalvų.",
+    "Nuo 1926 metų Telšiai – Telšių vyskupijos centras."
    ],
    "sights": [
     {
@@ -772,7 +828,8 @@
     "https://visit.telsiai.lt/en/sightseeing-places/sculpture-legends-of-samogitia",
     "https://visit.telsiai.lt/en/sightseeing-places/the-seven-hills-of-the-city",
     "https://www.muziejusalka.lt/samogitian-village-museum/",
-    "https://ekgt.lt/media/dokumentai/veikla/protokolai/2023-03-14_ instituciju sarasai.pdf"
+    "https://ekgt.lt/media/dokumentai/veikla/protokolai/2023-03-14_ instituciju sarasai.pdf",
+    "https://visit.telsiai.lt/en/routes/telsiai-is-a-city-on-seven-hills/"
    ]
   },
   "plunge": {
@@ -782,7 +839,10 @@
    "facts": [
     "Plungė įsikūrusi abipus Babrungo upės.",
     "Plungės dvaro muzikos mokykloje mokėsi kompozitorius ir dailininkas Mikalojus Konstantinas Čiurlionis.",
-    "Dvaro parke auga Perkūno ąžuolas – gamtos paminklas, apipintas padavimu apie vaidilutę Galindą."
+    "Dvaro parke auga Perkūno ąžuolas – gamtos paminklas, apipintas padavimu apie vaidilutę Galindą.",
+    "Didingus Plungės dvaro rūmus 1879 metais pastatydino kunigaikščiai Oginskiai.",
+    "Platelių ežeras – didžiausias Žemaitijos ežeras; jis yra Žemaitijos nacionaliniame parke, įkurtame 1991 metais.",
+    "Žemaitijos nacionaliniame parke, buvusioje Plokštinės raketų bazėje, veikia Šaltojo karo muziejus."
    ],
    "sights": [
     {
@@ -831,7 +891,8 @@
    "facts": [
     "Per Kretingą teka Akmenos upė, dar vadinama Dane.",
     "1609 metais Jonas Karolis Chodkevičius suteikė Kretingai Magdeburgo teises ir norėjo ją pavadinti Karolštatu, bet šis vardas neprigijo.",
-    "Kretingos muziejus dvaro rūmuose veikia nuo 1992 metų."
+    "Kretingos muziejus dvaro rūmuose veikia nuo 1992 metų.",
+    "Kretingos rajone, netoli Salantų, yra Orvidų sodyba – akmenų skulptūrų muziejus po atviru dangumi."
    ],
    "sights": [
     {
@@ -869,7 +930,8 @@
     "https://lt.wikipedia.org/wiki/Kretingos_muziejus",
     "https://lt.wikipedia.org/wiki/Kretingos_Viešpaties_Apreiškimo_Švč._Mergelei_Marijai_bažnyčia",
     "https://lt.wikipedia.org/wiki/Žemaitija",
-    "https://www.vle.lt/straipsnis/kretinga/"
+    "https://www.vle.lt/straipsnis/kretinga/",
+    "https://lt.wikipedia.org/wiki/Orvidų_sodyba"
    ]
   },
   "klaipeda": {
@@ -879,7 +941,10 @@
    "facts": [
     "Klaipėdos pilis, tuomet vadinta Memelburgu, minima nuo 1252 metų.",
     "Klaipėdos jūrų uostas neužšąla net žiemą.",
-    "Kasmet Klaipėdoje švenčiama Jūros šventė."
+    "Kasmet Klaipėdoje švenčiama Jūros šventė.",
+    "Prie Klaipėdos piliavietės tarsi iš vandens lipa bronzinė skulptūra „Juodasis vaiduoklis“, sukurta pagal seną miesto legendą.",
+    "Lietuvos jūrų muziejus įsikūręs senojoje Kopgalio tvirtovėje Smiltynėje.",
+    "Klaipėdos kraštas prie Lietuvos prijungtas 1923 metais."
    ],
    "sights": [
     {
@@ -918,7 +983,9 @@
     "https://lt.wikipedia.org/wiki/Lietuvos_jūrų_muziejus",
     "https://lt.wikipedia.org/wiki/Lietuvos_etnografiniai_regionai",
     "https://lt.wikipedia.org/wiki/Klaipėdos_kraštas",
-    "https://www.vle.lt/straipsnis/klaipeda/"
+    "https://www.vle.lt/straipsnis/klaipeda/",
+    "https://www.atlasobscura.com/places/the-black-ghost",
+    "https://lt.wikipedia.org/wiki/Klaipėdos_sukilimas"
    ]
   },
   "palanga": {
@@ -928,7 +995,9 @@
    "facts": [
     "Palangos įkūrimo data laikomi 1253 metai, kai ji paminėta rašytiniame šaltinyje.",
     "Pagrindinė J. Basanavičiaus gatvė veda tiesiai prie jūros tilto.",
-    "Skulptūrą „Eglė žalčių karalienė“ 1960 metais sukūrė Robertas Antinis."
+    "Skulptūrą „Eglė žalčių karalienė“ 1960 metais sukūrė Robertas Antinis.",
+    "Palangos botanikos parką XIX amžiaus pabaigoje suprojektavo prancūzų kraštovaizdžio architektas Eduardas Andrė.",
+    "Ant Birutės kalno stovi nedidelė koplyčia."
    ],
    "sights": [
     {
@@ -966,7 +1035,8 @@
     "https://lt.wikipedia.org/wiki/Palangos_gintaro_muziejus",
     "https://lt.wikipedia.org/wiki/Birutės_kalnas",
     "https://lt.wikipedia.org/wiki/Žemaitija",
-    "https://www.vle.lt/straipsnis/palanga/"
+    "https://www.vle.lt/straipsnis/palanga/",
+    "https://lt.wikipedia.org/wiki/Palangos_botanikos_parkas"
    ]
   },
   "nida": {
@@ -976,7 +1046,10 @@
    "facts": [
     "Kuršių nerija – siauras, apie 98 kilometrų ilgio pusiasalis, skiriantis Kuršių marias nuo Baltijos jūros.",
     "Senąją Nidą užpustė smėlis, todėl gyventojai persikėlė ir apie 1732 metus įsikūrė dabartinėje vietoje.",
-    "Senosiose Nidos kapinėse stovi krikštai – mediniai antkapiniai paminklai."
+    "Senosiose Nidos kapinėse stovi krikštai – mediniai antkapiniai paminklai.",
+    "Kuršių nerija į UNESCO pasaulio paveldo sąrašą įrašyta 2000 metais.",
+    "Juodkrantėje, netoli Nidos, yra Raganų kalnas su medinėmis pasakų ir legendų skulptūromis.",
+    "Nidos švyturys stovi ant Urbo kalno."
    ],
    "sights": [
     {
@@ -1015,7 +1088,8 @@
     "https://lt.wikipedia.org/wiki/Nidos_švyturys",
     "https://lt.wikipedia.org/wiki/Tomo_Mano_memorialinis_muziejus",
     "https://lt.wikipedia.org/wiki/Klaipėdos_kraštas",
-    "https://www.vle.lt/straipsnis/nida/"
+    "https://www.vle.lt/straipsnis/nida/",
+    "https://lt.wikipedia.org/wiki/Raganų_kalnas"
    ]
   },
   "silute": {
@@ -1025,7 +1099,8 @@
    "facts": [
     "Iki 1923 m. miestas vadinosi Šilokarčema – vokiškas jo vardas Heydekrug reiškia „karčema šile“.",
     "Vietovė pirmą kartą paminėta 1511 m., kai čia leista įkurti smuklę.",
-    "Šilutės bažnyčios bokštas siekia 50 metrų, o altoriaus sienos freskoje nutapyta 120 žmonių figūrų."
+    "Šilutės bažnyčios bokštas siekia 50 metrų, o altoriaus sienos freskoje nutapyta 120 žmonių figūrų.",
+    "Nemuno deltos regioninis parkas įkurtas 1992 metais."
    ],
    "sights": [
     {
@@ -1066,7 +1141,8 @@
     "https://lt.wikipedia.org/wiki/Rusnė",
     "https://lt.wikipedia.org/wiki/Ventės_rago_švyturys",
     "https://lt.wikipedia.org/wiki/Ventės_ragas",
-    "https://lt.wikipedia.org/wiki/Ventė"
+    "https://lt.wikipedia.org/wiki/Ventė",
+    "https://lt.wikipedia.org/wiki/Nemuno_deltos_regioninis_parkas"
    ],
    "hero": {
     "caption": "Šilutės centras ir evangelikų liuteronų bažnyčia"
@@ -1079,7 +1155,8 @@
    "facts": [
     "Miesto vardas sudarytas iš žodžių „tauras“ ir „ragas“ – ragu vadintas upės vingis.",
     "Tauragė pirmą kartą paminėta 1507 m.",
-    "1843 m. Tauragėje lankėsi prancūzų rašytojas Onorė de Balzakas."
+    "1843 m. Tauragėje lankėsi prancūzų rašytojas Onorė de Balzakas.",
+    "1812 metų pabaigoje netoli Tauragės, Požerūnų malūne, pasirašyta garsioji Tauragės konvencija tarp Prūsijos ir Rusijos generolų."
    ],
    "sights": [
     {
@@ -1116,7 +1193,8 @@
     "https://lt.wikipedia.org/wiki/Tauragės_pilis",
     "https://lt.wikipedia.org/wiki/Tauragės_evangelikų_liuteronų_bažnyčia",
     "https://lt.wikipedia.org/wiki/Tauragės_Švč._Trejybės_bažnyčia",
-    "https://lt.wikipedia.org/wiki/Jūra_(upė)"
+    "https://lt.wikipedia.org/wiki/Jūra_(upė)",
+    "https://lt.wikipedia.org/wiki/Tauragės_konvencija"
    ],
    "hero": {
     "caption": "Tauragės centras ir pilis"
@@ -1180,7 +1258,9 @@
    "facts": [
     "Alytus pirmą kartą paminėtas 1377 m. – tuomet aprašyta Alytaus pilis.",
     "Miesto teises 1581 m. birželio 15 d. suteikė Steponas Batoras – ši diena minima kaip Alytaus miesto diena.",
-    "Baltosios rožės tiltas iškilęs 38 metrus virš Nemuno ir pastatytas ant seno geležinkelio tilto atramų."
+    "Baltosios rožės tiltas iškilęs 38 metrus virš Nemuno ir pastatytas ant seno geležinkelio tilto atramų.",
+    "Alytus – didžiausias Dzūkijos miestas.",
+    "Prie Alytaus plyti Vidzgirio miškas – botaninis draustinis su retais augalais."
    ],
    "sights": [
     {
@@ -1218,7 +1298,8 @@
     "https://lt.wikipedia.org/wiki/Baltosios_rožės_tiltas",
     "https://lt.wikipedia.org/wiki/Alytaus_Šv._Angelų_Sargų_bažnyčia",
     "https://lt.wikipedia.org/wiki/Alytaus_Šv._Liudviko_bažnyčia",
-    "https://lt.wikipedia.org/wiki/Kaniūkų_tiltas"
+    "https://lt.wikipedia.org/wiki/Kaniūkų_tiltas",
+    "https://alytusinfo.lt/en/sightseeing-places/the-vidzgiris-forest"
    ],
    "hero": {
     "caption": "Baltosios rožės tiltas per Nemuną"
@@ -1230,7 +1311,10 @@
    "description": "Druskininkai – kurortas prie Nemuno, garsėjantis mineraliniais vandenimis. Čia vaikystę praleido dailininkas ir kompozitorius M. K. Čiurlionis.",
    "facts": [
     "1794 m. Druskininkai paskelbti gydomąja vietove.",
-    "Kurorte trykšta keli mineralinio vandens šaltiniai."
+    "Kurorte trykšta keli mineralinio vandens šaltiniai.",
+    "Manoma, kad Druskininkų vardas kilęs iš žodžio „druskininkas“ – taip vadintas su druska dirbęs žmogus.",
+    "Druskininkuose veikia uždara slidinėjimo trasa „Snow Arena“, kurioje slidinėti galima ištisus metus.",
+    "Netoli Druskininkų, Grūte, yra Grūto parkas su sovietmečio skulptūromis."
    ],
    "sights": [
     {
@@ -1277,7 +1361,9 @@
     "https://lt.wikipedia.org/wiki/Druskininkų_Dievo_Motinos_ikonos_„Visų_liūdinčiųjų_Džiaugsmas“_cerkvė",
     "https://lt.wikipedia.org/wiki/Nemunas",
     "https://lt.wikipedia.org/wiki/Mikalojus_Konstantinas_Čiurlionis",
-    "https://ciurlionis.lt/veiklos/padaliniai/m-k-ciurlionio-namai-muziejus"
+    "https://ciurlionis.lt/veiklos/padaliniai/m-k-ciurlionio-namai-muziejus",
+    "https://www.snowarena.lt/",
+    "https://lt.wikipedia.org/wiki/Grūto_parkas"
    ],
    "hero": {
     "caption": "Druskininkai iš paukščio skrydžio"
