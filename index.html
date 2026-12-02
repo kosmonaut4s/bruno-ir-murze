@@ -1581,7 +1581,7 @@ div.rm-gate{cursor:default;display:flex;align-items:center}
 .rxxres{display:flex;gap:10px;align-items:flex-start}
 .rxxres>div{flex:1;min-width:0}
 .rxxi{position:relative;display:inline-block;flex:0 0 40px;width:40px;height:40px;border-radius:9px;background:#2a2d35;isolation:isolate}
-.rxxi.lt{background:none}
+.rxxi.lt{background:none}.rxx2 .rxxa{inset:2% 30% 30% 2%}.rxx2 .rxxa+.rxxa{inset:34% 2% 2% 34%}
 .rxxrule{display:flex;gap:10px;align-items:center;margin:.5em 0}
 .rxxcubes{display:flex;gap:6px;flex-wrap:wrap;margin:.5em 0}
 .rxxsaved{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
@@ -4983,7 +4983,7 @@ function photoScene(ni, E, sleep) {
   s += '<clipPath id="bedrim"><path d="M311 189 Q352 217 400 189 L400 236 L311 236 Z"/></clipPath>' + zi.sort((a, b) => a[0] - b[0]).map(z => z[1]).join('');
   s += petLayer(E, sleep, 'translate(88,134) scale(.82)'); // bendros scenos ir miegas – ant kilimo priešais sofą
   s += '</g>';
-  if (ni.tod === 'night') s += '<rect x="0" y="-45" width="400" height="450" fill="#0b1030" opacity=".34" pointer-events="none"/>';
+  if (ni.tod === 'night') s += '<rect x="0" y="-45" width="400" height="450" fill="#0b1030" opacity="' + (R ? .5 : .34) + '" pointer-events="none"/>';
   if (R && ni.tod === 'evening') s += '<rect x="0" y="-45" width="400" height="450" fill="#2a1405" opacity=".16" pointer-events="none"/>';
   if (R && (ni.tod === 'evening' || ni.tod === 'night') && E.light !== false) s += '<radialGradient id="r2pool"><stop offset="0" stop-color="#ffc070" stop-opacity=".85"/><stop offset="1" stop-color="#ff9a3a" stop-opacity="0"/></radialGradient><g pointer-events="none" style="mix-blend-mode:screen">'
     + RI.filter(i => i.glow || i.lights).map(i => `<ellipse class="rfire" cx="${i.x}" cy="${i.y + 4}" rx="${f1(i.glow ? 75 : 110)}" ry="${f1(i.glow ? 26 : 36)}" fill="url(#r2pool)"/>`).join('') + '</g>';
@@ -9383,7 +9383,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.90';
+const APP_VERSION = '2.0.91';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
@@ -9555,10 +9555,11 @@ function rsStatic() {
   x.save(); x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = fr * 1.8; x.shadowOffsetY = fr * .6; rsRR(x, X, Y, W, H, fr * 1.7); x.fillStyle = g; x.fill(); x.restore();
   x.lineWidth = Math.max(1, fr * .14); x.strokeStyle = '#59330f'; rsRR(x, X + .5, Y + .5, W - 1, H - 1, fr * 1.7); x.stroke();
   x.strokeStyle = 'rgba(255,221,150,.8)'; rsRR(x, X + fr * .3, Y + fr * .3, W - fr * .6, H - fr * .6, fr * 1.4); x.stroke(); // šilta aukso linija
-  g = x.createLinearGradient(0, iy, 0, iy + ih); g.addColorStop(0, '#423d38'); g.addColorStop(1, '#24201d');
+  g = x.createLinearGradient(0, iy, 0, iy + ih); g.addColorStop(0, '#4d3522'); g.addColorStop(1, '#2a1b10');
   rsRR(x, ix, iy, iw, ih, fr * .8); x.fillStyle = g; x.fill(); x.save(); x.clip();
   g = x.createRadialGradient(ix + iw / 2, iy + ih * .45, iw * .2, ix + iw / 2, iy + ih * .45, Math.max(iw, ih) * .75); g.addColorStop(0, 'rgba(120,100,80,.22)'); g.addColorStop(1, 'rgba(0,0,0,.35)');
   x.fillStyle = g; x.fillRect(ix, iy, iw, ih);
+  for (let px = ix + c / 2, k = 0; px < ix + iw; px += c / 2, k++) { x.fillStyle = 'rgba(0,0,0,.22)'; x.fillRect(px, iy, Math.max(1, c * .025), ih); x.fillStyle = 'rgba(255,220,170,.05)'; x.fillRect(px + Math.max(1, c * .025), iy, Math.max(1, c * .02), ih); if (k % 3 === 1) { x.fillStyle = 'rgba(0,0,0,.12)'; x.beginPath(); x.ellipse(px + c * .22, iy + ih * (.2 + (k * .37) % .6), c * .05, c * .03, 0, 0, 7); x.fill(); } } // medinės lentelės, šilta kaip visas žaidimas
   // akmenų pakopa; ties vartelių zona – auksu šviečianti anga
   let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, rh = sh / 2;
   for (let r = 0; r < 2; r++) for (let px = ix - (r ? c * .3 : 0); px < ix + iw;) {
@@ -10213,7 +10214,7 @@ function rxxCell(ch) {
   const [c, m] = rxxDec(ch);
   return rxxI('blocks/' + RXX_COL[c]) + (m ? rxxI(['', 'obstacles/ice_plain', 'obstacles/padlock_gold', 'obstacles/chained_crate'][m], 'o' + m) : '');
 }
-const rxxTile = (ch, lt) => `<span class="rxxi${lt ? ' lt' : ''}">${ch.length > 1 ? rxxI(ch) : rxxCell(ch)}</span>`;
+const rxxTile = (ch, lt) => `<span class="rxxi${lt ? ' lt' : ''}${ch === 'RO' ? ' rxx2' : ''}">${ch === 'RO' ? rxxI(RXX_ONE.R) + rxxI(RXX_ONE.O) : ch.length > 1 ? rxxI(ch) : rxxCell(ch)}</span>`;
 const rxxStars = n => `<span class="rxxstars" role="img" aria-label="${n} žvaigždutės iš 3">${[1, 2, 3].map(i => rxxI('rewards/star', i > n ? 'off' : '')).join('')}</span>`;
 
 // ---------- Režimai ----------
@@ -10466,7 +10467,7 @@ ${li('S', `<b>Akmuo</b> suskyla tik tada, kai šalia išnyksta didelė grupė �
 ${li('T', '<b>Metalas</b> grupių nebijo. Jį sulaužo tik pagalbininkai arba snaigė.')}
 ${li('D', '<b>Dovanų dėžutė</b> – pašalink grupę šalia, ir gausi nemokamą pagalbininką šiam lygiui.')}
 ${li('X', '<b>Snaigė</b>, paliesta grupės, nuvalo visą savo eilę.')}
-${li('R', '<b>Raketa ir balionas lentoje</b> – bakstelėk juos: raketa nuvalo eilę arba stulpelį, balionas pašalina spalvą, kurios lentoje daugiausia. Didelės grupės įkrauna naują raketą.')}
+${li('RO', '<b>Raketa ir balionas lentoje</b> – bakstelėk juos: raketa nuvalo eilę arba stulpelį, balionas pašalina spalvą, kurios lentoje daugiausia. Didelės grupės įkrauna naują raketą.')}
 <p><b>Pagalbininkai</b> (ėjimo nekainuoja, o sprogimai augintinių niekada nesužeidžia)</p>
 ${li(B.hammer, '<b>Plaktukas</b> pašalina vieną pasirinktą kaladėlę ar kliūtį.', 1)}
 ${li(B.rocketH, '<b>Eilės raketa</b> nuvalo visą eilę.', 1)}
