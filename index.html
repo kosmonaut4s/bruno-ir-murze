@@ -772,7 +772,7 @@ body.noanim .snow{display:none}body.noanim :is(.agift,.apet,.agift>img){animatio
 @keyframes bubBob{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-4px) scale(1.05)}}
 @keyframes bubLove{0%,100%{transform:scale(1)}15%{transform:scale(1.15)}30%{transform:scale(1)}45%{transform:scale(1.1)}}
 body.noanim .pbub .pbi{animation:none}
-.top>.btn,.top>.paws{flex:none}.top .title,.logo{min-width:0;overflow-wrap:anywhere}.logo b{font-size:clamp(1rem,5vw,1.3rem)}
+.top>.btn,.top>.paws,.top>.tcnt{flex:none}.top .title,.logo{min-width:0;overflow-wrap:anywhere}.logo b{font-size:clamp(1rem,5vw,1.3rem)}
 /* Gyvumas ir naujas pagrindinio meniu dizainas */
 /* snaigės baltos: spindulinis gradientas (be kieto krašto) + švelnus šešėlis, kad matytųsi ir ant šviesaus lango */
 .snow i{filter:drop-shadow(0 0 1.5px rgba(70,90,120,.55))}
@@ -1927,6 +1927,11 @@ html:not([lang="lt"]) .mbtn.round .mlbl{width:1px;height:1px;clip:rect(0 0 0 0);
 .shop .item.tone,.shopnav .btn.tone{background:radial-gradient(90% 45% at 8% 0%,rgba(255,255,255,.12),rgba(255,255,255,0) 60%),linear-gradient(165deg,var(--t1),var(--t2))!important;color:#fff!important;outline:2px solid rgba(255,255,255,.5)!important;outline-offset:-2px!important;border-color:transparent!important;box-shadow:0 6px 0 var(--t3),0 10px 18px rgba(0,0,0,.35)!important}
 .shopnav .btn.tone[aria-pressed=true]{outline:3px solid #ffe066!important;outline-offset:-3px!important}
 .tone :is(.muted,small){color:#fff!important}.tone .slotrow span{background:rgba(0,0,0,.24)!important;color:#fff!important}
+
+/* žaidimų skaitikliai viršuje (ne letenėlės) */
+.top>.tcnt{background:linear-gradient(#6b4528,#4a2e18);color:#fff3dc;outline:2px solid #ce9c3b;outline-offset:-2px;box-shadow:0 3px 0 #2e1c0e;border-radius:18px;padding:6px 12px;font-weight:900;white-space:nowrap}
+.pad.n16 .btn{font-size:min(1.15rem,4.3vw)!important;white-space:nowrap;padding:1px!important;letter-spacing:-.5px}
+.dchip .st{white-space:normal;line-height:1.15;overflow-wrap:anywhere} /* 3 varžovai – būsena eina į antrą eilutę, ne „pa…“ */
 </style>
 </head>
 <body>
@@ -2199,7 +2204,7 @@ var Engine = (function () {
   // Lygis 1..5 -> leidžiama technika ir paliekamų užuominų dalis
   var KEEP = { 1: 0.55, 2: 0.44, 3: 0.37, 4: 0.33, 5: 0.28 };
   function generateSudoku(n, level, seed, budgetMs, keep) {
-    var r = rng(seed), start = Date.now(), budget = budgetMs || (n === 16 ? 2500 : 1200);
+    var r = rng(seed), start = Date.now(), budget = budgetMs || (n === 16 ? 900 : 1200);
     var maxLvl = level, sol = fullGrid(n, r), cells = n * n;
     var minGivens = Math.max(Math.round(cells * (keep || KEEP[level])), n === 4 ? 4 : 0);
     var best = null, tries = 0;
@@ -2207,10 +2212,10 @@ var Engine = (function () {
       tries++;
       var puz = sol.slice(), givens = cells, order = shuffle(Array.from({ length: cells }, function (_, i) { return i; }), r);
       for (var k = 0; k < order.length && givens > minGivens; k++) {
-        if (Date.now() - start > budget && best) break;
-        var i = order[k], keep = puz[i];
+        if (Date.now() - start > budget && (best || n === 16)) break; // 16×16 telefone kitaip stingtų kelias sekundes
+        var i = order[k], was = puz[i];
         puz[i] = 0;
-        if (logicSolve(puz, n, maxLvl).solved) givens--; else puz[i] = keep;
+        if (logicSolve(puz, n, maxLvl).solved) givens--; else puz[i] = was;
       }
       var res = logicSolve(puz, n, 5);
       var score = (res.hardest === Math.min(maxLvl, n <= 6 ? 2 : 5) ? 1000 : res.hardest * 100) - givens;
@@ -7349,7 +7354,7 @@ function domGameEnd(head, hands) {
       extra = `<p class="center">Pergalės: ${g.players.map((p, i) => `${i === 0 ? 'Tu' : esc(p.name)} ${c.tourn.wins[i]}`).join(' · ')}</p>`;
       buttons = [{ label: 'Kita partija ▶', cls: 'primary', fn: () => { const nc = JSON.parse(JSON.stringify(c)); nc.tourn.game++; delete nc.seed; domStart(nc); } }];
     } else {
-      const max = Math.max(...c.tourn.wins), champ = c.tourn.wins[0] === max;
+      const max = Math.max(...c.tourn.wins), champ = c.tourn.wins[0] === max && c.tourn.wins.filter(w => w === max).length === 1; // lygiosios – ne čempionė
       if (champ) s.tourn++;
       title = champ ? 'Tu – turnyro čempionė! 🏆👑' : 'Turnyras baigtas';
       extra = `<p class="center">Pergalės: ${g.players.map((p, i) => `${i === 0 ? 'Tu' : esc(p.name)} ${c.tourn.wins[i]}`).join(' · ')}</p>`;
@@ -8203,7 +8208,7 @@ SCREENS.mjSetup = () => `${topbar('Mahjongas')}<div class="wrap">
 <div class="card"><div class="label">Sunkumas</div>${seg(MJ_LV.map((l, i) => [i, `${l[0]} · ${l[1].reduce((n, [w, h]) => n + w * h, 0)}`]), st.lastMj || 0, 'A.mjLv')}</div>
 ${st.settings.lives ? `<div class="center">${livesBadge('mahjong')}</div>` : ''}
 ${st.saves.mahjong ? '<button class="btn big" onclick="A.mjResume()">▶ Tęsti pradėtą</button>' : ''}<button class="btn primary big" onclick="A.mjStart()">Pradėti ▶</button></div>`;
-SCREENS.mahjong = () => !MJ ? SCREENS.mjSetup() : `${topbar('Mahjongas', `<div class="paws" id="mjleft">${MJ.T.filter(t => !t.gone).length / 2} poros</div>`)}<div class="wrap mjwrap">
+SCREENS.mahjong = () => !MJ ? SCREENS.mjSetup() : `${topbar('Mahjongas', `<div class="tcnt" id="mjleft">${MJ.T.filter(t => !t.gone).length / 2} poros</div>`)}<div class="wrap mjwrap">
 <div class="mjpets">${favatar('bruno', 'happy', 'width="52" height="62"')}<div id="say" class="saybar"></div>${favatar('murze', '', 'width="46" height="56"')}</div>
 <div class="mjbox"><div id="mjb" class="mjb"></div></div>
 <div class="mjacts"><button class="btn" onclick="A.mjHint()">💡 Bruno padės</button><button class="btn" onclick="A.mjShuffle()">🔀 Murzė sumaišys</button><button class="btn icon" onclick="A.mjUndo()" aria-label="Atšaukti">↶</button></div></div>`;
@@ -8627,7 +8632,7 @@ SCREENS.city = id => {
   const sights = (tx.sights || []).map(x => { const p = trPhoto(c.id, x.slug), loc = trLoc(c, x); return p ? `<button class="trsight" onclick="A.trView('${c.id}','${x.slug}')"><span class="trth">${trImg(p)}</span><b>${esc(x.name)}</b>${loc ? `<span class="trloc">📍 ${esc(loc)}</span>` : ''}<span class="trtxt">${esc(x.text)}</span></button>`
     : `<div class="trsight trnoph"><b>${esc(x.name)}</b>${loc ? `<span class="trloc">📍 ${esc(loc)}</span>` : ''}<span class="trtxt">${esc(x.text)}</span></div>`; }).join('');
   const hcap = tx.hero && tx.hero.title || (hero && hero.title_lt);
-  return `${topbar(c.name, `<div class="paws">⭐ ${n}/3</div>`)}${hero ? `<div class="cityhero trhero"><button class="trheroimg" onclick="A.trView('${c.id}','')" aria-label="Didinti nuotrauką: ${esc(hero.title_lt)}">${trImg(hero, true)}</button><div class="trherocap"><b>${esc(hcap)}</b><span>${esc(hero.credit_line)}</span></div>${n ? `<div class="stampOn">${stampSVG(c, true)}</div>` : ''}</div>` : ''}
+  return `${topbar(c.name, `<div class="tcnt">⭐ ${n}/3</div>`)}${hero ? `<div class="cityhero trhero"><button class="trheroimg" onclick="A.trView('${c.id}','')" aria-label="Didinti nuotrauką: ${esc(hero.title_lt)}">${trImg(hero, true)}</button><div class="trherocap"><b>${esc(hcap)}</b><span>${esc(hero.credit_line)}</span></div>${n ? `<div class="stampOn">${stampSVG(c, true)}</div>` : ''}</div>` : ''}
 <div class="wrap"><div class="card"><div class="trmeta">${tx.region ? `<span class="trchip">Etnografinis regionas: <b>${esc(tx.region)}</b></span>` : ''}<span class="trchip" aria-label="Žvaigždutės: ${n} iš 3">Žvaigždutės: <b>${ic('star').repeat(n)}${ic('star', 'ei-off').repeat(3 - n)}</b></span></div>
 <p style="margin-bottom:0">${esc(tx.description || c.desc)}</p>${tx.region_note ? `<p class="muted" style="font-size:.8rem;margin:8px 0 0">${esc(tx.region_note)}</p>` : ''}</div>
 ${sights ? `<div class="card"><div class="label">Lankytinos vietos</div><div class="trsights">${sights}</div><p class="muted" style="font-size:.85rem;margin:8px 0 0">Paliesk nuotrauką – ji atsidarys per visą ekraną.</p></div>` : ''}
@@ -9184,8 +9189,8 @@ ${it[2] ? petSVG(it[2].split('_')[0], 'happy', 'width="96" height="116"') : ''}<
     A.advOpen.busy = 0;
     a.open[n] = Date.now();
     memo('adv' + a.y, `🎁 Atidarytas pirmasis ${a.y} m. advento kalendoriaus langelis`);
-    if (it[2]) { st.owned[it[2]] = true; st.equip[petKey(it[2].split('_')[0])][ACC[it[2]].slot] = it[2]; }
-    const p = reward(ADV_PAWS(n)); save(); render(); show(p, true); bumpPaws();
+    if (it[2]) { st.owned[it[2]] = true; const eq = st.equip[petKey(it[2].split('_')[0])]; if (!eq[ACC[it[2]].slot]) eq[ACC[it[2]].slot] = it[2]; } // mamos pasirinkto drabužio nekeičia
+    const p = reward(ADV_PAWS(n)); save(); if (scr !== 'advent') { bumpPaws(); return toast(`🎁 Gruodžio ${n} d. dovana atidaryta: +${p} 🐾`); } render(); show(p, true); bumpPaws();
     if (n === 24) SFX.win();
   }, wait);
 };
@@ -9260,7 +9265,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.83';
+const APP_VERSION = '2.0.84';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
