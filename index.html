@@ -1509,7 +1509,9 @@ html:has(.smscr){overflow-x:hidden}
 .rm-lane{position:relative;max-width:560px;margin:0 auto}
 .rm-trail{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .rm-trail path{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-.rm-trail .a{stroke:var(--tr);stroke-width:24;opacity:.85}.rm-trail .c{stroke:#f6c95a;stroke-width:14}.rm-trail .b{stroke:#fff8e2;stroke-width:4;stroke-dasharray:2 14}
+.rm-trail .o{stroke:rgba(60,34,12,.45);stroke-width:32}.rm-trail .a{stroke:var(--tr);stroke-width:24;opacity:.95}
+.rm-k{position:absolute;transform:translate(-50%,-100%);background:center bottom/100% 100% no-repeat;pointer-events:none;filter:drop-shadow(0 3px 2px rgba(40,25,10,.3))}.rm-k.fl{transform:translate(-50%,-100%) scaleX(-1)}
+.mlife{position:fixed;inset:0;z-index:4;width:100%;height:100%;pointer-events:none}@media (prefers-reduced-motion:reduce){.mlife{display:none}}.rm-trail .c{stroke:#f6c95a;stroke-width:14}.rm-trail .b{stroke:#fff8e2;stroke-width:4;stroke-dasharray:2 14}
 .rm-n{position:absolute;width:64px;height:57px;margin:-29px 0 0 -32px;padding:0 0 5px;border:0;outline:0;background:var(--rtile) center/100% 100% no-repeat;font:900 1.15rem Georgia,"Noto Serif",serif;color:#fff;text-shadow:0 0 2px #3b2410,0 0 3px #3b2410,0 1px 2px #3b2410,0 0 4px #3b2410;cursor:pointer;touch-action:manipulation}
 .rm-n.lock{background-image:var(--rstone);color:#fff;text-shadow:0 1px 2px #3b3530;opacity:.92}
 .rm-n i{position:absolute;left:50%;bottom:-8px;width:48px;height:16px;margin-left:-24px;background:var(--rss) 0 0/16px 16px}
@@ -6969,6 +6971,27 @@ function smLayout(w) {
 let smKeep = false; // perpiešiant tą patį žemėlapį (atidarius skrynią) – nešokti prie dabartinio lygio
 const smStarsAt = (s, y) => s ? `<use href="#smS${s}" x="-25" y="${y}" width="50" height="25"/>` : '';
 const SM_PW = [290, 240, 206, 176]; // gulinčių Bruno ir Murzės plotis žemėlapio vienetais: didžiausias, kuriam randama laisva vieta (aukštis – pagal paveikslėlį)
+// Žemėlapių gyvybė: drugeliai, krentantys lapai ar žiburėliai – viena SVG su SMIL animacijomis (kompozitorius gauna tik vieną sluoksnį)
+function mapLife(kind, seed) {
+  if (!st.settings.anim) return '';
+  const r = Engine.rng(Engine.hashStr('life' + seed)), R = (a, b) => f1(a + r() * (b - a));
+  const COL = [['#ff8fb8', '#ff5a8a'], ['#ffd34d', '#f39a1e'], ['#8fd3ff', '#3f8fe0'], ['#c9a2ff', '#8a5ad6'], ['#ffffff', '#f2c14e']];
+  let h = '';
+  if (kind === 'bfly') for (let i = 0; i < 5; i++) {
+    const [a, b] = COL[i % COL.length], y0 = R(120, 760), d = `M${R(-40, -20)} ${y0}C${R(80, 160)} ${R(60, 820)} ${R(240, 320)} ${R(60, 820)} ${R(420, 440)} ${R(100, 760)}`, dur = R(17, 26), fl = R(.22, .32);
+    const wing = sx => `<g><animateTransform attributeName="transform" type="scale" values="1 1;${sx * .25} 1;1 1" dur="${fl}s" repeatCount="indefinite"/><path d="M0 0C${sx * 9} -13 ${sx * 15} -6 ${sx * 11} 1C${sx * 14} 7 ${sx * 6} 11 0 2Z" fill="${a}" stroke="${b}" stroke-width="1.2"/><circle cx="${sx * 7}" cy="-3" r="1.8" fill="${b}"/></g>`;
+    h += `<g opacity=".95"><animateMotion dur="${dur}s" begin="-${R(0, 20)}s" repeatCount="indefinite" path="${d}" rotate="auto"/><g transform="rotate(90) scale(1.25)"><g transform="scale(1 1)">${wing(-1)}${wing(1)}</g><rect x="-1.1" y="-4" width="2.2" height="10" rx="1.1" fill="#4a2c14"/></g></g>`;
+  }
+  if (kind === 'leaf') for (let i = 0; i < 9; i++) {
+    const x = R(10, 390), c = ['#e0782a', '#c9541c', '#f2b13a', '#a8461a'][i % 4], dur = R(11, 18), sw = R(20, 50);
+    h += `<g><animateMotion dur="${dur}s" begin="-${R(0, 18)}s" repeatCount="indefinite" path="M${x} -30C${f1(+x + +sw)} 220 ${f1(x - sw)} 520 ${f1(+x + sw / 2)} 840"/><g><animateTransform attributeName="transform" type="rotate" values="-35;35;-35" dur="${R(2.5, 4)}s" repeatCount="indefinite"/><path d="M0 -8C7 -4 7 4 0 9C-7 4 -7 -4 0 -8Z" fill="${c}" stroke="#7a3410" stroke-width=".8"/><path d="M0 -7V8" stroke="#7a3410" stroke-width=".7"/></g></g>`;
+  }
+  if (kind === 'glow') for (let i = 0; i < 14; i++) {
+    const x = R(10, 390), y = R(140, 790), dur = R(2.4, 4.6);
+    h += `<g transform="translate(${x} ${y})"><animateTransform attributeName="transform" type="translate" values="${x} ${y};${f1(+x + 10)} ${f1(y - 14)};${x} ${y}" dur="${R(7, 12)}s" repeatCount="indefinite"/><circle r="7" fill="url(#mlg)" opacity="0"><animate attributeName="opacity" values="0;1;0" dur="${dur}s" begin="-${R(0, 4)}s" repeatCount="indefinite"/></circle><path d="M0 -6L1.2 -1.2 6 0 1.2 1.2 0 6 -1.2 1.2 -6 0 -1.2 -1.2Z" fill="#fff" opacity="0"><animate attributeName="opacity" values="0;.95;0" dur="${dur}s" begin="-${R(0, 4)}s" repeatCount="indefinite"/></path></g>`;
+  }
+  return h ? `<svg class="mlife" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><radialGradient id="mlg"><stop offset="0" stop-color="#fff6c4"/><stop offset=".35" stop-color="#ffd85a" stop-opacity=".8"/><stop offset="1" stop-color="#ffd85a" stop-opacity="0"/></radialGradient></defs>${h}</svg>` : '';
+}
 function cssU(u) { return `url('${/^(data|blob|https?):/.test(u) ? u : new URL(u, location.href).href}')`; }
 SCREENS.sudMap = () => {
   const q = sudQ(), wMax = sudWorldOf(q.cur), w = Math.max(0, Math.min(wMax, screenArg == null ? wMax : +screenArg || 0)), T = SUD_WORLDS[w], lay = smLayout(w), first = w * SUD_PER + 1, stat = sudWorldStat(q, w);
@@ -7028,7 +7051,7 @@ SCREENS.sudMap = () => {
 <div class="smhead"><div class="top"><button class="btn icon bk" onclick="A.back()" aria-label="Atgal į pradžią">${uip('p_back') || '←'}</button><button class="smwbtn" onclick="A.go('sudWorlds')"><span class="gl">🌍 </span>Pasauliai</button><span class="smcnt" aria-label="Letenėlės: ${st.paws}"><i class="smcoin st">${smIcon('smPaw', 26)}</i><span class="ui-paws-n">${fmtNum(st.paws)}</span></span><span class="smcnt small" aria-label="Sudoku žvaigždutės: ${allStars}"><i class="smcoin st">${smIcon('smStar', 20)}</i>${fmtNum(allStars)}</span></div>
 <div class="smplq">${arrow(w - 1, 'Ankstesnis pasaulis', '◀')}<div><b>${w + 1}. ${T[0]}</b><small aria-label="Lygiai nuo ${first} iki ${first + SUD_PER - 1}. Šio pasaulio žvaigždutės: ${stat.stars} iš ${SUD_PER * 3}"><span>Lygiai ${first} – ${first + SUD_PER - 1}</span> <span>· ${smIcon('smStar', 17)} ${stat.stars}</span></small></div>${arrow(w + 1, 'Kitas pasaulis', '▶')}</div></div>
 <div class="smfin">${fin ? `<b>🏆 Šis pasaulis įveiktas!</b>${nx ? '' : '<span>Visi 1000 lygių – Tavo. Bruno ir Murzė Tavimi labai didžiuojasi!</span>'}${sudX('worlds')[w] ? '' : `<button class="btn primary" onclick="A.sudTrophy(${w})">🎁 Atsiimti pasaulio dovaną</button>`}${nx ? `<button class="btn" onclick="A.sudWorld(${w + 1})">Toliau – ${nx[0]} ▶</button>` : ''}` : `<b>🏁 Kelio gale – ${first + SUD_PER - 1} lygis</b><span>${nx ? `Už jo laukia „${nx[0]}“.` : 'Tai paskutinis nuotykių pasaulis.'}</span>`}</div>
-<div class="smmap">${deco}<svg class="sudmap" viewBox="0 0 360 ${lay.H}" role="img" aria-label="Sudoku lygių takelis: ${T[0]}">${pets}<path class="tr1" d="${lay.trail}"/><path class="tr2" d="${lay.trail}"/><path class="tr3" d="${lay.trail}"/>${chals.map(c => c[0]).join('')}${nodes}${chests}${chals.map(c => c[1]).join('')}</svg>${glows}${hereMark}</div>
+<div class="smmap">${deco}<svg class="sudmap" viewBox="0 0 360 ${lay.H}" role="img" aria-label="Sudoku lygių takelis: ${T[0]}">${pets}<path class="tr1" d="${lay.trail}"/><path class="tr2" d="${lay.trail}"/><path class="tr3" d="${lay.trail}"/>${chals.map(c => c[0]).join('')}${nodes}${chests}${chals.map(c => c[1]).join('')}</svg>${glows}${hereMark}</div>${mapLife(w === 6 ? 'leaf' : w >= 7 ? 'glow' : 'bfly', 's' + w)}
 <div class="sudmapbar"><button class="btn" onclick="A.go('sudSetup')">⚙️ Laisva lenta</button><button class="btn primary" onclick="A.sudLevel(${q.cur})">▶ Lygis ${q.cur}</button></div></div>`;
 };
 // Pasaulių sąrašas: miniatiūra, pavadinimas, pažanga; atrakintas pasaulis – kai atrakintas jo pirmas lygis
@@ -9670,7 +9693,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.147';
+const APP_VERSION = '2.0.148';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
@@ -10287,6 +10310,29 @@ function rsStuck() {
     return L.verified ? (M.alt[n] = L) : null;
   }
 
+  // Peizažas: dideli daiktai (krūmai, žibintai, tvoros, pilys...) tako šonuose ir smulkūs (žolė, grybai) – Sudoku žemėlapio iškarpos (sm_k_*)
+  const SCEN = [['bush barrel fence lantern rock pawstone sign bush', 'grass'], ['gazebo bush fountain barrel topiary lantern fence bush', 'grass'], ['bush barrel stump fence conifer rock sign bush', 'grass mushroom'], ['conifer stump conifer mushroom bush conifer rock', 'grass mushroom'], ['castle fence reeds lantern conifer sign barrel reeds', 'grass'],
+    ['topiary lantern bench barrel fountain sign topiary', ''], ['lighthouse fence grass pawstone sign rock reeds', 'grass'], ['snowman fir lantern_s fence_s fir sign_s snowbush fir', 'snowbush'], ['xtree fir snowman lantern_s fence_s fir sign_s', 'snowbush'], ['conifer rock_s fir conifer stump rock fir', 'grass glint']];
+  const SC_W = { castle: 2.1, lighthouse: 1.5, gazebo: 1.7, fountain: 1.3, xtree: 1.5, conifer: 1.25, fir: 1.25, fir_n: 1.25, atree: 1.3 };
+  const trailX = y => { const i = Math.max(0, Math.min(RW - 2, Math.floor((MH - 170 - y) / STEP))), t = Math.max(0, Math.min(1, (MH - 170 - y) / STEP - i)); return PT[i][0] + (PT[i + 1][0] - PT[i][0]) * t * t * (3 - 2 * t); };
+  function scenery(w, occ) {
+    const [big, small] = SCEN[w - 1].map(x => x.split(' ').filter(k => k && smKit(k))), r = Engine.rng(Engine.hashStr('rmsc' + w)), out = [];
+    const free = (x, y, rad) => occ.every(([a, b, q]) => Math.hypot((a - x) * 1.15, b - y) > q + rad);
+    for (let y = MH - 24, n = 0; big.length && y > 200; y -= 34 + r() * 30) { // dideli – priešingoje tako pusėje nuo tako
+      const tx = trailX(y), k = big[n % big.length], wd = 58 * (SC_W[k] || 1) * (.9 + r() * .25), kit = smKit(k), ht = wd * kit.h / kit.w;
+      for (let t = 0; t < 5; t++) {
+        const m = wd / 2.2 + 4, x = Math.max(m, Math.min(360 - m, tx > 180 ? 14 + r() * (tx - 70) : tx + 56 + r() * (346 - tx - 56))), cy = y - ht / 2; // visas daiktas telpa žemėlapyje
+        if (Math.abs(x - tx) > 50 + wd * .35 && free(x, cy, Math.max(wd, ht) * .4)) { occ.push([x, cy, Math.max(wd, ht) * .42]); out.push([x, y, k, wd, r() < .5]); n++; break; }
+      }
+    }
+    for (let t = 0; small.length && t < 110; t++) { // smulkūs daiktai tarp jų
+      const x = 10 + r() * 340, y = 240 + r() * (MH - 250), k = small[t % small.length];
+      if (Math.abs(x - trailX(y)) > 30 && free(x, y - 8, 12)) { occ.push([x, y - 8, 12]); out.push([x, y, k, 26 + r() * 10, r() < .5]); }
+    }
+    out.sort((a, b) => a[1] - b[1]);
+    return out.map(([x, y, k, wd, fl]) => `<i class="rm-k${fl ? ' fl' : ''}" style="left:${f1(x / 3.6)}%;top:${f1(y)}px;width:${f1(wd)}px;aspect-ratio:${smKit(k).w}/${smKit(k).h};background-image:var(--k_${k})"></i>`).join('');
+  }
+  const sceneVars = w => SCEN[w - 1].join(' ').split(' ').filter((k, i, a) => k && smKit(k) && a.indexOf(k) === i).map(k => `--k_${k}:${cssU(smKit(k).d)}`).join(';');
   SCREENS.rescueMap = arg => {
     const s = q(), cw = Math.ceil(s.cur / RW), w = Math.max(1, Math.min(10, arg == null ? cw : +arg || cw)), W = Rescue.WORLDS[w - 1], C = WORLD[w - 1];
     const first = (w - 1) * RW + 1, ci = s.cur - first, here = ci >= 0 && ci < RW, doneTo = w < cw ? RW : here ? ci : -1;
@@ -10294,18 +10340,21 @@ function rsStuck() {
     const at = (x, y) => `style="left:${f1(x / 3.6)}%;top:${f1(y)}px"`;
     const pts = [[180, MH - 70], ...PT, [180, 128]];
     const curve = n => pts.slice(0, n).map(([x, y], i) => { if (!i) return `M${f1(x)} ${f1(y)}`; const [px, py] = pts[i - 1], ym = f1((py + y) / 2); return `C${f1(px)} ${ym} ${f1(x)} ${ym} ${f1(x)} ${f1(y)}`; }).join('');
-    let h = '';
+    let h = ''; const occ = PT.map(([x, y]) => [x, y, 44]); // užimtos vietos (x 360 tinklelyje, y px, spindulys)
     PT.forEach(([x, y], i) => {
       const n = first + i, sn = s.stars[n] || 0, state = n === s.cur ? 'cur' : n < s.cur ? 'done' : 'lock', k = (i + 1) / E.chest.every, fx = x > 180 ? 62 : 298;
       h += `<button class="rm-n ${state}"${state === 'cur' ? ' id="rmcur"' : ''} ${at(x, y)} onclick="A.rescueLevel(${n})" aria-label="Lygis ${n}${state === 'lock' ? ', dar užrakintas' : sn ? ', žvaigždutės: ' + sn : ''}"><b>${n}</b>${state === 'lock' ? '' : `<i class="s${sn}"></i>`}</button>`;
       if (k % 1 === 0 && i < RW - 1) {
         const need = E.chest.stars * k, cs = s.chests['c' + n] ? 'open' : ws >= need ? 'ready' : 'wait';
-        h += `<button class="rm-chest ${cs}" ${at(x > 180 ? x + 78 : x - 78, y)} onclick="A.rescueChest(${n})" aria-label="Skrynelė: ${cs === 'open' ? 'jau atidaryta' : cs === 'ready' ? 'galima atidaryti' : 'reikia ' + need + ' žvaigždučių, turi ' + ws}"><span>${cs === 'open' ? 'Atidaryta' : cs === 'ready' ? 'Atidaryk!' : `<u></u>${ws}/${need}`}</span></button>`;
-      } else if (modes && (i + 1) % 40 === 10) h += `<button class="rm-flag" ${at(fx, y)} onclick="A.go('rescueModes')" aria-label="Kiti režimai ir iššūkiai"><span>Iššūkiai</span></button>`;
+        occ.push([x > 180 ? x + 78 : x - 78, y, 46]); h += `<button class="rm-chest ${cs}" ${at(x > 180 ? x + 78 : x - 78, y)} onclick="A.rescueChest(${n})" aria-label="Skrynelė: ${cs === 'open' ? 'jau atidaryta' : cs === 'ready' ? 'galima atidaryti' : 'reikia ' + need + ' žvaigždučių, turi ' + ws}"><span>${cs === 'open' ? 'Atidaryta' : cs === 'ready' ? 'Atidaryk!' : `<u></u>${ws}/${need}`}</span></button>`;
+      } else if (modes && (i + 1) % 40 === 10) occ.push([fx, y, 44]), h += `<button class="rm-flag" ${at(fx, y)} onclick="A.go('rescueModes')" aria-label="Kiti režimai ir iššūkiai"><span>Iššūkiai</span></button>`;
       else if (here && i === ci) return; // čia stovi augintiniai
-      else if (CARDS.includes(i)) h += `<i class="rm-pc" ${at(x > 180 ? 82 : 278, y)}></i>`;
-      else if (!CARDS.some(c => Math.abs(c - i) === 1)) h += `<i class="rm-d d${(i * 7 + w) % 4}" ${at(x > 180 ? 44 + (i * 37) % 64 : 252 + (i * 37) % 64, y + (i * 13) % 30 - 8)}></i>`;
+      else if (CARDS.includes(i)) occ.push([x > 180 ? 82 : 278, y, 78]), h += `<i class="rm-pc" ${at(x > 180 ? 82 : 278, y)}></i>`;
+      else if (!CARDS.some(c => Math.abs(c - i) === 1)) occ.push([x > 180 ? 44 + (i * 37) % 64 : 252 + (i * 37) % 64, y + (i * 13) % 30 - 8, 26]), h += `<i class="rm-d d${(i * 7 + w) % 4}" ${at(x > 180 ? 44 + (i * 37) % 64 : 252 + (i * 37) % 64, y + (i * 13) % 30 - 8)}></i>`;
     });
+    if (here) { const [px, py] = petsAt(ci); occ.push([px, py - 20, 60]); }
+    occ.push([180, 42, 80], [180, 128, 56], [180, MH - 36, 80]); // vartai į kitą/ankstesnį pasaulį ir pasaulio taurė
+    h = scenery(w, occ) + h;
     const ts = s.chests['w' + w] ? 'open' : wd >= RW ? 'ready' : 'wait';
     h += `<button class="rm-chest rm-trophy ${ts}" style="left:50%;top:128px" onclick="A.rescueWorldGift(${w})" aria-label="Pasaulio apdovanojimas: ${ts === 'open' ? 'jau atsiimtas' : ts === 'ready' ? 'galima atsiimti' : 'įveikta ' + wd + ' iš ' + RW}"><span>${ts === 'open' ? 'Atsiimta' : ts === 'ready' ? 'Atsiimk!' : `${wd}/${RW}`}</span></button>`;
     h += w < 10 ? `<button class="rm-gate" style="top:42px" onclick="A.rescueWorld(${w + 1})">Toliau – ${esc(Rescue.WORLDS[w].name)} ▶</button>` : `<div class="rm-gate" style="top:42px">🏆 Kelionės pabaiga!</div>`;
@@ -10327,10 +10376,10 @@ function rsStuck() {
     M.keep = 0;
     const img = k => { const u = art(k); return `url('${/^(data|blob|https?):/.test(u) ? u : new URL(u, location.href).href}')`; }, arrow = (to, lbl, sym) => `<button class="btn icon" ${to < 1 || to > 10 ? 'disabled' : ''} onclick="A.rescueWorld(${to})" aria-label="${lbl}">${sym}</button>`;
     const [c1, c2, c3] = C[1].split(','), sk = RART['map/scene_' + w] ? 'map/scene_' + w : 'backgrounds/' + C[0], sc = RART[sk] || {}, gr = PETS['sm_ground_' + GROUND[w - 1]]; // map/scene_N – tools/rescue_map_art.py
-    return `<style>.rm-map{--c1:${c1};--c2:${c2};--c3:${c3};--tr:${C[2]};--rsc:${img(sk)};--ra:${sc.w || 6}/${sc.h || 7}${gr ? ';--rg:' + cssU(gr.d) : ''};--rst:${img('rewards/star')};--rss:${img('rewards/star_silver')};--rtile:${img('ui/tile_parchment')};--rstone:${img('ui/tile_stone')};--rgift:${img('obstacles/gift_box')};--rcup:${img('ui/btn_trophy')};--rflag:${img('ui/flag_' + ['red', 'blue', 'purple', 'green', 'yellow'][w % 5])};--rb:${img('backgrounds/' + C[0])};${C[3].map((k, i) => `--rd${i}:${img(k)}`).join(';')}}</style><div class="rm-map"><div class="rm-bg"></div>
+    return `<style>.rm-map{--c1:${c1};--c2:${c2};--c3:${c3};--tr:${C[2]};--rsc:${img(sk)};--ra:${sc.w || 6}/${sc.h || 7}${gr ? ';--rg:' + cssU(gr.d) : ''};--rst:${img('rewards/star')};--rss:${img('rewards/star_silver')};--rtile:${img('ui/tile_parchment')};--rstone:${img('ui/tile_stone')};--rgift:${img('obstacles/gift_box')};--rcup:${img('ui/btn_trophy')};--rflag:${img('ui/flag_' + ['red', 'blue', 'purple', 'green', 'yellow'][w % 5])};--rb:${img('backgrounds/' + C[0])};${C[3].map((k, i) => `--rd${i}:${img(k)}`).join(';')};${sceneVars(w)}}</style><div class="rm-map"><div class="rm-bg"></div>
 <div class="rm-top">${topbar(esc(W.name), `<div class="rm-pw">${coin()}<b>${st.paws}</b></div>`)}<div class="rm-bar">${arrow(w - 1, 'Ankstesnis pasaulis', '◀')}<div><b>${w} pasaulis · lygiai ${first}–${first + RW - 1}</b><small><u></u>${ws} / ${RW * 3} · iš viso <u></u>${all.stars}</small></div>${arrow(w + 1, 'Kitas pasaulis', '▶')}</div></div>
-<div class="rm-lane" style="height:${MH}px"><svg class="rm-trail" viewBox="0 0 360 ${MH}" preserveAspectRatio="none" aria-hidden="true"><path class="a" d="${curve(pts.length)}"/>${doneTo >= 0 ? `<path class="c" d="${curve(doneTo + 2)}"/>` : ''}<path class="b" d="${curve(pts.length)}"/></svg>${h}</div>
-<div class="rm-bot"><button class="btn" onclick="A.rescueShop()"><img src="${art('ui/btn_sq_shop')}" alt="">Krautuvėlė</button>${modes ? `<button class="btn" onclick="A.go('rescueModes')"><img src="${art('icons/flag')}" alt="">Iššūkiai</button>` : ''}${sv ? `<button class="btn primary" onclick="A.rescueContinue()">▶ Tęsti</button>` : `<button class="btn primary" onclick="A.rescueLevel(${s.cur})">▶ Lygis ${s.cur}</button>`}</div></div>`;
+<div class="rm-lane" style="height:${MH}px"><svg class="rm-trail" viewBox="0 0 360 ${MH}" preserveAspectRatio="none" aria-hidden="true"><path class="o" d="${curve(pts.length)}"/><path class="a" d="${curve(pts.length)}"/>${doneTo >= 0 ? `<path class="c" d="${curve(doneTo + 2)}"/>` : ''}<path class="b" d="${curve(pts.length)}"/></svg>${h}</div>
+${mapLife(['bfly', 'bfly', 'bfly', 'glow', 'bfly', 'bfly', 'bfly', 'glow', 'glow', 'glow'][w - 1], 'r' + w)}<div class="rm-bot"><button class="btn" onclick="A.rescueShop()"><img src="${art('ui/btn_sq_shop')}" alt="">Krautuvėlė</button>${modes ? `<button class="btn" onclick="A.go('rescueModes')"><img src="${art('icons/flag')}" alt="">Iššūkiai</button>` : ''}${sv ? `<button class="btn primary" onclick="A.rescueContinue()">▶ Tęsti</button>` : `<button class="btn primary" onclick="A.rescueLevel(${s.cur})">▶ Lygis ${s.cur}</button>`}</div></div>`;
   };
   A.rescueWorld = (w, top) => { M.top = top; A.go('rescueMap', w); };
   A.rescueMap = () => go('rescueMap');
