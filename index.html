@@ -9105,7 +9105,7 @@ const PARAM_LT = [['aggr', 'Agresyvumas'], ['risk', 'Rizikos tolerancija'], ['pl
 SCREENS.friends = () => `${topbar('Mano draugai')}<div class="wrap"><p class="center" style="margin:0"><span class="onwood">Draugystė auga žaidžiant kartu ir niekada nemažėja.</span></p><div class="frgrid">${Object.keys(FRIENDS).map((id, k) => {
   const un = friendUnlocked(id), f = FRIENDS[id], L = friendLvl(friendXP(id));
   return `<button class="frcard ${un ? 'tone ' + ['t-blue', 't-orange', 't-red', 't-green', 't-purple', 't-teal', 't-pink', 't-blue'][k % 8] : 'locked'}" onclick="A.go('friend','${id}')">${un ? favatar(id, '', 'width="84" height="100"') : `<div class="frlock">${favatar(id, '', 'width="84" height="100"')}<span>🔒</span></div>`}<b>${un ? f.name : '???'}</b><small>${un ? `❤️ ${L} lygis · ${FAV_LT[f.fav]}` : `Aplankyk ${TR_ACC[f.unlock.city] || CITY[f.unlock.city].name} ${f.unlock.alt}`}</small></button>`;
-}).join('')}</div>${st.guest ? `<div class="card coachbox">🏡 Šiuo metu svečiuose: <b>${FRIENDS[st.guest].name}</b> <button class="btn" onclick="A.go('house')">Aplankyti</button></div>` : ''}</div>`;
+}).join('')}</div>${st.guest && FRIENDS[st.guest] ? `<div class="card coachbox">🏡 Šiuo metu svečiuose: <b>${FRIENDS[st.guest].name}</b> <button class="btn" onclick="A.go('house')">Aplankyti</button></div>` : ''}</div>`;
 SCREENS.friend = id => {
   const f = FRIENDS[id]; if (!f) return SCREENS.friends();
   const un = friendUnlocked(id), xp = friendXP(id), L = friendLvl(xp), lo = 30 * (L - 1) ** 2, hi = 30 * L ** 2, fs = friendState(id);
@@ -9136,8 +9136,9 @@ A.invite = id => {
   setTimeout(() => say(id, `Labas, ${st.name}! Ačiū už kvietimą. Gal sužaiskime ${FAV_LT[FRIENDS[id].fav]}?`, true), 600);
 };
 A.guestTap = () => { if (st.guest) A.friendTap(st.guest); };
-A.guestBye = () => { const id = st.guest; st.guest = null; save(); SFX.soft(); render(); if (id) toast(`${FRIENDS[id].name} išėjo namo. Iki kito karto!`); };
+A.guestBye = () => { const id = st.guest; st.guest = null; save(); SFX.soft(); render(); if (id && FRIENDS[id]) toast(`${FRIENDS[id].name} išėjo namo. Iki kito karto!`); };
 function guestCard() {
+  if (st.guest && !FRIENDS[st.guest]) st.guest = null; // sugadinta / sena kopija – nežinomas svečias
   if (!st.guest) return '';
   const id = st.guest, f = FRIENDS[id];
   return `<div class="card guestcard"><div class="row" style="align-items:center;flex-wrap:nowrap">${favatar(id, 'happy', 'width="56" height="67"')}<div style="flex:1"><b>Svečiuose: ${f.name}</b><div class="muted" style="font-size:.85rem">„${esc(pick(f.lines).replace('{v}', st.name))}“</div></div></div>
@@ -9665,7 +9666,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.143';
+const APP_VERSION = '2.0.144';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
