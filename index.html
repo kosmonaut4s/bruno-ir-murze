@@ -5106,7 +5106,7 @@ function modal(html, buttons) {
   modalKeys(box, buttons);
   return new Promise(res => {
     modalResolve = res;
-    box.querySelectorAll('button[data-i]').forEach(b => b.onclick = () => { SFX.tap(); closeModal(); const bt = buttons[+b.dataset.i]; if (bt.fn) bt.fn(); res(bt.value !== undefined ? bt.value : +b.dataset.i); if (st.pendingLevel) setTimeout(() => { if (!modalOpen()) showLevelUp(); }, 400); }); // jei mygtukas atidarė kitą langą – lygio langas palauks jo
+    box.querySelectorAll('button[data-i]').forEach(b => b.onclick = () => { SFX.tap(); closeModal(); const bt = buttons[+b.dataset.i]; if (bt.fn) bt.fn(); res(bt.value !== undefined ? bt.value : +b.dataset.i); if (st.pendingLevel) setTimeout(() => { if (!modalOpen()) showLevelUp(); }, 400); if (st.pendFU) setTimeout(pendFU, 450); }); // jei mygtukas atidarė kitą langą – lygio langas palauks jo
     fxAfterModal(box); ANIM.start();
   });
 }
@@ -6529,7 +6529,7 @@ document.addEventListener('pointermove', e => {
   const box = document.getElementById('sb'); if (!box) { stroke = null; return; }
   const r = box.getBoundingClientRect(); fxAt(pick(['❤️', '💕', '✨']), (e.clientX - r.left) / r.width * 100, (e.clientY - r.top) / r.height * 100, 'float');
   if (stroke.n % 4 === 0) { stroke.who === 'bruno' ? SFX.soft() : SFX.purrr(); petClass(stroke.who, 'happy', 1200); }
-  if (stroke.n === 8) { const c = careState(); c[stroke.who].xp += ECON.strokeXP; needAdd(stroke.who, { mood: 15 }); attend(stroke.who); save(); updateCareUI(); say(stroke.who, stroke.who === 'bruno' ? 'Vau… kaip gera, kai glostai!' : 'Prrr… dar, dar…', true); }
+  if (stroke.n === 8) { friendAddXP(stroke.who, ECON.strokeXP); needAdd(stroke.who, { mood: 15 }); attend(stroke.who); save(); updateCareUI(); say(stroke.who, stroke.who === 'bruno' ? 'Vau… kaip gera, kai glostai!' : 'Prrr… dar, dar…', true); }
   if (stroke.n === 8) dailyEvent({ t: 'care', who: stroke.who, act: 'pet' }); // glostymas pirštu – irgi „Paglostyk Bruno“
 });
 ['pointerup', 'pointercancel'].forEach(ev => document.addEventListener(ev, () => { stroke = null; }));
@@ -7611,7 +7611,12 @@ const FRIENDS = {
 const FAV_LT = { domino: 'Domino', sudoku: 'Sudoku', puzzle: 'Dėlionės' };
 function friendState(id) { st.friends = st.friends || {}; return st.friends[id] = st.friends[id] || { xp: 0, games: 0, wins: 0, losses: 0, acc: false }; }
 function friendXP(id) { return id === 'bruno' || id === 'murze' ? careState()[id].xp : friendState(id).xp; }
-function friendAddXP(id, n) { if (id === 'bruno' || id === 'murze') careState()[id].xp += n; else friendState(id).xp += n; }
+function friendAddXP(id, n) {
+  if (id !== 'bruno' && id !== 'murze') { friendState(id).xp += n; return; }
+  const c = careState()[id], b = friendLvl(c.xp); c.xp += n; const L = friendLvl(c.xp);
+  if (L > b) { st.pendFU = [id, L]; save(); setTimeout(pendFU, 1500); }
+}
+const pendFU = () => { const p = st.pendFU; if (!p || modalOpen()) return; st.pendFU = null; friendUp(p[0], p[1]); };
 function friendUnlocked(id) { const u = FRIENDS[id].unlock; return !u || (st.trip && st.trip.visited && st.trip.visited[u.city]) || u.fn(st.stats); }
 const friendList = () => Object.keys(FRIENDS).filter(friendUnlocked);
 // Visų draugų portretai (Bruno ir Murzė – iš nuotraukų, kiti – nauji)
@@ -9561,7 +9566,7 @@ addEventListener('pagehide', () => save()); // kai kurios naršyklės uždarydam
 if (navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(p => p || navigator.storage.persist()).catch(() => { });
 history.replaceState({ s: 'home' }, '');
 // po įžangos: dienos dovana; jei jos nėra – praeitą kartą neparodytas lygio pakėlimas ir pranešimas apie atkurtą išsaugojimą
-startIntro(() => { showGift(); if (st.pendingLevel && !modalOpen()) showLevelUp(); if (loadNote) setTimeout(() => toast(loadNote), 1200); setTimeout(refundNote, 1500); }); greetOnce();
+startIntro(() => { showGift(); if (st.pendingLevel && !modalOpen()) showLevelUp(); if (st.pendFU) setTimeout(pendFU, 2500); if (loadNote) setTimeout(() => toast(loadNote), 1200); setTimeout(refundNote, 1500); }); greetOnce();
 // senasis interjeras pašalintas (MIG v2 → v3): pasakome, kiek letenėlių grąžinta – kai namų ekrane neatidarytas joks kitas langas
 function refundNote() {
   if (!st.intRefund) return; if (modalOpen() || scr !== 'home') return void setTimeout(refundNote, 1500);
@@ -9579,7 +9584,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.129';
+const APP_VERSION = '2.0.130';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
