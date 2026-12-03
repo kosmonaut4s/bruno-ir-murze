@@ -4037,6 +4037,7 @@ function trInit() {
   const L = st.settings.lang || 'lt', el = L !== 'lt' && document.getElementById('i18n-' + L);
   document.getElementById('trcss')?.remove(); TR = null; LOC = { en: 'en-GB', de: 'de-DE', ru: 'ru-RU' }[L] || 'lt-LT';
   let d = null; try { d = el && JSON.parse(el.textContent); } catch (e) { }
+  trInit.t0 = trInit.t0 || document.title; document.title = trInit.t0; // grįžus į lietuvių – originalus pavadinimas
   document.documentElement.lang = d ? L : 'lt'; if (!d) return;
   const m = new Map(), pb = new Map(), pa = [], rx = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   for (const [k, v] of Object.entries(d)) {
@@ -4097,13 +4098,14 @@ function trStr(s) {
   }).join('');
 }
 function trNode(n) {
-  const p = n.parentNode; if (!p || TR_SKIP.test(p.nodeName) || trDone.get(n) === n.data) return;
+  const p = n.parentNode; if (!p || TR_SKIP.test(p.nodeName) || trDone.get(n) === n.data || (p.closest && p.closest('.raw'))) return; // .raw – mamos / šeimos įrašytas tekstas neverčiamas
   const v = trStr(n.data); if (v !== n.data) n.data = v; trDone.set(n, n.data);
 }
 const TR_ATTR = ['aria-label', 'title', 'placeholder', 'alt', 'data-sub'];
 function trEl(e) { for (const a of TR_ATTR) { const v = e.getAttribute(a); if (v && TR_LET.test(v)) { const t = trStr(v); if (t !== v) e.setAttribute(a, t); } } }
 // Sakinys su paveikslėliu viduryje („+20 <img> ir dar po 5 <img> už žvaigždutę“): raktas – visas elemento tekstas, {} vietoje paveikslėlio
 function trMix(e) {
+  if (e.closest('.raw')) return;
   let key = '', els = [];
   for (const c of e.childNodes) {
     if (c.nodeType === 3) key += c.data;
@@ -5806,7 +5808,7 @@ const newsNew = () => st.newsSeen !== NEWS.v;
 // paliesta nuotrauka ant sienos – didelė, su užrašu; augintinis pasidžiaugia
 A.wallPhoto = (id, ev) => {
   if (ev && ev.stopPropagation) ev.stopPropagation(); if (r2mv) return; const p = PHOTOS.find(x => x.id === id); if (!p) return; SFX.tap();
-  modal(`<img src="${p.data}" alt="" style="width:100%;max-height:62vh;object-fit:contain;border-radius:10px;box-shadow:0 4px 12px rgba(0,0,0,.35)">${p.name ? `<p class="center" style="margin:10px 0 0;font-size:1.1rem"><b>${esc(p.name)}</b></p>` : ''}`, [{ label: 'Gražu!', cls: 'primary' }]);
+  modal(`<img src="${p.data}" alt="" style="width:100%;max-height:62vh;object-fit:contain;border-radius:10px;box-shadow:0 4px 12px rgba(0,0,0,.35)">${p.name ? `<p class="center" style="margin:10px 0 0;font-size:1.1rem"><b class="raw">${esc(p.name)}</b></p>` : ''}`, [{ label: 'Gražu!', cls: 'primary' }]);
   if (nowInfo().tod !== 'night') say(Math.random() < .5 ? 'bruno' : 'murze', pick(['Mūsų gražiausia nuotrauka!', 'Kokia graži akimirka!', 'Žiūriu ir šypsausi.']), true);
 };
 A.news = () => {
@@ -5889,7 +5891,7 @@ const letterNew = () => st.letterRead !== today();
 A.letter = () => {
   const [who, text] = letterOf(), nm = who === 'bruno' ? 'Bruno' : 'Murzė', fresh = letterNew();
   st.letterRead = today(); save(); SFX.tap();
-  modal(`<div class="letter"><div class="lhd">${favatar(who, '', 'width="54" height="64"')}<span><small>Laiškelis nuo</small><b>${nm}</b></span></div><p><b><span>Brangi</span> ${esc(st.name || 'Jolita')},</b></p><p>${text}</p><p class="lsig"><span>Tavo</span> ${nm} 🐾</p></div>`, [{ label: 'Ačiū!', cls: 'primary' }]);
+  modal(`<div class="letter"><div class="lhd">${favatar(who, '', 'width="54" height="64"')}<span><small>Laiškelis nuo</small><b>${nm}</b></span></div><p><b><span>Brangi</span> <span class="raw">${esc(st.name || 'Jolita')}</span>,</b></p><p>${text}</p><p class="lsig"><span>Tavo</span> ${nm} 🐾</p></div>`, [{ label: 'Ačiū!', cls: 'primary' }]);
   if (fresh) { say(who, who === 'bruno' ? 'Vau! Ar perskaitei mano laiškelį?' : 'Murrr… ar patiko laiškelis?', true); if (scr === 'home') renderKeep(); }
 };
 SCREENS.home = () => {
@@ -6041,7 +6043,7 @@ ${installEvt ? `<button class="btn gold big" onclick="A.install()">Įdiegti į p
 <div class="card"><div class="label">Grafikos kokybė</div>${seg([['auto', 'Automatinis'], ['eco', 'Taupus'], ['bal', 'Subalansuotas'], ['high', 'Aukštas']], st.settings.gfx, 'A.setS.bind(null,\'gfx\')')}<p class="muted" style="margin:6px 0 0">${{ auto: `Žaidimas pats parenka pagal telefoną. Dabar: <b>${GFX_LT[gfxTier()]}</b>.`, eco: 'Taupus – be šešėlių, snaigių ir mirgančių švieselių. Lengviausias senesniam telefonui.', bal: 'Subalansuotas – jauki kambario šviesa lieka, sunkiausi efektai išjungti.', high: 'Aukštas – visi efektai: gylis, snaigės, švieselės.' }[st.settings.gfx] || ''}</p></div>
 <div class="card"><div class="label">Tavo vardas</div><input id="nameIn" value="${esc(st.name)}" maxlength="24" onchange="A.setName(this.value)">
 <div class="label" style="margin-top:10px">Gimtadienis (pasveikinsime!)</div><input type="date" value="${esc(st.bday)}" onchange="A.setBday(this.value)"></div>
-<div class="card"><div class="label">🎂 Artimųjų gimtadieniai</div><p class="muted" style="margin:2px 0 8px">Įrašyk vaikų, anūkų ar draugų gimtadienius – Bruno ir Murzė primins pasveikinti gimtadienio ir vardadienio proga.</p>${famList().map((f, i) => `<div class="fambd"><span>🎂 <b>${esc(f[0])}</b> · ${fmtMD(f[1])}</span><button class="btn icon" onclick="A.famDel(${i})" aria-label="Ištrinti ${esc(f[0])}">✕</button></div>`).join('')}
+<div class="card"><div class="label">🎂 Artimųjų gimtadieniai</div><p class="muted" style="margin:2px 0 8px">Įrašyk vaikų, anūkų ar draugų gimtadienius – Bruno ir Murzė primins pasveikinti gimtadienio ir vardadienio proga.</p>${famList().map((f, i) => `<div class="fambd"><span>🎂 <b class="raw">${esc(f[0])}</b> · ${fmtMD(f[1])}</span><button class="btn icon" onclick="A.famDel(${i})" aria-label="Ištrinti ${esc(f[0])}">✕</button></div>`).join('')}
 <input id="famN" placeholder="Vardas" maxlength="30" autocomplete="off"><input id="famD" type="date" style="margin-top:6px"><button class="btn primary" style="width:100%;margin-top:8px" onclick="A.famAdd()">Pridėti gimtadienį</button></div>
 <div class="card"><div class="label">Teksto dydis</div>${seg([[0, 'Mažas'], [1, 'Įprastas'], [2, 'Didelis'], [3, 'Labai didelis']], st.settings.fs, 'A.setS.bind(null,\'fs\')')}</div>
 <div class="card">${tog('sound', 'Garsai')}${tog('music', 'Rami muzika')}${tog('vibra', 'Vibracija')}${tog('anim', 'Animacijos')}${tog('intro', 'Įžanga su nuotraukomis paleidžiant')}${tog('comments', 'Bruno ir Murzės komentarai')}</div>
@@ -6503,12 +6505,13 @@ A.shell = () => {
   const who = careWho, treat = who === 'bruno' ? '🦴' : '🐟', win = Math.floor(Math.random() * 3);
   modal(`<div class="center"><div class="ribbon green">Kur skanėstas?</div><p id="shmsg">Žiūrėk atidžiai – skanėstas po šiuo puodeliu!</p>
 <div class="shell" id="shell">${[0, 1, 2].map(i => `<button class="cup ${i === win ? 'up' : ''}" data-i="${i}" style="transform:translateX(${i * 100}%)"><span class="tr">${i === win ? treat : ''}</span>${CUP}</button>`).join('')}</div>${petSVG(who, '', 'width="70" height="84"')}</div>`, [{ label: 'Uždaryti' }]);
-  const cups = [...document.querySelectorAll('#shell .cup')], pos = [0, 1, 2];
+  const cups = [...document.querySelectorAll('#shell .cup')], pos = [0, 1, 2], msg = document.getElementById('shmsg'), shell = document.getElementById('shell'); // šio lango elementai – senas žaidimas neliečia naujo
   let ready = false;
-  setTimeout(() => { cups[win].classList.remove('up'); document.getElementById('shmsg').textContent = 'Maišome…'; }, 1300);
+  setTimeout(() => { cups[win].classList.remove('up'); msg.textContent = 'Maišome…'; }, 1300);
   // keičiasi tik gretimi puodeliai, vienas pašoka virš kito – per vidurinį niekas nepereina; kitas keitimas – tik pasibaigus ankstesniam (net jei telefonas užimtas)
   const swap = s => {
-    if (s === 5) return setTimeout(() => { ready = true; const m = document.getElementById('shmsg'); if (m) m.textContent = 'Paliesk puodelį, po kuriuo skanėstas!'; }, 600);
+    if (!msg.isConnected) return; // langas uždarytas / atidarytas naujas
+    if (s === 5) return setTimeout(() => { ready = true; msg.textContent = 'Paliesk puodelį, po kuriuo skanėstas!'; }, 600);
     const a = Math.floor(Math.random() * 2), b = a + 1, ca = pos.indexOf(a), cb = pos.indexOf(b), h = cups[Math.random() < .5 ? ca : cb];
     const mv = (c, from, to) => { c.style.zIndex = c === h ? 2 : ''; c.style.transform = `translateX(${to * 100}%)`; return c.animate([{ transform: `translateX(${from * 100}%)`, translate: '0 0' }, { translate: c === h ? '0 -40px' : '0 0' }, { transform: `translateX(${to * 100}%)`, translate: '0 0' }], { duration: 550, easing: 'ease-in-out' }); };
     pos[ca] = b; pos[cb] = a; mv(cups[ca], a, b); mv(cups[cb], b, a).finished.then(() => setTimeout(() => swap(s + 1), 150)); SFX.tap();
@@ -6517,14 +6520,14 @@ A.shell = () => {
   cups.forEach((c, i) => c.onclick = () => {
     if (!ready) return; ready = false;
     cups.forEach(x => x.classList.add('up'));
-    const m = document.getElementById('shmsg');
+    const m = msg;
     if (i === win) {
       m.innerHTML = `<b>Teisingai! ${treat} ${who === 'bruno' ? 'Bruno' : 'Murzė'} labai džiaugiasi!</b>`; SFX.win(); confetti();
       const c2 = careState(), key = 'shellwin' + today();
       c2.done[key] = (c2.done[key] || 0) + 1; if (c2.done[key] <= 3) { st.paws += 3; m.innerHTML += '<br>+3 🐾'; }
       funReward('shell', who);
     } else { m.innerHTML = 'Oi, ne čia! Skanėstas buvo kitur. Pabandyk dar kartą!'; SFX.soft(); }
-    setTimeout(() => { if (document.getElementById('shell')) document.getElementById('shell').insertAdjacentHTML('afterend', '<button class="btn primary" style="margin-top:10px" onclick="A.shell()">🔁 Dar kartą</button>'); }, 600);
+    setTimeout(() => { if (shell.isConnected) shell.insertAdjacentHTML('afterend', '<button class="btn primary" style="margin-top:10px" onclick="A.shell()">🔁 Dar kartą</button>'); }, 600);
   });
 };
 // Glostymas pirštu: braukite per Bruno ar Murzę kambaryje
@@ -8168,7 +8171,7 @@ SCREENS.album = () => {
   const tabs = `<div class="seg albtabs">${[['albumas', uip('p_frames') + 'Mano nuotraukos'], ['kambarys', uip('p_camera') + 'Kambario nuotraukos'], ['memo', uip('p_book') + 'Prisiminimai']].map(([k, l]) => `<button class="btn" aria-pressed="${k === albTab}" onclick="A.albTab('${k}')">${l}</button>`).join('')}</div>`;
   if (albTab === 'memo') return `${topbar('Mamos albumas')}<div class="wrap">${tabs}${memoHTML()}</div>`;
   return `${topbar('Mamos albumas')}<div class="wrap">${tabs}<div class="row albtop">${room ? `<button class="btn primary" onclick="A.go('house')">📸 Fotografuoti</button>` : `<button class="btn primary" onclick="A.albAdd()">➕ Pridėti nuotraukų</button>`}${ph.length ? '<button class="btn" onclick="A.albShow(0,1)">▶ Peržiūra</button>' : ''}</div>
-${ph.length ? `<div class="albgrid">${ph.map((p, i) => `<button class="albph" onclick="A.albShow(${i})" style="--r:${((i % 5) - 2) * 1.3}deg"><img src="${p.data}" alt="" loading="lazy"><span>${esc(p.name || (room ? albDate(p, 1) : ''))}</span></button>`).join('')}</div>`
+${ph.length ? `<div class="albgrid">${ph.map((p, i) => `<button class="albph" onclick="A.albShow(${i})" style="--r:${((i % 5) - 2) * 1.3}deg"><img src="${p.data}" alt="" loading="lazy"><span${p.name ? ' class="raw"' : ''}>${esc(p.name || (room ? albDate(p, 1) : ''))}</span></button>`).join('')}</div>`
       : room ? `<div class="card center"><div style="font-size:3rem">📸</div><p><b>Čia bus Bruno ir Murzės kambario nuotraukos.</b></p><p class="muted">Nueik į jų namus ir paspausk „📸 Nufotografuoti“ – nuotrauka pati atsiras čia.</p></div>`
       : `<div class="card center"><div style="font-size:3rem">📷</div><p><b>Čia bus tavo brangiausios nuotraukos</b> – šeima, šventės, kelionės.</p><p class="muted">Paspausk „Pridėti nuotraukų“ ir pasirink jas iš telefono galerijos. Po to prie kiekvienos gali parašyti, kas joje.</p></div>`}
 ${room && ph.length >= 60 ? '<p class="center"><span class="onwood">Albume jau daug nuotraukų. Jei norisi, senesnes galima ištrinti.</span></p>' : ''}<p class="center"><span class="onwood">Nuotraukos saugomos tik šiame telefone</span></p></div>`;
@@ -8420,7 +8423,7 @@ const cloudFill = async code => {
     const d = await cloudPull(code); if (!el()) return;
     const n = Object.values(d.book).filter(x => x && x.a).length;
     el().className = ''; el().innerHTML = `<div class="card bookhead center"><h2>📖 ${esc(d.name)} – Mamos knyga</h2><p><b>Atsakyta ${n} iš ${BOOK_N}</b></p><p class="muted">Atnaujinta ${d.updated ? new Date(d.updated).toLocaleString(LOC) : '—'}</p></div>`
-      + BOOK.map(([ic, name, qs], c) => { const a = qs.map((q, i) => [c * 10 + i + 1, q, (d.book[c + '_' + i] || {})]).filter(x => x[2].a); return a.length ? `<div class="card"><h3>${ic} ${esc(name)}</h3>${a.map(([no, q, x]) => `<div class="bq-q"><span class="bqn">${no}</span>${esc(q)}</div><p style="white-space:pre-wrap;margin:0 0 14px">${esc(x.a)}<br><small class="muted">${esc(x.d || '')}</small></p>`).join('')}</div>` : ''; }).join('')
+      + BOOK.map(([ic, name, qs], c) => { const a = qs.map((q, i) => [c * 10 + i + 1, q, (d.book[c + '_' + i] || {})]).filter(x => x[2].a); return a.length ? `<div class="card"><h3>${ic} ${esc(name)}</h3>${a.map(([no, q, x]) => `<div class="bq-q"><span class="bqn">${no}</span>${esc(q)}</div><p style="white-space:pre-wrap;margin:0 0 14px"><span class="raw">${esc(x.a)}</span><br><small class="muted">${esc(x.d || '')}</small></p>`).join('')}</div>` : ''; }).join('')
       + (n ? '' : '<div class="card center"><p>Mama dar nieko neparašė.</p></div>');
   } catch (e) { if (el()) el().innerHTML = `<p>${esc(e.message || 'Nepavyko įkelti.')}</p>`; }
 };
@@ -9666,7 +9669,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.145';
+const APP_VERSION = '2.0.146';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
