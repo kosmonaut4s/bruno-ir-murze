@@ -5507,7 +5507,7 @@ const DAILY_X = [
   ['Sužaisk Domino prieš Lapę Gudrutę', e => e.t === 'dom' && [].concat(e.vs).includes('lape'), () => friendUnlocked('lape')],
   ['Išspręsk Sudoku kartu su Pelėda Sofija', e => e.t === 'sud' && e.helper === 'sofija', () => friendUnlocked('sofija')],
   ['Užbaik dėlionę kartu su Meškinu Miku', e => e.t === 'puz' && e.friend === 'mikas', () => friendUnlocked('mikas')],
-  ['Surink miesto antspaudą', e => e.t === 'stamp'],
+  ['Surink miesto antspaudą', e => e.t === 'stamp', () => CITIES.filter(c => cityStars(c.id) > 0).length < CITIES.length],
   ['Pasikviesk draugą į svečius', e => e.t === 'guest'],
   // 2.0: naujos užduotys – tik gale, kad išsaugoti numeriai (ds.xi) liktų teisingi
   ['Paglostyk Bruno', e => e.t === 'care' && e.who === 'bruno' && e.act === 'pet'],
@@ -6839,8 +6839,8 @@ ${(st.settings.lang || 'lt') === 'lt' && qzPool().length > 5 ? `<div class="card
 <div class="card tone t-purple dcard"><h2 class="ph2">${uip('p_star')}Papildoma užduotis</h2><p>${DAILY_X[ds.xi][0]} · <span class="nw">+${ECON.daily} 🐾</span></p>${done(ds.x)}${ds.x ? '' : `<button class="btn primary" style="width:100%;margin-top:6px" onclick="A.go('${dailyWhere(DAILY_X[ds.xi][0])}')">Eiti ten ▶</button>`}</div>
 <div class="card center tone t-orange dcard">🎁 Atlikus Dienos Sudoku, Dienos Domino ir papildomą užduotį – dar <b>+${ECON.dailyAll} 🐾</b> dovanų! ${ds.gift ? '<br><b>✓ Dovana gauta</b>' : ''}<div class="muted" style="font-size:.85rem;margin-top:4px">Dienos dėlionė į dovaną neįskaičiuojama. Niekur skubėti nereikia.</div></div></div>${nav('daily')}`;
 };
-A.dailySud = async lvl => await sudFree() && sudStart({ mode: 'calm', n: 9, level: lvl, helper: 'bruno', daily: true, seed: Engine.hashStr('sud' + today()) });
-A.dailyDom = async () => await domFree() && domStart({ mode: '2', opps: ['bruno', 'murze'], variant: 'block', target: 1, quick: true, lv: { bruno: 3, murze: 3 }, daily: true, seed: Engine.hashStr('dom' + today()) });
+A.dailySud = async lvl => await sudFree() && sudStart({ mode: 'calm', n: 9, level: lvl, helper: 'bruno', daily: today(), seed: Engine.hashStr('sud' + today()) });
+A.dailyDom = async () => await domFree() && domStart({ mode: '2', opps: ['bruno', 'murze'], variant: 'block', target: 1, quick: true, lv: { bruno: 3, murze: 3 }, daily: today(), seed: Engine.hashStr('dom' + today()) });
 A.dailyPuz = () => { const d = new Date(), cat = ['gamta', 'geles', 'pavasaris', 'vasara', 'ruduo', 'ziema', 'gyvunai'][d.getDay()], k = Engine.hashStr(today()) % 3; pzBegin({ src: { t: 'art', cat, k }, title: 'Dienos dėlionė', count: 24, rotate: false, mode: 'calm', friend: null, lvl: 2, daily: true, seed: Engine.hashStr('pz' + today()) }); };
 
 // ---------- Taisyklės ----------
@@ -7282,7 +7282,7 @@ function sudCheck() {
   let paws = ECON.sud.base + S.level * ECON.sud.perLvl + ECON.sud.size[S.n] + (S.hints ? 0 : ECON.sud.noHint) + (race && won ? ECON.sud.race : 0);
   paws = reward(paws + lw.paws);
   livesWin('sudoku');
-  dailyEvent({ t: 'sud', n: S.n, noHint: !S.hints, noMist: !S.mistakes, daily: S.daily ? 'sud' : null, helper: S.mode === 'together' ? S.helper : null });
+  dailyEvent({ t: 'sud', n: S.n, noHint: !S.hints, noMist: !S.mistakes, daily: S.daily === today() ? 'sud' : null, helper: S.mode === 'together' ? S.helper : null });
   if (S.lvlNo) { dailyEvent({ t: 'sudlvl' }); if ([10, 50, 100, 250, 500, 1000].includes(S.lvlNo)) memo('sudlvl' + S.lvlNo, `🔢 Įveiktas ${S.lvlNo}-asis Sudoku lygis`); }
   if (S.mode === 'together' && S.helper) { friendResult(S.helper, null); if (S.helper === 'sofija') s.withSofija = (s.withSofija || 0) + 1; }
   if (race) S.bots.forEach(b => friendResult(b.who, !b.done));
@@ -7570,7 +7570,7 @@ function domGameEnd(head, hands) {
   }
   paws = reward(paws);
   if (myWin) livesWin('domino'); else if (!tie) livesLose('domino');
-  dailyEvent({ t: 'dom', win: myWin, vs: g.players.slice(1).map(p => p.fid).filter(Boolean), daily: c.daily ? 'dom' : null });
+  dailyEvent({ t: 'dom', win: myWin, vs: g.players.slice(1).map(p => p.fid).filter(Boolean), daily: c.daily === today() ? 'dom' : null });
   g.players.forEach((p, i) => { if (i && p.fid) friendResult(p.fid, tie || Engine.sideOf(g, i) === Engine.sideOf(g, 0) ? null : myWin); });
   if (c.trip) tripTask(c.trip, 'dom');
   let title = myWin ? 'Pergalė! 🏆' : tie ? 'Lygiosios! 🤝' : 'Partija baigta';
@@ -8830,7 +8830,7 @@ A.buyTicket = async id => {
 A.travelTo = id => {
   const t = trip(), from = t.cur, plan = tripRoute(from, id), tr = plan.tr;
   const box = document.getElementById('mapbox');
-  const done = () => { if (!MAP || MAP.arrived === id) return; MAP.arrived = id; arrive(id); };
+  const done = () => { if (MAP) { if (MAP.arrived === id) return; MAP.arrived = id; } arrive(id); };
   if (!box || !st.settings.anim || !MAP || !MAP.cam) { done(); return; }
   MAP.arrived = null; mapStop();
   // kelias: nuo žymeklio iki kelio / stoties / prieplaukos, tikru maršrutu, iki kito žymeklio
@@ -9579,7 +9579,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.128';
+const APP_VERSION = '2.0.129';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
