@@ -806,6 +806,8 @@ body.noanim .pbub .pbi{animation:none}
 body.noanim .pw,body.noanim .pmv{transition:none}
 /* Žemi telefonai: visi Sudoku skaičiai vienoje eilėje, kompaktiški įrankiai */
 @media (max-height:760px) and (orientation:portrait){.pad.n9{grid-template-columns:repeat(9,1fr)!important;gap:4px}.pad.n9 .btn{min-height:50px;font-size:min(1.5rem,6.5vw);padding:2px}.tools .btn{min-height:44px}.sudtop{font-size:.85rem}}
+/* Aukšti telefonai: po Sudoku lenta lieka tuščia vieta – skaičių mygtukai paaukštinami (lengviau pataikyti pirštu) */
+@media (min-height:820px) and (orientation:portrait) and (max-width:599px){.pad .btn{min-height:clamp(58px,calc((100dvh - 815px)/2 + 58px),76px)}.pad:not(.n16) .btn{font-size:1.9rem}}
 /* Pagrindinis meniu – medis ir kremas */
 .mtop{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px;padding:10px 10px 6px}
 .mlvl{display:flex;align-items:center;border:0;outline:0;background:none;padding:0;cursor:pointer;font:inherit}
@@ -9801,7 +9803,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.161';
+const APP_VERSION = '2.0.162';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
