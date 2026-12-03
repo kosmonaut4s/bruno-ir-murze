@@ -5393,7 +5393,7 @@ function achCatOf(id) {
   if (/^(care_|pets$|friend|meet_|play_|guest_|sud_together|dom_team|puz_help|sofija_|lape_)/.test(id)) return 'draug';
   if (/^(trip_|stars_|tr_|vilnius|seaside)/.test(id)) return 'kel';
   if (/^(shop_1$|shop_10$|snap_)/.test(id)) return 'int';
-  if (/^(shop_|souv_|photo_|memo_)/.test(id)) return 'kol';
+  if (/^(shop_|souv_|photo_|memo_|book_)/.test(id)) return 'kol';
   if (/^adv_/.test(id)) return 'sv';
   return 'zaid';
 }
@@ -9531,7 +9531,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.123';
+const APP_VERSION = '2.0.124';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
