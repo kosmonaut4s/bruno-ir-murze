@@ -1877,6 +1877,7 @@ body.r2mv .r2box [data-r2]{cursor:grab;filter:drop-shadow(0 0 1.5px #fff) drop-s
 html:not([lang="lt"]) .mbtn .mlbl{width:auto;height:auto;clip:auto;overflow:visible;left:6%;right:6%;bottom:8%;padding:2px 3px;border-radius:9px;background:linear-gradient(#cf8239,#a65a20);box-shadow:0 0 0 2px #7a3f14;font-weight:900;font-size:min(.74rem,3vw);line-height:1.05;text-align:center;white-space:normal;text-shadow:0 1px 2px rgba(60,25,5,.7)}
 html:not([lang="lt"]) .mbtn.round .mlbl{width:1px;height:1px;clip:rect(0 0 0 0);overflow:hidden;padding:0;box-shadow:none} /* vokas – be užrašo, jis ir taip aiškus */
 .mbtn .nb{position:absolute;top:-2px;right:2px;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:#c62828;color:#fff;font-style:normal;font-weight:900;font-size:.8rem;display:grid;place-items:center;box-shadow:0 0 0 2px #fff3dc}
+.pawfly{position:fixed;z-index:9999;width:26px;height:26px;pointer-events:none;will-change:transform,opacity;filter:drop-shadow(0 2px 2px rgba(60,30,0,.45))}
 .mbtn.got img.uip{filter:saturate(.55) brightness(.82)}.mbtn.got .nb{background:#2e7d32}
 .hsrow.mrow{gap:3px;align-items:end}.hsrow.mrow .mbtn{height:min(76px,20vw)}.hsrow.mrow .mbtn.new,.hsrow.mrow .mbtn.got{height:min(58px,15.5vw);align-self:center}
 .mrow2{gap:4px;align-items:center}.mrow2{justify-content:space-evenly}.mrow2 .mbtn{flex:0 1 auto;height:min(70px,18.5vw)}.mrow2 .mbtn.round{flex:0 0 auto;height:min(54px,14.5vw)}
@@ -5683,6 +5684,26 @@ function fitSudoku() {
   if (over > 0 && b) L.style.setProperty('--bw', Math.max(200, b.getBoundingClientRect().width - over - 6) + 'px');
 }
 addEventListener('resize', () => { if (scr === 'sudoku') fitSudoku(); });
+// ---------- Letenėlių skrydis: kai st.paws padidėja (bet kur žaidime – stebima viena vieta, ne 16 išmokėjimo vietų), kelios monetos nuskrenda
+// nuo paskutinio palietimo vietos į skaitiklį, skaitiklis šokteli, o namų ekrane skaičius suskaičiuojamas aukštyn.
+// Monetos gyvena < 1 s ir jų ne daugiau kaip 7 – telefonui tai keli trumpalaikiai sluoksniai (žr. sluoksnių pastabą prie .scene).
+let pawSeen = st.paws, pawTap = null;
+addEventListener('pointerdown', e => { pawTap = [e.clientX, e.clientY]; }, true);
+function pawFly(d, from) {
+  const to = [...document.querySelectorAll('.ui-paws-n,.top .paws')].find(e => e.getBoundingClientRect().width > 0); if (!to || !ICONS.paw_gold || !to.animate) return 0;
+  const r = to.getBoundingClientRect(), tx = r.left + Math.min(r.width / 2, 14), ty = r.top + r.height / 2, [fx, fy] = pawTap || [innerWidth / 2, innerHeight * .55], n = Math.min(7, 2 + Math.ceil(d / 8));
+  for (let i = 0; i < n; i++) {
+    const c = document.createElement('img'); c.src = ICONS.paw_gold; c.alt = ''; c.className = 'pawfly'; c.style.left = fx - 13 + 'px'; c.style.top = fy - 13 + 'px'; document.body.appendChild(c);
+    const sx = (Math.random() - .5) * 90, sy = -30 - Math.random() * 50; // pirmiausia išsisklaido, tada sutraukiamos į skaitiklį
+    c.animate([{ transform: 'translate(0,0) scale(.3)', opacity: 0 }, { transform: `translate(${sx}px,${sy}px) scale(1.15)`, opacity: 1, offset: .3 }, { transform: `translate(${tx - fx}px,${ty - fy}px) scale(.55)`, opacity: 1 }],
+      { duration: 620 + i * 70, delay: i * 55, easing: 'cubic-bezier(.5,0,.4,1)', fill: 'backwards' }).onfinish = () => c.remove();
+    setTimeout(() => c.remove(), 2500); // atsarga, jei animacija nutraukta
+  }
+  setTimeout(() => { if (to.isConnected) to.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.22)' }, { transform: 'scale(1)' }], { duration: 320, easing: 'ease-out' }); }, 600);
+  if (to.classList.contains('ui-paws-n')) { const end = st.paws, t0 = performance.now(); (function tick(t) { const k = Math.min(1, (t - t0) / 900); if (!to.isConnected || st.paws !== end) return; to.textContent = fmtNum(Math.round(end - from * (1 - k) * (1 - k))); if (k < 1) requestAnimationFrame(tick); })(t0); }
+  return n;
+}
+setInterval(() => { const d = st.paws - pawSeen; pawSeen = st.paws; if (d > 0 && st.settings.anim && !document.hidden) pawFly(d, d); }, 250);
 const topbar = (title, extra = '') => `<div class="top"><button class="btn icon bk" onclick="A.back()" aria-label="Atgal">${uip('p_back') || '←'}</button><div class="title">${title}</div>${extra || `<div class="paws">🐾 ${st.paws}</div>`}</div>`;
 A.back = () => { SFX.tap(); goBack(); };
 const dailyLeft = () => { const d = dailyState(); return ['s', 'd', 'x'].filter(k => !d[k]).length; };
@@ -9778,7 +9799,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.159';
+const APP_VERSION = '2.0.160';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
