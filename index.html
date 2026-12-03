@@ -83,7 +83,7 @@ input,select{font:inherit;min-height:52px;border-radius:12px;border:2px solid tr
 .pet .eo{animation:blink 5.5s infinite;transform-box:fill-box;transform-origin:center}
 .pet.murze .eo{animation-duration:7s;animation-delay:1.3s}
 .pet.bruno .tail{animation:wag .5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:0% 100%}
-.pet.murze .tail{animation:sway 3.5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:0% 100%}
+.pet.murze .tail{animation:tailsw 3.5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:0% 100%}
 .pet .head{animation:tilt 9s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 90%}
 .pet.murze .head{animation-delay:3s}
 .pet .body{animation:breathe 3.2s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
@@ -114,7 +114,7 @@ input,select{font:inherit;min-height:52px;border-radius:12px;border:2px solid tr
 .zzz{font:700 14px sans-serif;fill:var(--muted);animation:float 2.5s infinite}
 @keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
 @keyframes wag{from{transform:rotate(-10deg)}to{transform:rotate(14deg)}}
-@keyframes sway{from{transform:rotate(-6deg)}to{transform:rotate(8deg)}}
+@keyframes tailsw{from{transform:rotate(-6deg)}to{transform:rotate(8deg)}}
 @keyframes tilt{0%,40%,70%,100%{transform:rotate(0)}50%,62%{transform:rotate(7deg)}}
 @keyframes breathe{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.025)}}
 @keyframes twitch{0%,90%,100%{transform:rotate(0)}93%{transform:rotate(-12deg)}96%{transform:rotate(4deg)}}
@@ -225,8 +225,8 @@ body.noanim *,body.noanim *::before{animation:none!important;transition:none!imp
 .photos img{width:100%;border-radius:16px;aspect-ratio:3/4;object-fit:cover;box-shadow:var(--shadow);cursor:pointer}
 .letter{font-family:Georgia,"Times New Roman",serif;font-size:1.2rem;line-height:1.6;white-space:pre-line}
 .hearts{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:1}
-.hearts i{position:absolute;bottom:-40px;font-style:normal;animation:rise linear infinite;opacity:.8}
-@keyframes rise{to{transform:translateY(-110vh) rotate(25deg);opacity:0}}
+.hearts i{position:absolute;bottom:-40px;font-style:normal;animation:hrise linear infinite;opacity:.8}
+@keyframes hrise{to{transform:translateY(-110vh) rotate(25deg);opacity:0}}
 .tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
 .tabs .btn{flex:none;min-height:46px}
 .tabs .btn[aria-pressed="true"]{background:var(--accent);color:#fff}
@@ -9508,7 +9508,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.117';
+const APP_VERSION = '2.0.118';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
