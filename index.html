@@ -5336,8 +5336,9 @@ function applySettings() {
 }
 
 // ================= Apdovanojimai =================
+const achW = s => s.sud.won + s.dom.won + ((s.mj || {}).won || 0) + ((s.puz || {}).won || 0), achP = s => s.sud.played + s.dom.played + ((s.mj || {}).played || 0) + ((s.puz || {}).won || 0); // dėlionė skaičiuojama, kai sudėliota
 const ACHS = [
-  ['first_win', '🌟', 'Pirmoji pergalė', 'Laimėk bet kurį žaidimą', s => s.sud.won + s.dom.won >= 1],
+  ['first_win', '🌟', 'Pirmoji pergalė', 'Laimėk bet kurį žaidimą', s => achW(s) >= 1],
   ['sud_1', '🔢', 'Pirmasis Sudoku', 'Išspręsk Sudoku', s => s.sud.won >= 1],
   ['sud_10', '📘', 'Sudoku mėgėja', 'Išspręsk 10 Sudoku', s => s.sud.won >= 10],
   ['sud_25', '🎓', 'Sudoku meistrė', 'Išspręsk 25 Sudoku', s => s.sud.won >= 25],
@@ -5362,11 +5363,11 @@ const ACHS = [
   ['dom_expert', '🏅', 'Prieš ekspertą', 'Nugalėk eksperto lygio botą', s => s.dom.expertBeat >= 1],
   ['dom_tourn', '🏆', 'Turnyro čempionė', 'Laimėk turnyrą', s => s.dom.tourn >= 1],
   ['dom_rounds', '🔁', 'Šimtas raundų', 'Sužaisk 100 Domino raundų', s => s.dom.rounds >= 100],
-  ['wins_10', '🥉', '10 pergalių', 'Iš viso 10 pergalių', s => s.sud.won + s.dom.won >= 10],
-  ['wins_50', '🥈', '50 pergalių', 'Iš viso 50 pergalių', s => s.sud.won + s.dom.won >= 50],
-  ['wins_100', '🥇', '100 pergalių', 'Iš viso 100 pergalių', s => s.sud.won + s.dom.won >= 100],
-  ['games_10', '☕', 'Jaukūs vakarai', 'Sužaisk 10 žaidimų', s => s.sud.played + s.dom.played >= 10],
-  ['games_100', '🏡', 'Kaip namie', 'Sužaisk 100 žaidimų', s => s.sud.played + s.dom.played >= 100],
+  ['wins_10', '🥉', '10 pergalių', 'Iš viso 10 pergalių', s => achW(s) >= 10],
+  ['wins_50', '🥈', '50 pergalių', 'Iš viso 50 pergalių', s => achW(s) >= 50],
+  ['wins_100', '🥇', '100 pergalių', 'Iš viso 100 pergalių', s => achW(s) >= 100],
+  ['games_10', '☕', 'Jaukūs vakarai', 'Sužaisk 10 žaidimų', s => achP(s) >= 10],
+  ['games_100', '🏡', 'Kaip namie', 'Sužaisk 100 žaidimų', s => achP(s) >= 100],
   ['daily_1', '📅', 'Dienos iššūkis', 'Atlik dienos užduotį', s => s.dailyDone >= 1],
   ['daily_10', '🗓️', 'Iššūkių mėgėja', 'Atlik 10 dienos užduočių', s => s.dailyDone >= 10],
   ['shop_1', '🛍️', 'Pirmasis pirkinys', 'Atrakink daiktą už letenėles', s => s.bought >= 1],
@@ -5973,7 +5974,7 @@ const clockTick = () => {
   const els = document.querySelectorAll('.wclk'); if (!els.length) return;
   const t = new Date(), s = t.getSeconds(), m = t.getMinutes() + s / 60, hr = t.getHours() % 12 + m / 60;
   els.forEach(g => { [['.wch-h', hr * 30], ['.wch-m', m * 6], ['.wch-s', s * 6]].forEach(([c, ang]) => { const l = g.querySelector(c); if (l) l.setAttribute('transform', `rotate(${f1(ang)} 50 50)`); }); });
-  if (s === 0 && t.getMinutes() === 0 && st.settings.sound && nowInfo().tod !== 'night' && !document.hidden) sample('bell', .18, .8); // valandai išmušus – tylus skambelis
+  if (t.getMinutes() === 0 && clockTick.h !== t.getHours() && (clockTick.h = t.getHours(), 1) && st.settings.sound && nowInfo().tod !== 'night' && !document.hidden) sample('bell', .18, .8); // valandai išmušus – tylus skambelis
 };
 setInterval(clockTick, 1000);
 // ---------- „Daugiau“: visa, kas netelpa į apatinę juostą ----------
@@ -6839,7 +6840,7 @@ SCREENS.daily = () => {
 <div class="card tone t-blue dcard"><h2 class="ph2">${uip('p_sudoku')}Dienos Sudoku</h2><p>9×9 · ${LVL[lvl - 1]} · <span class="nw">+${ECON.daily} 🐾</span></p>${done(ds.s)}<button class="btn primary" style="width:100%;margin-top:6px" onclick="A.dailySud(${lvl})">${ds.s ? 'Žaisti dar kartą' : 'Žaisti'}</button></div>
 <div class="card tone t-green dcard"><h2 class="ph2">${uip('p_games')}Dienos Domino</h2><p>Vienas raundas prieš Bruno ir Murzę · <span class="nw">+${ECON.daily} 🐾</span></p>${done(ds.d)}<button class="btn primary" style="width:100%;margin-top:6px" onclick="A.dailyDom()">${ds.d ? 'Žaisti dar kartą' : 'Žaisti'}</button></div>
 <div class="card tone t-pink dcard"><h2 class="ph2">${uip('p_puzzle')}Dienos dėlionė</h2><p>24 detalės · <span class="nw">+${ECON.daily} 🐾</span> · <i>neprivaloma, savo malonumui</i></p>${done(ds.p)}<button class="btn primary" style="width:100%;margin-top:6px" onclick="A.dailyPuz()">${ds.p ? 'Dėlioti dar kartą' : 'Dėlioti'}</button></div>
-${(td => td ? `<div class="card tone t-red dcard"><h2 class="ph2">${uip('p_book')}Mamos knyga</h2><p><b>${esc(BOOK[td[0]][2][td[1]])}</b></p><p>Šiandienos klausimas · <span class="nw">+5 🐾</span></p><button class="btn primary" style="width:100%;margin-top:6px" onclick="A.go('bookch',${td[0]})">✏️ Atsakyti</button></div>` : '')(bookToday())}
+${(td => td ? `<div class="card tone t-red dcard"><h2 class="ph2">${uip('p_book')}Mamos knyga</h2><p><b>${esc(BOOK[td[0]][2][td[1]])}</b></p><p>Šiandienos klausimas${((st.book || {})[td[0] + '_' + td[1]] || {}).r ? '' : ' · <span class="nw">+5 🐾</span>'}</p><button class="btn primary" style="width:100%;margin-top:6px" onclick="A.go('bookch',${td[0]})">✏️ Atsakyti</button></div>` : '')(bookToday())}
 ${(st.settings.lang || 'lt') === 'lt' && qzPool().length > 5 ? `<div class="card tone t-teal dcard"><h2 class="ph2">${uip('p_passport')}Kelionės viktorina</h2><p>5 klausimai apie Lietuvos miestus · <i>neprivaloma, savo malonumui</i></p><button class="btn primary" style="width:100%;margin-top:6px" onclick="A.quiz()">Pradėti viktoriną</button></div>` : ''}
 <div class="card tone t-purple dcard"><h2 class="ph2">${uip('p_star')}Papildoma užduotis</h2><p>${DAILY_X[ds.xi][0]} · <span class="nw">+${ECON.daily} 🐾</span></p>${done(ds.x)}${ds.x ? '' : `<button class="btn primary" style="width:100%;margin-top:6px" onclick="A.go('${dailyWhere(DAILY_X[ds.xi][0])}')">Eiti ten ▶</button>`}</div>
 <div class="card center tone t-orange dcard">🎁 Atlikus Dienos Sudoku, Dienos Domino ir papildomą užduotį – dar <b>+${ECON.dailyAll} 🐾</b> dovanų! ${ds.gift ? '<br><b>✓ Dovana gauta</b>' : ''}<div class="muted" style="font-size:.85rem;margin-top:4px">Dienos dėlionė į dovaną neįskaičiuojama. Niekur skubėti nereikia.</div></div></div>${nav('daily')}`;
@@ -8346,12 +8347,12 @@ A.bookIn = (c, q, el) => {
   const run = () => { delete bookPend[pk];
     st.book = st.book || {}; const k = c + '_' + q, prev = st.book[k] || {}, a = el.value.trim().slice(0, 5000);
     st.book[k] = { a, d: today(), r: prev.r || (a.length > 3 ? 1 : 0) };
-    if (!prev.r && a.length > 3) { st.paws += 5; toast('💛 Ačiū, kad pasidalinai! +5 🐾'); sample('bell', .2); }
-    if (a.length > 3 && bookDone(c) === BOOK[c][2].length && !(st.bookCh = st.bookCh || {})[c]) { // visas skyrius – vieną kartą
+    if (!prev.r && a.length > 3) { st.paws += 5; bumpPaws(); toast('💛 Ačiū, kad pasidalinai! +5 🐾'); sample('bell', .2); }
+    if (a && bookDone(c) === BOOK[c][2].length && !(st.bookCh = st.bookCh || {})[c]) { // visas skyrius – vieną kartą
       st.bookCh[c] = 1; st.paws += 20; bumpPaws();
       setTimeout(() => modal(`<div class="center" data-confetti><div class="ribbon green">Skyrius baigtas!</div><div class="smbig">${BOOK[c][0]}</div><p><b>„${esc(BOOK[c][1])}“</b></p><p>Ačiū, mama – šie atsakymai vaikams bus brangūs visą gyvenimą.</p>${rewardHTML(20)}</div>`, [{ label: 'Ačiū! 💛', cls: 'primary' }]), 400);
     }
-    save(); cloudSoon(); if (s) s.textContent = a ? '✓ Išsaugota' : '';
+    save(); checkAch(); cloudSoon(); if (s) s.textContent = a ? '✓ Išsaugota' : '';
   }; bookPend[pk] = [setTimeout(run, 700), run];
 };
 function bookText() {
@@ -9663,7 +9664,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.139';
+const APP_VERSION = '2.0.140';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
