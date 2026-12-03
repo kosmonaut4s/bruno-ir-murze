@@ -9423,7 +9423,7 @@ async function xcDraw(plain) { // plain – be užrašų (Kalėdų dėlionei) //
   const r = Engine.rng(Engine.hashStr(today())); c.fillStyle = '#fff'; for (let i = 0; i < 140; i++) { c.globalAlpha = .35 + r() * .55; c.beginPath(); c.arc(r() * W, r() * H, 2 + r() * 5, 0, 6.283); c.fill(); } c.globalAlpha = 1;
   if (plain) return cv;
   c.textAlign = 'center'; c.shadowColor = 'rgba(0,0,0,.65)'; c.shadowBlur = 14; c.shadowOffsetY = 4;
-  c.fillStyle = '#ffd877'; c.font = 'bold 88px Georgia, serif'; c.fillText(L('Linksmų Kalėdų!'), W / 2, 160);
+  c.fillStyle = '#ffd877'; c.font = 'bold 88px Georgia, serif'; c.lineJoin = 'round'; c.lineWidth = 10; c.strokeStyle = 'rgba(60,25,10,.85)'; c.strokeText(L('Linksmų Kalėdų!'), W / 2, 160); c.fillText(L('Linksmų Kalėdų!'), W / 2, 160); // kontūras – įskaitoma ir ant mėnulio
   c.fillStyle = '#fff'; c.font = 'bold 60px Georgia, serif'; const lines = xcWrap(c, L(XC_G[xcSel] || XC_G[0]), W - 170); lines.forEach((l, i) => c.fillText(l, W / 2, 1010 + i * 74 - (lines.length - 1) * 30));
   c.fillStyle = '#ffd877'; c.font = 'italic 52px Georgia, serif'; c.fillText(xcSig(), W / 2, 1245);
   c.shadowColor = 'transparent'; c.strokeStyle = '#e8c26a'; c.lineWidth = 12; c.strokeRect(26, 26, W - 52, H - 52); c.strokeStyle = 'rgba(255,236,180,.6)'; c.lineWidth = 3; c.strokeRect(48, 48, W - 96, H - 96);
@@ -9666,7 +9666,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.144';
+const APP_VERSION = '2.0.145';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
