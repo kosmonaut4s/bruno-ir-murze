@@ -4390,7 +4390,7 @@ const PET_STATES = {
 // (keliai veda už Bruno kilimo, ne per jį).
 const PET_NAV = {
   nodes: {
-    rug: [0, 0, 'floor'], window: [-70, -26, 'floor'], tree_xmas: [-118, -6, 'floor'], sofa: [0, 0, 'sofa'], sill: [-158, -38, 'up'], cat_tree: [-2, -124, 'up'], bed: [66, 42, 'floor'], rug_m: [-166, 86, 'floor'], bed_b: [164, -28, 'floor'],
+    rug: [0, 0, 'floor'], window: [-70, -26, 'floor'], tree_xmas: [-118, -6, 'floor'], sofa: [0, 0, 'sofa'], sill: [-158, -38, 'up'], cat_tree: [10, -147, 'up'], bed: [66, 42, 'floor'], rug_m: [-166, 86, 'floor'], bed_b: [164, -28, 'floor'],
     sofa_foot: [-14, 48, 'floor'], sill_foot: [-124, 22, 'floor'], sofa_back: [0, -44, 'up'], front: [34, 14, 'floor'], // front – Bruno prieina arčiau mamos
     ct_foot: [8, 51, 'floor'], ct_base: [8, -16, 'up'], ct_mid: [12, -77, 'up'] // draskyklės papėdė (grindys), apatinė ir vidurinė pakopos
   },
@@ -4754,6 +4754,8 @@ function toySpot(who, id) {
   if (!r2On() || !TOYS[id]) return null; const c = r2Items().filter(i => TOYS[id].includes(i.id) && apart([i.x, i.y], petAbs(OTHER[who])));
   return c.length ? { ...toyAt(who, pick(c)), ...(id === 'toy' && who === 'bruno' ? { st: 'happy' } : {}) } : null;
 }
+// Ramiai stovintis augintinis nelieka guolyje ar prie pat baldo (stovėdamas ten atrodo pakibęs) – išlipa ant artimiausių laisvų grindų
+function stepOut(who) { const P = PET[who], g = navGrid(who), h = petHome(who), c = P.pos || [0, 0]; if (ACT[who] || P.mv || P.up || P.rc || !g || Engine.floorFree(g, h[0] + c[0], h[1] + c[1])) return; const xy = navNear(who, c); if (xy) petGoTo(who, 'free', null, xy); }
 function petAct(who, forced) {
   if (PET[who].mv || PET[who].rc || (PET[who].busyTill || 0) > Date.now()) return; // dar eina, šoka ar atsako mamai – nauja veikla tik po to
   let a = forced || petPick(who);
@@ -4783,7 +4785,7 @@ function petAct(who, forced) {
         if (!live()) return; petState(who, a.st, false); ACT[who] = null;
         needAdd(who, ACT_FX[a.k]); PET[who].cd[a.id] = Date.now(); PET[who].pause = Date.now() + rnd(TRAITS[who].pause);
         if (a.at !== HOME[who] && !a.stay && apart(nodeAbs(who, HOME[who]), petAbs(OTHER[who]))) { const r = Math.random(); if (r >= .45 && r < .7) petGoTo(who, HOME[who]); }
-        a.then && a.then();
+        stepOut(who); a.then && a.then();
       };
       if (a.post && ms(a.post)) { petState(who, a.st, false); petPose(who, a.post, true); setTimeout(() => { if (!live()) return; petPose(who, a.post, false); goHome(); }, ms(a.post)); } else goHome();
     }, rnd(a.ms));
@@ -4807,6 +4809,7 @@ setInterval(() => {
   (fresh.length ? [pick(fresh)] : ['bruno', 'murze']).forEach(who => {
     const g = document.querySelector('.scene .pw-' + who);
     if (!g || ACT[who] || !g.closest('[data-room="photo"]')) return;
+    stepOut(who); // mama nutraukė veiklą guolyje – išlipa
     if (fresh.length) { if (petAct(who)) PET[who].attn = 0; }
     else if ((PET[who].pause || 0) < now && Math.random() < .7) petAct(who);
   });
@@ -9734,7 +9737,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.153';
+const APP_VERSION = '2.0.154';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
