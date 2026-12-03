@@ -5621,14 +5621,13 @@ const PARENT = {
 function goBack(noPush) { const p = PARENT[scr], f = Array.isArray(p) ? cameFrom[scr] || [p[0]] : [p || 'home']; go(f[0], f[1], noPush); }
 // telefono „atgal“ gestas: ekranai grįžta atgal; pagrindiniame meniu – klausiama, ar išeiti (antras gestas išeina pats)
 const homeGuard = () => { if (scr === 'home' && !(history.state && history.state.g)) history.pushState({ s: 'home', g: 1 }, ''); };
-let exiting = 0;
 window.addEventListener('popstate', () => {
-  if (exiting) { history.back(); return; } // „Taip, išeiti“: einame iki pirmo įrašo ir lauk iš puslapio
   const tv = document.getElementById('trview'); if (tv && tv.style.display && tv.style.display !== 'none') return;
   const hadModal = modalOpen(); closeModal();
   if (scr !== 'home') { goBack(true); if (scr === 'home') homeGuard(); return; }
   if (hadModal) { homeGuard(); return; }
-  ask('Ar tikrai nori išeiti iš žaidimo?', 'Taip, išeiti', 'Ne').then(y => { if (!y) return homeGuard(); exiting = 1; save(); try { window.close(); } catch (e) { } history.back(); });
+  save(); // naršyklė neleidžia puslapiui pačiam užsidaryti – išeinama tik antru gestu
+  modal('<p style="font-size:1.15rem"><b>Ar tikrai nori išeiti iš žaidimo?</b></p><p>Jei taip – perbrauk dar kartą.</p>', [{ label: 'Ne, likti', value: false, cls: 'primary' }]).then(homeGuard);
 }); // atidarytą didelę nuotrauką uždaro jos pačios klausytojas
 function render() {
   document.documentElement.classList.toggle('xbg', nowInfo().hols.includes('xmas'));
@@ -9723,7 +9722,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.150';
+const APP_VERSION = '2.0.151';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
