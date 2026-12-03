@@ -1879,8 +1879,9 @@ html:not([lang="lt"]) .mbtn.round .mlbl{width:1px;height:1px;clip:rect(0 0 0 0);
 .mbtn .nb{position:absolute;top:-2px;right:2px;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:#c62828;color:#fff;font-style:normal;font-weight:900;font-size:.8rem;display:grid;place-items:center;box-shadow:0 0 0 2px #fff3dc}
 .pawfly{position:fixed;z-index:9999;width:26px;height:26px;pointer-events:none;will-change:transform,opacity;filter:drop-shadow(0 2px 2px rgba(60,30,0,.45))}
 .mbtn.got img.uip{filter:saturate(.55) brightness(.82)}.mbtn.got .nb{background:#2e7d32}
-.hsrow.mrow{gap:3px;align-items:end}.hsrow.mrow .mbtn{height:min(76px,20vw)}.hsrow.mrow .mbtn.new,.hsrow.mrow .mbtn.got{height:min(58px,15.5vw);align-self:center}
-.mrow2{gap:4px;align-items:center}.mrow2{justify-content:space-evenly}.mrow2 .mbtn{flex:0 1 auto;height:min(70px,18.5vw)}.mrow2 .mbtn.round{flex:0 0 auto;height:min(54px,14.5vw)}
+.hsrow.mrow{gap:3px;align-items:end;grid-template-columns:repeat(3,1fr)!important}.hsrow.mrow .mbtn,.mrow2 .mbtn{height:min(78px,20.5vw)}
+.mrow2,.mrow3{gap:4px;align-items:center;justify-content:space-evenly;flex-wrap:nowrap!important}.mrow2 .mbtn,.mrow3 .mbtn{flex:0 1 auto!important} /* išdėstymas kaip lentelių lape: dvi eilės po tris dideles lenteles, apačioje – maži mygtukai */
+.mrow3 .mbtn{height:min(56px,14.5vw)}.mrow3{justify-content:center;gap:12px}
 .mbanner{position:relative;display:block;width:100%;padding:0;border:0;background:none;cursor:pointer;font:inherit;filter:drop-shadow(0 3px 3px rgba(40,20,5,.45));transition:transform .25s cubic-bezier(.34,1.8,.64,1)}.mbanner:active{transform:translateY(2px) scale(.98)}
 .mbanner img.uip{width:100%!important;height:auto!important}
 .mbanner .mbt{position:absolute;left:24.5%;right:15%;top:27%;bottom:9%;display:flex;align-items:center;text-align:left;color:#fff8ea;font-size:min(.8rem,3.3vw);line-height:1.15;text-shadow:0 1px 2px rgba(70,30,5,.85)}
@@ -5977,13 +5978,14 @@ SCREENS.home = () => {
 <div class="uilogo" onclick="A.logoTap()">${uiImg('ui_logo', 'Bruno ir Murzė')}</div></header>
 <div class="hroom uiroom"><div class="scenebox" id="hsb">${sceneSVG().replace('xMidYMin slice', 'xMidYMid slice') /* plačiame lange (planšetė, gulsčias telefonas) kambarys kerpamas per vidurį – augintiniai lieka matomi */}</div>
 </div>
-<nav class="hsrow${mb ? ' mrow' : ''}" aria-label="Namai">${mb ? pb("A.go('house')", 'mb_care', 'Priežiūra') + pb('A.interior()', 'mb_interior', 'Interjeras') + pb("A.go('album')", 'mb_album', 'Albumas') + pb('A.gift()', 'mb_gift', got ? 'Dovana paimta' : 'Gauti dovaną', got ? '✓' : '', got ? 'got' : 'new')
+<nav class="hsrow${mb ? ' mrow' : ''}" aria-label="Namai">${mb ? pb("A.go('house')", 'mb_care', 'Priežiūra') + pb('A.interior()', 'mb_interior', 'Interjeras') + pb("A.go('album')", 'mb_album', 'Albumas')
     : tile("A.go('house')", uip('p_bowl'), 'Priežiūra') + tile('A.interior()', uip('p_sofa'), 'Interjeras') + tile("A.go('album')", uip('p_frames'), 'Albumas') + giftBtn()}</nav>
 <div class="uiwrap">
 ${mb ? `<button class="mbanner" onclick="${bAct}" aria-label="${esc(m.g[0])} ${esc(sub)}">${uip('mb_banner')}<span class="mbt"><b>${esc(m.g[0])}</b> ${esc(sub)}</span></button>`
     : `<div class="uimsg">${favatar(m.who, '', 'width="34" height="40"')}<span><b>${esc(m.g[0])}</b> ${esc(sub)}</span></div>`}
-<button class="uichip woodchip uiday" onclick="A.go('daily')"><span class="ci">${uip('p_calendar')}</span><span class="ct"><small>${left ? `Dienos užduotis · dar liko ${left} iš 3` : 'Visi šiandienos iššūkiai atlikti ✓'}</small><b>${ds.x ? '✓ ' : ''}${DAILY_X[ds.xi][0]}</b></span></button>
-<div class="uichips${mb ? ' mrow2' : ''}">${mb ? pb("A.go('games')", 'mb_games', 'Žaidimai') + pb("A.go('advent')", 'mb_advent', 'Advento kalendorius', aw) + pb('A.letter()', 'mb_mail', 'Laiškelis Tau', lt, 'round') : chips}</div>
+${mb ? '' : `<button class="uichip woodchip uiday" onclick="A.go('daily')"><span class="ci">${uip('p_calendar')}</span><span class="ct"><small>${left ? `Dienos užduotis · dar liko ${left} iš 3` : 'Visi šiandienos iššūkiai atlikti ✓'}</small><b>${ds.x ? '✓ ' : ''}${DAILY_X[ds.xi][0]}</b></span></button>`}
+<div class="uichips${mb ? ' mrow2' : ''}">${mb ? pb("A.go('games')", 'mb_games', 'Žaidimai') + pb("A.go('daily')", 'mb_challenges', 'Iššūkiai', left) + pb("A.go('advent')", 'mb_advent', 'Advento kalendorius', aw) : chips}</div>
+${mb ? `<div class="uichips mrow3">${pb('A.gift()', 'mb_gift', got ? 'Dovana paimta' : 'Gauti dovaną', got ? '✓' : '', got ? 'got' : 'new') + pb("A.go('achs')", 'mb_ach', 'Pasiekimai') + pb('A.letter()', 'mb_mail', 'Laiškelis Tau', lt, 'round')}</div>` : ''}
 </div>${nav('home')}</div>${xm ? snowHTML() : ''}`;
 };
 A.interior = () => { if (r2On()) return void A.go('interior'); SFX.tap(); modal(`<div class="center"><div style="font-size:2.4rem">🛋️</div><p><b>Nauji baldai ir dekoracijos jau kuriami!</b></p><p>Jie bus pritaikyti naujajam Bruno ir Murzės kambariui. Kai tik bus paruošti, atsiras čia.</p></div>`, [{ label: 'Gerai', cls: 'primary' }]); }; // senasis interjeras pašalintas 2.0.70
@@ -9799,7 +9801,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.160';
+const APP_VERSION = '2.0.161';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
