@@ -4902,7 +4902,7 @@ const EVENTS = [
   { id: 'zoline', name: 'Žolinė', test: d => isMD(d, '08-15'), greet: v => [`Su Žoline, ${v}! 🌷`, 'Vasaros pabaigos šventė – metas gėlių ir žolynų puokštėms.'] },
   { id: 'gyvunai', name: 'Gyvūnų diena', test: d => isMD(d, '10-04'), greet: v => [`Su Pasauline gyvūnų diena, ${v}! 🐾`, 'Bruno ir Murzė šiandien laukia ypatingo glostymo ir skanėsto.'] },
   { id: 'velines', nogift: 1, name: 'Vėlinės', test: d => isMD(d, '11-02'), greet: v => [`Šiandien Vėlinės, ${v} 🕯️`, 'Tylus vakaras prisiminti artimuosius. Bruno ir Murzė šalia Tavęs.'] },
-  { id: 'senimetai', name: 'Senųjų metų vakaras', test: d => isMD(d, '12-31'), greet: v => [`Gražaus Senųjų metų vakaro, ${v}! ✨`, 'Bruno ir Murzė laukia vidurnakčio – fejerverkus stebės iš saugaus kampelio.'] },
+  { id: 'senimetai', name: 'Senųjų metų vakaras', test: d => isMD(d, '12-31'), greet: v => [`Gražaus Senųjų metų vakaro, ${v}! ✨`, (m => m <= 360 ? `Iki Naujųjų metų liko ${m >= 60 ? Math.floor(m / 60) + ' val. ' : ''}${m % 60} min. Bruno ir Murzė jau laukia fejerverkų!` : 'Bruno ir Murzė laukia vidurnakčio – fejerverkus stebės iš saugaus kampelio.')(1440 - new Date().getHours() * 60 - new Date().getMinutes())] }, // nuo 18 val. – kiek liko iki vidurnakčio
   { id: 'fambd', name: 'Artimojo gimtadienis', test: d => famOn(d).length > 0, greet: () => [`Šiandien gimtadienis: ${famOn().join(', ')} 🎂`, 'Nepamiršk pasveikinti – Bruno ir Murzė irgi siunčia linkėjimų!'] },
   { id: 'bdbruno', name: 'Bruno gimt.', test: d => isMD(d, petBday('bruno')), greet: () => ['Šiandien Bruno gimtadienis! 🎂', 'Bruno laukia Tavo apkabinimo.'] },
   { id: 'bdmurze', name: 'Murzės gimt.', test: d => isMD(d, petBday('murze')), greet: () => ['Šiandien Murzės gimtadienis! 🎂', 'Murzė laukia Tavo paglostymo.'] },
@@ -5052,7 +5052,7 @@ function eventGift() {
   modal(`<div class="center"><div class="ribbon green">Šventinė dovanėlė</div><div class="chest">🎁</div><p>Bruno ir Murzė paruošė Tau šventinę dovanėlę!</p></div>`, [{ label: 'Atidaryti 🎁', cls: 'gold shine', fn: () => {
   st.evGift[evGiftKey(ev.id, d)] = today(); const p = reward(ECON.event), [g1, g2] = ev.greet(st.name || 'Jolita'); save();
   SFX.win(); bumpPaws();
-  modal(`<div class="center" data-confetti><div class="ribbon green">Šventinė dovanėlė</div><div class="chest open">🎁</div><p style="font-size:1.08rem"><b>${esc(g1)}</b><br>${esc(g2)}</p>${rewardHTML(p)}</div>`, [{ label: 'Ačiū! 💛', cls: 'primary' }]);
+  modal(`<div class="center" data-confetti${/^(newyear|senimetai)$/.test(ev.id) ? ' data-fireworks' : ''}><div class="ribbon green">Šventinė dovanėlė</div><div class="chest open">🎁</div><p style="font-size:1.08rem"><b>${esc(g1)}</b><br>${esc(g2)}</p>${rewardHTML(p)}</div>`, [{ label: 'Ačiū! 💛', cls: 'primary' }]);
   } }]);
   return true;
 }
@@ -9664,7 +9664,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.140';
+const APP_VERSION = '2.0.141';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
