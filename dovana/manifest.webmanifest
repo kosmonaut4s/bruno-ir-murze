@@ -1,0 +1,37 @@
+{
+  "name": "Mamos namai – Bruno ir Murzė",
+  "short_name": "Mamos namai",
+  "description": "Sudoku, Domino, Dėlionės ir Kelionė po Lietuvą su Bruno ir Murze. Veikia be interneto.",
+  "lang": "lt",
+  "start_url": "./",
+  "scope": "./",
+  "id": "./",
+  "display": "fullscreen",
+  "display_override": [
+    "fullscreen",
+    "standalone"
+  ],
+  "orientation": "any",
+  "background_color": "#583620",
+  "theme_color": "#4a2f1b",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

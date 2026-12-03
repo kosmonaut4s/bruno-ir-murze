@@ -1,0 +1,1377 @@
+{
+ "v": 1,
+ "note": "Miestų tekstai (lt). Raktas – CITY_ROWS id. sights[].slug sutampa su licenses/manifest.json sight_slug.",
+ "places": {
+  "ukmerge": {
+   "name": "Ukmergė",
+   "region": "Aukštaitija",
+   "description": "Ukmergė – vienas seniausių Lietuvos miestų, įsikūręs prie Šventosios upės Aukštaitijoje. Miesto pradžią mena piliakalnis, ant kurio kadaise stovėjo Vilkmergės pilis. Nuo jo gražiai matyti senamiesčio stogai.",
+   "facts": [
+    "Ukmergė pirmą kartą paminėta 1333 metais.",
+    "Iki Pirmojo pasaulinio karo miestas oficialiai vadinosi Vilkmerge.",
+    "1931 metais Ukmergėje, antrame Lietuvos mieste po Kauno, pradėtas įrengti vandentiekis.",
+    "Šventoji, prie kurios stovi Ukmergė, – ilgiausia upė, tekanti tik per Lietuvą.",
+    "Pro Ukmergę eina kelias A2, jungiantis Vilnių su Panevėžiu."
+   ],
+   "hero": {
+    "title": "Ukmergės senamiestis nuo piliakalnio",
+    "caption": "Taip Ukmergės senamiestis atrodo žvelgiant nuo piliakalnio."
+   },
+   "sights": [
+    {
+     "slug": "ukmerges-piliakalnis",
+     "name": "Ukmergės piliakalnis",
+     "locality": "Ukmergė",
+     "text": "Piliakalnis stūkso dešiniajame Šventosios krante, netoli tos vietos, kur į ją įteka Ukmergėlės upelis. Jo šlaitai statūs, net 16 metrų aukščio. 2013 metais piliakalnis sutvarkytas lankytojams – nutiesti akmenimis grįsti takai.",
+     "fact": "Ant šio piliakalnio viduramžiais stovėjo Vilkmergės pilis."
+    },
+    {
+     "slug": "petro-ir-povilo-baznycia",
+     "name": "Šv. apaštalų Petro ir Povilo bažnyčia",
+     "locality": "Ukmergė",
+     "text": "Šv. apaštalų Petro ir Povilo bažnyčia stovi Bažnyčios gatvėje. Dabartinė akmenų mūro bažnyčia pastatyta 1820 metais. Šventoriuje stovi atskira varpinė – jos apačia mūrinė, o viršus medinis.",
+     "fact": "Pirmoji Ukmergės bažnyčia pastatyta apie 1387 metus – ji buvo viena pirmųjų Lietuvoje."
+    },
+    {
+     "slug": "trejybes-baznycia",
+     "name": "Švč. Trejybės (Pijorų) bažnyčia",
+     "locality": "Ukmergė",
+     "text": "Balta Švč. Trejybės bažnyčia su smailiu bokštu ir kupolu stovi miesto centre, Kauno gatvėje. Ji pastatyta 1865–1869 metais kaip stačiatikių cerkvė. Anksčiau šioje vietoje stovėjo vienuolių pijorų bažnyčia, todėl ji dar vadinama Pijorų bažnyčia.",
+     "fact": "Ši bažnyčia iš pradžių buvo cerkvė – katalikams ji perduota 1919 metais."
+    },
+    {
+     "slug": "miesto-centras",
+     "name": "Ukmergės centras",
+     "locality": "Ukmergė",
+     "text": "Miesto centre akį iškart patraukia baltas Švč. Trejybės bažnyčios bokštas. Pro Ukmergę teka Šventoji, o pačiame centre į ją įteka Ukmergėlės upelis.",
+     "fact": "Miesto teises Ukmergė gavo 1486 metais."
+    }
+   ],
+   "sources": [
+    "https://lt.wikipedia.org/wiki/Ukmergė",
+    "https://lt.wikipedia.org/wiki/Ukmergės_piliakalnis",
+    "https://lt.wikipedia.org/wiki/Ukmergės_šv._apaštalų_Petro_ir_Povilo_bažnyčia",
+    "https://lt.wikipedia.org/wiki/Ukmergės_Švč._Trejybės_bažnyčia",
+    "https://lt.wikipedia.org/wiki/Aukštaitija",
+    "https://en.wikipedia.org/wiki/Šventoji_(Neris)",
+    "https://en.wikipedia.org/wiki/A2_highway_(Lithuania)"
+   ]
+  },
+  "vilnius": {
+   "name": "Vilnius",
+   "region": "Dzūkija",
+   "region_note": "Etninės kultūros globos taryba Vilniaus miesto nepriskiria nė vienam etnografiniam regionui; miestą supantis Vilniaus rajonas priskiriamas Dzūkijai (Dainavai).",
+   "description": "Vilnius – Lietuvos sostinė, įsikūrusi Neries ir Vilnios santakoje. Vilniaus senamiestis įrašytas į UNESCO pasaulio paveldo sąrašą. Virš raudonų senamiesčio stogų kyla bažnyčių bokštai ir Gedimino pilies bokštas.",
+   "facts": [
+    "Vilnius pirmą kartą paminėtas 1323 metais kunigaikščio Gedimino laiške.",
+    "Vilniaus senamiestis į UNESCO pasaulio paveldo sąrašą įtrauktas 1994 metais.",
+    "Apie miesto įkūrimą pasakoja Geležinio Vilko legenda.",
+    "Vilniaus universitetas įkurtas 1579 metais – tai seniausias universitetas Lietuvoje.",
+    "Vilniaus televizijos bokštas yra 326,5 metro aukščio – tai aukščiausias statinys Lietuvoje.",
+    "Užupio rajonas kasmet balandžio 1-ąją linksmai švenčia „Užupio respublikos“ dieną."
+   ],
+   "hero": {
+    "title": "Vilniaus senamiestis",
+    "caption": "Senamiesčio stogai, žvelgiant nuo Šv. Jonų bažnyčios varpinės."
+   },
+   "sights": [
+    {
+     "slug": "gedimino-pilies-bokstas",
+     "name": "Gedimino pilies bokštas",
+     "locality": "Vilnius",
+     "text": "Gedimino pilies bokštas stovi ant kalno pačiame Vilniaus centre. Tai iki mūsų dienų išlikęs Aukštutinės pilies bokštas: apačioje jis keturkampis, o aukščiau – aštuoniakampis. Bokšte įrengtas pilies muziejus.",
+     "fact": "Bokšto viršuje yra apžvalgos aikštelė, iš kurios atsiveria plati Vilniaus panorama."
+    },
+    {
+     "slug": "katedra",
+     "name": "Vilniaus arkikatedra bazilika ir varpinė",
+     "locality": "Vilnius",
+     "text": "Vilniaus arkikatedra bazilika stovi Katedros aikštėje. Dabartinė klasicizmo stiliaus šventovė baigta 1801 metais, ji perstatyta pagal architekto Lauryno Gucevičiaus projektą.",
+     "fact": "Katedros varpinės bokštas yra 57 metrų aukščio."
+    },
+    {
+     "slug": "sv-onos-baznycia",
+     "name": "Šv. Onos bažnyčia",
+     "locality": "Vilnius",
+     "text": "Šv. Onos bažnyčia stovi senamiestyje, kairiajame Vilnios krante. Ši gotikinė raudonų plytų bažnyčia pastatyta 1495–1501 metais. Jai sumūryti panaudota daugiau kaip 30 skirtingų formų plytų.",
+     "fact": "Pasakojama, kad Napoleonas, susižavėjęs šia bažnyčia, norėjo ją ant delno nusinešti į Paryžių."
+    },
+    {
+     "slug": "ausros-vartai",
+     "name": "Aušros vartai",
+     "locality": "Vilnius",
+     "text": "Aušros vartai pirmą kartą paminėti 1514 metais. Vartų koplyčioje saugomas Švč. Mergelės Marijos paveikslas, kurį tikintieji laiko stebuklingu.",
+     "fact": "Iš visų Vilniaus gynybinės sienos vartų iki šių dienų išliko tik Aušros vartai."
+    },
+    {
+     "slug": "vilniaus-universitetas",
+     "name": "Vilniaus universiteto Didysis kiemas",
+     "locality": "Vilnius",
+     "text": "Vilniaus universitetas įkurtas 1579 metais – tai seniausias Lietuvos universitetas. Senuosiuose rūmuose yra net 13 kiemelių, o vienas svarbiausių – Didysis kiemas. Jame stovi Šv. Jonų bažnyčia ir aukšta jos varpinė.",
+     "fact": "Šv. Jonų bažnyčios varpinė yra 68 metrų aukščio – ji laikoma aukščiausiu senamiesčio statiniu."
+    }
+   ],
+   "sources": [
+    "https://lt.wikipedia.org/wiki/Vilnius",
+    "https://lt.wikipedia.org/wiki/Gedimino_pilis",
+    "https://lt.wikipedia.org/wiki/Vilniaus_šv._vyskupo_Stanislovo_ir_šv._Vladislovo_arkikatedra_bazilika",
+    "https://lt.wikipedia.org/wiki/Vilniaus_šv._Onos_bažnyčia",
+    "https://lt.wikipedia.org/wiki/Aušros_vartai",
+    "https://lt.wikipedia.org/wiki/Vilniaus_universitetas",
+    "https://lt.wikipedia.org/wiki/Vilniaus_šv._Jono_Krikštytojo_ir_šv._Jono_apaštalo_ir_evangelisto_bažnyčia",
+    "https://lt.wikipedia.org/wiki/Lietuvos_etnografiniai_regionai",
+    "https://www.ekgt.lt/etnografiniai-regionai/zemelapis",
+    "https://lt.wikipedia.org/wiki/Vilniaus_televizijos_bokštas",
+    "https://lt.wikipedia.org/wiki/Užupis"
+   ]
+  },
+  "trakai": {
+   "name": "Trakai",
+   "region": "Dzūkija",
+   "description": "Trakai – miestas tarp ežerų, viduramžiais buvęs vienas svarbiausių Lietuvos Didžiosios Kunigaikštystės miestų. Galvės ežero saloje stovi garsioji Trakų pilis. Čia gyvena ir karaimų bendruomenė, garsėjanti kibinais.",
+   "facts": [
+    "Trakus iš visų pusių supa ežerai: Galvė, Lukos (Bernardinų), Gilušis ir Totoriškių.",
+    "1409 metais Trakams suteiktos Magdeburgo miesto teisės.",
+    "Kibinai – pusmėnulio formos pyragėliai su aviena, kuriuos į Lietuvą atnešė karaimai.",
+    "Galvės ežeras siekia beveik 47 metrų gylį, o jame yra net 21 sala.",
+    "Trakų istorinis nacionalinis parkas įkurtas 1991 metais.",
+    "Manoma, kad Lietuvos didysis kunigaikštis Vytautas gimė Senųjų Trakų pilyje."
+   ],
+   "hero": {
+    "title": "Trakų salos pilis Galvės ežere",
+    "caption": "Trakų salos pilis, atsispindinti Galvės ežere."
+   },
+   "sights": [
+    {
+     "slug": "traku-salos-pilis",
+     "name": "Trakų salos pilis",
+     "locality": "Trakai",
+     "text": "Trakų salos pilis stovi Galvės ežero saloje, į ją veda pėsčiųjų tiltas. Ši gotikinė pilis pastatyta kunigaikščių Kęstučio ir Vytauto rūpesčiu. Dabar pilyje veikia Trakų istorijos muziejus.",
+     "fact": "Šioje pilyje 1430 metais mirė Lietuvos didysis kunigaikštis Vytautas."
+    },
+    {
+     "slug": "salos-pilies-kiemas",
+     "name": "Trakų salos pilies kiemas",
+     "locality": "Trakai",
+     "text": "Perėjus tiltą ir vartus, patenkama į erdvų pilies kiemą. Jį supa gynybinės sienos ir bokštai, o gilumoje kyla kunigaikščių rūmai. Pilis buvo baigta statyti 1409 metais.",
+     "fact": "1962 metais atstatytuose pilies rūmuose įkurtas Trakų istorijos muziejus."
+    },
+    {
+     "slug": "uzutrakio-dvaras",
+     "name": "Užutrakio dvaro rūmai",
+     "locality": "Užutrakis, Trakų r.",
+     "text": "Užutrakio dvaras stovi prie Galvės ežero, Užutrakyje. Baltus rūmus 1898–1901 metais pastatydino Juozapas Tiškevičius. Rūmus supa didelis parkas su tvenkiniais.",
+     "fact": "Užutrakio dvaro parką suprojektavo Eduardas Andrė."
+    },
+    {
+     "slug": "karaimu-kenesa",
+     "name": "Trakų karaimų kenesa",
+     "locality": "Trakai",
+     "text": "Kenesa – tai karaimų maldos namai. Trakų kenesa po 1824 metų gaisro buvo atstatyta, o 1903–1904 metais rekonstruota. Karaimai Trakuose gyvena jau daugiau kaip šešis šimtus metų.",
+     "fact": "Pasakojama, kad karaimus iš Krymo į Lietuvą XIV amžiaus pabaigoje atsivedė kunigaikštis Vytautas."
+    }
+   ],
+   "sources": [
+    "https://lt.wikipedia.org/wiki/Trakai",
+    "https://lt.wikipedia.org/wiki/Trakų_salos_pilis",
+    "https://lt.wikipedia.org/wiki/Užutrakio_dvaras",
+    "https://lt.wikipedia.org/wiki/Trakų_kenesa",
+    "https://lt.wikipedia.org/wiki/Karaimai",
+    "https://lt.wikipedia.org/wiki/Dzūkija",
+    "https://lt.wikipedia.org/wiki/Galvė",
+    "https://www.vle.lt/straipsnis/traku-istorinis-nacionalinis-parkas/",
+    "https://lt.wikipedia.org/wiki/Vytautas"
+   ]
+  },
+  "kaunas": {
+   "name": "Kaunas",
+   "region": "Aukštaitija",
+   "region_note": "Kauno miestas stovi Aukštaitijos ir Suvalkijos (Sūduvos) paribyje; Etninės kultūros globos taryba didmiesčio nepriskiria nė vienam etnografiniam regionui.",
+   "description": "Kaunas – antras pagal dydį Lietuvos miestas Nemuno ir Neries santakoje. Tarpukariu Kaunas buvo laikinoji sostinė ir iki šiol garsėja modernizmo architektūra. Senamiestyje stovi viena seniausių Lietuvos mūrinių pilių.",
+   "facts": [
+    "Kaunas pirmą kartą paminėtas 1361 metais.",
+    "1920–1939 metais Kaunas buvo laikinoji Lietuvos sostinė.",
+    "2023 metais Kauno modernizmo architektūra įtraukta į UNESCO pasaulio paveldo sąrašą.",
+    "Kaune veikia Velnių muziejus – jo pradžia yra dailininko Antano Žmuidzinavičiaus surinkta kolekcija.",
+    "Žaliakalnio funikulierius kelia keleivius į kalną nuo 1931 metų.",
+    "1939 metais Kaune vykusiame Europos krepšinio čempionate Lietuva antrą kartą tapo čempione."
+   ],
+   "hero": {
+    "title": "Kauno senamiestis iš paukščio skrydžio",
+    "caption": "Kauno senamiesčio stogai, dešinėje – Nemunas."
+   },
+   "sights": [
+    {
+     "slug": "kauno-pilis",
+     "name": "Kauno pilis",
+     "locality": "Kaunas",
+     "text": "Kauno pilis – viena seniausių Lietuvos mūrinių pilių, stovinti netoli Nemuno ir Neries santakos. 1362 metais pilį po apgulties sugriovė kryžiuočiai, vėliau ji buvo atstatyta. Dabar pilyje veikia Kauno miesto muziejaus padalinys.",
+     "fact": "Kauno pilis rašytiniuose šaltiniuose minima nuo 1361 metų."
+    },
+    {
+     "slug": "kauno-rotuse",
+     "name": "Kauno rotušė",
+     "locality": "Kaunas",
+     "text": "Kauno rotušė stovi senamiestyje, Rotušės aikštėje. Ji dar vadinama Baltąja gulbe. Rotušėje veikia Santuokų rūmai, o rūsiuose – Keramikos muziejus.",
+     "fact": "Rotušė pradėta statyti 1542 metais, o jos bokštas siekia 53 metrus."
+    },
+    {
+     "slug": "pazaislio-vienuolynas",
+     "name": "Pažaislio vienuolynas",
+     "locality": "Pažaislis, Kaunas",
+     "text": "Pažaislio vienuolynas stovi Kauno marių pakrantėje, Pažaislyje. Jį XVII amžiuje vienuoliams kamalduliams įkūrė Kristupas Zigmantas Pacas. Ansamblis laikomas vienu geriausių brandžiojo baroko pavyzdžių Šiaurės ir Rytų Europoje.",
+     "fact": "Nuo 1996 metų čia kasmet vyksta Pažaislio muzikos festivalis."
+    },
+    {
+     "slug": "laisves-aleja",
+     "name": "Laisvės alėja",
+     "locality": "Kaunas",
+     "text": "Laisvės alėja – pėsčiųjų gatvė Kauno Naujamiestyje. Ji yra daugiau kaip pusantro kilometro ilgio, o jos viduriu driekiasi liepų eilės. Pėsčiųjų zona alėja tapo 1982 metais.",
+     "fact": "Liepos Laisvės alėjoje pasodintos dar 1851 metais."
+    },
+    {
+     "slug": "perkuno-namas",
+     "name": "Perkūno namas",
+     "locality": "Kaunas",
+     "text": "Perkūno namas – gotikinis raudonų plytų pastatas Kauno senamiestyje, Aleksoto gatvėje. Jis pastatytas XV amžiaus antroje pusėje ir, kaip manoma, priklausė Hanzos pirkliams. Dabar namas priklauso Kauno jėzuitų gimnazijai.",
+     "fact": "Perkūno name įrengta ekspozicija, skirta poetui Adomui Mickevičiui."
+    }
+   ],
+   "sources": [
+    "https://lt.wikipedia.org/wiki/Kaunas",
+    "https://lt.wikipedia.org/wiki/Kauno_pilis",
+    "https://lt.wikipedia.org/wiki/Kauno_rotušė",
+    "https://lt.wikipedia.org/wiki/Pažaislio_vienuolynas",
+    "https://lt.wikipedia.org/wiki/Laisvės_alėja",
+    "https://lt.wikipedia.org/wiki/Perkūno_namas",
+    "https://lt.wikipedia.org/wiki/Aukštaitija",
+    "https://www.ekgt.lt/etnografiniai-regionai/zemelapis",
+    "https://lt.wikipedia.org/wiki/Velnių_muziejus",
+    "https://lt.wikipedia.org/wiki/Žaliakalnio_funikulierius",
+    "https://en.wikipedia.org/wiki/EuroBasket_1939"
+   ]
+  },
+  "jonava": {
+   "name": "Jonava",
+   "region": "Aukštaitija",
+   "description": "Jonava – miestas prie Neries upės, įsikūręs tarp Kauno ir Ukmergės. Miestelis čia įkurtas 1750 metais ir pavadintas įkūrėjo sūnaus Jono vardu. Per Nerį nutiestas tiltas, o upės pakrante vingiuoja takai.",
+   "facts": [
+    "Jonava įkurta 1750 metų rugpjūčio 8 dieną – tą dieną švenčiamas miesto gimtadienis.",
+    "Miestą įkūrė Kosakovskiai ir pavadino jį sūnaus Jono vardu.",
+    "Jonavoje veikia didelė trąšų gamykla „Achema“.",
+    "Jonava įsikūrusi Neries upės krantuose, tarp Kauno ir Ukmergės."
+   ],
+   "hero": {
+    "title": "Jonavos tiltas per Nerį",
+    "caption": "Jonavos tiltas per Nerį ir pakrantės takas."
+   },
+   "sights": [
+    {
+     "slug": "neries-pakrante",
+     "name": "Neries pakrantė",
+     "locality": "Jonava",
+     "text": "Jonava įsikūrusi dešiniajame Neries krante, šiek tiek žemiau tos vietos, kur į Nerį įteka Šventoji. Pakrante malonu ramiai pasivaikščioti ir pasigrožėti plačia upe bei tiltu.",
+     "fact": "Šventoji į Nerį įteka šiek tiek aukščiau Jonavos."
+    },
+    {
+     "slug": "jokubo-baznycia",
+     "name": "Šv. apaštalo Jokūbo bažnyčia",
+     "locality": "Jonava",
+     "text": "Šv. apaštalo Jokūbo bažnyčia stovi dešiniajame Neries krante, Vilniaus gatvėje. Balta klasicistinė bažnyčia pastatyta 1793 metais.",
+     "fact": "Abu bažnyčios bokštai pastatyti tik 1934–1935 metais."
+    },
+    {
+     "slug": "skaruliu-baznycia",
+     "name": "Skarulių Šv. Onos bažnyčia",
+     "locality": "Skaruliai (Jonavos miesto dalis)",
+     "text": "Skarulių Šv. Onos bažnyčia stovi kairiajame Neries krante, Skaruliuose – pietrytinėje Jonavos dalyje. Ši renesansinė bažnyčia pastatyta 1620–1622 metais. Šventoriuje stovi mūrinė varpinė, pastatyta 1898 metais.",
+     "fact": "Skarulių bažnyčiai jau daugiau kaip 400 metų – ji pastatyta 1622 metais, kai Jonavos miesto dar nebuvo."
+    },
+    {
+     "slug": "krasto-muziejus",
+     "name": "Jonavos krašto muziejus",
+     "locality": "Jonava",
+     "text": "Jonavos krašto muziejus įsikūręs J. Basanavičiaus gatvėje, buvusioje pašto arklių stotyje. Šie pastatai pastatyti 1833–1835 metais prie kelio iš Sankt Peterburgo į Varšuvą. Muziejus čia veikia nuo 1992 metų.",
+     "fact": "Kadaise šiame pastate buvo pašto arklių stotis, kurioje sustodavo keleiviai ir paštas."
+    }
+   ],
+   "sources": [
+    "https://lt.wikipedia.org/wiki/Jonava",
+    "https://lt.wikipedia.org/wiki/Jonavos_šv._apaštalo_Jokūbo_bažnyčia",
+    "https://lt.wikipedia.org/wiki/Skarulių_šv._Onos_bažnyčia",
+    "https://lt.wikipedia.org/wiki/Skaruliai",
+    "https://lt.wikipedia.org/wiki/Jonavos_krašto_muziejus",
+    "https://lt.wikipedia.org/wiki/Aukštaitija"
+   ]
+  },
+  "kedainiai": {
+   "name": "Kėdainiai",
+   "region": "Aukštaitija",
+   "description": "Kėdainiai – senas miestas Lietuvos viduryje, abipus Nevėžio, garsėjantis agurkais ir istoriniu senamiesčiu. Kelis šimtmečius miestą valdė kunigaikščiai Radvilos. Miesto parke stovi neįprastas minaretas.",
+   "facts": [
+    "Kėdainiai rašytiniuose šaltiniuose pirmą kartą paminėti 1372 metais.",
+    "Kėdainių senamiestyje kadaise susiformavo net šešios turgaus aikštės.",
+    "Agurkus Kėdainiuose imta auginti XIX amžiuje, o dabar čia kasmet švenčiama Agurkų šventė.",
+    "Netoli Kėdainių, Ruoščių kaime, yra Lietuvos geografinis centras.",
+    "XVII amžiuje Kėdainiai priklausė kunigaikščiams Radviloms.",
+    "Kėdainių rajone, Šetenių kaime, gimė Nobelio premijos laureatas poetas Česlovas Milošas."
+   ],
+   "sights": [
+    {
+     "slug": "minaretas",
+     "name": "Kėdainių minaretas",
+     "locality": "Kėdainiai, Kėdainių r. sav.",
+     "text": "Baltas 25 metrų aukščio minaretas stovi miesto parko pakraštyje, tarp geležinkelio stoties ir Dotnuvėlės upės. Jį 1880–1882 metais pastatė Kėdainių dvaro savininkas generolas Eduardas Totlebenas Rusijos ir Turkijos karui atminti.",
+     "fact": "Tai vienintelis laisvai stovintis minaretas Lietuvoje."
+    },
+    {
+     "slug": "rotuse",
+     "name": "Kėdainių rotušė",
+     "locality": "Kėdainiai, Kėdainių r. sav.",
+     "text": "Rotušė stovi Didžiosios Rinkos aikštėje, pačioje senamiesčio širdyje. Renesanso stiliaus pastatas baigtas XVII amžiaus viduryje. Dabar čia registruojamos santuokos, rengiamos parodos ir koncertai.",
+     "fact": "Kėdainių rotušė – viena iš trijų Lietuvoje išlikusių renesansinių rotušių."
+    },
+    {
+     "slug": "reformatu-baznycia",
+     "name": "Kėdainių evangelikų reformatų bažnyčia",
+     "locality": "Kėdainiai, Kėdainių r. sav.",
+     "text": "Šią renesansinę bažnyčią XVII amžiuje pastatė kunigaikščiai Kristupas ir Jonušas Radvilos. Ji stovi senamiestyje, Senosios ir Didžiosios gatvių sankirtoje. Viduje išliko ąžuolinė renesansinė sakykla.",
+     "fact": "Bažnyčios rūsyje įrengtas kunigaikščių Radvilų mauzoliejus su XVII amžiaus sarkofagais."
+    },
+    {
+     "slug": "sv-jurgio-baznycia",
+     "name": "Kėdainių Šv. Jurgio bažnyčia",
+     "locality": "Kėdainiai, Kėdainių r. sav.",
+     "text": "Gotikinė raudonų plytų bažnyčia stovi kairiajame Nevėžio krante, ant slėnio terasos. Manoma, kad ji pastatyta XV amžiaus pirmojoje pusėje.",
+     "fact": "Šv. Jurgio bažnyčia – seniausias Kėdainių pastatas."
+    }
+   ],
+   "sources": [
+    "https://lt.wikipedia.org/wiki/Kėdainiai",
+    "https://lt.wikipedia.org/wiki/Kėdainių_minaretas",
+    "https://lt.wikipedia.org/wiki/Kėdainių_rotušė",
+    "https://lt.wikipedia.org/wiki/Kėdainių_evangelikų_reformatų_bažnyčia",
+    "https://lt.wikipedia.org/wiki/Kėdainių_Šv._Jurgio_bažnyčia",
+    "https://www.vle.lt/straipsnis/kedainiai/",
+    "https://lt.wikipedia.org/wiki/Aukštaitija",
+    "https://en.wikipedia.org/wiki/Geographical_centre_of_Lithuania",
+    "https://lt.wikipedia.org/wiki/Česlovas_Milošas"
+   ]
+  },
+  "anyksciai": {
+   "name": "Anykščiai",
+   "region": "Aukštaitija",
+   "description": "Anykščiai – miestas Šventosios ir Anykštos santakoje, apdainuotas Antano Baranausko poemoje „Anykščių šilelis“. Netoliese – Puntuko akmuo ir Medžių lajų takas.",
+   "facts": [
+    "Anykščiai pirmą kartą paminėti 1442 metais.",
+    "Antanas Baranauskas poemą „Anykščių šilelis“ parašė 1858–1859 metais klėtelėje, kuri išliko iki šiol.",
+    "Netoli Anykščių esantis Puntukas – antras pagal dydį riedulys Lietuvoje; ant jo iškalti lakūnų Dariaus ir Girėno bareljefai.",
+    "Anykščiuose 1835 metais gimė poetas ir vyskupas Antanas Baranauskas.",
+    "Anykščiuose gyveno rašytojas Antanas Vienuolis – jo namuose veikia memorialinis muziejus."
+   ],
+   "sights": [
+    {
+     "slug": "laju-takas",
+     "name": "Medžių lajų takas",
+     "locality": "Anykščių šilelis, Anykščių r. sav. (apie 5 km nuo Anykščių)",
+     "text": "Takas vingiuoja Anykščių šilelyje, netoli Puntuko akmens, ir pamažu pakyla iki 21 metro aukščio – ten, kur ošia medžių viršūnės. Tako gale stovi 34 metrų aukščio apžvalgos bokštas.",
+     "fact": "Medžių lajų takas atidarytas 2015 metais, o jo ilgis – apie 300 metrų."
+    },
+    {
+     "slug": "sv-mato-baznycia",
+     "name": "Anykščių Šv. apaštalo evangelisto Mato bažnyčia",
+     "locality": "Anykščiai, Anykščių r. sav.",
+     "text": "Raudonų plytų neogotikinė bažnyčia stovi miesto centre, kairiajame Šventosios krante. Ji pastatyta 1899–1909 metais, o jos bokštai matyti iš toli.",
+     "fact": "Du bažnyčios bokštai siekia 79 metrus – tai aukščiausia bažnyčia Lietuvoje."
+    },
+    {
+     "slug": "siaurukas",
+     "name": "Anykščių siaurojo geležinkelio stotis",
+     "locality": "Anykščiai, Anykščių r. sav.",
+     "text": "Senoji siaurojo geležinkelio stotis pradėjo veikti 1901 metais. Buvusiame prekių sandėlyje įrengtas Siauruko muziejus, o nuo gegužės iki spalio iš stoties traukinukas veža keleivius prie Rubikių ežero.",
+     "fact": "Siaurasis geležinkelis per Anykščius nutiestas dar XIX amžiaus pabaigoje."
+    },
+    {
+     "slug": "arklio-muziejus",
+     "name": "Arklio muziejus",
+     "locality": "Niūronys, Anykščių r. sav.",
+     "text": "Niūronių kaime, už kelių kilometrų nuo Anykščių, 1978 metais įkurtas Arklio muziejus. Čia pasakojama apie arklį – seną žmogaus pagalbininką, rodomi senieji amatai: audimas, kalvystė, duonos kepimas.",
+     "fact": "Arklio muziejų įkūrė profesorius Petras Vasinauskas, o Niūronys yra ir rašytojo Jono Biliūno gimtinė."
+    }
+   ],
+   "sources": [
+    "https://lt.wikipedia.org/wiki/Anykščiai",
+    "https://lt.wikipedia.org/wiki/Anykščių_šilelio_medžių_lajų_takas",
+    "https://lt.wikipedia.org/wiki/Puntukas",
+    "https://lt.wikipedia.org/wiki/Anykščių_Šv._apaštalo_evangelisto_Mato_bažnyčia",
+    "https://lt.wikipedia.org/wiki/Anykščių_geležinkelio_stotis",
+    "https://lt.wikipedia.org/wiki/Aukštaitijos_siaurasis_geležinkelis",
+    "https://lt.wikipedia.org/wiki/Arklio_muziejus",
+    "https://lt.wikipedia.org/wiki/Niūronys",
+    "https://lt.wikipedia.org/wiki/Aukštaitija",
+    "https://lt.wikipedia.org/wiki/Antanas_Baranauskas",
+    "https://lt.wikipedia.org/wiki/Antanas_Žukauskas-Vienuolis"
+   ]
+  },
+  "utena": {
+   "name": "Utena",
+   "region": "Aukštaitija",
+   "description": "Utena – vienas seniausių Aukštaitijos miestų, apsuptas ežerų ir miškų. Pačiame mieste tyvuliuoja Dauniškio ir Vyžuonaičio ežerai.",
+   "facts": [
+    "Utenos vardas pirmą kartą paminėtas 1261 metais karaliaus Mindaugo laiške.",
+    "Senosios kronikos pasakoja, kad miestą įkūrė kunigaikštis Utenis – nuo jo vardo kilęs ir miesto pavadinimas.",
+    "XIX amžiuje per Uteną ėjo pašto kelias iš Sankt Peterburgo į Varšuvą.",
+    "Utena garsėja alumi – mieste veikia alaus darykla „Utenos alus“.",
+    "Dalis Aukštaitijos nacionalinio parko yra Utenos rajone.",
+    "Vos už 3 kilometrų nuo Utenos stūkso Narkūnų piliakalnis."
+   ],
+   "sights": [
+    {
+     "slug": "dauniskio-ezeras",
+     "name": "Dauniškio ežeras",
+     "locality": "Utena, Utenos r. sav.",
+     "text": "Dauniškio ežeras tyvuliuoja pačiame Utenos mieste. Aplink jį įrengtas poilsio ir pramogų parkas, kuriame malonu pasivaikščioti.",
+     "fact": "Vasarą Dauniškio ežere veikia šviečiantis ir grojantis fontanas."
+    },
+    {
+     "slug": "kristaus-zengimo-baznycia",
+     "name": "Utenos Kristaus Žengimo į dangų bažnyčia",
+     "locality": "Utena, Utenos r. sav.",
+     "text": "Raudonų plytų bažnyčia su dviem bokštais ir kupolu stovi Utenos senamiestyje. Ji pastatyta 1882–1884 metais vietoje sudegusios medinės bažnyčios.",
+     "fact": "Šventoriuje stovi mūrinė varpinė, pastatyta 1865 metais, – ji senesnė už pačią bažnyčią."
+    },
+    {
+     "slug": "pasto-stotis",
+     "name": "Senoji Utenos pašto stotis",
+     "locality": "Utena, Utenos r. sav.",
+     "text": "Baltas pastatas su kolonomis – seniausias išlikęs mūrinis Utenos pastatas. XIX amžiaus ketvirtajame dešimtmetyje jis pastatytas prie pašto kelio iš Sankt Peterburgo į Varšuvą: čia buvo keleivių laukiamasis, arklidės ir karietų pastogė.",
+     "fact": "Dabar senojoje pašto stotyje veikia dailės mokykla ir galerija „Rūsys“."
+    },
+    {
+     "slug": "alauso-ezeras",
+     "name": "Alaušo ežeras",
+     "locality": "Sudeikiai, Utenos r. sav.",
+     "text": "Alaušas – didelis ir gilus ežeras Utenos rajone, ant jo kranto įsikūręs Sudeikių miestelis. Ežero vanduo labai skaidrus – vasarą matyti net 4–6 metrų gylyje.",
+     "fact": "Alaušo gylis siekia 42 metrus, o ežere yra dvi salos."
+    }
+   ],
+   "sources": [
+    "https://lt.wikipedia.org/wiki/Utena",
+    "https://lt.wikipedia.org/wiki/Dauniškis",
+    "https://lt.wikipedia.org/wiki/Utenos_Kristaus_Žengimo_į_dangų_bažnyčia",
+    "https://www.visitutena.lt/en/sightseeing-places/the-old-post-station-complex",
+    "https://lt.wikipedia.org/wiki/Alaušas",
+    "https://lt.wikipedia.org/wiki/Aukštaitija",
+    "https://lt.wikipedia.org/wiki/Utenos_alus",
+    "https://lt.wikipedia.org/wiki/Aukštaitijos_nacionalinis_parkas",
+    "https://www.vle.lt/straipsnis/narkunu-piliakalnis/"
+   ]
+  },
+  "moletai": {
+   "name": "Molėtai",
+   "region": "Aukštaitija",
+   "description": "Molėtai – nedidelis miestas prie Siesarties upės, o visas Molėtų kraštas garsėja gausybe ežerų. Netoli miesto veikia Lietuvos etnokosmologijos muziejus ir astronomijos observatorija.",
+   "facts": [
+    "Molėtai pirmą kartą paminėti 1387 metais, kai Jogaila juos padovanojo Vilniaus vyskupijai.",
+    "Molėtų rajone tyvuliuoja apie 300 ežerų.",
+    "Nuo 1998 metų Molėtuose veikia skulptūrų parkas.",
+    "Molėtų astronomijos observatorija pradėjo veikti 1969 metais."
+   ],
+   "sights": [
+    {
+     "slug": "etnokosmologijos-muziejus",
+     "name": "Lietuvos etnokosmologijos muziejus",
+     "locality": "Kulionys, Molėtų r. sav.",
+     "text": "Muziejus stovi ant kalvos prie Kulionių kaimo, šalia Želvų ežero, apie 12 kilometrų nuo Molėtų. Jis pasakoja apie žmogaus ryšį su dangumi, Saule ir žvaigždėmis. Iš bokšto apžvalgos aikštelės dieną galima pasidairyti po apylinkes.",
+     "fact": "Muziejaus bokštas – 40 metrų aukščio, jame įrengtas teleskopas dangui stebėti."
+    },
+    {
+     "slug": "observatorija",
+     "name": "Molėtų astronomijos observatorija",
+     "locality": "Kulionys, Molėtų r. sav.",
+     "text": "Observatorija 1969 metais įkurta ant Kaldinių kalvos, netoli Kulionių kaimo. Ji priklauso Vilniaus universitetui – čia astronomai stebi ir tyrinėja žvaigždes.",
+     "fact": "Didžiausio observatorijos teleskopo veidrodis yra 165 centimetrų skersmens."
+    },
+    {
+     "slug": "sv-petro-ir-povilo-baznycia",
+     "name": "Molėtų Šv. apaštalų Petro ir Povilo bažnyčia",
+     "locality": "Molėtai, Molėtų r. sav.",
+     "text": "Šviesi neobarokinė bažnyčia su dviem aukštais bokštais stovi miesto centre ir matyti iš toli. Dabartinė mūrinė bažnyčia pastatyta 1905–1907 metais.",
+     "fact": "Per karą 1944 metais nugriauti bažnyčios bokštai buvo atstatyti tik 1977 metais."
+    }
+   ],
+   "sources": [
+    "https://lt.wikipedia.org/wiki/Molėtai",
+    "https://www.vle.lt/straipsnis/moletai/",
+    "https://lt.wikipedia.org/wiki/Molėtų_rajono_savivaldybė",
+    "https://lt.wikipedia.org/wiki/Lietuvos_etnokosmologijos_muziejus",
+    "https://lt.wikipedia.org/wiki/Molėtų_astronomijos_observatorija",
+    "https://lt.wikipedia.org/wiki/Molėtų_Šv._apaštalų_Petro_ir_Povilo_bažnyčia",
+    "https://lt.wikipedia.org/wiki/Aukštaitija"
+   ]
+  },
+  "zarasai": {
+   "name": "Zarasai",
+   "region": "Aukštaitija",
+   "description": "Zarasai – ežerų apsuptas miestas šiaurės rytų Lietuvoje, netoli Latvijos sienos. Miesto ribos remiasi net į septynis ežerus, o vakaruose tyvuliuoja salomis pasipuošęs Zaraso ežeras.",
+   "facts": [
+    "Savo pradžią Zarasai skaičiuoja nuo 1506 metų.",
+    "Zarasų gatvės iš pagrindinės aikštės išsiskleidžia spinduliais – toks miesto planas patvirtintas 1837 metais.",
+    "Kurorto teises Zarasai gavo dar 1932 metais.",
+    "Zarasai ne kartą keitė vardą: XIX amžiuje miestas vadintas Novoaleksandrovsku, o 1919–1929 metais – Ežerėnais.",
+    "Zarasų rajone yra Gražutės regioninis parkas su daugybe ežerų ir miškų."
+   ],
+   "sights": [
+    {
+     "slug": "zaraso-ezeras",
+     "name": "Zaraso ežeras",
+     "locality": "Zarasai, Zarasų r. sav.",
+     "text": "Zaraso ežeras tyvuliuoja vakarinėje miesto dalyje. Jame yra keturios salos, o pačioje didžiausioje – Didžiojoje saloje – vyksta koncertai ir šventės, įrengtas paplūdimys.",
+     "fact": "Giliausioje vietoje Zaraso ežeras siekia net 36,6 metro."
+    },
+    {
+     "slug": "apzvalgos-ratas",
+     "name": "Zaraso ežero apžvalgos ratas",
+     "locality": "Zarasai, Zarasų r. sav.",
+     "text": "Ant rytinio Zaraso ežero kranto 2011 metais pastatytas neįprastas apžvalgos ratas. Einant juo medinis takas pamažu kyla aukštyn, o nuo viršaus atsiveria ežero ir jo salų vaizdas.",
+     "fact": "Apžvalgos ratas yra 34 metrų skersmens, o aukščiausia jo vieta iškilusi 17 metrų."
+    },
+    {
+     "slug": "marijos-emimo-i-dangu-baznycia",
+     "name": "Zarasų Švč. Mergelės Marijos Ėmimo į dangų bažnyčia",
+     "locality": "Zarasai, Zarasų r. sav.",
+     "text": "Balta dvibokštė bažnyčia stovi miesto centre, vienoje aukščiausių Zarasų vietų. Dabartinė mūrinė bažnyčia pastatyta XIX amžiuje.",
+     "fact": "Pirmoji Zarasų bažnyčia minima dar 1508 metais."
+    },
+    {
+     "slug": "stelmuzes-azuolas",
+     "name": "Stelmužės ąžuolas",
+     "locality": "Stelmužė, Zarasų r. sav.",
+     "text": "Stelmužės kaime auga seniausias ir storiausias Lietuvos ąžuolas, saugomas kaip gamtos paminklas. Manoma, kad jam apie 1500 metų.",
+     "fact": "Stelmužės ąžuolo kamienui apkabinti reikia aštuonių ar devynių vyrų."
+    }
+   ],
+   "sources": [
+    "https://lt.wikipedia.org/wiki/Zarasai",
+    "https://www.vle.lt/straipsnis/zarasai/",
+    "https://lt.wikipedia.org/wiki/Zarasas",
+    "https://www.vle.lt/straipsnis/zarasu-apzvalgos-ratas/",
+    "https://lt.wikipedia.org/wiki/Zarasų_Švč._Mergelės_Marijos_Ėmimo_į_dangų_bažnyčia",
+    "https://lt.wikipedia.org/wiki/Stelmužės_ąžuolas",
+    "https://lt.wikipedia.org/wiki/Aukštaitija",
+    "https://lt.wikipedia.org/wiki/Gražutės_regioninis_parkas"
+   ]
+  },
+  "rokiskis": {
+   "name": "Rokiškis",
+   "region": "Aukštaitija",
+   "description": "Rokiškis – šiaurės rytų Aukštaitijos miestas, garsėjantis Rokiškio dvaru ir sūriu. Miesto širdis – ilga Nepriklausomybės aikštė: viename jos gale stovi raudonų plytų bažnyčia, o nuo kito alėja veda į dvarą.",
+   "facts": [
+    "Rokiškis pirmą kartą paminėtas 1499 metais.",
+    "Mieste veikia sūrių gamykla – iš čia kilęs „Rokiškio sūris“.",
+    "1883 metais Rokiškyje atidaryta muzikos mokykla, kurioje mokėsi kompozitoriai Juozas Tallat-Kelpša, Juozas Gruodis ir Mikas Petrauskas.",
+    "Rokiškio dvaras priklausė Tyzenhauzams, o vėliau – grafams Pšezdzieckiams.",
+    "Rokiškio Šv. apaštalo evangelisto Mato bažnyčia pastatyta neogotikos stiliumi."
+   ],
+   "sights": [
+    {
+     "slug": "rokiskio-dvaras",
+     "name": "Rokiškio dvaras",
+     "locality": "Rokiškis",
+     "text": "Grafų Tyzenhauzų dvaro rūmai baigti statyti 1801 metais, o XX amžiaus pradžioje perstatyti ir įgijo dabartinę išvaizdą. Šiandien rūmuose veikia Rokiškio krašto muziejus, o aplink plyti parkas su tvenkiniais.",
+     "fact": "Dvaro ansamblį sudaro 16 pastatų, o muziejuje galima pamatyti liaudies meistro Liongino Šepkos medžio drožinius."
+    },
+    {
+     "slug": "mato-baznycia",
+     "name": "Šv. apaštalo evangelisto Mato bažnyčia",
+     "locality": "Rokiškis",
+     "text": "Raudonų plytų neogotikinė bažnyčia pastatyta 1868–1877 metais grafo Reinholdo Tyzenhauzo lėšomis. Jos bokštas kyla į 56,5 metro aukštį, o vidų puošia iš Belgijos atvežti medžio dirbiniai ir vitražai iš Austrijos.",
+     "fact": "1885 metais bažnyčioje įrengti 24 registrų vargonai."
+    },
+    {
+     "slug": "nepriklausomybes-aikste",
+     "name": "Nepriklausomybės aikštė",
+     "locality": "Rokiškis",
+     "text": "Pailga aikštė suformuota XVIII amžiuje, kai grafai Tyzenhauzai perkėlė savo rezidenciją į Rokiškį. Ji yra daugiau kaip 400 metrų ilgio ir driekiasi nuo bažnyčios dvaro link.",
+     "fact": "Aikštėje stovi Nepriklausomybės paminklas, kurį 1931 metais sukūrė skulptorius Robertas Antinis."
+    }
+   ],
+   "sources": [
+    "https://lt.wikipedia.org/wiki/Rokiškis",
+    "https://lt.wikipedia.org/wiki/Rokiškio_dvaras",
+    "https://lt.wikipedia.org/wiki/Rokiškio_Šv._apaštalo_evangelisto_Mato_bažnyčia",
+    "https://lt.wikipedia.org/wiki/Nepriklausomybės_aikštė_(Rokiškis)",
+    "https://lt.wikipedia.org/wiki/Aukštaitija",
+    "https://ekgt.lt/media/dokumentai/veikla/protokolai/2023-03-14_ instituciju sarasai.pdf"
+   ]
+  },
+  "birzai": {
+   "name": "Biržai",
+   "region": "Aukštaitija",
+   "description": "Biržai – šiaurės Aukštaitijos miestas prie Širvėnos ežero, per kurį driekiasi ilgiausias pėsčiųjų tiltas Lietuvoje. Mieste stovi kunigaikščių Radvilų statyta Biržų pilis, o kitame ežero krante – Astravo dvaras.",
+   "facts": [
+    "Biržų vardas pirmą kartą paminėtas 1416 metais, o miesto teises Biržai gavo 1589 metais.",
+    "Širvėnos ežeras – seniausias dirbtinis vandens telkinys Lietuvoje: jis atsirado XVI amžiuje užtvenkus Apaščios ir Agluonos upes.",
+    "Biržų krašte žemė kartais įgriūva: požeminiam vandeniui ištirpdžius gipso klodus, atsiranda smegduobės.",
+    "Biržų kraštas garsėja senomis alaus darymo tradicijomis.",
+    "Atstatytuose Biržų pilies rūmuose nuo 1989 metų veikia Biržų krašto muziejus „Sėla“."
+   ],
+   "sights": [
+    {
+     "slug": "birzu-pilis",
+     "name": "Biržų pilis",
+     "locality": "Biržai",
+     "text": "Bastioninę pilį XVI amžiaus pabaigoje pasistatydino kunigaikščiai Radvilos. Per karus su švedais ji buvo sugriauta, o rūmai atstatyti XX amžiuje. Dabar juose veikia Biržų krašto muziejus „Sėla“.",
+     "fact": "Kadaise į pilį vedė 41 metro ilgio tiltas per platų gynybinį griovį."
+    },
+    {
+     "slug": "sirvenos-tiltas",
+     "name": "Širvėnos ežero pėsčiųjų tiltas",
+     "locality": "Biržai",
+     "text": "525 metrų ilgio tiltas – ilgiausias pėsčiųjų tiltas Lietuvoje. Juo iš miesto per ežerą galima nueiti iki Astravo dvaro.",
+     "fact": "Tiltas atidarytas 1987 metais, o 2019 metais jam paklotas naujas medinis takas."
+    },
+    {
+     "slug": "astravo-dvaras",
+     "name": "Astravo dvaras",
+     "locality": "Astravas, Biržai",
+     "text": "Grafų Tiškevičių rūmai iškilo XIX amžiaus viduryje kitame Širvėnos ežero krante. Rūmai su bokšteliu primena itališką vilą, o šalia jų žaliuoja parkas.",
+     "fact": "Rūmų įėjimą puošia liūtų skulptūros – pirmieji liūtai į Astravą atvežti 1851 metais iš Sankt Peterburgo."
+    },
+    {
+     "slug": "kirkilu-ezereliai",
+     "name": "Kirkilų karstiniai ežerėliai",
+     "locality": "Kirkilai, Biržų rajonas",
+     "text": "Kirkilų ežeras susidarė susiliejus daugiau kaip 30 smegduobių – duobių, atsiradusių įgriuvus žemei. Jis yra maždaug už 8 kilometrų į šiaurės vakarus nuo Biržų. Šalia stovi 32 metrų aukščio apžvalgos bokštas, savo forma primenantis kanoją.",
+     "fact": "Šiaurės Lietuvos karstiniame krašte priskaičiuojama apie 11 tūkstančių smegduobių, ir dauguma jų – Biržų regioniniame parke."
+    }
+   ],
+   "sources": [
+    "https://lt.wikipedia.org/wiki/Biržai",
+    "https://lt.wikipedia.org/wiki/Biržų_pilis",
+    "https://lt.wikipedia.org/wiki/Širvėnos_ežero_tiltas",
+    "https://lt.wikipedia.org/wiki/Širvėna",
+    "https://lt.wikipedia.org/wiki/Astravo_dvaras",
+    "https://lt.wikipedia.org/wiki/Kirkilų_apžvalgos_bokštas",
+    "https://lt.wikipedia.org/wiki/Kirkilų_ežeras",
+    "https://lt.wikipedia.org/wiki/Biržų_regioninis_parkas",
+    "https://www.visitbirzai.lt/",
+    "https://ekgt.lt/media/dokumentai/veikla/protokolai/2023-03-14_ instituciju sarasai.pdf",
+    "https://en.wikipedia.org/wiki/Beer_in_Lithuania"
+   ]
+  },
+  "panevezys": {
+   "name": "Panevėžys",
+   "region": "Aukštaitija",
+   "description": "Panevėžys – penktas pagal dydį Lietuvos miestas prie Nevėžio upės, vadinamas Aukštaitijos sostine. Mieste veikia garsus Juozo Miltinio dramos teatras, o pačiame centre tyvuliuoja Nevėžio senvagė.",
+   "facts": [
+    "Panevėžys pirmą kartą paminėtas 1503 metų rugsėjo 7 dieną – ši diena švenčiama kaip miesto gimtadienis.",
+    "Seniausias miesto pastatas – 1614 metais pastatytas Upytės pavieto teismo archyvas.",
+    "Panevėžyje veikia vienintelis Lietuvoje Lėlių vežimo teatras.",
+    "Juozas Miltinis Panevėžio teatrą įkūrė 1940 metais.",
+    "Iš Panevėžio prasideda Aukštaitijos siaurasis geležinkelis, vedantis per Anykščius iki Rubikių."
+   ],
+   "sights": [
+    {
+     "slug": "miltinio-teatras",
+     "name": "Juozo Miltinio dramos teatras",
+     "locality": "Panevėžys",
+     "text": "Teatras įkurtas 1940 metais, o nuo 1967-ųjų veikia specialiai jam pastatytuose rūmuose Laisvės aikštėje. Ilgus metus jam vadovavo režisierius Juozas Miltinis, o scenoje vaidino aktorius Donatas Banionis.",
+     "fact": "Priešais teatrą ant kėdės sėdi bronzinis Juozas Miltinis – paminklas „Mintis“ pastatytas 2007 metais."
+    },
+    {
+     "slug": "kristaus-karaliaus-katedra",
+     "name": "Kristaus Karaliaus katedra",
+     "locality": "Panevėžys",
+     "text": "Katedrą nuspręsta statyti 1926 metais, kai Panevėžys tapo vyskupijos centru. Didžiajame jos altoriuje stovi skulptoriaus Juozo Zikaro sukurta Kristaus Karaliaus skulptūra.",
+     "fact": "Katedrą 1930 metais pašventino poetas Maironis ir ta proga parašė himną Kristui Karaliui."
+    },
+    {
+     "slug": "laisves-aikste",
+     "name": "Laisvės aikštė",
+     "locality": "Panevėžys",
+     "text": "Laisvės aikštė – pagrindinė ir seniausia Panevėžio aikštė, susiformavusi dar XVI amžiuje prekybos kelių sankryžoje. Seniau ji vadinosi Turgaus aikšte, o 2019–2021 metais buvo atnaujinta.",
+     "fact": "Aikštėje auga du ąžuolai, pasodinti 1930 metais."
+    },
+    {
+     "slug": "senvage",
+     "name": "Nevėžio senvagė",
+     "locality": "Panevėžys",
+     "text": "Senvagė – senoji Nevėžio vaga pačiame miesto centre. Tarpukariu upės vagą ištiesinus, čia liko ramus vandens telkinys, kuris dabar yra viena gražiausių miesto poilsio vietų.",
+     "fact": "Senvagė kaip poilsio vieta sutvarkyta 1981 metais."
+    }
+   ],
+   "sources": [
+    "https://lt.wikipedia.org/wiki/Panevėžys",
+    "https://lt.wikipedia.org/wiki/Juozo_Miltinio_dramos_teatras",
+    "https://lt.wikipedia.org/wiki/Panevėžio_Kristaus_Karaliaus_katedra",
+    "https://lt.wikipedia.org/wiki/Laisvės_aikštė_(Panevėžys)",
+    "https://lt.wikipedia.org/wiki/Senvagė_(Panevėžys)",
+    "https://lt.wikipedia.org/wiki/Aukštaitija",
+    "https://lt.wikipedia.org/wiki/Lietuvos_etnografiniai_regionai",
+    "https://ekgt.lt/media/dokumentai/veikla/protokolai/2023-03-14_ instituciju sarasai.pdf",
+    "https://lt.wikipedia.org/wiki/Juozas_Miltinis",
+    "https://lt.wikipedia.org/wiki/Aukštaitijos_siaurasis_geležinkelis"
+   ]
+  },
+  "siauliai": {
+   "name": "Šiauliai",
+   "region": "Žemaitija",
+   "region_note": "Šiauliai yra Žemaitijos ir Aukštaitijos paribyje. Etninės kultūros globos tarybos sąraše (2023 m.) Šiaulių miesto savivaldybė priskirta Žemaitijos regioninei tarybai, nors šiauliečių tarmė – vakarų aukštaičių.",
+   "description": "Šiauliai – Saulės miestu vadinamas šiaurės Lietuvos miestas, ketvirtas pagal dydį šalyje. Virš miesto kyla baltas katedros bokštas, o netoli Šiaulių yra pasaulyje žinomas Kryžių kalnas.",
+   "facts": [
+    "Šiaulių vardas pirmą kartą paminėtas aprašant 1236 metų Saulės mūšį.",
+    "Miesto gimtadienis švenčiamas rugsėjo 22-ąją – Saulės mūšio dieną.",
+    "1975 metais Šiaulių centre įrengtas pėsčiųjų bulvaras.",
+    "Šiauliuose veikia Dviračių muziejus – vienintelis toks Lietuvoje.",
+    "Šiauliuose nuo 1913 metų gaminami „Rūtos“ saldainiai.",
+    "Kryžių kalnas yra maždaug 12 kilometrų į šiaurę nuo Šiaulių."
+   ],
+   "sights": [
+    {
+     "slug": "kryziu-kalnas",
+     "name": "Kryžių kalnas",
+     "locality": "Meškuičių seniūnija, Šiaulių rajonas",
+     "text": "Kryžių kalnas – tai Jurgaičių piliakalnis, apstatytas daugybe didelių ir mažų kryžių. Jis yra maždaug už 12 kilometrų į šiaurę nuo Šiaulių. Kryžius čia žmonės stato nuo XIX amžiaus.",
+     "fact": "1993 metų rugsėjo 7 dieną Kryžių kalną aplankė popiežius Jonas Paulius II."
+    },
+    {
+     "slug": "katedra",
+     "name": "Šv. apaštalų Petro ir Pauliaus katedra",
+     "locality": "Šiauliai",
+     "text": "Balta katedra pašventinta 1634 metais ir laikoma vienu ryškiausių renesanso statinių Lietuvoje. Jos bokštas kyla į 70 metrų aukštį, o šventorių juosia mūro tvora su bokšteliais ir šaudymo angomis.",
+     "fact": "Ant pietinės katedros sienos įrengtas saulės laikrodis."
+    },
+    {
+     "slug": "saules-laikrodzio-aikste",
+     "name": "Saulės laikrodžio aikštė",
+     "locality": "Šiauliai",
+     "text": "Aikštė įrengta 1986 metais, minint 750 metų nuo pirmojo Šiaulių vardo paminėjimo. Jos viduryje ant 18 metrų kolonos stovi paauksuota skulptūra „Šaulys“, o grindinyje įlieti laikrodžio skaičiai 12, 3 ir 6.",
+     "fact": "Skulptūrą „Šaulys“ sukūrė Stanislovas Kuzma, o šiauliečiai ją meiliai vadina Auksiniu berniuku."
+    },
+    {
+     "slug": "frenkelio-vila",
+     "name": "Chaimo Frenkelio vila",
+     "locality": "Šiauliai",
+     "text": "Vilą 1908 metais pasistatydino odų fabriko savininkas Chaimas Frenkelis. Dabar joje veikia Šiaulių „Aušros“ muziejaus ekspozicijos, o šalia žaliuoja parkas su fontanu.",
+     "fact": "1920–1940 metais viloje veikė žydų gimnazija."
+    },
+    {
+     "slug": "talksos-ezeras",
+     "name": "Talkšos ežeras",
+     "locality": "Šiauliai",
+     "text": "Talkšos ežeras tyvuliuoja vos už kilometro nuo miesto centro. Jis yra apie 2 kilometrų ilgio, o pakrantėse įrengtos poilsio vietos.",
+     "fact": "Giliausia Talkšos vieta siekia 8,2 metro."
+    }
+   ],
+   "sources": [
+    "https://lt.wikipedia.org/wiki/Šiauliai",
+    "https://lt.wikipedia.org/wiki/Kryžių_kalnas",
+    "https://lt.wikipedia.org/wiki/Šiaulių_katedra",
+    "https://lt.wikipedia.org/wiki/Saulės_laikrodžio_aikštė",
+    "https://lt.wikipedia.org/wiki/Frenkelio_vila",
+    "https://lt.wikipedia.org/wiki/Talkša",
+    "https://lt.wikipedia.org/wiki/Žemaitija",
+    "https://ekgt.lt/media/dokumentai/veikla/protokolai/2023-03-14_ instituciju sarasai.pdf",
+    "https://lt.wikipedia.org/wiki/Dviračių_muziejus",
+    "https://lt.wikipedia.org/wiki/Rūta_(įmonė)"
+   ]
+  },
+  "telsiai": {
+   "name": "Telšiai",
+   "region": "Žemaitija",
+   "description": "Telšiai – Žemaitijos sostine vadinamas miestas ant Masčio ežero kranto, įsikūręs ant septynių kalvų. Lokys – Žemaitijos simbolis, todėl Telšiai dar vadinami lokių miestu: čia priskaičiuojama apie 50 lokių atvaizdų.",
+   "facts": [
+    "Miesto teises Telšiai gavo 1791 metais.",
+    "Žemaičių muziejus „Alka“ Telšiuose veikia nuo 1932 metų.",
+    "2016 metais Telšiai buvo Lietuvos kultūros sostinė.",
+    "Sakoma, kad Telšiai, kaip ir Roma, įsikūrę ant septynių kalvų.",
+    "Nuo 1926 metų Telšiai – Telšių vyskupijos centras."
+   ],
+   "sights": [
+    {
+     "slug": "katedra",
+     "name": "Šv. Antano Paduviečio katedra",
+     "locality": "Telšiai",
+     "text": "Balta bažnyčia pastatyta XVIII amžiaus pabaigoje, o katedra tapo 1926 metais, kai buvo įkurta Telšių vyskupija. Jos vidus Lietuvoje neturi lygių: sienas juosia dviejų aukštų galerija.",
+     "fact": "Tai vienintelė Lietuvoje bažnyčia, kurios altoriai išdėstyti dviem aukštais – galerijoje aplink sienas."
+    },
+    {
+     "slug": "mascio-ezeras",
+     "name": "Masčio ežeras",
+     "locality": "Telšiai",
+     "text": "Mastis – ežeras pietinėje Telšių dalyje, apie 3,5 kilometro ilgio ir iki 1,5 kilometro pločio. Į jį įteka Durbinio upelis, o šiaurinėje pakrantėje įrengti takai, paplūdimys ir prieplauka.",
+     "fact": "Ant pakrantės tiltelių įsitaisiusios lokių skulptūrėlės."
+    },
+    {
+     "slug": "zemaitijos-legendos",
+     "name": "Skulptūra „Žemaitijos legendos“",
+     "locality": "Telšiai",
+     "text": "Respublikos gatvėje stovi meška, ant nugaros nešanti meškiukus ir vaikus. Skulptūra primena legendas apie meškas, padėjusias žemaičiams auginti vaikus.",
+     "fact": "Skulptūrą 2008 metais sukūrė Romualdas Kvintas. Sakoma, kad švelniai patrynus meškos nosį išsipildo norai."
+    },
+    {
+     "slug": "zemaitijos-kaimo-muziejus",
+     "name": "Žemaitijos kaimo muziejus",
+     "locality": "Telšiai",
+     "text": "Muziejus po atviru dangumi įkurtas pietvakariniame Masčio ežero krante. 8,5 hektaro plote stovi 16 senų trobesių – XIX amžiaus pabaigos ir XX amžiaus pradžios žemaičių kaimas su vėjo malūnu ir kalve.",
+     "fact": "Muziejus lankytojams atidarytas 1982 metais, čia laikomi ir žemaitukų veislės žirgai."
+    }
+   ],
+   "sources": [
+    "https://lt.wikipedia.org/wiki/Telšiai",
+    "https://lt.wikipedia.org/wiki/Telšių_Šv._Antano_Paduviečio_katedra",
+    "https://lt.wikipedia.org/wiki/Mastis",
+    "https://lt.wikipedia.org/wiki/Telšių_herbas",
+    "https://lt.wikipedia.org/wiki/Žemaitija",
+    "https://visit.telsiai.lt/en/routes/bear-trail/",
+    "https://visit.telsiai.lt/en/sightseeing-places/sculptures-bears",
+    "https://visit.telsiai.lt/en/sightseeing-places/sculpture-legends-of-samogitia",
+    "https://visit.telsiai.lt/en/sightseeing-places/the-seven-hills-of-the-city",
+    "https://www.muziejusalka.lt/samogitian-village-museum/",
+    "https://ekgt.lt/media/dokumentai/veikla/protokolai/2023-03-14_ instituciju sarasai.pdf",
+    "https://visit.telsiai.lt/en/routes/telsiai-is-a-city-on-seven-hills/"
+   ]
+  },
+  "plunge": {
+   "name": "Plungė",
+   "region": "Žemaitija",
+   "description": "Plungė – Žemaitijos miestas, garsėjantis kunigaikščių Oginskių dvaru ir parku. Netoliese – Žemaitijos nacionalinis parkas su Platelių ežeru.",
+   "facts": [
+    "Plungė įsikūrusi abipus Babrungo upės.",
+    "Plungės dvaro muzikos mokykloje mokėsi kompozitorius ir dailininkas Mikalojus Konstantinas Čiurlionis.",
+    "Dvaro parke auga Perkūno ąžuolas – gamtos paminklas, apipintas padavimu apie vaidilutę Galindą.",
+    "Didingus Plungės dvaro rūmus 1879 metais pastatydino kunigaikščiai Oginskiai.",
+    "Platelių ežeras – didžiausias Žemaitijos ežeras; jis yra Žemaitijos nacionaliniame parke, įkurtame 1991 metais.",
+    "Žemaitijos nacionaliniame parke, buvusioje Plokštinės raketų bazėje, veikia Šaltojo karo muziejus."
+   ],
+   "sights": [
+    {
+     "slug": "plunges-dvaras",
+     "name": "Plungės dvaras",
+     "locality": "Plungė, Plungės r. sav.",
+     "text": "Šiuos rūmus 1879 metais pasistatė kunigaikštis Mykolas Oginskis. Dabar juose veikia Žemaičių dailės muziejus, o aplink žaliuoja didelis parkas su tvenkiniais.",
+     "fact": "Priešais Plungės dvaro rūmus iškastas apvalus tvenkinys su salele ir skulptūra."
+    },
+    {
+     "slug": "dvaro-zirgynas",
+     "name": "Plungės dvaro žirgynas",
+     "locality": "Plungė, Plungės r. sav.",
+     "text": "Raudonų plytų žirgynas – vienas iš Plungės dvaro sodybos pastatų.",
+     "fact": "Plungės dvare Oginskių laikais buvo auginami žemaitukai."
+    },
+    {
+     "slug": "sv-jono-krikstytojo-baznycia",
+     "name": "Plungės Šv. Jono Krikštytojo bažnyčia",
+     "locality": "Plungė, Plungės r. sav.",
+     "text": "Dvibokštė raudonų plytų bažnyčia stovi Babrungo krante. Šalia jos – balta varpinė, pastatyta 1850 metais.",
+     "fact": "Plungės bažnyčia buvo statoma tris dešimtmečius – nuo 1902 iki 1933 metų."
+    },
+    {
+     "slug": "plateliu-ezeras",
+     "name": "Platelių ežeras",
+     "locality": "Plateliai, Plungės r. sav. (Žemaitijos nacionalinis parkas)",
+     "text": "Platelių ežeras – didžiausias ir giliausias Žemaitijos ežeras, tyvuliuojantis Žemaitijos nacionaliniame parke. Nuo Plungės iki ežero – apie 14 kilometrų.",
+     "fact": "Platelių ežere yra septynios salos, o vienoje iš jų – Pilies saloje – kadaise stovėjo pilis."
+    }
+   ],
+   "sources": [
+    "https://lt.wikipedia.org/wiki/Plungė",
+    "https://lt.wikipedia.org/wiki/Plungės_dvaras",
+    "https://lt.wikipedia.org/wiki/Plungės_Šv._Jono_Krikštytojo_bažnyčia",
+    "https://lt.wikipedia.org/wiki/Platelių_ežeras",
+    "https://lt.wikipedia.org/wiki/Žemaitijos_nacionalinis_parkas",
+    "https://lt.wikipedia.org/wiki/Žemaitija",
+    "https://www.visitplunge.lt/lankytinos-vietos/plunges-dvaro-sodyba/"
+   ]
+  },
+  "kretinga": {
+   "name": "Kretinga",
+   "region": "Žemaitija",
+   "description": "Kretinga – Žemaitijos miestas, kuriame stovi grafų Tiškevičių dvaras su Žiemos sodu. Tai vienas seniausių Vakarų Lietuvos miestų, pirmą kartą paminėtas 1253 metais.",
+   "facts": [
+    "Per Kretingą teka Akmenos upė, dar vadinama Dane.",
+    "1609 metais Jonas Karolis Chodkevičius suteikė Kretingai Magdeburgo teises ir norėjo ją pavadinti Karolštatu, bet šis vardas neprigijo.",
+    "Kretingos muziejus dvaro rūmuose veikia nuo 1992 metų.",
+    "Kretingos rajone, netoli Salantų, yra Orvidų sodyba – akmenų skulptūrų muziejus po atviru dangumi."
+   ],
+   "sights": [
+    {
+     "slug": "kretingos-dvaras",
+     "name": "Kretingos dvaras",
+     "locality": "Kretinga, Kretingos r. sav.",
+     "text": "XIX amžiuje dvarą nusipirko grafas Juozapas Tiškevičius ir įkūrė čia savo šeimos rezidenciją. Dabar rūmuose veikia Kretingos muziejus, o šalia žaliuoja senas dvaro parkas.",
+     "fact": "Kretingos dvaro parke grafo Juozapo Tiškevičiaus laikais buvo iškasti trys tvenkiniai."
+    },
+    {
+     "slug": "ziemos-sodas",
+     "name": "Žiemos sodas",
+     "locality": "Kretinga, Kretingos r. sav.",
+     "text": "Prie rūmų grafas Juozapas Tiškevičius pastatydino stiklinę oranžeriją – Žiemos sodą. Joje augo egzotiniai augalai, čiurleno krioklys, o upeliukuose plaukiojo dekoratyvinės žuvelės.",
+     "fact": "Senasis Žiemos sodas buvo sunaikintas 1940 metais, bet vėliau atkurtas ir vėl džiugina lankytojus."
+    },
+    {
+     "slug": "ziemos-sodo-augalai",
+     "name": "Žiemos sodo augalai",
+     "locality": "Kretinga, Kretingos r. sav.",
+     "text": "Po stikliniu Žiemos sodo stogu ištisus metus žaliuoja šiltųjų kraštų augalai. Čia galima pasijusti lyg tolimame šiltame krašte, net kai lauke sninga.",
+     "fact": "Kretingos Žiemos sode auginama apie 600 rūšių šiltųjų kraštų augalų."
+    },
+    {
+     "slug": "baznycia-ir-vienuolynas",
+     "name": "Kretingos bažnyčia ir pranciškonų vienuolynas",
+     "locality": "Kretinga, Kretingos r. sav.",
+     "text": "Viešpaties Apreiškimo Švč. Mergelei Marijai bažnyčia ir vienuolynas pastatyti 1610–1617 metais Jono Karolio Chodkevičiaus rūpesčiu. Bažnyčia garsėja šv. Antano atlaidais.",
+     "fact": "Kretingos bažnyčia laikoma seniausia išlikusia bažnyčia Žemaitijoje."
+    }
+   ],
+   "sources": [
+    "https://lt.wikipedia.org/wiki/Kretinga",
+    "https://lt.wikipedia.org/wiki/Kretingos_dvaras",
+    "https://lt.wikipedia.org/wiki/Kretingos_muziejus",
+    "https://lt.wikipedia.org/wiki/Kretingos_Viešpaties_Apreiškimo_Švč._Mergelei_Marijai_bažnyčia",
+    "https://lt.wikipedia.org/wiki/Žemaitija",
+    "https://www.vle.lt/straipsnis/kretinga/",
+    "https://lt.wikipedia.org/wiki/Orvidų_sodyba"
+   ]
+  },
+  "klaipeda": {
+   "name": "Klaipėda",
+   "region": "Mažoji Lietuva",
+   "description": "Klaipėda – Lietuvos uostamiestis prie Baltijos jūros ir Kuršių marių, trečias pagal dydį šalies miestas. Prie Danės upės stovi burlaivis „Meridianas“.",
+   "facts": [
+    "Klaipėdos pilis, tuomet vadinta Memelburgu, minima nuo 1252 metų.",
+    "Klaipėdos jūrų uostas neužšąla net žiemą.",
+    "Kasmet Klaipėdoje švenčiama Jūros šventė.",
+    "Prie Klaipėdos piliavietės tarsi iš vandens lipa bronzinė skulptūra „Juodasis vaiduoklis“, sukurta pagal seną miesto legendą.",
+    "Lietuvos jūrų muziejus įsikūręs senojoje Kopgalio tvirtovėje Smiltynėje.",
+    "Klaipėdos kraštas prie Lietuvos prijungtas 1923 metais."
+   ],
+   "sights": [
+    {
+     "slug": "burlaivis-meridianas",
+     "name": "Burlaivis „Meridianas“",
+     "locality": "Klaipėda, Klaipėdos m. sav.",
+     "text": "„Meridianas“ pastatytas 1948 metais Suomijoje, Turku laivų statykloje. Kadaise jame jūreivystės mokėsi būsimieji jūrininkai, o dabar laive veikia restoranas. Burlaivis vadinamas Klaipėdos simboliu.",
+     "fact": "„Meridianas“ buvo mokomasis laivas – jame praktiką atlikdavo Klaipėdos jūreivystės mokyklos kursantai."
+    },
+    {
+     "slug": "teatro-aikste",
+     "name": "Teatro aikštė",
+     "locality": "Klaipėda, Klaipėdos m. sav.",
+     "text": "Teatro aikštė – Klaipėdos senamiesčio širdis. Čia stovi Dramos teatras, o priešais jį – fontanas su skulptūra „Taravos Anikė“.",
+     "fact": "Skulptūra „Taravos Anikė“ Teatro aikštėje pastatyta poeto Simono Dacho atminimui."
+    },
+    {
+     "slug": "senamiescio-fachverkas",
+     "name": "Senamiesčio fachverkas",
+     "locality": "Klaipėda, Klaipėdos m. sav.",
+     "text": "Klaipėdos senamiestis garsėja fachverkiniais namais, kurių sienose matyti medinių sijų raštas. Senamiesčio gatvės tiesios ir beveik visos susikerta stačiu kampu.",
+     "fact": "XVIII amžiaus fachverkiniuose Klaipėdos senamiesčio sandėliuose dabar įsikūrusios meno dirbtuvės."
+    },
+    {
+     "slug": "lietuvos-juru-muziejus",
+     "name": "Lietuvos jūrų muziejus",
+     "locality": "Kopgalis (Smiltynė), Klaipėdos m. sav.",
+     "text": "Muziejus įsikūręs Kopgalio tvirtovėje, pačiame Kuršių nerijos šiauriniame gale. Čia galima pamatyti akvariumą, ruonius ir pingvinus, o delfinariume gyvena delfinai.",
+     "fact": "Lietuvos jūrų muziejus lankytojams atidarytas 1979 metais, o delfinariumas – 1994-aisiais."
+    }
+   ],
+   "sources": [
+    "https://lt.wikipedia.org/wiki/Klaipėda",
+    "https://lt.wikipedia.org/wiki/Meridianas_(laivas)",
+    "https://lt.wikipedia.org/wiki/Klaipėdos_senamiestis",
+    "https://lt.wikipedia.org/wiki/Lietuvos_jūrų_muziejus",
+    "https://lt.wikipedia.org/wiki/Lietuvos_etnografiniai_regionai",
+    "https://lt.wikipedia.org/wiki/Klaipėdos_kraštas",
+    "https://www.vle.lt/straipsnis/klaipeda/",
+    "https://www.atlasobscura.com/places/the-black-ghost",
+    "https://lt.wikipedia.org/wiki/Klaipėdos_sukilimas"
+   ]
+  },
+  "palanga": {
+   "name": "Palanga",
+   "region": "Žemaitija",
+   "description": "Palanga – kurortas prie Baltijos jūros, garsėjantis smėlio paplūdimiais ir tiltu į jūrą. Botanikos parke stovi grafų Tiškevičių rūmai, kuriuose veikia Gintaro muziejus.",
+   "facts": [
+    "Palangos įkūrimo data laikomi 1253 metai, kai ji paminėta rašytiniame šaltinyje.",
+    "Pagrindinė J. Basanavičiaus gatvė veda tiesiai prie jūros tilto.",
+    "Skulptūrą „Eglė žalčių karalienė“ 1960 metais sukūrė Robertas Antinis.",
+    "Palangos botanikos parką XIX amžiaus pabaigoje suprojektavo prancūzų kraštovaizdžio architektas Eduardas Andrė.",
+    "Ant Birutės kalno stovi nedidelė koplyčia."
+   ],
+   "sights": [
+    {
+     "slug": "palangos-tiltas",
+     "name": "Palangos tiltas",
+     "locality": "Palanga, Palangos m. sav.",
+     "text": "Palangos tiltu poilsiautojai vaikštinėja virš jūros bangų. Audros jį ne kartą buvo nuniokojusios, o atstatytas tiltas poilsiautojams atidarytas 1997 metais.",
+     "fact": "Palangos tiltas į jūrą nusidriekęs 470 metrų."
+    },
+    {
+     "slug": "gintaro-muziejus",
+     "name": "Palangos gintaro muziejus",
+     "locality": "Palanga, Palangos m. sav.",
+     "text": "Muziejus įsikūręs grafo Felikso Tiškevičiaus rūmuose, pastatytuose 1897 metais. Jame saugoma daugiau kaip 30 tūkstančių gintaro eksponatų. Rūmus supa botanikos parkas, kurį suprojektavo prancūzas Eduardas Andrė.",
+     "fact": "Apie 15 tūkstančių Gintaro muziejaus eksponatų turi inkliuzų – gintare įstrigusių mažų gyvių."
+    },
+    {
+     "slug": "birutes-kalnas",
+     "name": "Birutės kalnas",
+     "locality": "Palanga, Palangos m. sav.",
+     "text": "Birutės kalnas – pušimis apaugusi kopa botanikos parke, vos už 150 metrų nuo jūros. Pasak legendos, čia šventąją ugnį kūreno vaidilutė Birutė, kurią pamilo kunigaikštis Kęstutis. Kalno viršūnėje stovi raudonų plytų koplyčia.",
+     "fact": "Legendinė vaidilutė Birutė buvo Lietuvos didžiojo kunigaikščio Vytauto motina."
+    },
+    {
+     "slug": "palangos-baznycia",
+     "name": "Palangos bažnyčia",
+     "locality": "Palanga, Palangos m. sav.",
+     "text": "Švč. Mergelės Marijos Ėmimo į dangų bažnyčia pastatyta 1897–1907 metais. Jos raudonų plytų bokštas su smailia viršūne matyti iš toli.",
+     "fact": "Palangos bažnyčios bokštas yra 76 metrų aukščio."
+    }
+   ],
+   "sources": [
+    "https://lt.wikipedia.org/wiki/Palanga",
+    "https://lt.wikipedia.org/wiki/Palangos_tiltas",
+    "https://lt.wikipedia.org/wiki/Palangos_gintaro_muziejus",
+    "https://lt.wikipedia.org/wiki/Birutės_kalnas",
+    "https://lt.wikipedia.org/wiki/Žemaitija",
+    "https://www.vle.lt/straipsnis/palanga/",
+    "https://lt.wikipedia.org/wiki/Palangos_botanikos_parkas"
+   ]
+  },
+  "nida": {
+   "name": "Nida",
+   "region": "Mažoji Lietuva",
+   "description": "Nida – kurortas Kuršių nerijoje, kuri įrašyta į UNESCO pasaulio paveldo sąrašą. Garsėja Parnidžio kopa ir žvejų namais.",
+   "facts": [
+    "Kuršių nerija – siauras, apie 98 kilometrų ilgio pusiasalis, skiriantis Kuršių marias nuo Baltijos jūros.",
+    "Senąją Nidą užpustė smėlis, todėl gyventojai persikėlė ir apie 1732 metus įsikūrė dabartinėje vietoje.",
+    "Senosiose Nidos kapinėse stovi krikštai – mediniai antkapiniai paminklai.",
+    "Kuršių nerija į UNESCO pasaulio paveldo sąrašą įrašyta 2000 metais.",
+    "Juodkrantėje, netoli Nidos, yra Raganų kalnas su medinėmis pasakų ir legendų skulptūromis.",
+    "Nidos švyturys stovi ant Urbo kalno."
+   ],
+   "sights": [
+    {
+     "slug": "parnidzio-kopa",
+     "name": "Parnidžio kopa",
+     "locality": "Nida, Neringos sav.",
+     "text": "Parnidžio kopa stūkso į pietus nuo Nidos ir iškilusi apie 52 metrus virš jūros lygio. Jos viršūnėje stovi saulės laikrodis. Kopa visą laiką po truputį slenka Kuršių marių link.",
+     "fact": "Parnidžio vardas reiškia kalną prie Nidos, o vietiniai aiškina, kad ši kopa ne kartą yra perėjusi per Nidos gyvenvietę."
+    },
+    {
+     "slug": "zvejo-sodyba",
+     "name": "Žvejo etnografinė sodyba",
+     "locality": "Nida, Neringos sav.",
+     "text": "Šioje sodyboje galima pamatyti, kaip Nidos žvejai gyveno XIX amžiaus pabaigoje ir XX amžiaus pradžioje. Namo stogas dengtas nendrėmis, o langinės nudažytos mėlynai.",
+     "fact": "Žvejo etnografinė sodyba Nidoje įrengta 1974 metais."
+    },
+    {
+     "slug": "thomo-manno-namelis",
+     "name": "Thomo Manno namelis",
+     "locality": "Nida, Neringos sav.",
+     "text": "Šį vasarnamį ant Uošvės kalno 1930 metais pasistatė vokiečių rašytojas, Nobelio premijos laureatas Thomas Mannas. Čia jis su šeima praleido tris vasaras. Dabar namelyje veikia memorialinis muziejus.",
+     "fact": "Rašytojas Thomas Mannas Nidoje vasarojo 1930–1932 metais."
+    },
+    {
+     "slug": "nidos-svyturys",
+     "name": "Nidos švyturys",
+     "locality": "Nida, Neringos sav.",
+     "text": "Raudonai baltai dryžuotas švyturys stovi ant Urbo kalno. Pirmasis švyturys čia pradėjo šviesti 1874 metais, o dabartinis bokštas yra apie 29 metrų aukščio.",
+     "fact": "Nidos švyturio šviesa matoma už 22 jūrmylių – tai maždaug 40 kilometrų."
+    }
+   ],
+   "sources": [
+    "https://lt.wikipedia.org/wiki/Nida",
+    "https://lt.wikipedia.org/wiki/Kuršių_nerija",
+    "https://lt.wikipedia.org/wiki/Parnidžio_kopa",
+    "https://lt.wikipedia.org/wiki/Nidos_švyturys",
+    "https://lt.wikipedia.org/wiki/Tomo_Mano_memorialinis_muziejus",
+    "https://lt.wikipedia.org/wiki/Klaipėdos_kraštas",
+    "https://www.vle.lt/straipsnis/nida/",
+    "https://lt.wikipedia.org/wiki/Raganų_kalnas"
+   ]
+  },
+  "silute": {
+   "name": "Šilutė",
+   "region": "Mažoji Lietuva",
+   "description": "Šilutė – Mažosios Lietuvos miestas netoli Nemuno deltos ir Rusnės salos. Per miestą teka Šyšos upė, o virš medžių kyla raudonas evangelikų liuteronų bažnyčios bokštas.",
+   "facts": [
+    "Iki 1923 m. miestas vadinosi Šilokarčema – vokiškas jo vardas Heydekrug reiškia „karčema šile“.",
+    "Vietovė pirmą kartą paminėta 1511 m., kai čia leista įkurti smuklę.",
+    "Šilutės bažnyčios bokštas siekia 50 metrų, o altoriaus sienos freskoje nutapyta 120 žmonių figūrų.",
+    "Nemuno deltos regioninis parkas įkurtas 1992 metais.",
+    "Šilutė stovi prie Šyšos upės, netoli Kuršių marių ir Nemuno deltos."
+   ],
+   "sights": [
+    {
+     "slug": "nemuno-delta",
+     "name": "Nemuno delta",
+     "locality": "Nemuno delta, Rusnės sen., Šilutės r. sav.",
+     "text": "Prie Rusnės Nemunas išsišakoja į Atmatą ir Skirvytę ir pro salas nuteka į Kuršių marias. Pavasarį čia galima pamatyti tūkstantinius ančių ir žąsų būrius.",
+     "fact": "1993 m. Nemuno delta įrašyta į tarptautinės svarbos pelkių sąrašą."
+    },
+    {
+     "slug": "rusne",
+     "name": "Rusnė",
+     "locality": "Rusnė, Rusnės sen., Šilutės r. sav.",
+     "text": "Rusnė – miestelis Rusnės saloje, tarp dviejų Nemuno atšakų – Atmatos ir Skirvytės. Nuo potvynių jį saugo pylimai ir polderiai.",
+     "fact": "Iki 1974 m. į Rusnę keldavosi keltu – tik tais metais per Atmatą vėl nutiestas tiltas."
+    },
+    {
+     "slug": "hugo-sojaus-dvaras",
+     "name": "Hugo Šojaus dvaras",
+     "locality": "Šilutė, Šilutės r. sav.",
+     "text": "Dvaras prie Šyšos įkurtas dar 1721 m., o 1889 m. jį įsigijo Hugo Šojus – dvarininkas ir miesto mecenatas. Dabar dvaro rūmuose veikia muziejus.",
+     "fact": "Hugo Šojus prie dvaro įrengė angliško stiliaus parką su tvenkiniais."
+    },
+    {
+     "slug": "ventes-rago-svyturys",
+     "name": "Ventės rago švyturys",
+     "locality": "Ventė, Kintų sen., Šilutės r. sav.",
+     "text": "Raudonų plytų švyturys stovi Ventės rage, vos keliasdešimt metrų nuo Kuršių marių. Mūrinis švyturys pastatytas 1863 m., jo aukštis – 11 metrų.",
+     "fact": "Šalia švyturio nuo 1929 m. veikia ornitologinė stotis – čia Lietuvoje pradėti žieduoti paukščiai."
+    }
+   ],
+   "sources": [
+    "https://lt.wikipedia.org/wiki/Šilutė",
+    "https://lt.wikipedia.org/wiki/Šilutės_evangelikų_liuteronų_bažnyčia",
+    "https://lt.wikipedia.org/wiki/Šilutės_dvaras",
+    "https://lt.wikipedia.org/wiki/Nemuno_delta",
+    "https://lt.wikipedia.org/wiki/Nemunas",
+    "https://lt.wikipedia.org/wiki/Rusnė",
+    "https://lt.wikipedia.org/wiki/Ventės_rago_švyturys",
+    "https://lt.wikipedia.org/wiki/Ventės_ragas",
+    "https://lt.wikipedia.org/wiki/Ventė",
+    "https://lt.wikipedia.org/wiki/Nemuno_deltos_regioninis_parkas"
+   ],
+   "hero": {
+    "caption": "Šilutės centras ir evangelikų liuteronų bažnyčia"
+   }
+  },
+  "taurage": {
+   "name": "Tauragė",
+   "region": "Žemaitija",
+   "description": "Tauragė – Žemaitijos miestas vakarų Lietuvoje, įsikūręs kairiajame Jūros upės krante. Miesto centre stovi Tauragės pilis.",
+   "facts": [
+    "Miesto vardas sudarytas iš žodžių „tauras“ ir „ragas“ – ragu vadintas upės vingis.",
+    "Tauragė pirmą kartą paminėta 1507 m.",
+    "1843 m. Tauragėje lankėsi prancūzų rašytojas Onorė de Balzakas.",
+    "1812 metų pabaigoje netoli Tauragės, Požerūnų malūne, pasirašyta garsioji Tauragės konvencija tarp Prūsijos ir Rusijos generolų.",
+    "Per Tauragę teka Jūra – Nemuno intakas, kurio vardas primena jūrą, nors iki jos toli."
+   ],
+   "sights": [
+    {
+     "slug": "taurages-pilis",
+     "name": "Tauragės pilis",
+     "locality": "Tauragė, Tauragės r. sav.",
+     "text": "Tauragės pilis – XIX a. rūmų ansamblis miesto centre, statytas 1844–1866 m. Čia veikė pasienio muitinė, o dabar įsikūręs Tauragės krašto muziejus ir meno mokykla.",
+     "fact": "Kampiniai bokštai su šaudymo angomis atsirado 1866 m. – tada pastatas ir tapo panašus į pilį."
+    },
+    {
+     "slug": "evangeliku-liuteronu-baznycia",
+     "name": "Tauragės evangelikų liuteronų bažnyčia",
+     "locality": "Tauragė, Tauragės r. sav.",
+     "text": "Akmenų mūro bažnyčia Vytauto gatvėje pastatyta 1843 m. Jos fasadą puošia Martyno Liuterio ir Martyno Mažvydo skulptūros.",
+     "fact": "Liuterio ir Mažvydo skulptūras 1987 m. sukūrė liaudies meistras A. Bagdonas."
+    },
+    {
+     "slug": "svc-trejybes-baznycia",
+     "name": "Tauragės Švč. Trejybės bažnyčia",
+     "locality": "Tauragė, Tauragės r. sav.",
+     "text": "Balta katalikų bažnyčia Tauragės senamiestyje pašventinta 1904 m. Per karus ji du kartus buvo apgriauta ir vėl atstatyta.",
+     "fact": "2008 m. bažnyčios bokšte įrengtas laikrodis – dovana iš Vokietijos miesto Rydštato."
+    },
+    {
+     "slug": "juros-upe",
+     "name": "Jūros upė",
+     "locality": "Jatkančiai, Tauragės r. sav. (prie pat Tauragės)",
+     "text": "Jūra – vakarų Lietuvos upė, dešinysis Nemuno intakas, tekantis pro Tauragę. Jos ilgis – beveik 172 kilometrai.",
+     "fact": "Manoma, kad upės vardas kadaise reiškė didelį ežerą."
+    }
+   ],
+   "sources": [
+    "https://lt.wikipedia.org/wiki/Tauragė",
+    "https://lt.wikipedia.org/wiki/Tauragės_pilis",
+    "https://lt.wikipedia.org/wiki/Tauragės_evangelikų_liuteronų_bažnyčia",
+    "https://lt.wikipedia.org/wiki/Tauragės_Švč._Trejybės_bažnyčia",
+    "https://lt.wikipedia.org/wiki/Jūra_(upė)",
+    "https://lt.wikipedia.org/wiki/Tauragės_konvencija"
+   ],
+   "hero": {
+    "caption": "Tauragės centras ir pilis"
+   }
+  },
+  "marijampole": {
+   "name": "Marijampolė",
+   "region": "Suvalkija",
+   "description": "Marijampolė – Suvalkijos centras pietvakarių Lietuvoje. Miestą į dvi dalis dalija Šešupė, o jo puošmena – Šv. arkangelo Mykolo bazilika.",
+   "facts": [
+    "Miestas pavadintas vienuolių marijonų garbei.",
+    "1955–1989 m. miestas vadinosi Kapsuku.",
+    "Marijampolės gimnazijoje mokėsi Jonas Basanavičius ir Vincas Kudirka.",
+    "Per Marijampolę teka Šešupė – viena didžiausių Suvalkijos upių."
+   ],
+   "sights": [
+    {
+     "slug": "sv-arkangelo-mykolo-bazilika",
+     "name": "Šv. arkangelo Mykolo bazilika",
+     "locality": "Marijampolė, Marijampolės sav.",
+     "text": "Balta bažnyčia pastatyta 1824 m., o du jos bokštai iškilo 1882 m. 1992 m. bažnyčiai suteiktas mažosios bazilikos titulas.",
+     "fact": "Bazilikos koplyčioje ilsisi palaimintasis Jurgis Matulaitis."
+    },
+    {
+     "slug": "gelezinkelio-stotis",
+     "name": "Marijampolės geležinkelio stotis",
+     "locality": "Marijampolė, Marijampolės sav.",
+     "text": "Puošnus stoties pastatas iškilo 1923–1924 m. pagal architekto Edmundo Alfonso Fryko projektą. Stoties pastatai saugomi kaip kultūros paveldas.",
+     "fact": "Pirmasis traukinys į Marijampolę atvyko 1923 m. sausio 5 d."
+    },
+    {
+     "slug": "poezijos-parkas",
+     "name": "Poezijos parkas",
+     "locality": "Marijampolė, Marijampolės sav.",
+     "text": "Parkas tarp Šešupės ir J. Basanavičiaus aikštės pradėtas kurti 1984 m. Po 2012 m. atnaujinimo jo puošmena tapo vanduo – fontanai ir Javonio upelis.",
+     "fact": "Parkas taip pavadintas 1986 m., kai jame įsikūrė „Poezijos pavasario“ šventė."
+    },
+    {
+     "slug": "evangeliku-liuteronu-baznycia",
+     "name": "Marijampolės evangelikų liuteronų bažnyčia",
+     "locality": "Marijampolė, Marijampolės sav.",
+     "text": "Mūrinė bažnyčia Kauno gatvėje baigta statyti 1841 m. Sovietmečiu ji buvo uždaryta ir paversta sandėliu, vėliau – sporto mokykla.",
+     "fact": "Parapijai bažnyčia grąžinta 1992 m., o atstatyta 1995 m."
+    }
+   ],
+   "sources": [
+    "https://lt.wikipedia.org/wiki/Marijampolė",
+    "https://lt.wikipedia.org/wiki/Marijampolės_Šv._arkangelo_Mykolo_bazilika",
+    "https://lt.wikipedia.org/wiki/Marijampolės_geležinkelio_stotis",
+    "https://lt.wikipedia.org/wiki/Marijampolės_evangelikų_liuteronų_bažnyčia",
+    "https://marijampoletic.lt/en/places-to-visit/parks/poetry-park/",
+    "https://marijampoletic.lt/en/places-to-visit/monuments-and-sculptures/the-tribute-to-the-nation-and-language-monument"
+   ],
+   "hero": {
+    "caption": "J. Basanavičiaus aikštė ir paminklas „Tautai ir kalbai“"
+   }
+  },
+  "alytus": {
+   "name": "Alytus",
+   "region": "Dzūkija",
+   "description": "Alytus – Dzūkijos sostine vadinamas miestas prie Nemuno, apsuptas miškų. Nemuno krantus čia jungia aukštas Baltosios rožės tiltas.",
+   "facts": [
+    "Alytus pirmą kartą paminėtas 1377 m. – tuomet aprašyta Alytaus pilis.",
+    "Miesto teises 1581 m. birželio 15 d. suteikė Steponas Batoras – ši diena minima kaip Alytaus miesto diena.",
+    "Baltosios rožės tiltas iškilęs 38 metrus virš Nemuno ir pastatytas ant seno geležinkelio tilto atramų.",
+    "Alytus – didžiausias Dzūkijos miestas.",
+    "Prie Alytaus plyti Vidzgirio miškas – botaninis draustinis su retais augalais."
+   ],
+   "sights": [
+    {
+     "slug": "alytaus-piliakalnis",
+     "name": "Alytaus piliakalnis",
+     "locality": "Alytus, Alytaus m. sav.",
+     "text": "Piliakalnis stūkso dešiniajame Nemuno krante, ten, kur į Nemuną įteka Alytupis. Ant jo stovėjo medinė Alytaus pilis.",
+     "fact": "Alytaus pilį kryžiuočiai buvo užėmę 1377 ir 1382 m."
+    },
+    {
+     "slug": "sv-angelu-sargu-baznycia",
+     "name": "Šv. Angelų Sargų bažnyčia",
+     "locality": "Alytus, Alytaus m. sav.",
+     "text": "Medinė bažnyčia pastatyta 1830 m., vėliau padidinta ir apkalta lentomis. Šventoriuje – senosios kapinės.",
+     "fact": "Šventoriaus kapinėse palaidotas karininkas Antanas Juozapavičius, žuvęs 1919 m."
+    },
+    {
+     "slug": "sv-liudviko-baznycia",
+     "name": "Šv. Liudviko bažnyčia",
+     "locality": "Alytus, Alytaus m. sav.",
+     "text": "Akmenų mūro bažnyčia dešiniajame Nemuno krante pastatyta 1818–1820 m. Ją statė klebonas Liudvikas Kaminskas kartu su parapijiečiais.",
+     "fact": "Šv. Liudviko parapija įkurta dar 1524 m."
+    },
+    {
+     "slug": "kaniuku-tiltas",
+     "name": "Kaniūkų tiltas",
+     "locality": "Kaniūkai, Alovės sen., Alytaus r. sav.",
+     "text": "Tiltas per Nemuną piečiau Alytaus pastatytas 1892 m. Senosios mūrinės jo atramos išliko iki šių dienų.",
+     "fact": "Kaniūkų tilto ilgis – apie 203 metrus."
+    }
+   ],
+   "sources": [
+    "https://lt.wikipedia.org/wiki/Alytus",
+    "https://lt.wikipedia.org/wiki/Alytaus_piliakalnis",
+    "https://lt.wikipedia.org/wiki/Baltosios_rožės_tiltas",
+    "https://lt.wikipedia.org/wiki/Alytaus_Šv._Angelų_Sargų_bažnyčia",
+    "https://lt.wikipedia.org/wiki/Alytaus_Šv._Liudviko_bažnyčia",
+    "https://lt.wikipedia.org/wiki/Kaniūkų_tiltas",
+    "https://alytusinfo.lt/en/sightseeing-places/the-vidzgiris-forest"
+   ],
+   "hero": {
+    "caption": "Baltosios rožės tiltas per Nemuną"
+   }
+  },
+  "druskininkai": {
+   "name": "Druskininkai",
+   "region": "Dzūkija",
+   "description": "Druskininkai – kurortas prie Nemuno, garsėjantis mineraliniais vandenimis. Čia vaikystę praleido dailininkas ir kompozitorius M. K. Čiurlionis.",
+   "facts": [
+    "1794 m. Druskininkai paskelbti gydomąja vietove.",
+    "Kurorte trykšta keli mineralinio vandens šaltiniai.",
+    "Manoma, kad Druskininkų vardas kilęs iš žodžio „druskininkas“ – taip vadintas su druska dirbęs žmogus.",
+    "Druskininkuose veikia uždara slidinėjimo trasa „Snow Arena“, kurioje slidinėti galima ištisus metus.",
+    "Netoli Druskininkų, Grūte, yra Grūto parkas su sovietmečio skulptūromis."
+   ],
+   "sights": [
+    {
+     "slug": "druskonio-ezeras",
+     "name": "Druskonio ežeras",
+     "locality": "Druskininkai, Druskininkų sav.",
+     "text": "Druskonis – nedidelis ledyninės kilmės ežeras Druskininkų mieste. Pakrantėmis vingiuoja pėsčiųjų takeliai, o ežere galima plaukioti valtimis ir vandens dviračiais.",
+     "fact": "Seniau vietiniai Druskonį vadino tiesiog Ežeru arba Ežerėliu."
+    },
+    {
+     "slug": "svc-m-marijos-skaplierines-baznycia",
+     "name": "Švč. Mergelės Marijos Škaplierinės bažnyčia",
+     "locality": "Druskininkai, Druskininkų sav.",
+     "text": "Raudonų plytų neogotikinė bažnyčia miesto centre statyta 1912–1931 m. pagal Stefano Šilerio projektą.",
+     "fact": "Statybas buvo nutraukęs Pirmasis pasaulinis karas, todėl jos truko beveik dvidešimt metų."
+    },
+    {
+     "slug": "cerkve",
+     "name": "Cerkvė „Visų liūdinčiųjų Džiaugsmas“",
+     "locality": "Druskininkai, Druskininkų sav.",
+     "text": "Mėlyna stačiatikių cerkvė su svogūniniais kupolais pastatyta 1865 m., kai Druskininkai jau buvo pripažintas kurortas.",
+     "fact": "Nuo 1895 m. prie cerkvės veikė mokykla."
+    },
+    {
+     "slug": "nemunas",
+     "name": "Nemunas ties Druskininkais",
+     "locality": "Druskininkai, Druskininkų sav.",
+     "text": "Nemunas – ilgiausia Lietuvos upė. Druskininkai įsikūrę dešiniajame jos krante, o 2015 m. virš upės įrengtas lynų kelias.",
+     "fact": "Nemuno ilgis – 937 kilometrai, iš jų 359 kilometrus upė teka per Lietuvą."
+    },
+    {
+     "slug": "ciurlionio-memorialinis-muziejus",
+     "has_photo": false,
+     "name": "M. K. Čiurlionio memorialinis muziejus",
+     "locality": "Druskininkai, Druskininkų sav.",
+     "text": "Muziejus įkurtas M. K. Čiurlionio gatvėje, name, kuriame gyveno Čiurlionių šeima. Būsimojo dailininko ir kompozitoriaus tėvas Druskininkuose dirbo vargonininku.",
+     "fact": "Memorialinis muziejus Čiurlionių namuose atidarytas 1963 m."
+    }
+   ],
+   "sources": [
+    "https://lt.wikipedia.org/wiki/Druskininkai",
+    "https://lt.wikipedia.org/wiki/Druskonis",
+    "https://lt.wikipedia.org/wiki/Druskininkų_Švč._Mergelės_Marijos_Škaplierinės_bažnyčia",
+    "https://lt.wikipedia.org/wiki/Druskininkų_Dievo_Motinos_ikonos_„Visų_liūdinčiųjų_Džiaugsmas“_cerkvė",
+    "https://lt.wikipedia.org/wiki/Nemunas",
+    "https://lt.wikipedia.org/wiki/Mikalojus_Konstantinas_Čiurlionis",
+    "https://ciurlionis.lt/veiklos/padaliniai/m-k-ciurlionio-namai-muziejus",
+    "https://www.snowarena.lt/",
+    "https://lt.wikipedia.org/wiki/Grūto_parkas"
+   ],
+   "hero": {
+    "caption": "Druskininkai iš paukščio skrydžio"
+   }
+  }
+ }
+}
