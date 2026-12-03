@@ -9759,7 +9759,7 @@ if (navigator.storage && navigator.storage.persist) navigator.storage.persisted(
 history.replaceState({ s: 'home' }, '');
 addEventListener('pointerdown', homeGuard, { capture: true, once: true }); // pirmas palietimas – apsauga nuo netyčinio išėjimo
 // po įžangos: dienos dovana; jei jos nėra – praeitą kartą neparodytas lygio pakėlimas ir pranešimas apie atkurtą išsaugojimą
-if (presentRead()) go('heart'); else if (ED_GIFT && location.hash === '#kurti') go('present'); // dovanos nuoroda – pirmiausia laiškas; #kurti – dovanotojo ekranas
+setTimeout(() => { if (presentRead()) go('heart'); else if (ED_GIFT && location.hash === '#kurti') go('present'); }, 0); // dovanos nuoroda – pirmiausia laiškas; #kurti – dovanotojo ekranas. Tik užsikrovus visam kodui (go() naudoja vėliau aprašytus kintamuosius)
 startIntro(() => { showGift(); if (st.pendingLevel && !modalOpen()) showLevelUp(); if (st.pendFU) setTimeout(pendFU, 2500); if (loadNote) setTimeout(() => toast(loadNote), 1200); setTimeout(refundNote, 1500); }); greetOnce();
 // senasis interjeras pašalintas (MIG v2 → v3): pasakome, kiek letenėlių grąžinta – kai namų ekrane neatidarytas joks kitas langas
 function refundNote() {
@@ -9778,7 +9778,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.158';
+const APP_VERSION = '2.0.159';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
