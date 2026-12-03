@@ -8315,7 +8315,8 @@ const BOOK = [
 const BOOK_N = BOOK.reduce((n, ch) => n + ch[2].length, 0);
 const bookA = (c, q) => ((st.book || {})[c + '_' + q] || {}).a || '';
 const bookDone = c => BOOK.reduce((n, ch, ci) => n + (c === undefined || c === ci ? ch[2].filter((_, qi) => bookA(ci, qi)).length : 0), 0);
-const bookToday = () => { const open = []; BOOK.forEach((ch, c) => ch[2].forEach((_, q) => { if (!bookA(c, q)) open.push([c, q]); }));
+const bookToday = () => { let open = []; BOOK.forEach((ch, c) => ch[2].forEach((_, q) => { if (!bookA(c, q)) open.push([c, q]); }));
+  if (today().slice(5, 7) === '12') { const x = open.filter(([c]) => c === 6 || c === 13); if (x.length) open = x; } // gruodį – pirmiausia klausimai apie šventes ir tradicijas
   return open.length ? open[[...today()].reduce((h, ch) => h * 31 + ch.charCodeAt(0), 7) % open.length] : null; }; // tas pats klausimas visą dieną
 SCREENS.book = () => {
   const done = bookDone(), td = bookToday();
@@ -9655,7 +9656,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.135';
+const APP_VERSION = '2.0.136';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
