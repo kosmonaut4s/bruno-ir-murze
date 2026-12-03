@@ -231,6 +231,7 @@ body.noanim *,body.noanim *::before{animation:none!important;transition:none!imp
 .ktab::before{content:"";position:absolute;inset:8%;border-radius:50%;background:repeating-linear-gradient(45deg,rgba(150,120,70,.07) 0 2px,transparent 2px 9px),repeating-linear-gradient(-45deg,rgba(150,120,70,.07) 0 2px,transparent 2px 9px);border:2px dashed rgba(190,40,40,.35)}
 .khay{position:absolute;left:30%;right:30%;top:36%;bottom:36%;border-radius:50%;background:repeating-linear-gradient(70deg,rgba(214,170,70,.55) 0 2px,transparent 2px 6px),repeating-linear-gradient(-60deg,rgba(190,150,60,.45) 0 2px,transparent 2px 7px);filter:blur(.3px)}
 .kmid{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:46px;line-height:1;filter:drop-shadow(0 0 12px rgba(255,190,80,.95))}
+.kmid::after{content:'';position:absolute;left:50%;top:40%;width:140%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,200,110,.45),rgba(255,200,110,0) 65%);animation:kflick 2.6s ease-in-out infinite;pointer-events:none;z-index:-1}@keyframes kflick{0%,100%{opacity:.75}30%{opacity:1}55%{opacity:.6}80%{opacity:.95}}@media (prefers-reduced-motion:reduce){.kmid::after{animation:none}}
 .kplate{position:absolute;transform:translate(-50%,-50%);width:15%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:clamp(20px,6vw,30px);background:radial-gradient(circle,#fff 0 55%,#eef1f4 62%,#cfd6de 70%,#fff 74%,#dfe5ea 100%);box-shadow:0 3px 6px rgba(0,0,0,.25)}
 .kplate.new{animation:kpop .5s cubic-bezier(.3,1.6,.5,1)}@keyframes kpop{from{transform:translate(-50%,-50%) scale(.2);opacity:0}}
 .kdishes{display:grid;grid-template-columns:1fr 1fr;gap:8px}.kdish{display:flex;align-items:center;gap:8px;text-align:left;padding:10px;min-height:58px}.kdish span{font-size:26px}.kdish b{font-size:15px;line-height:1.2}
@@ -9662,7 +9663,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.138';
+const APP_VERSION = '2.0.139';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
