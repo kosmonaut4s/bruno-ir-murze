@@ -6795,6 +6795,7 @@ SCREENS.daily = () => {
 <div class="card tone t-blue dcard"><h2 class="ph2">${uip('p_sudoku')}Dienos Sudoku</h2><p>9×9 · ${LVL[lvl - 1]} · <span class="nw">+${ECON.daily} 🐾</span></p>${done(ds.s)}<button class="btn primary" style="width:100%;margin-top:6px" onclick="A.dailySud(${lvl})">${ds.s ? 'Žaisti dar kartą' : 'Žaisti'}</button></div>
 <div class="card tone t-green dcard"><h2 class="ph2">${uip('p_games')}Dienos Domino</h2><p>Vienas raundas prieš Bruno ir Murzę · <span class="nw">+${ECON.daily} 🐾</span></p>${done(ds.d)}<button class="btn primary" style="width:100%;margin-top:6px" onclick="A.dailyDom()">${ds.d ? 'Žaisti dar kartą' : 'Žaisti'}</button></div>
 <div class="card tone t-pink dcard"><h2 class="ph2">${uip('p_puzzle')}Dienos dėlionė</h2><p>24 detalės · <span class="nw">+${ECON.daily} 🐾</span> · <i>neprivaloma, savo malonumui</i></p>${done(ds.p)}<button class="btn primary" style="width:100%;margin-top:6px" onclick="A.dailyPuz()">${ds.p ? 'Dėlioti dar kartą' : 'Dėlioti'}</button></div>
+${(st.settings.lang || 'lt') === 'lt' && qzPool().length > 5 ? `<div class="card tone t-teal dcard"><h2 class="ph2">${uip('p_passport')}Kelionės viktorina</h2><p>5 klausimai apie Lietuvos miestus · <i>neprivaloma, savo malonumui</i></p><button class="btn primary" style="width:100%;margin-top:6px" onclick="A.quiz()">Pradėti viktoriną</button></div>` : ''}
 <div class="card tone t-purple dcard"><h2 class="ph2">${uip('p_star')}Papildoma užduotis</h2><p>${DAILY_X[ds.xi][0]} · <span class="nw">+${ECON.daily} 🐾</span></p>${done(ds.x)}${ds.x ? '' : `<button class="btn primary" style="width:100%;margin-top:6px" onclick="A.go('${dailyWhere(DAILY_X[ds.xi][0])}')">Eiti ten ▶</button>`}</div>
 <div class="card center tone t-orange dcard">🎁 Atlikus Dienos Sudoku, Dienos Domino ir papildomą užduotį – dar <b>+${ECON.dailyAll} 🐾</b> dovanų! ${ds.gift ? '<br><b>✓ Dovana gauta</b>' : ''}<div class="muted" style="font-size:.85rem;margin-top:4px">Dienos dėlionė į dovaną neįskaičiuojama. Niekur skubėti nereikia.</div></div></div>${nav('daily')}`;
 };
@@ -9489,7 +9490,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.107';
+const APP_VERSION = '2.0.108';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
