@@ -7252,7 +7252,7 @@ A.hint = () => {
   if (h.type === 'error') { pushUndo(h.i); S.cur[h.i] = 0; S.sel = h.i; S.hintCell = h.i; sudSaveRender(); say(who, 'Šiame langelyje buvo klaida – ištryniau ją. Pabandyk iš naujo!', true); return; }
   pushUndo(h.i); S.cur[h.i] = h.d; S.notes[h.i] = 0; S.hints++; S.sel = h.i; S.hintCell = h.i;
   Engine.geom(S.n).peers[h.i].forEach(p => S.notes[p] &= ~(1 << (h.d - 1)));
-  SFX.soft(); sudSaveRender();
+  SFX.soft(); sudSaveRender(); if (S.cur.every((v, i) => v === S.solution[i])) return sudCheck();
   modal(`<div class="row" style="align-items:center;flex-wrap:nowrap">${favatar(who, 'happy', 'width="70" height="84" style="flex:none"')}<div><b>${fline(who, 'hint')}</b><p>${hintText(h)}</p></div></div>`, [{ label: 'Supratau', cls: 'primary' }]).then(sudCheck);
 };
 function sudSaveRender() { if (S.mode !== 'learn' && !S.done) { st.saves.sudoku = S; save(); } render(); } // baigta lenta niekada nebetampa „nebaigtu“ išsaugojimu
@@ -8045,7 +8045,8 @@ A.pzPreview = () => modal(`<div class="center"><img src="${PZ.img.toDataURL('ima
 A.pzHint = helper => {
   const sp = PZ.spec, owner = {}; PZ.groups.forEach(g => g.pieces.forEach(id => owner[id] = g));
   let best = null;
-  for (const g of PZ.groups) { if (g.locked) continue; for (const id of g.pieces) for (const nb of Engine.pzNeighbors(sp, id)) { const B = owner[nb]; if (B === g) continue; const score = (B.locked ? 3 : 0) + (B.pieces.length > 1 ? 1 : 0); if (!best || score > best.s) best = { s: score, id, g, target: B }; } }
+  for (const g of PZ.groups) { if (g.locked || (PZ.edgeOnly && g.pieces.length === 1 && !PZ.pieces[g.pieces[0]].edge)) continue; for (const id of g.pieces) for (const nb of Engine.pzNeighbors(sp, id)) { const B = owner[nb]; if (B === g) continue; const score = (B.locked ? 3 : 0) + (B.pieces.length > 1 ? 1 : 0); if (!best || score > best.s) best = { s: score, id, g, target: B }; } }
+  if (!best && PZ.edgeOnly) { PZ.edgeOnly = false; render(); return A.pzHint(helper); }
   if (!best) { if (PZ.groups.length === 1) { toast(PZ.groups[0].rot ? 'Pasuk dėlionę paliesdama ją, tada nutempk į lentą.' : 'Nutempk dėlionę į lentą.'); } return; }
   // tikslas: kur turėtų atsidurti detalė, prisijungusi prie kaimyninės grupės
   const T = best.target, tgt = { ox: T.ox, oy: T.oy, px: T.px, py: T.py, rot: T.rot };
@@ -8054,7 +8055,7 @@ A.pzHint = helper => {
   const minx = Math.min(a[0], b[0]) - sp.pw * 2, maxx = Math.max(a[0], b[0]) + sp.pw * 2, miny = Math.min(a[1], b[1]) - sp.ph * 2, maxy = Math.max(a[1], b[1]) + sp.ph * 2;
   PZ.cam.s = Math.min(1.5, PZ.vw / (maxx - minx), PZ.vh / (maxy - miny)); PZ.cam.x = (minx + maxx) / 2 - PZ.vw / 2 / PZ.cam.s; PZ.cam.y = (miny + maxy) / 2 - PZ.vh / 2 / PZ.cam.s;
   if (best.g.rot !== tgt.rot) toast('Šią detalę dar reikia pasukti – paliesk ją.');
-  if (helper) { say(PZ.sv.friend, pick(['Žiūrėk – ši detalė tinka prie pažymėtos vietos!', 'Radau! Tempk šviečiančią detalę į punktyrą.', fline(PZ.sv.friend, 'hint')]), true); friendAddXP(PZ.sv.friend, 1); }
+  if (helper) { say(PZ.sv.friend, pick(['Žiūrėk – ši detalė tinka prie pažymėtos vietos!', 'Radau! Tempk šviečiančią detalę į punktyrą.', fline(PZ.sv.friend, 'hint')]), true); if ((PZ.sv.hx = (PZ.sv.hx || 0) + 1) <= 5) friendAddXP(PZ.sv.friend, 1); }
   SFX.soft(); pzSave();
 };
 A.pzMenu = () => { PZ.paused = true; modal(`<h2 class="center">Pauzė ☕</h2><p class="center">Dėlionė išsaugota – galėsi tęsti bet kada.</p>`, [{ label: '🏠 Į pradžią', fn: () => { PZ.paused = false; go('home'); } }, { label: '🧩 Kitos dėlionės', fn: () => { PZ.paused = false; go('puzzles'); } }, { label: '▶ Tęsti', cls: 'primary', fn: () => { PZ.paused = false; } }]); };
@@ -8127,10 +8128,11 @@ function cropDraw() {
 A.cropZoom = v => { CROP.zoom = +v; cropDraw(); };
 A.cropCat = c => { CROP.name = document.getElementById('cropName').value; CROP.cat = c; render(); };
 A.cropSave = async () => {
+  if (!CROP || CROP.saving) return; CROP.saving = 1;
   const out = document.createElement('canvas'); out.width = 1200; out.height = 900;
   const im = CROP.im, s = CROP.s * 1200 / 640; out.getContext('2d').drawImage(im, 600 - CROP.cx * s, 450 - CROP.cy * s, im.width * s, im.height * s);
   const rec = { id: 'u' + Date.now(), name: (document.getElementById('cropName').value.trim() || 'Mano nuotrauka').slice(0, 40), cat: CROP.cat, data: out.toDataURL('image/jpeg', .85), created: Date.now() };
-  try { await IDB.put(rec); } catch (e) { modal('<p>Nepavyko išsaugoti – telefone trūksta vietos.</p>', [{ label: 'Gerai' }]); return; }
+  try { await IDB.put(rec); } catch (e) { CROP.saving = 0; modal('<p>Nepavyko išsaugoti – telefone trūksta vietos.</p>', [{ label: 'Gerai' }]); return; }
   await refreshPhotos(); st.stats.photos = (st.stats.photos || 0) + 1; save(); checkAch();
   const cat = CROP.cat; CROP = null; pzCat = cat; SFX.win();
   go('pzSetup', { src: { t: 'user', id: rec.id }, title: rec.name });
@@ -9574,7 +9576,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.125';
+const APP_VERSION = '2.0.126';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
