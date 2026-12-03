@@ -1864,6 +1864,7 @@ img.uip.off{opacity:.5}
 .hsrow{--u:46px;--uh:34px}.hsrow button{min-height:66px;gap:1px;padding-top:4px;padding-bottom:4px;font-size:min(.9rem,3.6vw)}.hsrow button.got{opacity:1}
 .uichip{height:50px;--u:44px;--uh:38px}.uichip .ci{display:block}
 /* Kalėdiniai mediniai mygtukai (mb_*, tools/menu_plaques.py): pats paveikslas su įpieštu užrašu; aukštį nustato eilė, plotis – pagal paveikslą */
+.r2box .scene[data-room="photo"]{aspect-ratio:400/450}@media (min-width:600px){.r2box{max-width:min(100%,calc(80dvh*400/450));margin-inline:auto}} /* interjere visas kambarys su grindimis – kad matytųsi ir apatiniai daiktai */
 body.r2mv .r2box [data-r2]{cursor:grab;filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 3px #ffc94d)}body.r2mv .r2box .r2drag{cursor:grabbing}body.r2mv .r2box .r2rim{display:none}body.r2mv .r2box :is(.pw,.pbubs){pointer-events:none;opacity:.45}
 .irow .ipic,.ialt .ipic{width:38px;height:38px;object-fit:contain;vertical-align:middle;margin-right:6px}.irow>span{display:flex;align-items:center;gap:4px}
 .ialts{display:flex;gap:8px}.ialt{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.85rem}.ialt.on{outline:3px solid #f2c25a;outline-offset:-3px}.ialt .ipic{width:64px;height:44px;margin:0}
@@ -9669,7 +9670,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.146';
+const APP_VERSION = '2.0.147';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
