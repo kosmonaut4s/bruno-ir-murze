@@ -9664,7 +9664,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.141';
+const APP_VERSION = '2.0.142';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
@@ -9682,14 +9682,15 @@ async function reloadForUpdate() {
 let updShown = false;
 function offerUpdate() {
   pendingReload = true; if (updShown) return;
-  const busy = ['sudoku', 'domino', 'puzzle', 'crop', 'mahjong'].includes(scr) || document.getElementById('modal').style.display === 'flex';
+  const busy = updBusy() || document.getElementById('modal').style.display === 'flex';
   if (busy) { clearTimeout(offerUpdate.t); offerUpdate.t = setTimeout(offerUpdate, 5000); return; }
   updShown = true; sample('bell', .25);
   modal(`<div class="center"><div style="font-size:2.8rem">✨</div><h2 style="margin:.2em 0">Nauja žaidimo versija!</h2><p>Bruno ir Murzė gavo naujienų${latestVersion ? ' (versija ' + esc(latestVersion) + ')' : ''}. Perkrauk žaidimą, kad jos įsijungtų.</p><p class="muted" style="font-size:.9rem">Visas progresas, letenėlės ir nuotraukos išliks.</p></div>`,
     [{ label: 'Vėliau' }, { label: '🔄 Perkrauti', cls: 'primary', fn: reloadForUpdate }]);
 }
 const applyUpdate = offerUpdate;
-document.addEventListener('visibilitychange', () => { if (document.hidden && pendingReload) reloadForUpdate(); });
+const updBusy = () => ['sudoku', 'domino', 'puzzle', 'crop', 'mahjong', 'rescue'].includes(scr); // žaidimo viduryje neperkraunam
+document.addEventListener('visibilitychange', () => { if (document.hidden && pendingReload && !updBusy()) reloadForUpdate(); });
 const verNum = v => String(v || '0').split('.').reduce((a, x) => a * 1000 + (+x || 0), 0);
 async function checkVersion(manual) {
   try {
