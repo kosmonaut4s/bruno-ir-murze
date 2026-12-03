@@ -1983,7 +1983,7 @@ body.noanim .rlive :is(.rspark,.rmote){display:none}@media (prefers-reduced-moti
 
 .ptrl{margin:10px auto 8px;max-width:30em;padding:10px 14px;border-radius:14px;background:rgba(0,0,0,.18);box-shadow:inset 0 0 0 1px rgba(255,224,150,.35);font-family:var(--fh,inherit);font-style:italic;font-size:1.08rem;line-height:1.35}.ptrl small{display:block;margin-top:4px;font-style:normal;font-size:.86rem;opacity:.9}html:not([lang="lt"]) .ptrl small{display:none}
 
-#modalbox:has(.qz) .row{flex-direction:column}.qzf{font-style:italic;font-size:1.08rem;line-height:1.4;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.18)}
+#modalbox:has(.qz) .row{flex-direction:column}.qzph img{width:100%;height:auto;max-height:34vh;object-fit:cover;border-radius:12px;display:block}.qzf{font-style:italic;font-size:1.08rem;line-height:1.4;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.18)}
 
 .fambd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid rgba(255,224,150,.18)}.fambd .btn.icon{--u:40px;min-height:40px}
 </style>
@@ -8565,19 +8565,23 @@ ${(st.settings.lang || 'lt') === 'lt' && qzPool().length > 5 ? `<div class="card
 };
 // Kelionės viktorina (tik lietuviškai: faktas su paslėptu miesto vardu – vertimų raktai tokio teksto neatpažintų)
 const qzStem = n => n.slice(0, Math.max(3, n.length - 2)), qzRx = n => new RegExp(qzStem(n) + '\\p{L}*', 'gu'); // vardų kamienai be specialių simbolių
-const qzPool = () => CITIES.flatMap(c => (((TRAVEL.texts || {})[c.id] || {}).facts || []).filter(f => !/vard|vadin/i.test(f)).map(f => [c.id, f])); // vardo kilmė išduotų atsakymą
+// žinomos lankytinos vietos, kurių pavadinime nėra miesto vardo – klausimas „prie kurio miesto?“ su nuotrauka
+const QZ_SIGHTS = ['Gedimino pilies bokštas', 'Aušros vartai', 'Šv. Onos bažnyčia', 'Pažaislio vienuolynas', 'Perkūno namas', 'Medžių lajų takas', 'Arklio muziejus', 'Stelmužės ąžuolas', 'Kryžių kalnas', 'Saulės laikrodžio aikštė', 'Juozo Miltinio dramos teatras', 'Platelių ežeras', 'Žiemos sodas', 'Burlaivis „Meridianas“', 'Lietuvos jūrų muziejus', 'Birutės kalnas', 'Thomo Manno namelis', 'Hugo Šojaus dvaras', 'Ventės rago švyturys', 'Kirkilų karstiniai ežerėliai', 'Astravo dvaras', 'Lietuvos etnokosmologijos muziejus', 'Masčio ežeras', 'Žemaitijos kaimo muziejus', 'Dauniškio ežeras', 'Poezijos parkas', 'Kaniūkų tiltas', 'M. K. Čiurlionio memorialinis muziejus'];
+const qzPool = () => CITIES.flatMap(c => { const t = (TRAVEL.texts || {})[c.id] || {};
+  return [...(t.facts || []).filter(f => !/vard|vadin/i.test(f)).map(f => [c.id, f]), // vardo kilmė išduotų atsakymą
+    ...(t.sights || []).filter(x => QZ_SIGHTS.includes(x.name) && trPhoto(c.id, x.slug)).map(x => [c.id, x.name, x.slug])]; });
 let QZ = null;
 A.quiz = () => { const P = qzPool(); for (let i = P.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [P[i], P[j]] = [P[j], P[i]]; } QZ = { q: P.slice(0, 5), i: 0, ok: 0 }; qzAsk(); };
 function qzAsk() {
-  const [id, f] = QZ.q[QZ.i], c = CITY[id], others = CITIES.filter(o => o.id !== id && !qzRx(o.name).test(f));
+  const [id, f, sl] = QZ.q[QZ.i], c = CITY[id], others = CITIES.filter(o => o.id !== id && !qzRx(o.name).test(f));
   const opts = [c, ...others.sort(() => Math.random() - .5).slice(0, 2)].sort(() => Math.random() - .5);
-  modal(`<div class="center qz"><div class="ribbon green">Klausimas ${QZ.i + 1} iš ${QZ.q.length}</div><p class="qzf">„${esc(f.replace(qzRx(c.name), '…'))}“</p><p><b>Apie kurį miestą tai?</b></p></div>`,
+  modal(`<div class="center qz"><div class="ribbon green">Klausimas ${QZ.i + 1} iš ${QZ.q.length}</div>${sl ? `<div class="qzph">${trImg(trPhoto(id, sl))}</div><p class="qzf"><b>${esc(f)}</b></p><p><b>Prie kurio miesto yra ši vieta?</b></p>` : `<p class="qzf">„${esc(f.replace(qzRx(c.name), '…'))}“</p><p><b>Apie kurį miestą tai?</b></p>`}</div>`,
     opts.map(o => ({ label: esc(o.name), cls: 'qzo', fn: () => qzAnswer(o.id === id, c, f) })));
 }
 function qzAnswer(ok, c, f) {
   if (ok) { QZ.ok++; SFX.coin(); } else SFX.soft();
   const last = ++QZ.i >= QZ.q.length;
-  modal(`<div class="center qz"${ok ? ' data-confetti' : ''}><div class="ribbon ${ok ? 'green' : ''}">${ok ? 'Teisingai! 🎉' : 'Ne visai…'}</div><p>Tai – <b>${esc(c.name)}</b>.</p><p class="qzf">„${esc(f)}“</p></div>`,
+  modal(`<div class="center qz"${ok ? ' data-confetti' : ''}><div class="ribbon ${ok ? 'green' : ''}">${ok ? 'Teisingai! 🎉' : 'Ne visai…'}</div><p>Tai – <b>${esc(c.name)}</b>.</p><p class="qzf">${QZ.q[QZ.i - 1][2] ? esc(f) + ' – ' + esc(c.name) : '„' + esc(f) + '“'}</p></div>`,
     [{ label: last ? 'Baigti' : 'Toliau ▶', cls: 'primary', fn: () => last ? qzEnd() : qzAsk() }]);
 }
 function qzEnd() {
@@ -9497,7 +9501,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.109';
+const APP_VERSION = '2.0.110';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
