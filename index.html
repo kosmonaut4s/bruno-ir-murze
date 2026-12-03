@@ -3836,8 +3836,8 @@ function backupNow(rethrow) {
   catch (e) { if (rethrow) throw e; } // save() pritrūkus vietos pats atsisako kopijos ir išsaugo pagrindinį
 }
 // slepiant ar uždarant langą: išsaugom ir iškart atnaujinam kopiją (jei vėliau pagrindinis išsaugojimas susigadintų – nieko neprarasim)
-window.addEventListener('pagehide', () => { if (typeof bookFlush === 'function') bookFlush(); save(); backupNow(); });
-document.addEventListener('visibilitychange', () => { if (document.hidden) { if (typeof bookFlush === 'function') bookFlush(); save(); backupNow(); } });
+window.addEventListener('pagehide', () => { try { bookFlush(); } catch (e) { } save(); backupNow(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { try { bookFlush(); } catch (e) { } save(); backupNow(); } });
 function save() {
   if (saveLock) return;
   const write = () => { const s = JSON.stringify(st); localStorage.setItem(ST_KEY, s); lastRaw = s; };
@@ -8377,14 +8377,14 @@ const cloudURL = code => `https://firestore.googleapis.com/v1/projects/${CLOUD.p
 async function cloudPush() {
   st.sync = st.sync || {};
   if (!cloudOn() || !navigator.onLine || !(st.sync.dirty || (!st.sync.last && Object.keys(st.book || {}).length))) return; // pirmą kartą – ir anksčiau parašyti atsakymai
-  if (cloudPush.busy) return; cloudPush.busy = 1;
-  try {
-    try { const c = await cloudPull(famCode()); st.book = st.book || {}; let add = 0; for (const k in c.book) if (!(k in st.book) && c.book[k] && typeof c.book[k].a === 'string') { st.book[k] = c.book[k]; add++; } if (add) save(); }
+  if (cloudPush.p) return cloudPush.p;
+  return cloudPush.p = (async () => { try {
+    try { const c = await cloudPull(famCode()); st.book = st.book || {}; let add = 0; for (const k in c.book) { const cb = c.book[k], lb = st.book[k]; if (cb && typeof cb.a === 'string' && (!lb || String(cb.d || '') > String(lb.d || ''))) { st.book[k] = { ...cb, r: (lb && lb.r) || cb.r }; add++; } } if (add) save(); }
     catch (e) { if (!/nieko neišsaugota/.test(e.message)) return; } // debesies kopijos nepavyko perskaityti – nesiunčiam, kad neperrašytume naujesnių atsakymų
     const sent = JSON.stringify(st.book || {}), body = JSON.stringify({ fields: { name: { stringValue: st.name || '' }, book: { stringValue: sent }, updated: { timestampValue: new Date().toISOString() } } });
     const r = await fetch(cloudURL(famCode()), { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body, signal: AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined });
     if (r.ok) { if (JSON.stringify(st.book || {}) === sent) st.sync.dirty = 0; else { clearTimeout(cloudSoon.t); cloudSoon.t = setTimeout(cloudPush, 4000); } st.sync.last = Date.now(); save(); }
-  } catch (e) { } finally { cloudPush.busy = 0; }
+  } catch (e) { } })().finally(() => { cloudPush.p = null; });
 }
 async function cloudPull(code) {
   if (!navigator.onLine) throw new Error('Nėra interneto ryšio. Prisijunk prie interneto ir bandyk dar kartą.');
@@ -8845,8 +8845,9 @@ A.travelTo = id => {
   const t = trip(), from = t.cur, plan = tripRoute(from, id), tr = plan.tr;
   const box = document.getElementById('mapbox');
   const done = () => { if (MAP) { if (MAP.arrived === id) return; MAP.arrived = id; } arrive(id); };
+  if (MAP) MAP.arrived = null;
   if (!box || !st.settings.anim || !MAP || !MAP.cam) { done(); return; }
-  MAP.arrived = null; mapStop();
+  mapStop();
   // kelias: nuo žymeklio iki kelio / stoties / prieplaukos, tikru maršrutu, iki kito žymeklio
   const pts = [MAP_P[from], ...(plan.r ? plan.r.pts : []), MAP_P[id]], kind = ['r', ...(plan.r ? plan.r.kind : []), 'r'], cum = [0];
   for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
@@ -9593,7 +9594,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.131';
+const APP_VERSION = '2.0.132';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
