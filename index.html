@@ -5585,6 +5585,7 @@ const A = {};
 function go(name, arg, noPush) {
   if (pendingReload && name === 'home' && !updShown) setTimeout(offerUpdate, 700); // grįžus į meniu – pasiūlyti atnaujinimą
   if (scr === 'sudoku' && name !== 'sudoku') sudPauseBots();
+  if (name !== 'interior' && name !== 'decor' && A.r2Off && document.body.classList.contains('r2mv')) A.r2Off();
   if (scr === 'domino' && name !== 'domino') clearTimeout(domTimer);
   if (laser) stopLaser();
   if (scr === 'puzzle' && name !== 'puzzle' && PZ && !PZ.done) pzSave();
@@ -6294,6 +6295,7 @@ const r2State = () => { if (!st.r2 || typeof st.r2 !== 'object') st.r2 = { show:
 // Perstatymas: interjero ekrane grindų dekoracijos tempiamos pirštu; vieta ribojama grindimis, išsaugoma atleidus (r2Items perkelia ir kliūtį)
 let r2mv = false, r2drag = null;
 const R2_FIXED = ['window', 'fireplace']; // įmūryti į sienas – neperstatomi
+A.r2Off = () => { r2mv = false; r2drag = null; document.body.classList.remove('r2mv'); };
 A.r2Move = () => { r2mv = !r2mv; document.body.classList.toggle('r2mv', r2mv); SFX.tap(); render(); };
 const r2pt = (svg, e) => new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse());
 // sienų plokštumos scenoje (tools/room2.py WALL): lubų ir grindų linijos – sienos daiktas lieka savo sienoje tarp jų
@@ -6312,17 +6314,18 @@ const r2Drag = id => {
   const [a, b, c, d] = R2_FLOOR[id] || [14, 386, 214, 395]; return { x: i.x, y: i.y, fit: (x, y) => [Math.max(a, Math.min(b, x)), Math.max(c, Math.min(d, y))] };
 };
 document.addEventListener('pointerdown', e => {
-  const g = r2mv && scr === 'interior' && e.target.closest && e.target.closest('.r2box [data-r2]'); if (!g) return;
+  const g = !r2drag && r2mv && scr === 'interior' && e.target.closest && e.target.closest('.r2box [data-r2]'); if (!g) return;
   const i = r2Drag(g.dataset.r2); if (!i) return;
-  e.preventDefault(); const p0 = r2pt(g.ownerSVGElement, e); r2drag = { g, id: g.dataset.r2, i, p0, d: [0, 0] }; g.classList.add('r2drag');
+  e.preventDefault(); const p0 = r2pt(g.ownerSVGElement, e); r2drag = { g, id: g.dataset.r2, i, p0, d: [0, 0], pid: e.pointerId }; g.classList.add('r2drag');
 });
 document.addEventListener('pointermove', e => {
-  if (!r2drag) return; const { g, i, p0 } = r2drag, p = r2pt(g.ownerSVGElement, e);
-  const [x, y] = i.fit(i.x + p.x - p0.x, i.y + p.y - p0.y); r2drag.d = [x - i.x, y - i.y];
+  if (!r2drag || e.pointerId !== r2drag.pid) return; const { g, i, p0 } = r2drag, p = r2pt(g.ownerSVGElement, e), sv = g.closest('svg.scene') || g.ownerSVGElement, vb = sv.getBoundingClientRect();
+  let [x, y] = i.fit(i.x + p.x - p0.x, i.y + p.y - p0.y); if (vb.width) y = Math.min(y, Math.max(i.y, vb.height / vb.width * 400 - 45 - 12)); r2drag.d = [x - i.x, y - i.y];
   g.setAttribute('transform', `translate(${f1(x - i.x)} ${f1(y - i.y)})`);
 });
-document.addEventListener('pointerup', () => {
-  if (!r2drag) return; const { id, i, d } = r2drag; r2drag = null;
+document.addEventListener('pointercancel', e => { if (r2drag && e.pointerId === r2drag.pid) { r2drag.g.classList.remove('r2drag'); r2drag = null; renderKeep(); } });
+document.addEventListener('pointerup', e => {
+  if (!r2drag || e.pointerId !== r2drag.pid) return; const { id, i, d } = r2drag; r2drag = null;
   if (Math.hypot(d[0], d[1]) < 2) { renderKeep(); if (/^d\d+$/.test(id)) A.decoDel(+id.slice(1)); return; } // dekoracija tik paliesta – pasiūloma ją išimti
   const v = [Math.round((i.x + d[0]) * 10) / 10, Math.round((i.y + d[1]) * 10) / 10];
   if (/^d\d+$/.test(id)) { const e = decoList()[+id.slice(1)]; if (e) [e[1], e[2]] = v; } else r2State().pos[id] = v;
@@ -9576,7 +9579,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.127';
+const APP_VERSION = '2.0.128';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
