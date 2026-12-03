@@ -9503,7 +9503,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.112';
+const APP_VERSION = '2.0.113';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
@@ -10411,16 +10411,16 @@ SCREENS.rescueModes = () => {
   rxxCss();
   const x = st.rescueX, E = ECON.rescueX, d = x.daily[rxxDay()] || {}, w = x.weekly[rxxWeek()] || {}, sv = st.saves.rescue;
   const play = (k, again) => `<button class="btn primary" onclick="A.rxxMode('${k}')">${again ? 'Žaisti dar kartą' : 'Žaisti'}</button>`;
-  const card = (ic, title, text, btn) => `<div class="card rxxm">${rxxI(ic, 'rxxmi')}<div><h2>${title}</h2><p>${text}</p>${btn}</div></div>`;
+  const card = (ic, title, text, btn, tn) => `<div class="card rxxm tone ${tn}">${rxxI(ic, 'rxxmi')}<div><h2>${title}</h2><p>${text}</p>${btn}</div></div>`;
   const done = (r, when) => r.done ? `<br><span class="rxxok">✓ ${when} atlikta</span>${rxxStars(r.stars | 0)}` : '';
   return `${topbar('Kiti režimai', `<div class="rm-pw">${rxxCoin()}<b>${st.paws}</b></div>`)}<div class="wrap">
 ${rxxGame() && typeof rescueResume === 'function' && sv && sv.mode !== 'story' && x.cur && !x.cur.over ? `<button class="btn gold big" onclick="A.rxxResume()">▶ Tęsti pradėtą lygį</button>` : ''}
-${card('ui/btn_calendar', 'Dienos gelbėjimo iššūkis', `Šiandien – ${rxxDate().toLocaleDateString(LOC, { weekday: 'long', month: 'long', day: 'numeric' })}. Kasdien – vienas naujas patikrintas lygis. Už pirmą pergalę tą dieną: +${E.daily} ${rxxCoin()} ir dar po ${E.star} ${rxxCoin()} už kiekvieną žvaigždutę. Praleidus dieną nieko neprarandi.${done(d, 'Šiandien')}`, play('daily', d.done))}
-${card('ui/btn_trophy', 'Savaitės iššūkis', `Vienas sunkesnis lygis visai savaitei – iki sekmadienio vakaro, galima bandyti kiek nori kartų. Už pirmą pergalę: +${E.weekly} ${rxxCoin()} ir po ${E.star} ${rxxCoin()} už žvaigždutę.${done(w, 'Šią savaitę')}`, play('weekly', w.done))}
-${card('boosters/hammer', 'Neribota treniruotė', `Lygiai be galo ir be jokio skubėjimo. Pagalbininkai čia nemokami – po ${RXXM.practice.kit} kiekvieno, kad galėtum ramiai juos išbandyti. Letenėlių už treniruotę neskiriama.`, play('practice'))}
-${card('boosters/colour_wheel', 'Atsitiktinis galvosūkis', `Kaskart visiškai naujas, sprendiklio patikrintas galvosūkis. Už pergalę +${E.random} ${rxxCoin()}.`, play('random'))}
-${rxxWinter() ? card('obstacles/ice_snowflake', 'Žiemos lygiai', `Sniego ir Kalėdų lygiai su snaigėmis: paliesta snaigė nuvalo visą savo eilę. Už pergalę +${E.season} ${rxxCoin()}.`, play('season')) : ''}
-${card('rewards/medal_paw', 'Meistrų lygiai', rxxExpert() ? `Patys sunkiausi lygiai tiems, kas jau daug išgelbėjo. Už pergalę +${E.expert} ${rxxCoin()}.` : 'Patys sunkiausi lygiai. Atsirakins, kai nuotykių žemėlapyje įveiksi 100 lygių.', rxxExpert() ? play('expert') : '')}
+${card('ui/btn_calendar', 'Dienos gelbėjimo iššūkis', `Šiandien – ${rxxDate().toLocaleDateString(LOC, { weekday: 'long', month: 'long', day: 'numeric' })}. Kasdien – vienas naujas patikrintas lygis. Už pirmą pergalę tą dieną: +${E.daily} ${rxxCoin()} ir dar po ${E.star} ${rxxCoin()} už kiekvieną žvaigždutę. Praleidus dieną nieko neprarandi.${done(d, 'Šiandien')}`, play('daily', d.done), 't-blue')}
+${card('ui/btn_trophy', 'Savaitės iššūkis', `Vienas sunkesnis lygis visai savaitei – iki sekmadienio vakaro, galima bandyti kiek nori kartų. Už pirmą pergalę: +${E.weekly} ${rxxCoin()} ir po ${E.star} ${rxxCoin()} už žvaigždutę.${done(w, 'Šią savaitę')}`, play('weekly', w.done), 't-purple')}
+${card('boosters/hammer', 'Neribota treniruotė', `Lygiai be galo ir be jokio skubėjimo. Pagalbininkai čia nemokami – po ${RXXM.practice.kit} kiekvieno, kad galėtum ramiai juos išbandyti. Letenėlių už treniruotę neskiriama.`, play('practice'), 't-green')}
+${card('boosters/colour_wheel', 'Atsitiktinis galvosūkis', `Kaskart visiškai naujas, sprendiklio patikrintas galvosūkis. Už pergalę +${E.random} ${rxxCoin()}.`, play('random'), 't-pink')}
+${rxxWinter() ? card('obstacles/ice_snowflake', 'Žiemos lygiai', `Sniego ir Kalėdų lygiai su snaigėmis: paliesta snaigė nuvalo visą savo eilę. Už pergalę +${E.season} ${rxxCoin()}.`, play('season'), 't-teal') : ''}
+${card('rewards/medal_paw', 'Meistrų lygiai', rxxExpert() ? `Patys sunkiausi lygiai tiems, kas jau daug išgelbėjo. Už pergalę +${E.expert} ${rxxCoin()}.` : 'Patys sunkiausi lygiai. Atsirakins, kai nuotykių žemėlapyje įveiksi 100 lygių.', rxxExpert() ? play('expert') : '', 't-red')}
 ${SCREENS.rescueMap ? `<button class="btn" onclick="A.go('rescueMap')">Nuotykių žemėlapis</button>` : ''}
 ${ADM.on ? `<button class="btn" onclick="A.go('rescueEdit')">Lygių redaktorius</button>` : ''}</div>`;
 };
