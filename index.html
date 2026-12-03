@@ -4441,9 +4441,17 @@ const roomItem = n => { const b = ROOM_ITEMS[n], q = r2On() && ((st.r2 || {}).po
 const itemObs = () => Object.keys(ROOM_ITEMS).filter(itemOn).map(n => { const [cx, by, w] = roomItem(n), ry = Math.max(4, w * .14); return [cx, by - ry, w / 2, ry, .3, 1]; });
 // letenų taškas prie daikto (poslinkis nuo augintinio vietos): snukutis virš dubenėlio, letenos – už jo krašto (dubenėlis pridengia snukį, o ne atvirkščiai).
 // Kadrai žiūri į dešinę; atstumas iki snukio – pagal kūno ilgį, arčiau žiūrovo augintinis didesnis (kaip apart)
+// Iš kurios pusės prieiti: įprastai kaip ROOM_ITEMS, bet jei ten kūnas netilptų matomoje scenoje (dubenėlis prie pat krašto) – iš kitos pusės
+function itemSide(who, n) { const [cx, , , s] = roomItem(n), v = navVis(), m = NAV_PAD[who][2] + 4, x = cx + s * 26; return v && (x < v[0] + m || x > v[2] - m) ? -s : s; }
+// Murzės snukio vieta ėdimo ir lakimo kadruose [x kadre, aukštis virš letenų linijos] (išmatuota juostose): ji stoja taip, kad snukis būtų dubenėlio viduje,
+// o ne grindų lygyje už jo; letenos – kiek giliau nei dubenėlio pagrindas. Priekinį snukio galiuką pridengia tik priekinis dubenėlio kraštas (BOWL_RIM sluoksnis).
+const MUZ = { eat: [228, 12], drink: [205, 17] }, BOWL_RIM = [.23, .41, .17]; // dubenėlio angos elipsė: centro y, rx, ry paveikslo dalimis
 function itemXY(who, n) {
-  const [cx, by, , side] = roomItem(n), h = petHome(who), y = by - 3, k = 1 + (y - petHome('bruno')[1]) * .0035;
-  return [cx + side * (who === 'bruno' ? 34 : n === 'scratch' ? 30 : 22) * k - h[0], y - h[1]];
+  const [cx, by, w] = roomItem(n), side = itemSide(who, n), h = petHome(who), q = who === 'murze' && MUZ[n], A = q && ANIMS['murze/' + n], P = PETS['item_' + n];
+  if (!A || !A.ref || !P) { const y = by - 3, k = 1 + (y - petHome('bruno')[1]) * .0035; return [cx + side * (who === 'bruno' ? 34 : n === 'scratch' ? 30 : 22) * k - h[0], y - h[1]]; }
+  const bh = w * P.h / P.w, k = petBox(POSES[who].calm).h * WALK_H[who] / A.ref * PETW[who] / 120; let y = by - 3, sc = 1;
+  for (let i = 0; i < 2; i++) { sc = 1 + (y - h[1]) * .0035; y = Math.min(by - 3, by - bh * .66 + q[1] * k * sc); }
+  return [cx + side * (q[0] - A.fw / 2) * k * sc - h[0], y - h[1]];
 }
 // [atsarga šonuose – kūno pusplotis (šalia baldo stovintis augintinis jo neuždengia), atsarga priekyje ir gale, atstumas nuo matomo scenos krašto]
 const NAV_PAD = { bruno: [40, 6, 38], murze: [26, 5, 24] }, NAV_MIN = [64, 64]; // NAV_MIN – mažiausias tarpas tarp besiilsinčių augintinių [šonu, gyliu] (Bruno ant kilimo mastelyje; išmatuota: Bruno ~86×77, Murzė ~52×61 – šonu tik prisiliečia, kaip ir senos vietos kilimas / rug_m)
@@ -4770,7 +4778,7 @@ function petAct(who, forced) {
   clearTimeout(PET[who].t);
   // garsas, žodžiai ir veiklos pabaiga skaičiuojami nuo tikro atėjimo, ne nuo spėjamos kelio trukmės (lėtame telefone kelias užtrunka ilgiau)
   petGoTo(who, a.at, () => {
-    if (!live()) return; const face = a.face || (a.spot && -ROOM_ITEMS[a.spot][3]); // prie daikto – atsisukęs į jį
+    if (!live()) return; const face = a.face || (a.spot && -itemSide(who, a.spot)); // prie daikto – atsisukęs į jį
     if (face) petPose(who, 'flip', (typeof face === 'function' ? face() : face) < 0);
     const on = () => { petState(who, a.st, true); clip0(who, (PET_STATES[a.st] || {})[who]); }; // vienkartinė poza (pvz., šuoliukas iškart po nušokimo) – vėl nuo pirmo kadro
     if (a.pre && ms(a.pre)) { petPose(who, a.pre, true); setTimeout(() => { if (!live()) return; petPose(who, a.pre, false); on(); }, ms(a.pre)); } else on();
@@ -5023,7 +5031,10 @@ function photoScene(ni, E, sleep) {
   // už daikto stovintį augintinį daiktas pridengia, priešais stovintis jį uždengia (guolyje gulintis lieka UŽ krašto)
   const zi = [];
   // dubenėliai ir draskyklė – su kontaktiniu šešėliu; už jų stovintį augintinį pridengia (snukis dubenėlyje)
-  Object.keys(ROOM_ITEMS).filter(itemOn).forEach(n => { const [cx, by, w] = roomItem(n), p = PETS['item_' + n], h = w * p.h / p.w; zi.push([by, `<g class="zi" data-y="${by}"${R ? ` data-r2="${n}"` : ''} onclick="A.furn('${n}',event)" style="cursor:pointer"><ellipse cx="${cx}" cy="${f1(by - 1.5)}" rx="${f1(w * .5)}" ry="${f1(Math.max(2, w * .1))}" fill="#2a160a" opacity=".32"/>${im('item_' + n, cx - w / 2, by - h, w, h)}</g>`]); });
+  // dubenėliai – dviem sluoksniais: visas dubenėlis gilumoje (už prie jo ėdančio augintinio), priekinis kraštas žemiau angos – prieš jį: snukis matosi dubenėlyje, o ne dingsta už jo
+  Object.keys(ROOM_ITEMS).filter(itemOn).forEach(n => { const [cx, by, w] = roomItem(n), p = PETS['item_' + n], h = w * p.h / p.w, bowl = n !== 'scratch', zy = bowl ? f1(by - h) : by, [oy, orx, ory] = BOWL_RIM, yo = by - h + oy * h;
+    zi.push([+zy, `<g class="zi" data-y="${zy}"${R ? ` data-r2="${n}"` : ''} onclick="A.furn('${n}',event)" style="cursor:pointer"><ellipse cx="${cx}" cy="${f1(by - 1.5)}" rx="${f1(w * .5)}" ry="${f1(Math.max(2, w * .1))}" fill="#2a160a" opacity=".32"/>${im('item_' + n, cx - w / 2, by - h, w, h)}</g>`]);
+    if (bowl) zi.push([by, `<clipPath id="bwl-${n}"><path d="M${f1(cx - w / 2)} ${f1(yo)}L${f1(cx - orx * w)} ${f1(yo)}A${f1(orx * w)} ${f1(ory * h)} 0 0 0 ${f1(cx + orx * w)} ${f1(yo)}L${f1(cx + w / 2)} ${f1(yo)}V${by}H${f1(cx - w / 2)}Z"/></clipPath><g class="zi r2rim" data-y="${by}" clip-path="url(#bwl-${n})" pointer-events="none">${im('item_' + n, cx - w / 2, by - h, w, h)}</g>`]); });
   if (R) RI.forEach((i, n) => {
     if (i.z === 'front') { const P = PETS[i.img], h = P ? i.w * P.h / P.w : 0, x0 = i.x - i.w / 2, y0 = i.y - h, zy = i.rim ? i.y - 40 : i.y, dot = ([fx, fy], k) => `<circle class="rbulb" cx="${f1(x0 + fx * i.w)}" cy="${f1(y0 + fy * h)}" r="${k ? 8 : 4.2}" fill="url(#rfg)" style="animation-delay:-${((fx * 7 + fy * 5) % 3).toFixed(2)}s"/>`;
       zi.push([zy, `<g class="zi" data-y="${zy}"${mv(i)} data-x="${i.x}"${tap(i)}>${ish(i)}${it(i)}${(i.lights || []).map(q => dot(q)).join('')}${i.glow ? dot(i.glow, 1) : ''}</g>`]); }
@@ -9737,7 +9748,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.155';
+const APP_VERSION = '2.0.156';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
