@@ -1255,6 +1255,7 @@ body.noanim .outw{display:inline}body.noanim .outw>:not(.wx){display:none}
 :root[data-theme="dark"] :is(.dscore,.dscore .muted,.dstatus,.pzbar .muted,.racebar){color:#f9e6d7}
 /* dar negauti pasiekimai ir dar neįperkami daiktai: pritemdomas tik paveikslėlis, o tekstas lieka įskaitomas */
 .ach.locked{opacity:1}.ach.locked .ic{opacity:.55}
+:root[data-theme] .ach{padding-left:16px;padding-right:16px} /* aprašymas neužlipa ant kampų ornamentų */
 .item.cant{opacity:1}.item.cant :is(.ic,svg,img,.swatch,.board,.mini-table){opacity:.8}
 .r0 .rar{background:#6f5f4d}.r1 .rar{background:#2f6da8}.r2 .rar{background:#6f43b0}
 .passhead .label,:root[data-theme="dark"] .passhead .label{color:#f0cb66}
@@ -9508,7 +9509,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.118';
+const APP_VERSION = '2.0.119';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
