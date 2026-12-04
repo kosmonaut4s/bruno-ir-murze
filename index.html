@@ -2048,6 +2048,33 @@ html[data-ui="candy"][data-ui][data-ui][data-ui] :is(.dscore,.dstatus),html[data
 html[data-ui="candy"][data-ui][data-ui][data-ui] .pad .btn{background:radial-gradient(120% 70% at 50% -10%,rgba(255,255,255,.75),rgba(255,255,255,0) 60%),linear-gradient(180deg,#6fd0ff,#1c7df0) !important;color:#fff !important;border:3px solid #0c46a8 !important;border-radius:18px !important;box-shadow:inset 0 2px 0 rgba(255,255,255,.7),0 5px 0 #0c46a8 !important;font-family:var(--rf);-webkit-text-stroke:4px #0c46a8;paint-order:stroke fill;text-shadow:none !important}
 html[data-ui="candy"][data-ui][data-ui][data-ui] body,html[data-ui="candy"][data-ui][data-ui][data-ui] :is(button,input,select,textarea,h1,h2,h3,.title){font-family:var(--rf) !important}
 html[data-ui="candy"][data-ui][data-ui][data-ui] body{line-height:1.3}
+/* lentų paletės pagal lygį (data-lv, žr. render): langelis, kaimynai, toks pat skaičius, tinklelis, stori brūkšniai, duoti skaičiai, mamos skaičiai, rėmas, rėmo dugnas, šviesus atspalvis */
+html[data-ui="candy"][data-lv="0"]{--k1:#fff0f6;--k2:#ffd9e8;--k3:#ffb8d4;--k4:#f3a9cc;--k5:#c2185b;--k6:#7a1040;--k7:#1c5fd0;--k8:#f0409e;--k9:#a8146a;--k0:#ff9ad2}
+html[data-ui="candy"][data-lv="1"]{--k1:#eef7ff;--k2:#d3e9ff;--k3:#aed4ff;--k4:#9cc6f2;--k5:#1565c0;--k6:#0c3f86;--k7:#c2185b;--k8:#1c7df0;--k9:#0c46a8;--k0:#6fd0ff}
+html[data-ui="candy"][data-lv="2"]{--k1:#f1fbe9;--k2:#daf3c6;--k3:#bce79d;--k4:#a8d58a;--k5:#2e7d32;--k6:#1b4f1f;--k7:#6a1fb0;--k8:#2fb52f;--k9:#12701a;--k0:#a2ec62}
+html[data-ui="candy"][data-lv="3"]{--k1:#f6f0ff;--k2:#e4d6ff;--k3:#cdb5ff;--k4:#bfa6ec;--k5:#6a1fb0;--k6:#3f1470;--k7:#c2185b;--k8:#8b3df0;--k9:#531aa8;--k0:#d09bff}
+html[data-ui="candy"][data-lv="4"]{--k1:#fff6e6;--k2:#ffe6bd;--k3:#ffd08a;--k4:#f0c080;--k5:#c45a00;--k6:#7a3800;--k7:#1c5fd0;--k8:#ff8a00;--k9:#b04d00;--k0:#ffd15c}
+html[data-ui="candy"][data-lv="5"]{--k1:#e9fbf8;--k2:#c9f1ea;--k3:#a2e4d9;--k4:#93d2c8;--k5:#0a7a72;--k6:#064a45;--k7:#c2185b;--k8:#12b3a6;--k9:#08716a;--k0:#74efdf}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .board.skin-klasika{--cell:var(--k1);--peer:var(--k2);--same:var(--k3);--sel:#ffe98a;--grid:var(--k4);--grid-strong:var(--k5);--given:var(--k6);--num:var(--k7);--frame:var(--k8);--frame2:var(--k9);--err:#d81b3f;border-radius:16px;box-shadow:0 0 0 5px #fff,0 0 0 10px var(--k8),0 7px 0 10px var(--k9),0 20px 24px rgba(40,40,120,.35) !important}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .board.skin-klasika .cell{color:var(--k7);text-shadow:none !important;background-image:none !important;font-family:var(--rf);font-weight:800}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .board.skin-klasika .cell.given{color:var(--k6)}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .board.skin-klasika .cell.err{color:#d81b3f}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .board.skin-klasika .cell.hinted{background:#c9f2b8}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .board.skin-klasika .cell.sel{box-shadow:inset 0 0 0 3px #ff9d00,var(--gl)}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .dtable.table.t-wood{background:radial-gradient(rgba(255,255,255,.35) 1.5px,transparent 2px) 0 0/22px 22px,radial-gradient(circle at 50% 40%,var(--k0),var(--k8)) !important;box-shadow:inset 0 0 40px rgba(0,0,0,.18),0 0 0 5px #fff,0 0 0 10px var(--k8),0 7px 0 10px var(--k9),0 18px 22px rgba(40,40,120,.35) !important;border-radius:26px}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .dhand{background:radial-gradient(120% 60% at 50% -20%,rgba(255,255,255,.6),rgba(255,255,255,0) 60%),linear-gradient(180deg,var(--k0),var(--k8)) !important;box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 6px 0 var(--k9) !important;border:3px solid var(--k9);border-radius:24px}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .mjt{background:linear-gradient(150deg,#e9e2f2,#d6cbe6) !important;outline:1px solid var(--k4) !important;box-shadow:2px 2px 0 var(--k8),3px 3px 0 var(--k9),4px 5px 6px rgba(40,40,120,.35) !important}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .mjt.free{background:linear-gradient(150deg,#fff,var(--k1)) !important;outline:2px solid var(--k8) !important}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .mjt.sel{background:linear-gradient(150deg,#fff3a8,#ffd23e) !important;box-shadow:0 0 0 3px #ff9d00,4px 6px 8px rgba(40,40,120,.4) !important}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .mjl{text-shadow:none !important;font-family:var(--rf) !important}html[data-ui="candy"][data-ui][data-ui][data-ui] .mjc0{color:#c2185b}html[data-ui="candy"][data-ui][data-ui][data-ui] .mjc1{color:#12701a}html[data-ui="candy"][data-ui][data-ui][data-ui] .mjc2{color:#0c46a8}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .dtable.table.t-wood{margin-bottom:20px !important}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .board.skin-klasika{margin-bottom:18px !important}
+html[data-ui="candy"][data-ui][data-ui][data-ui] :is(.smwbtn,.smcnt){background:radial-gradient(120% 70% at 50% -10%,#fff,rgba(255,255,255,0) 60%),linear-gradient(180deg,#fff,#ffe1f0) !important;border:3px solid #fff !important;color:#a8146a !important;box-shadow:0 4px 0 #c2356f !important;text-shadow:none !important;font-family:var(--rf)}
+html[data-ui="candy"][data-ui][data-ui][data-ui] :is(.smwbtn,.smcnt) *{color:#a8146a !important;text-shadow:none !important}
+html[data-ui="candy"][data-ui][data-ui][data-ui] :is(.smplq,.smfin){background:radial-gradient(120% 60% at 50% -14%,rgba(255,255,255,.55),rgba(255,255,255,0) 60%),linear-gradient(180deg,#b06cf5,#7a2bd6) !important;border:3px solid #531aa8 !important;border-radius:22px !important;box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 6px 0 #531aa8,0 12px 14px rgba(40,40,120,.35) !important}
+html[data-ui="candy"][data-ui][data-ui][data-ui] :is(.smplq,.smfin) :is(b,span,small){color:#fff !important;text-shadow:0 1px 2px rgba(40,0,80,.6) !important}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .smarr{background:radial-gradient(120% 70% at 50% -10%,rgba(255,255,255,.85),rgba(255,255,255,0) 60%),linear-gradient(180deg,#ffd15c,#ff8a00) !important;border:3px solid #fff !important;box-shadow:0 4px 0 #b04d00 !important;color:#fff !important}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .sudmapbar{background:radial-gradient(120% 60% at 50% -20%,#fff,rgba(255,255,255,0) 60%),linear-gradient(180deg,#fff,#ffe1f0) !important;border:4px solid #fff !important;border-radius:28px !important;box-shadow:0 7px 0 #e06aa6,0 14px 22px rgba(40,40,120,.4) !important}
 html[data-ui="candy"][data-ui][data-ui][data-ui] .uiroom{position:relative}
 html[data-ui="candy"][data-ui][data-ui][data-ui] .roomgo{position:absolute;inset:0;width:100%;background:none;border:0;border-radius:30px;cursor:pointer;z-index:5}
 :root[data-ui]:not([data-ui="wood"]) .top:not(.smhero .top):not(.smhead .top){box-shadow:inset 0 0 0 100vmax var(--ut),0 2px 0 #c8973f,0 6px 14px rgba(0,0,0,.45)}
@@ -5869,6 +5896,7 @@ window.addEventListener('popstate', () => {
 function render() {
   document.documentElement.classList.toggle('xbg', nowInfo().hols.includes('xmas'));
   const fn = SCREENS[scr] || SCREENS.home;
+  document.documentElement.dataset.lv = ((scr === 'sudoku' && S ? (S.lvlNo || S.level) - 1 : scr === 'domino' && D ? D.g.round || 0 : scr === 'mahjong' && MJ ? MJ.lv || 0 : 0) % 6 + 6) % 6; // „Saldainių“ nuotaikoje lentos spalva keičiasi su lygiu (6 paletės)
   document.getElementById('app').innerHTML = fn(screenArg); eiScan(document.getElementById('app')); // jaustukai -> piktogramos iškart (ne tik stebėtojo mikroužduotyje)
   petReset();
   if (scr === 'domino') domAfterRender();
@@ -10061,7 +10089,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.180';
+const APP_VERSION = '2.0.181';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
