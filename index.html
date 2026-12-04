@@ -1318,6 +1318,8 @@ html:has(.smscr){overflow-x:hidden}
 .smfin{position:relative;margin:12px 14px 0;padding:10px 12px;border-radius:18px;background:rgba(96,80,37,0.94);border:2px solid transparent;outline:2px solid #f0c15a;outline-offset:-2px;box-shadow:0 4px 0 rgba(90,52,19,.55);display:flex;flex-direction:column;gap:6px;text-align:center;color:#efdbca;font-weight:700}.smfin b{font-size:1.08rem;font-weight:900}
 .smmap{position:relative;width:100%;max-width:520px;margin:0 auto}.sudmap{position:relative;z-index:1;display:block;width:100%;overflow:visible}
 /* kelio daiktai – atskiras sluoksnis UŽ scenos: viršuje (toliau) jie „užeina“ už namelio, o ne kabo ant jo sienos; lygiai, takas, skrynios ir augintiniai – virš scenos */
+.smwind{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}.smwind::before{content:"";position:absolute;top:-10%;left:-60%;width:260%;height:120%;background:repeating-linear-gradient(90deg,rgba(255,255,220,0) 0,rgba(255,255,220,.17) 70px,rgba(255,255,220,0) 150px,rgba(20,40,10,0) 200px,rgba(20,40,10,.13) 270px,rgba(20,40,10,0) 360px);transform:skewX(-18deg);animation:smWind 9s linear infinite;will-change:transform}
+@keyframes smWind{to{transform:skewX(-18deg) translateX(360px)}}@media (prefers-reduced-motion:reduce){.smwind{display:none}}
 .smdeco{position:absolute;left:0;top:0;z-index:-2;width:100%;height:100%;overflow:visible;pointer-events:none}
 /* „Tu čia“ – lėtai šokinėjanti rodyklė virš dabartinio lygio (tik CSS transform) */
 .smhere{position:absolute;z-index:2;width:56px;height:56px;margin:-28px 0 0 -28px;pointer-events:none;animation:smhop 1.3s ease-in-out infinite;will-change:transform;filter:drop-shadow(0 3px 2px rgba(40,20,5,.45))}@keyframes smhop{0%,100%{transform:translate(var(--dx),var(--dy))}50%{transform:none}}
@@ -7387,7 +7389,8 @@ const mapSpr = (k, x, yb, wd, fl, i) => {
   const kit = smKit(k); if (!kit) return ''; const h = wd * kit.h / kit.w, an = st.settings.anim, a = (1.2 + (i * 7 % 5) * .5).toFixed(1), d = (3 + (i * 13 % 7) * .45).toFixed(2);
   const sway = an && MAP_SWAY.test(k) ? `<animateTransform attributeName="transform" type="rotate" values="-${a};${a};-${a}" dur="${d}s" begin="-${((i * 37) % 50) / 10}s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.5;1" keySplines=".45 0 .55 1;.45 0 .55 1"/>` : '';
   const lit = an && MAP_LIT.test(k) ? `<circle cy="${f1(-h * .62)}" r="${f1(wd * .8)}" fill="url(#mlg2)" opacity=".6" pointer-events="none"><animate attributeName="opacity" values=".4;.85;.5;.8;.4" dur="${d}s" repeatCount="indefinite"/></circle>` : '';
-  return `<g transform="translate(${f1(x)} ${f1(yb)})"><g>${sway}${smSpr(k, 0, 0, wd, fl ? ' transform="scale(-1 1)"' : '')}</g>${lit}</g>`;
+  const shd = k === 'glint' ? '' : `<ellipse cy="-1.5" rx="${f1(wd * .44)}" ry="${f1(Math.max(2.5, wd * .1))}" fill="#16210a" opacity=".3"/>`; // daiktas stovi ant žemės, o ne „priklijuotas“
+  return `<g transform="translate(${f1(x)} ${f1(yb)})">${shd}<g>${sway}${smSpr(k, 0, 0, wd, fl ? ' transform="scale(-1 1)"' : '')}</g>${lit}</g>`;
 };
 const mapTwinkle = (cx, cy, rad, n, seed) => { // žvaigždelės mirga ratu aplink tašką
   if (!st.settings.anim) return ''; let h = '';
@@ -7432,7 +7435,8 @@ function smLayout(w) {
   const P = []; let px = X(0), acc = 0, need = 0;
   for (let s = 0; P.length < SUD_PER; s += 2) { const x = X(s); acc += Math.hypot(x - px, 2); px = x; if (acc >= need) { P.push([x, s]); acc = 0; const n = P.length % 10; need = n === 9 || n === 0 ? 90 : 74; } } // prie didesnio 10-o lygio – daugiau vietos
   const base = P[SUD_PER - 1][1] + 84, H = base + 128, Y = s => base - s, pts = P.map(([x, s]) => [x, Y(s)]);
-  let trail = ''; const tp = []; for (let s = -26; s <= P[SUD_PER - 1][1]; s += 14) { trail += (trail ? 'L' : 'M') + f1(X(s)) + ' ' + f1(Y(s)); tp.push([X(s), Y(s)]); }
+  const tp = [], trails = ['', '', '', '', '']; // kelias – 5 atkarpos po 20 lygių (kiekviena savo spalvos, žr. smTrailCol); riba – per vidurį tarp 20-o ir 21-o lygio
+  for (let s = -26, g = 0; s <= P[SUD_PER - 1][1]; s += 14) { const pt = f1(X(s)) + ' ' + f1(Y(s)); trails[g] += (trails[g] ? 'L' : 'M') + pt; tp.push([X(s), Y(s)]); if (g < 4 && s >= (P[g * 20 + 19][1] + P[g * 20 + 20][1]) / 2) trails[++g] = 'M' + pt; }
   const occ = pts.map(([x, y], i) => [x, y + 5, (i + 1) % 10 ? 33 : 46]); // užimtos vietos: lygiai su žvaigždutėmis
   pts.forEach(([x, y], i) => { if (i % 10 === 4) occ.push([x + 26, y + 14, 15]); }); // bonus lygio dovanėlė
   let fix = 1e9; // iki šio indekso – lygiai, dovanėlės, skrynios ir iššūkiai; toliau – dekoracijos (augintiniams jos netrukdo)
@@ -7453,8 +7457,10 @@ function smLayout(w) {
   }
   for (let t = 0; small.length && t < 46; t++) { const x = t % 2 ? 14 + rnd() * 50 : 296 + rnd() * 50, y = 30 + rnd() * (H - 50), k = small[t % small.length]; if (free(x, y, 13) && offTrail(x, y, 8)) { occ.push([x, y, 13]); deco.push([x, y, k, SM_SMALL[k] + rnd() * .16, rnd() < .5]); } } // smulkūs daiktai tarp didžiųjų
   deco.sort((a, b) => a[1] - b[1]);
-  return smLay[w] = { H, pts, trail, chests, chals, deco, free, offTrail };
+  return smLay[w] = { H, pts, trails, chests, chals, deco, free, offTrail };
 }
+// Kelio spalva kas 20 lygių (50 pakopų per 1000 lygių): nuo šviesiai žalios per geltoną, raudoną, violetinę – vis tamsyn; paskutinė atkarpa – kosmosas (tamsi su auksu)
+const smTrailCol = G => { const h = ((130 - G * 24) % 360 + 360) % 360, l = 70 - G * .4; return G >= 49 ? ['#ffd34d', '#241a4d'] : [`hsl(${h} 70% ${f1(l - 34)}%)`, `hsl(${h} 88% ${f1(l)}%)`]; };
 let smKeep = false; // perpiešiant tą patį žemėlapį (atidarius skrynią) – nešokti prie dabartinio lygio
 const smStarsAt = (s, y) => s ? `<use href="#smS${s}" x="-25" y="${y}" width="50" height="25"/>` : '';
 const SM_PW = [290, 240, 206, 176]; // gulinčių Bruno ir Murzės plotis žemėlapio vienetais: didžiausias, kuriam randama laisva vieta (aukštis – pagal paveikslėlį)
@@ -7539,11 +7545,11 @@ SCREENS.sudMap = () => {
   const fin = stat.done === SUD_PER, nx = SUD_WORLDS[w + 1], sc = PETS[w ? 'sm_world_' + (w + 1) : 'sm_scene_1'], gr = PETS['sm_ground_' + (w + 1)];
   let allStars = 0; for (const k in q.stars) allStars += q.stars[k] || 0;
   const arrow = (to, lbl, sym) => `<button class="smarr" ${to < 0 || to > 9 ? 'disabled' : ''} onclick="A.sudWorld(${to})" aria-label="${lbl}">${sym}</button>`;
-  return `${SM_DEFS}<style>.smscr{--smgc:${T[2]};--smpe:${T[3]};--smps:${T[4]}${gr ? `;--smgr:${cssU(gr.d)}` : ''}${sc ? `;--smsc:${cssU(sc.d)};--smsa:${f1(sc.h / sc.w * 100)}` : ''}}</style><div class="smscr"><div class="smbg"></div>
+  return `${SM_DEFS}<style>.smscr{--smgc:${T[2]};--smpe:${T[3]};--smps:${T[4]}${gr ? `;--smgr:${cssU(gr.d)}` : ''}${sc ? `;--smsc:${cssU(sc.d)};--smsa:${f1(sc.h / sc.w * 100)}` : ''}}</style><div class="smscr"><div class="smbg"></div><div class="smwind" aria-hidden="true"></div>
 <div class="smhead"><div class="top"><button class="btn icon bk" onclick="A.back()" aria-label="Atgal į pradžią">${uip('p_back') || '←'}</button><button class="smwbtn" onclick="A.go('sudWorlds')"><span class="gl">🌍 </span>Pasauliai</button><span class="smcnt" aria-label="Letenėlės: ${st.paws}"><i class="smcoin st">${smIcon('smPaw', 26)}</i><span class="ui-paws-n">${fmtNum(st.paws)}</span></span><span class="smcnt small" aria-label="Sudoku žvaigždutės: ${allStars}"><i class="smcoin st">${smIcon('smStar', 20)}</i>${fmtNum(allStars)}</span></div>
 <div class="smplq">${arrow(w - 1, 'Ankstesnis pasaulis', '◀')}<div><b>${w + 1}. ${T[0]}</b><small aria-label="Lygiai nuo ${first} iki ${first + SUD_PER - 1}. Šio pasaulio žvaigždutės: ${stat.stars} iš ${SUD_PER * 3}"><span>Lygiai ${first} – ${first + SUD_PER - 1}</span> <span>· ${smIcon('smStar', 17)} ${stat.stars}</span></small></div>${arrow(w + 1, 'Kitas pasaulis', '▶')}</div></div>
 <div class="smfin">${fin ? `<b>🏆 Šis pasaulis įveiktas!</b>${nx ? '' : '<span>Visi 1000 lygių – Tavo. Bruno ir Murzė Tavimi labai didžiuojasi!</span>'}${sudX('worlds')[w] ? '' : `<button class="btn primary" onclick="A.sudTrophy(${w})">🎁 Atsiimti pasaulio dovaną</button>`}${nx ? `<button class="btn" onclick="A.sudWorld(${w + 1})">Toliau – ${nx[0]} ▶</button>` : ''}` : `<b>🏁 Kelio gale – ${first + SUD_PER - 1} lygis</b><span>${nx ? `Už jo laukia „${nx[0]}“.` : 'Tai paskutinis nuotykių pasaulis.'}</span>`}</div>
-<div class="smmap">${deco}<svg class="sudmap" viewBox="0 0 360 ${lay.H}" role="img" aria-label="Sudoku lygių takelis: ${T[0]}">${pets}<path class="tr1" d="${lay.trail}"/><path class="tr2" d="${lay.trail}"/><path class="tr3" d="${lay.trail}"/>${chals.map(c => c[0]).join('')}${nodes}${chests}${chals.map(c => c[1]).join('')}${here ? mapTwinkle(lay.pts[ci][0], lay.pts[ci][1], 46, 6, ci) : ''}${lay.chests.map((c, k) => { const L = first + k * 10 + 9; return !sudX('chests')[L] && sudDone(q, L) ? mapTwinkle(c[0], c[1], 34, 4, k) : ''; }).join('')}</svg>${glows}${hereMark}</div>${mapLife(w === 6 ? 'leaf' : w >= 7 ? 'glow' : 'bfly', 's' + w)}
+<div class="smmap">${deco}<svg class="sudmap" viewBox="0 0 360 ${lay.H}" role="img" aria-label="Sudoku lygių takelis: ${T[0]}">${pets}${['tr1', 'tr2', 'tr3'].map((c, n) => lay.trails.map((d, g) => `<path class="${c}"${n < 2 ? ` style="stroke:${smTrailCol(w * 5 + g)[n]}"` : ''} d="${d}"/>`).join('')).join('')}${chals.map(c => c[0]).join('')}${nodes}${chests}${chals.map(c => c[1]).join('')}${here ? mapTwinkle(lay.pts[ci][0], lay.pts[ci][1], 46, 6, ci) : ''}${lay.chests.map((c, k) => { const L = first + k * 10 + 9; return !sudX('chests')[L] && sudDone(q, L) ? mapTwinkle(c[0], c[1], 34, 4, k) : ''; }).join('')}</svg>${glows}${hereMark}</div>${mapLife(w === 6 ? 'leaf' : w >= 7 ? 'glow' : 'bfly', 's' + w)}
 <div class="sudmapbar"><button class="btn" onclick="A.go('sudSetup')">⚙️ Laisva lenta</button><button class="btn primary" onclick="A.sudLevel(${q.cur})">▶ Lygis ${q.cur}</button></div></div>`;
 };
 let smBarUp = 0;
@@ -10200,7 +10206,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.189';
+const APP_VERSION = '2.0.190';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
