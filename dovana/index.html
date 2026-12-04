@@ -4810,7 +4810,7 @@ function petAct(who, forced) {
   const ty = !a.xy && toySpot(who, a.id); if (ty) a = { ...a, ...ty };
   const xy = a.at !== 'free' ? undefined : a.xy || (a.spot && itemXY(who, a.spot)) || (a.st !== 'idle' && hereOk(who) && Math.random() < .3 ? (PET[who].pos || [0, 0]).slice() : navPick(who));
   if (a.at === 'free' && !xy) return;
-  if (a.spot && xy && !apart([petHome(who)[0] + xy[0], petHome(who)[1] + xy[1]], petAbs(OTHER[who]))) return; // prie to dubenėlio jau kitas – nelipa ant jo
+  const oa = ACT[OTHER[who]]; if (a.spot && xy && oa && oa.spot === a.spot && !apart([petHome(who)[0] + xy[0], petHome(who)[1] + xy[1]], petAbs(OTHER[who]))) return; // prie to dubenėlio jau kitas (tikrai prie jo, ne šiaip netoliese) – nelipa ant jo
   ACT[who] = a; PET[who].last = a.id; PET[who].cd[a.id] = Date.now();
   const ms = n => aMs(who + '/' + n), live = () => ACT[who] === a; // veikla nutraukta (scena perpiešta, mama palietė) – pavėlavę laikmačiai nieko nebedaro
   clearTimeout(PET[who].t);
@@ -5693,7 +5693,7 @@ const homeGuard = () => { if (scr === 'home' && !(history.state && history.state
 window.addEventListener('popstate', () => {
   const tv = document.getElementById('trview'); if (tv && tv.style.display && tv.style.display !== 'none') return;
   const hadModal = modalOpen(); closeModal();
-  if (hadModal && scr !== 'home') { history.pushState({ s: scr }, ''); return; } // „atgal“ su atidarytu langu tik uždaro langą (kaip įprasta telefone), iš ekrano neišmeta
+  if (hadModal && scr !== 'home' && !['sudoku', 'domino', 'mahjong', 'puzzle', 'rescue'].includes(scr)) { history.pushState({ s: scr }, ''); return; } // „atgal“ su atidarytu langu tik uždaro langą (kaip įprasta telefone), iš ekrano neišmeta
   if (scr !== 'home') { goBack(true); if (scr === 'home') homeGuard(); return; }
   if (hadModal) { homeGuard(); return; }
   save(); // naršyklė neleidžia puslapiui pačiam užsidaryti – išeinama tik antru gestu
@@ -9891,7 +9891,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.173';
+const APP_VERSION = '2.0.174';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
