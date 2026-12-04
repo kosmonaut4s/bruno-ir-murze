@@ -1325,8 +1325,8 @@ html:has(.smscr){overflow-x:hidden}
 .sudmap .smpets{pointer-events:none}
 /* takas – šviesūs akmenys (plokštės su tarpeliais) ant tamsesnio krašto */
 .sudmap .tr1,.sudmap .tr2,.sudmap .tr3,.sudmap .xlink{fill:none;stroke-linecap:round;stroke-linejoin:round}
-.sudmap .tr1{stroke:var(--smpe);stroke-width:35;opacity:.9}.sudmap .tr2{stroke:var(--smps);stroke-width:28;stroke-dasharray:15 4;stroke-linecap:butt}
-.sudmap .tr3{stroke:#fff;stroke-width:8;stroke-dasharray:15 4;stroke-linecap:butt;opacity:.35;transform:translate(-3px,-4px)}
+.sudmap .tr1{stroke:var(--smpe);stroke-width:36;opacity:.85;filter:drop-shadow(0 3px 2px rgba(30,20,10,.35))}.sudmap .tr2{stroke:var(--smps);stroke-width:28}
+.sudmap .tr3{stroke:#fff;stroke-width:5;stroke-dasharray:.1 13;opacity:.75}
 .sudmap .xlink{stroke:var(--smps);stroke-width:7;stroke-dasharray:1 11;opacity:.95}
 .sudmap .sn,.sudmap .sx,.sudmap .sc{cursor:pointer;-webkit-tap-highlight-color:transparent}.sudmap .sc.open{cursor:default;opacity:.8}
 .sudmap .sn text{text-anchor:middle;pointer-events:none;font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;font-weight:900}
@@ -2081,7 +2081,7 @@ html[data-ui="candy"][data-ui][data-ui][data-ui] :is(.smwbtn,.smcnt) *{color:#a8
 html[data-ui="candy"][data-ui][data-ui][data-ui] :is(.smplq,.smfin){background:radial-gradient(120% 60% at 50% -14%,rgba(255,255,255,.55),rgba(255,255,255,0) 60%),linear-gradient(180deg,#b06cf5,#7a2bd6) !important;border:3px solid #531aa8 !important;border-radius:22px !important;box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 6px 0 #531aa8,0 12px 14px rgba(40,40,120,.35) !important}
 html[data-ui="candy"][data-ui][data-ui][data-ui] :is(.smplq,.smfin) :is(b,span,small){color:#fff !important;text-shadow:0 1px 2px rgba(40,0,80,.6) !important}
 html[data-ui="candy"][data-ui][data-ui][data-ui] .smarr{background:radial-gradient(120% 70% at 50% -10%,rgba(255,255,255,.85),rgba(255,255,255,0) 60%),linear-gradient(180deg,#ffd15c,#ff8a00) !important;border:3px solid #fff !important;box-shadow:0 4px 0 #b04d00 !important;color:#fff !important}
-html[data-ui="candy"][data-ui][data-ui][data-ui] .sudmapbar{background:radial-gradient(120% 60% at 50% -20%,#fff,rgba(255,255,255,0) 60%),linear-gradient(180deg,#fff,#ffe1f0) !important;border:4px solid #fff !important;border-radius:28px !important;box-shadow:0 7px 0 #e06aa6,0 14px 22px rgba(40,40,120,.4) !important}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .sudmapbar{background:none !important;border:0 !important;outline:0 !important;box-shadow:none !important;padding:0 2px 6px !important;gap:10px}
 html[data-ui="candy"][data-ui][data-ui][data-ui] .mbtn .mlbl{min-width:0;max-width:100%;overflow-wrap:anywhere}
 html[data-ui="candy"][data-ui][data-ui][data-ui] .mbtn{overflow:clip !important;overflow-clip-margin:20px} /* judanti piktograma ir skaičiukas išlenda už krašto, bet nekuria slinkties */
 html[data-ui="candy"][data-ui][data-ui][data-ui] :is(.mbtn.cb6,.mbtn.cb7) .mlbl{flex:1 1 0;font-size:min(.74rem,3.1vw)}
@@ -7449,9 +7449,9 @@ function smLayout(w) {
   const kinds = SUD_WORLDS[w][5].split(' ').filter(smKit), small = SUD_WORLDS[w][6].split(' ').filter(smKit), deco = []; // smulkūs: žolė, grybai, lapų krūvelės, apsnigti krūmeliai, žvaigždžių blyksniai
   for (let y = 50; kinds.length && y < H - 26; y += (small.length ? 60 : 46) + rnd() * 40) { // didesni daiktai – priešingoje tako pusėje, ne ant tako; neradus vietos tas pats daiktas bandomas kitoje eilėje (kad pasaulio ženklai tikrai būtų)
     const tx = X(base - y), k = kinds[(deco.length * 3 + Math.floor(rnd() * 2)) % kinds.length], sc = .9 + rnd() * .25, wd = smDecoW(k, sc), h = wd * smKit(k).h / smKit(k).w, cy = y + 26 - h / 2, r = Math.max(wd, h) * .42;
-    for (let t = 0; t < 6; t++) { const x = tx > 180 ? 30 + rnd() * Math.max(0, tx - 100) : tx + 70 + rnd() * Math.max(0, 260 - tx); if (x - wd / 2 > -4 && x + wd / 2 < 364 && free(x, cy, r) && offTrail(x, cy, r * .8)) { occ.push([x, cy, r]); deco.push([x, y, k, sc, rnd() < .5 && k !== 'castle' && k !== 'lighthouse']); break; } }
+    for (let t = 0; t < 6; t++) { const x = tx > 180 ? wd / 2 + 4 + rnd() * 22 + t * 8 : 356 - wd / 2 - rnd() * 22 - t * 8; if (x - wd / 2 > -4 && x + wd / 2 < 364 && free(x, cy, r) && offTrail(x, cy, r * .8)) { occ.push([x, cy, r]); deco.push([x, y, k, sc, rnd() < .5 && k !== 'castle' && k !== 'lighthouse']); break; } }
   }
-  for (let t = 0; small.length && t < 46; t++) { const x = 14 + rnd() * 332, y = 30 + rnd() * (H - 50), k = small[t % small.length]; if (free(x, y, 13) && offTrail(x, y, 8)) { occ.push([x, y, 13]); deco.push([x, y, k, SM_SMALL[k] + rnd() * .16, rnd() < .5]); } } // smulkūs daiktai tarp didžiųjų
+  for (let t = 0; small.length && t < 46; t++) { const x = t % 2 ? 14 + rnd() * 50 : 296 + rnd() * 50, y = 30 + rnd() * (H - 50), k = small[t % small.length]; if (free(x, y, 13) && offTrail(x, y, 8)) { occ.push([x, y, 13]); deco.push([x, y, k, SM_SMALL[k] + rnd() * .16, rnd() < .5]); } } // smulkūs daiktai tarp didžiųjų
   deco.sort((a, b) => a[1] - b[1]);
   return smLay[w] = { H, pts, trail, chests, chals, deco, free, offTrail };
 }
@@ -10200,7 +10200,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.188';
+const APP_VERSION = '2.0.189';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
