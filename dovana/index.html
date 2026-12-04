@@ -6234,8 +6234,11 @@ const CARE = {
   nap: ['😴', 'Pamiegoti', { bruno: 'Zzz… gera pailsėti.', murze: 'Zzz… murrr…' }]
 };
 const TRICKS = {
-  bruno: [[2, 'spin', '🌀 Apsisukti', 'Vau! Žiūrėk, kaip moku!'], [3, 'jump', '⬆️ Pašokti', 'Vau vau! Hop!'], [4, 'paw', ic('paw_gold') + ' Duok leteną', 'Še, letenėlė Tau!'], [5, 'bark', '🎵 Padainuoti', 'Vau-vau-vauuu! 🎶']],
-  murze: [[2, 'stretch', '🙆 Pasirąžyti', 'Mrrriau… kaip gera.'], [3, 'jump', '⬆️ Šuolis', 'Miau! Hop!'], [4, 'purr', '💗 Murkti', 'Murrrrr…'], [5, 'wink', '😉 Mirktelėti', 'Miau 😉']]
+  bruno: [[2, 'spin', '🌀 Apsisukti', 'Vau! Žiūrėk, kaip moku!'], [3, 'jump', '⬆️ Pašokti', 'Vau vau! Hop!'], [4, 'paw', ic('paw_gold') + ' Duok leteną', 'Še, letenėlė Tau!'], [5, 'bark', '🎵 Padainuoti', 'Vau-vau-vauuu! 🎶'],
+    // 6–10 lygio triukai – tikros kadrinės animacijos (tools/gifs.py), rodomos kambaryje per petClass
+    [6, 'dance', '💃 Pašokti', 'Vau! Šokam kartu!'], [7, 'bow', '⭐ Nusilenkti', 'Dėkoju, dėkoju!'], [8, 'sit', '🐶 Sėsti', 'Sėdžiu gražiai!'], [9, 'wag', '💗 Vizginti uodegą', 'Vau! Aš toks laimingas!'], [10, 'liedown', '💤 Gulėti', 'Guliu… bet tuoj vėl žaisim!']],
+  murze: [[2, 'stretch', '🙆 Pasirąžyti', 'Mrrriau… kaip gera.'], [3, 'jump', '⬆️ Šuolis', 'Miau! Hop!'], [4, 'purr', '💗 Murkti', 'Murrrrr…'], [5, 'wink', '😉 Mirktelėti', 'Miau 😉'],
+    [6, 'groom', '🫧 Praustis', 'Miau… turiu būti graži.'], [7, 'liedown', '💤 Atsigulti', 'Murrr… pailsėsiu.'], [8, 'pounce', '🐾 Pulti dulkelę', 'Miau! Pagavau!'], [9, 'birds', '🐱 Stebėti paukščius', 'Mrr… kiek paukščiukų!'], [10, 'nap', '😴 Snūstelėti', 'Zzz… murrr…']]
 };
 const friendLvl = xp => Math.floor(Math.sqrt(xp / 30)) + 1;
 function careState() {
@@ -6334,7 +6337,10 @@ A.trick = id => {
   else if (id === 'stretch') petClass(who, 'stretch', 1100);
   else if (id === 'purr') { SFX.purrr(); [0, 400, 800].forEach(d => fxAt('💗', P.x, P.y, 'float', d)); }
   else if (id === 'wink') petClass(who, 'happy', 1600);
-  petClass(who, 'happy', 1500);
+  else if (id === 'nap') { petClass(who, 'liedown', 5200); fxAt('💤', P.x + 6, P.y - 4, 'float', 1800); } // atsigula, pasnaudžia ir pati atsikelia (petClass → wakeup)
+  else if (id === 'pounce' || id === 'birds') { petStop(who); PET[who].cd = {}; PET[who].busyTill = 0; petAct(who, { ...actOf(who, id), ...(id === 'birds' ? { ms: [6000, 6000] } : {}), say: null }); } // tikra kambario veikla (nueina prie lango / šoka)
+  else petClass(who, id, id === 'liedown' ? 2800 : 2400); // 6–10 lygio triukai: pozos vardas = triuko id
+  if (!POSES[who][id] || id === 'jump' || id === 'stretch') petClass(who, 'happy', 1500);
   say(who, t[3], true);
 };
 // Burbuliukai perpiešiami ir vėl pastatomi šalia augintinio, kad ir kur jis ilsėtųsi (einančio ar šokančio burbuliukas paslėptas)
@@ -9803,7 +9809,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.162';
+const APP_VERSION = '2.0.163';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
