@@ -6269,8 +6269,8 @@ function fxAt(html, x, y, cls, delay) {
   box.appendChild(el); setTimeout(() => el.remove(), 3800 + (delay || 0));
 }
 // Nuotraukiniame kambaryje rodomi tik bendro mastelio šoniniai kadrai, todėl priekinės (ar kito mastelio) pozos pakeičiamos artimiausia tikra animacija
-const PHOTO_POSE = { bruno: { happy: 'dance', jump: 'leap' }, murze: { happy: 'liedown', meow: 'jump', think: 'eat', peek: 'jump', yarn: 'jump' } };
-const SIDE = ['sleep', 'jump', 'groom', 'wakeup', 'liedown', 'eat', 'drink', 'dance', 'bow', 'sit', 'leap', 'fetch', 'wag', 'sniff'];
+const PHOTO_POSE = { bruno: { happy: 'dance', jump: 'leap' }, murze: { happy: 'liedown', meow: 'jump', think: 'eat', peek: 'jump', yarn: 'jump', stretch: 'scratch' } }; // pasirąžymas – tikri kadrai (kaip prie draskyklės), ne viso kūno CSS tempimas
+const SIDE = ['sleep', 'jump', 'groom', 'wakeup', 'liedown', 'eat', 'drink', 'dance', 'bow', 'sit', 'leap', 'fetch', 'wag', 'sniff', 'scratch'];
 // Trumpa reakcija į mamos veiksmą – ten, kur ji mato augintinį (namų ar priežiūros kambaryje)
 function petClass(who, cls, ms) {
   if (who === 'bruno' && PET.bruno.carry) dropBall();
@@ -6292,7 +6292,7 @@ const DUO_CARE = {
   nap: ['pose', 'duo_sleep', { ms: 5200 }]
 };
 A.care = act => {
-  const who = careWho, c = careState(), P = petXY(who), key = who + '_' + act;
+  petHalt(careWho); const who = careWho, c = careState(), P = petXY(who), key = who + '_' + act;
   const gain = ECON.careXP * (st.owned.up_care ? 2 : 1), before = friendLvl(c[who].xp);
   c[who].xp += gain; st.stats.careCount = (st.stats.careCount || 0) + 1;
   const first = !c.done[key]; c.done[key] = true; needAdd(who, NEED_FX[act]); attend(who);
@@ -6328,9 +6328,30 @@ function friendUp(who, L) {
   modal(`<div class="center" data-confetti><div class="ribbon">Draugystė auga!</div>${petSVG(who, 'happy', 'width="100" height="120"')}
 <h2>${who === 'bruno' ? 'Bruno' : 'Murzė'} – draugystės lygis ${L} ❤️</h2>${tr ? `<p>Naujas triukas: <b>${tr[2]}</b></p>` : '<p>Jūs – tikri geriausi draugai!</p>'}${rewardHTML(15)}</div>`, [{ label: 'Nuostabu!', cls: 'primary', fn: () => render() }]);
 }
+// Apsisukimas vietoje nuotraukų kambaryje: 8 ėjimo vaizdai iš eilės (šonas → priekis → kitas šonas → nugara → šonas), letenos žingsniuoja.
+// Senasis .pet.spin (rotateY) čia netinka – kadrų juosta plati, todėl augintinis „skrisdavo“ per visą kambarį.
+// Mama paprašė triuko ar pasirūpino einančiu augintiniu: jis sustoja ten, kur yra, ir atlieka – anksčiau prašymas einant tiesiog dingdavo
+// (petClass einančio neliečia), o augintinis vėliau pats nueidavo, pvz., praustis ant sofos. Šuolio viduryje nestabdomas.
+function petHalt(who) {
+  const P = PET[who]; if (!P || !P.mv || P.hop || P.up || !P.pos || !document.querySelector('.scene[data-room="photo"] .pw-' + who)) return;
+  clearTimeout(P.t); ACT[who] = null;
+  Object.assign(P, { tok: (P.tok || 0) + 1, mv: 0, at: 'free', spot: P.pos.slice(), busyTill: 0, rate: 1, done: null });
+  ['walk', 'vf', 'vb', 'vfd', 'vbd'].forEach(c => petPose(who, c, false)); petPlace(who, P.pos[0], P.pos[1], true);
+}
+function petSpin(who) {
+  const P = PET[who]; if (!P || !ANIMS[who + '/walkfd'] || !ANIMS[who + '/walkbd'] || !document.querySelector('.scene[data-room="photo"] .pw-' + who)) return false;
+  if (P.mv || P.hop || P.rc) return true; // eina, šoka ar dar rodo kitą reakciją – šįkart nesisuka
+  petStop(who); const f0 = !!P.flip, views = ['vf', 'vb', 'vfd', 'vbd'], seq = [['vfd', 1], ['vf', 0], ['vfd', 0], ['', 1], ['vbd', 0], ['vb', 0], ['vbd', 1], ['', 0]]; // [vaizdas, apversta] žiūrint į dešinę
+  const set = (v, fl) => { views.forEach(c => petPose(who, c, c === v)); petPose(who, 'flip', fl); };
+  const end = () => { rcEnd(who); set('', f0); };
+  petPose(who, 'walk', true); ANIM.start(); let i = 0;
+  const iv = setInterval(() => { if (P.mv || P.hop || !P.rc || P.rc.c !== 'walk') { clearInterval(iv); if (!P.mv) set('', f0); return; } const [v, fl] = seq[i++]; set(v, !!fl !== f0); if (i >= seq.length) { clearInterval(iv); setTimeout(() => { if (P.rc && P.rc.c === 'walk') end(); }, 140); } }, 140);
+  P.rc = { c: 'walk', t: setTimeout(end, 2500) }; // atsarga, jei laikmatis nutrūktų
+  return true;
+}
 A.trick = id => {
-  const who = careWho, t = TRICKS[who].find(x => x[1] === id), P = petXY(who);
-  if (id === 'spin') petClass(who, 'spin', 900);
+  petHalt(careWho); const who = careWho, t = TRICKS[who].find(x => x[1] === id), P = petXY(who);
+  if (id === 'spin') { if (!petSpin(who)) petClass(who, 'spin', 900); }
   else if (id === 'jump') { petClass(who, 'jump', 700); setTimeout(() => petClass(who, 'jump', 700), 750); }
   else if (id === 'paw') { petClass(who, 'happy', 2000); fxAt(ic('paw_gold'), P.x + 8, P.y + 10, 'float'); }
   else if (id === 'bark') { SFX.howl(); [0, 400, 800].forEach((d, i) => fxAt('🎵', P.x - 6 + i * 6, P.y - 4, 'float', d)); }
@@ -9809,7 +9830,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.163';
+const APP_VERSION = '2.0.164';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
