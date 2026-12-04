@@ -1890,6 +1890,120 @@ html:not([lang="lt"]) .mbtn.round .mlbl{width:1px;height:1px;clip:rect(0 0 0 0);
 :root[data-ui]:not([data-ui="wood"]).xbg body:not(.flat)::before{box-shadow:inset 0 0 0 100vmax var(--ut)}
 :root[data-ui]:not([data-ui="wood"]) :is(.card:not(.tone):not(.letter),#modal .box){box-shadow:inset 0 0 0 100vmax var(--ut),0 5px 0 rgba(0,0,0,.45),0 10px 22px rgba(0,0,0,.4)}
 :root[data-ui]:not([data-ui="wood"]) .btn:not(.primary,.gold,.icon,.doneN,.donetoday,[aria-pressed="true"],[disabled]){box-shadow:inset 0 0 0 100vmax var(--ut),0 4px 0 rgba(0,0,0,.4)}
+/* „Saldainių“ nuotaika – šviesi, blizgi išvaizda. Trigubas [data-ui] – kad nugalėtų medžio taisykles su !important. shortcut: kol kas tik pagrindinis, „Daugiau“ ir „Statistika“ ekranai; baltas piktogramų apvadas – CSS filtru, vėliau įkepti į paveikslėlius */
+html[data-ui="candy"][data-ui][data-ui][data-ui]{--ink:#5b2346;--muted:#8a4a72;--line:#f3b9d6;--card:#fff5e1;--accent-d:#c2185b;
+ --rf:"Arial Rounded MT Bold","Baloo 2","Nunito",Roboto,sans-serif}
+html[data-ui="candy"][data-ui][data-ui][data-ui] body{background:
+ radial-gradient(circle at 12% 18%,rgba(255,255,255,.55) 0 26px,transparent 27px),radial-gradient(circle at 86% 9%,rgba(255,255,255,.4) 0 40px,transparent 41px),radial-gradient(circle at 70% 62%,rgba(255,255,255,.28) 0 54px,transparent 55px),radial-gradient(circle at 20% 80%,rgba(255,255,255,.3) 0 34px,transparent 35px),
+ radial-gradient(circle,#ff5d8f 0 3px,transparent 3.5px) 10px 14px/120px 120px,radial-gradient(circle,#ffd23e 0 3px,transparent 3.5px) 70px 44px/120px 120px,radial-gradient(circle,#fff 0 2.5px,transparent 3px) 40px 90px/120px 120px,radial-gradient(circle,#7c4dff 0 3px,transparent 3.5px) 100px 100px/120px 120px,
+ repeating-linear-gradient(135deg,rgba(255,255,255,.13) 0 22px,transparent 22px 44px),
+ linear-gradient(180deg,#27a9f0 0%,#7fd6ff 38%,#ffc9e6 78%,#ffb0d6 100%) !important;background-attachment:fixed !important;color:var(--ink)}
+html[data-ui="candy"][data-ui][data-ui][data-ui] body::before,html[data-ui="candy"][data-ui][data-ui][data-ui].xbg body:not(.flat)::before{background:none !important;box-shadow:none !important}
+/* viršus: glajus su nuvarvėjimu */
+html[data-ui="candy"][data-ui][data-ui][data-ui] .top{background:radial-gradient(140% 70% at 50% -20%,rgba(255,255,255,.65),rgba(255,255,255,0) 60%),repeating-linear-gradient(135deg,rgba(255,255,255,.14) 0 10px,transparent 10px 20px),linear-gradient(180deg,#ff8cc6,#ea3f93) !important;border:none !important;box-shadow:0 5px 0 #a8146a,0 12px 18px rgba(40,40,120,.35) !important;border-radius:0 0 30px 30px;position:relative;padding-bottom:14px}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .top::after{content:'';position:absolute;left:14px;right:14px;bottom:-13px;height:22px;background:radial-gradient(circle at 50% 0,#ea3f93 0 13px,transparent 14px) 0 0/44px 22px repeat-x;filter:drop-shadow(0 4px 0 #a8146a);pointer-events:none}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .top .title{background:none !important;border:none !important;box-shadow:none !important;outline:none !important;font-family:var(--rf) !important;font-weight:900 !important;font-size:1.6rem !important;color:#fff !important;-webkit-text-stroke:6px #a8146a;paint-order:stroke fill;text-shadow:0 3px 0 #a8146a !important}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .top .title::before,html[data-ui="candy"][data-ui][data-ui][data-ui] .top .title::after{display:none !important}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .top .paws{background:radial-gradient(120% 70% at 50% -10%,rgba(255,255,255,.9),rgba(255,255,255,0) 60%),linear-gradient(180deg,#fff2a8,#ffc928) !important;border:3px solid #fff !important;color:#7a4300 !important;border-radius:999px !important;box-shadow:0 4px 0 #c98a00,0 8px 10px rgba(0,0,0,.2) !important;text-shadow:none !important;font-family:var(--rf);font-weight:900;padding:6px 14px !important;display:flex;align-items:center;gap:6px}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .top .paws::before,html[data-ui="candy"][data-ui][data-ui][data-ui] .top .paws::after{display:none !important}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .top .paws img{display:inline-block !important;width:26px;height:26px;opacity:1 !important}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .top .bk{background:radial-gradient(120% 70% at 50% -10%,rgba(255,255,255,.85),rgba(255,255,255,0) 60%),linear-gradient(180deg,#8fe35a,#2fae2f) !important;border:4px solid #fff !important;border-radius:50% !important;box-shadow:0 5px 0 #12701a,0 9px 12px rgba(0,0,0,.25) !important}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .top .bk img{opacity:0}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .top .bk::before{content:'';position:absolute;left:50%;top:50%;width:16px;height:16px;border-left:7px solid #fff;border-bottom:7px solid #fff;border-radius:3px;transform:translate(-30%,-50%) rotate(45deg);filter:drop-shadow(0 2px 0 #12701a)}
+/* plytelės */
+html[data-ui="candy"][data-ui][data-ui][data-ui] .hsmall.more button.tone{--c1:#ff7b8c;--c2:#e8203f;--c3:#9c0c29;
+ background:radial-gradient(130% 60% at 50% -14%,rgba(255,255,255,.75),rgba(255,255,255,.2) 58%,rgba(255,255,255,0) 60%),radial-gradient(circle,rgba(255,255,255,.22) 0 2px,transparent 2.5px) 0 0/18px 18px,repeating-linear-gradient(135deg,rgba(255,255,255,.12) 0 12px,transparent 12px 24px),radial-gradient(90% 70% at 50% 110%,rgba(0,0,0,.22),transparent 70%),linear-gradient(180deg,var(--c1),var(--c2)) !important;
+ border:4px solid #fff !important;border-radius:30px !important;outline:none !important;
+ box-shadow:0 9px 0 var(--c3),0 16px 18px rgba(30,40,120,.38),inset 0 0 0 3px rgba(255,255,255,.25) !important;
+ font-family:var(--rf) !important;font-weight:900 !important;font-size:1.2rem !important;color:#fff !important;-webkit-text-stroke:5px var(--c3);paint-order:stroke fill;text-shadow:0 3px 0 var(--c3) !important}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .hsmall.more button.tone::after{display:none}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .hsmall.more button.tone.t-blue{--c1:#6fd0ff;--c2:#1c7df0;--c3:#0c46a8}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .hsmall.more button.tone.t-orange{--c1:#ffd15c;--c2:#ff8a00;--c3:#b04d00}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .hsmall.more button.tone.t-green{--c1:#a2ec62;--c2:#2fb52f;--c3:#12701a}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .hsmall.more button.tone.t-purple{--c1:#d09bff;--c2:#8b3df0;--c3:#531aa8}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .hsmall.more button.tone.t-pink{--c1:#ffa6da;--c2:#f0409e;--c3:#a8146a}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .hsmall.more button.tone.t-teal{--c1:#74efdf;--c2:#12b3a6;--c3:#08716a}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .hsmall.more button.tone>span{-webkit-text-stroke:0;filter:drop-shadow(0 5px 0 rgba(0,0,0,.18)) drop-shadow(0 8px 8px rgba(0,0,0,.25)) !important;background:radial-gradient(circle,rgba(255,255,255,.55),rgba(255,255,255,0) 68%)}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .nb{-webkit-text-stroke:0 !important;text-shadow:none !important;background:linear-gradient(#ff5b7c,#e0103f) !important;border:3px solid #fff;color:#fff !important;box-shadow:0 3px 0 #8e0a26 !important}
+/* lentelės: vaflis su saldainio apvadu */
+html[data-ui="candy"][data-ui][data-ui][data-ui] .card:not(.tone):not(.letter){background:radial-gradient(120% 40% at 50% -8%,rgba(255,255,255,.9),rgba(255,255,255,0) 60%) padding-box,repeating-linear-gradient(45deg,rgba(214,150,70,.13) 0 2px,transparent 2px 16px) padding-box,repeating-linear-gradient(-45deg,rgba(214,150,70,.13) 0 2px,transparent 2px 16px) padding-box,linear-gradient(180deg,#fffaf0,#ffe9c4) padding-box,repeating-linear-gradient(45deg,#ff4f8b 0 10px,#fff 10px 20px) border-box !important;
+ border:7px solid transparent !important;border-radius:30px !important;box-shadow:0 8px 0 #c2356f,0 16px 20px rgba(40,40,120,.32),inset 0 0 0 2px rgba(255,255,255,.9) !important;color:var(--ink) !important;position:relative}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .card:not(.tone) h2{font-family:var(--rf) !important;font-weight:900;color:#fff !important;-webkit-text-stroke:5px #7a2bd6;paint-order:stroke fill;text-shadow:0 3px 0 #7a2bd6;background:radial-gradient(120% 80% at 50% -20%,rgba(255,255,255,.6),rgba(255,255,255,0) 60%),linear-gradient(180deg,#c58bff,#8b3df0);margin:-4px -6px 10px;padding:8px 14px;border-radius:18px;border:3px solid #fff;box-shadow:0 5px 0 #531aa8;display:flex;align-items:center;gap:10px}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .card:not(.tone) h2 img{-webkit-text-stroke:0;filter:drop-shadow(0 3px 0 rgba(0,0,0,.25))}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .stat{border-bottom:3px dotted #f3a9cc !important;color:var(--ink) !important;font-weight:700}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .stat:last-child{border-bottom:none !important}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .stat span{color:var(--ink) !important}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .stat b{background:linear-gradient(180deg,#fff,#ffe3f1);border:2px solid #ff9cc8;border-radius:999px;padding:2px 14px;min-width:44px;text-align:center;color:#b0125f !important;font-family:var(--rf);box-shadow:0 3px 0 #f08fbd;display:inline-flex;align-items:center;gap:5px;justify-content:center}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .xpbar{background:#ffd9ea !important;border:3px solid #fff;box-shadow:inset 0 3px 5px rgba(160,40,100,.35),0 2px 0 #f08fbd;height:22px !important;border-radius:999px}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .xpbar i{min-width:38%;background:repeating-linear-gradient(135deg,rgba(255,255,255,.35) 0 9px,transparent 9px 18px),linear-gradient(180deg,#9df06a,#2fb52f) !important;border-radius:999px;box-shadow:inset 0 3px 0 rgba(255,255,255,.55)}
+/* apatinis meniu */
+html[data-ui="candy"][data-ui][data-ui][data-ui] .nav{background:radial-gradient(120% 60% at 50% -20%,#fff,rgba(255,255,255,0) 60%),repeating-linear-gradient(135deg,rgba(255,120,180,.1) 0 10px,transparent 10px 20px),linear-gradient(180deg,#fff,#ffe1f0) !important;border:4px solid #fff !important;border-radius:30px !important;box-shadow:0 7px 0 #e06aa6,0 14px 22px rgba(40,40,120,.4) !important}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .nav button{color:#7a2358 !important;font-family:var(--rf) !important;font-weight:900 !important;text-shadow:none !important;background:none !important}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .nav button.on{background:radial-gradient(120% 70% at 50% -10%,rgba(255,255,255,.8),rgba(255,255,255,0) 60%),linear-gradient(180deg,#ffd15c,#ff8a00) !important;border:3px solid #fff !important;border-radius:22px !important;box-shadow:0 5px 0 #b04d00 !important;outline:none !important;color:#fff !important;-webkit-text-stroke:4px #b04d00;paint-order:stroke fill}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .nav button::before,html[data-ui="candy"][data-ui][data-ui][data-ui] .nav button::after{display:none !important}
+html[data-ui="candy"][data-ui][data-ui][data-ui] :is(.hsmall.more button.tone,.nav button) img.uip,html[data-ui="candy"][data-ui][data-ui][data-ui] .card h2 img{filter:drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(0 5px 3px rgba(60,20,80,.45)) saturate(1.3) brightness(1.06) !important}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .hsmall.more button.tone>span{background:none;filter:none !important}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .uihead{display:grid !important;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;padding:10px 12px 20px !important;margin:0 0 14px !important;height:auto !important;min-height:0 !important;position:relative;background:radial-gradient(140% 70% at 50% -20%,rgba(255,255,255,.65),rgba(255,255,255,0) 60%),repeating-linear-gradient(135deg,rgba(255,255,255,.14) 0 10px,transparent 10px 20px),linear-gradient(180deg,#ff8cc6,#ea3f93) !important;box-shadow:0 5px 0 #a8146a,0 12px 18px rgba(40,40,120,.35);border-radius:0 0 30px 30px}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .uihead::before{display:none !important}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .uihead::after{content:'';position:absolute;left:14px;right:14px;bottom:-13px;top:auto;height:22px;width:auto;background:radial-gradient(circle at 50% 0,#ea3f93 0 13px,transparent 14px) 0 0/44px 22px repeat-x;filter:drop-shadow(0 4px 0 #a8146a);pointer-events:none}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .uihead>*{position:static !important;transform:none !important;width:auto !important;height:auto !important;margin:0 !important;inset:auto !important}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .uilvl{grid-column:1;grid-row:1;display:flex !important;flex-direction:column;align-items:center;gap:3px;background:radial-gradient(120% 70% at 50% -10%,rgba(255,255,255,.85),rgba(255,255,255,0) 60%),linear-gradient(180deg,#8fe35a,#2fae2f) !important;border:4px solid #fff !important;border-radius:22px !important;box-shadow:0 5px 0 #12701a !important;padding:5px 10px 7px !important;min-width:74px}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .uilv{position:static !important;font-family:var(--rf);font-weight:900;font-size:1.05rem !important;color:#fff !important;-webkit-text-stroke:4px #12701a;paint-order:stroke fill;text-shadow:none !important}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .uixp{position:static !important;display:block;width:60px !important;height:9px !important;background:#0e5a15 !important;border-radius:9px;overflow:hidden;border:none !important}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .uixp i{display:block;height:100%;background:linear-gradient(#fff6a0,#ffc928) !important;border-radius:9px}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .uilogo{grid-column:2;grid-row:1;text-align:center;font-family:var(--rf);font-weight:900;line-height:.92;color:#fff;-webkit-text-stroke:7px #7a1e9c;paint-order:stroke fill;text-shadow:0 4px 0 #7a1e9c;transform:rotate(-3deg) !important}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .uilogo span{display:block;font-size:1.75rem;background:linear-gradient(#fff,#ffe36b);-webkit-background-clip:text}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .uilogo span:first-child{color:#fff36b}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .uilogo i{font-style:normal;font-size:1rem;margin:0 4px}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .uilogo span:last-child{display:inline;color:#fff}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .uicnt{grid-column:3;grid-row:1;display:flex !important;flex-direction:column;gap:7px}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .uicounter{display:flex !important;align-items:center;gap:6px;justify-content:space-between;min-width:92px;background:radial-gradient(120% 70% at 50% -10%,#fff,rgba(255,255,255,0) 60%),linear-gradient(180deg,#fff,#ffe1f0) !important;border:3px solid #fff !important;border-radius:999px !important;box-shadow:0 4px 0 #c2356f !important;padding:2px 4px 2px 3px !important;height:32px !important}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .uicounter img{width:26px !important;height:26px !important;position:static !important}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .uicounter b{position:static !important;font-family:var(--rf);font-weight:900;color:#a8146a !important;font-size:1.05rem !important;text-shadow:none !important;transform:none !important}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .uicounter u{text-decoration:none;width:22px;height:22px;border-radius:50%;background:linear-gradient(#8fe35a,#2fae2f);color:#fff;font-weight:900;display:grid;place-items:center;box-shadow:0 2px 0 #12701a;font-size:1.1rem;line-height:1}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .uiroom{margin:0 10px !important}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .uiroom .scenebox{border:5px solid #fff !important;border-radius:30px !important;box-shadow:0 8px 0 #c2356f,0 16px 22px rgba(40,40,120,.35) !important;overflow:hidden}
+html[data-ui="candy"][data-ui][data-ui][data-ui] :is(.mrow,.mrow2,.mrow3){display:grid !important;grid-template-columns:repeat(3,1fr);gap:16px 10px;padding:0 12px !important;margin:18px 0 0 !important;height:auto !important}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .mrow3{grid-template-columns:1.25fr 1.25fr .7fr}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .mbtn{--c1:#ff7b8c;--c2:#e8203f;--c3:#9c0c29;position:relative;display:flex !important;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:auto !important;height:86px !important;min-height:0;padding:4px 4px 6px !important;margin:0 !important;aspect-ratio:auto !important;transform:none !important;
+ background:radial-gradient(130% 60% at 50% -14%,rgba(255,255,255,.75),rgba(255,255,255,.2) 58%,rgba(255,255,255,0) 60%),radial-gradient(circle,rgba(255,255,255,.22) 0 2px,transparent 2.5px) 0 0/18px 18px,repeating-linear-gradient(135deg,rgba(255,255,255,.12) 0 12px,transparent 12px 24px),linear-gradient(180deg,var(--c1),var(--c2)) !important;
+ border:4px solid #fff !important;border-radius:24px !important;box-shadow:0 7px 0 var(--c3),0 13px 14px rgba(30,40,120,.38) !important;overflow:visible !important}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .mbtn img.uip,html[data-ui="candy"][data-ui][data-ui][data-ui] .mbtn img.ei{position:static !important;width:auto !important;height:50px !important;margin-top:-14px;filter:drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(0 5px 3px rgba(60,20,80,.45)) saturate(1.25) !important}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .mbtn .mlbl{position:static !important;width:auto !important;height:auto !important;clip:auto !important;overflow:visible !important;white-space:normal !important;background:none !important;box-shadow:none !important;padding:0 !important;font-family:var(--rf);font-weight:900;font-size:.98rem;line-height:1;color:#fff;-webkit-text-stroke:4px var(--c3);paint-order:stroke fill;text-shadow:0 2px 0 var(--c3)}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .mbtn.cb1{--c1:#6fd0ff;--c2:#1c7df0;--c3:#0c46a8}html[data-ui="candy"][data-ui][data-ui][data-ui] .mbtn.cb2{--c1:#d09bff;--c2:#8b3df0;--c3:#531aa8}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .mbtn.cb3{--c1:#a2ec62;--c2:#2fb52f;--c3:#12701a}html[data-ui="candy"][data-ui][data-ui][data-ui] .mbtn.cb4{--c1:#ffd15c;--c2:#ff8a00;--c3:#b04d00}html[data-ui="candy"][data-ui][data-ui][data-ui] .mbtn.cb5{--c1:#ff7b8c;--c2:#e8203f;--c3:#9c0c29}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .mbtn.cb6{--c1:#ffa6da;--c2:#f0409e;--c3:#a8146a;flex-direction:row;gap:6px}html[data-ui="candy"][data-ui][data-ui][data-ui] .mbtn.cb7{--c1:#74efdf;--c2:#12b3a6;--c3:#08716a;flex-direction:row;gap:6px}html[data-ui="candy"][data-ui][data-ui][data-ui] .mbtn.cb8{--c1:#ffd15c;--c2:#ff8a00;--c3:#b04d00;border-radius:50% !important}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .mbtn.cb6,html[data-ui="candy"][data-ui][data-ui][data-ui] .mbtn.cb7,html[data-ui="candy"][data-ui][data-ui][data-ui] .mbtn.cb8{height:70px !important}
+html[data-ui="candy"][data-ui][data-ui][data-ui] :is(.mbtn.cb6,.mbtn.cb7,.mbtn.cb8) img{margin-top:0;height:44px !important}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .mbtn.cb8 .mlbl{display:none}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .mbtn.cb5 .mlbl{font-size:.82rem}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .mbtn .nb{top:-10px !important;right:-4px !important}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .uiwrap{padding:0 !important;margin:0 !important}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .mbanner{display:flex !important;align-items:center;gap:10px;width:auto !important;height:auto !important;aspect-ratio:auto !important;margin:18px 12px 0 !important;padding:8px 54px 8px 10px !important;position:relative;text-align:left;
+ background:radial-gradient(120% 60% at 50% -20%,#fff,rgba(255,255,255,0) 60%) padding-box,repeating-linear-gradient(45deg,rgba(214,150,70,.13) 0 2px,transparent 2px 16px) padding-box,repeating-linear-gradient(-45deg,rgba(214,150,70,.13) 0 2px,transparent 2px 16px) padding-box,linear-gradient(180deg,#fffaf0,#ffe9c4) padding-box,repeating-linear-gradient(45deg,#ff4f8b 0 10px,#fff 10px 20px) border-box !important;border:6px solid transparent !important;border-radius:26px !important;box-shadow:0 6px 0 #c2356f,0 12px 16px rgba(40,40,120,.32) !important}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .mbanner img.uip{position:static !important;width:54px !important;height:54px !important;object-fit:contain;flex:none;filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 3px 2px rgba(60,20,80,.4)) !important}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .mbanner .mbt{position:static !important;inset:auto !important;padding:0 !important;color:#5b2346 !important;text-shadow:none !important;font-size:1rem !important;font-weight:700;line-height:1.2;display:block !important}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .mbanner .mbt b{color:#c2185b !important;font-family:var(--rf);display:block}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .mbanner::after{content:'›';position:absolute;right:8px;top:50%;width:38px;height:38px;margin-top:-22px;border-radius:50%;background:radial-gradient(120% 70% at 50% -10%,rgba(255,255,255,.85),rgba(255,255,255,0) 60%),linear-gradient(180deg,#8fe35a,#2fae2f);border:3px solid #fff;box-shadow:0 4px 0 #12701a;color:#fff;font:900 2rem/32px var(--rf);text-align:center}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .uihome .nav{margin-top:20px}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .uilvl>*{position:static !important;inset:auto !important;transform:none !important;margin:0 !important}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .uilvl{min-height:56px;justify-content:center}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .mrow3{grid-template-columns:minmax(0,1.2fr) minmax(0,1.3fr) 74px}
+html[data-ui="candy"][data-ui][data-ui][data-ui] :is(.mbtn.cb6,.mbtn.cb7) .mlbl{font-size:.8rem;min-width:0;overflow-wrap:anywhere}
+html[data-ui="candy"][data-ui][data-ui][data-ui] :is(.mbtn.cb6,.mbtn.cb7) img{height:38px !important;flex:none}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .uiroom .scenebox{aspect-ratio:400/300 !important;height:auto !important;max-height:none !important}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .uiroom .scenebox>svg{width:100%;height:100%}
+html[data-ui="candy"][data-ui][data-ui][data-ui] :is(.mbtn.cb6,.mbtn.cb7) .mlbl{font-size:.74rem;overflow-wrap:normal;hyphens:none}
+html[data-ui="candy"][data-ui][data-ui][data-ui] :is(.mbtn.cb6,.mbtn.cb7){gap:3px !important;padding:4px 2px !important}
+html[data-ui="candy"][data-ui][data-ui][data-ui] :is(.mbtn.cb6,.mbtn.cb7) img{height:34px !important}
+
+html[data-ui="candy"][data-ui][data-ui][data-ui] .top .title{font-size:clamp(1.1rem,5.4vw,1.6rem) !important;line-height:1.05;-webkit-text-stroke-width:5px}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .btn:not(.pad .btn):not(.bk){background:radial-gradient(120% 70% at 50% -10%,#fff,rgba(255,255,255,0) 60%),linear-gradient(180deg,#fff,#ffe1f0) !important;color:#a8146a !important;border:3px solid #fff !important;border-radius:22px !important;box-shadow:0 5px 0 #e06aa6,0 9px 12px rgba(40,40,120,.25) !important;font-family:var(--rf);text-shadow:none !important;outline:none !important}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .btn.primary:not(.pad .btn){background:radial-gradient(120% 70% at 50% -10%,rgba(255,255,255,.8),rgba(255,255,255,0) 60%),linear-gradient(180deg,#8fe35a,#2fae2f) !important;color:#fff !important;box-shadow:0 5px 0 #12701a,0 9px 12px rgba(40,40,120,.25) !important;-webkit-text-stroke:4px #12701a;paint-order:stroke fill}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .btn.gold:not(.pad .btn){background:radial-gradient(120% 70% at 50% -10%,rgba(255,255,255,.8),rgba(255,255,255,0) 60%),linear-gradient(180deg,#ffd15c,#ff8a00) !important;color:#fff !important;box-shadow:0 5px 0 #b04d00,0 9px 12px rgba(40,40,120,.25) !important;-webkit-text-stroke:4px #b04d00;paint-order:stroke fill}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .btn img{-webkit-text-stroke:0}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .uiroom{position:relative}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .roomgo{position:absolute;inset:0;width:100%;background:none;border:0;border-radius:30px;cursor:pointer;z-index:5}
 :root[data-ui]:not([data-ui="wood"]) .top:not(.smhero .top):not(.smhead .top){box-shadow:inset 0 0 0 100vmax var(--ut),0 2px 0 #c8973f,0 6px 14px rgba(0,0,0,.45)}
 :root[data-ui]:not([data-ui="wood"]) :is(.top .title,.top>.btn.icon){box-shadow:inset 0 0 0 100vmax var(--ut),0 4px 0 rgba(0,0,0,.45)}
 :root[data-ui]:not([data-ui="wood"]) .nav{box-shadow:inset 0 0 0 100vmax var(--ut),0 6px 0 rgba(0,0,0,.5),0 12px 26px rgba(0,0,0,.45)}
@@ -5402,7 +5516,7 @@ function motionSync() {
 }
 if (RM && RM.addEventListener) RM.addEventListener('change', () => { applySettings(); save(); if (scr === 'settings') render(); });
 // Spalvų nuotaikos: „medis“ – įprasta išvaizda (nieko nekeičia); kitos tą pačią medieną nudažo kita spalva (CSS :root[data-ui], pusskaidris sluoksnis ant esamų paviršių)
-const UI_MOODS = [['wood', 'Medis'], ['sea', 'Jūra'], ['forest', 'Miškas'], ['plum', 'Slyva']];
+const UI_MOODS = [['wood', 'Medis'], ['sea', 'Jūra'], ['forest', 'Miškas'], ['plum', 'Slyva'], ['candy', 'Saldainiai']];
 function applySettings() {
   motionSync();
   const s = st.settings, root = document.documentElement;
@@ -6022,28 +6136,30 @@ SCREENS.home = () => {
   const xm = nowInfo().hols.includes('xmas'), aw = xm ? advWaiting() : 0, ds = dailyState(), left = dailyLeft();
   const cont = contList(), last = cont[st.lastGame] || Object.values(cont).find(Boolean); // paskutinis žaistas; jei jo nebėra – bet kuris nebaigtas
   const chip = (cls, oc, ico, top, name, badge) => `<button class="uichip ${cls}" onclick="${oc}" aria-label="${top} ${name}"><span class="ci">${ico}</span><span class="ct"><small>${top}</small><b>${name}</b></span>${badge ? `<i class="nb">${badge}</i>` : ''}</button>`;
-  const lt = letterNew() ? 1 : 0, mb = xm && UIPICS.mb_care; // mb – kalėdiniai mediniai mygtukai (tools/menu_plaques.py) per Kalėdų laikotarpį; kitu metu – įprasti
+  const candy = st.settings.ui === 'candy', CI = { mb_care: 'p_bowl', mb_interior: 'p_sofa', mb_album: 'p_frames', mb_games: 'p_sudoku', mb_challenges: 'p_calendar', mb_advent: 'p_advent', mb_gift: 'p_gift', mb_ach: 'p_trophy', mb_shop: 'p_shop', mb_banner: 'p_bruno' }; let ci = 0; // „Saldainių“ nuotaika: vietoj medinių lentelių – CSS mygtukai su įprastomis piktogramomis
+  const mpic = n => !candy ? uip(n) : CI[n] ? uip(CI[n]) : ic('letter');
+  const lt = letterNew() ? 1 : 0, mb = candy || xm && UIPICS.mb_care; // mb – kalėdiniai mediniai mygtukai (tools/menu_plaques.py) per Kalėdų laikotarpį; kitu metu – įprasti
   const chips = mb ? '' : [last && chip('woodchip', last[0], uip('p_play'), 'Tęsti', last[1]), chip('woodchip', "A.go('games')", uip('p_games'), 'Visi', 'žaidimai'), xm && chip('xmaschip', "A.go('advent')", advPic(), 'Advento', 'kalendorius', aw), chip('woodchip uimail', 'A.letter()', uip('mb_mail'), 'Laiškelis', 'Tau', lt)].filter(Boolean).join('');
   const nw = newsNew(), sub = nw ? 'Naujienos! Paliesk ir pažiūrėk.' : m.sp ? m.g[1] : st.lastGift !== today() ? 'Tavęs laukia dienos dovana! 🎁' : last ? 'Turi nebaigtą žaidimą – gal tęsime?' : left ? 'Šiandien dar laukia iššūkiai.' : m.g[1];
   const tile = (oc, ic, l) => `<button onclick="${oc}"><span>${ic}</span>${l}</button>`;
   // medinis mygtukas: užrašas įpieštas lietuviškai; .mlbl – tas pats tekstas ekrano skaitytuvui ir vertimui (kitomis kalbomis rodomas ant juostelės)
-  const pb = (oc, n, l, badge, cls) => `<button class="mbtn${cls ? ' ' + cls : ''}" onclick="${oc}" aria-label="${l}">${uip(n)}<span class="mlbl">${l}</span>${badge ? `<i class="nb">${badge}</i>` : ''}</button>`;
+  const pb = (oc, n, l, badge, cls) => `<button class="mbtn${candy ? ' cb' + ci++ : ''}${cls ? ' ' + cls : ''}" onclick="${oc}" aria-label="${l}">${mpic(n)}<span class="mlbl">${l}</span>${badge ? `<i class="nb">${badge}</i>` : ''}</button>`;
   const got = st.lastGift === today(), bAct = nw ? 'A.news()' : st.lastGift !== today() ? 'A.gift()' : last ? last[0] : left ? "A.go('daily')" : "A.go('games')"; // juostos rodyklė – tai, apie ką rašoma
   return `<div class="uihome">
 <header class="uihead">
-<button class="uilvl" onclick="A.go('stats')" aria-label="Lygis ${L}, iki kito lygio liko ${hi - st.xp} XP. Statistika">${uiImg('ui_level')}<b class="uilv">Lv. ${L}</b><span class="uixp"><i style="width:${Math.max(7, 100 * (st.xp - lo) / (hi - lo)).toFixed(1)}%"></i></span></button>
-<div class="uicnt"><button class="uicounter" onclick="A.go('shop')" aria-label="Letenėlės: ${st.paws}. Parduotuvė">${uiImg('ui_paws')}<b class="ui-paws-n">${fmtNum(st.paws)}</b></button>
-<button class="uicounter" onclick="A.go('passport')" aria-label="Žvaigždutės: ${stars}. Kelionės pasas">${uiImg('ui_stars')}<b>${fmtNum(stars)}</b></button></div>
-<div class="uilogo" onclick="A.logoTap()">${uiImg('ui_logo', 'Bruno ir Murzė')}</div></header>
-<div class="hroom uiroom"><div class="scenebox" id="hsb">${sceneSVG().replace('xMidYMin slice', 'xMidYMid slice') /* plačiame lange (planšetė, gulsčias telefonas) kambarys kerpamas per vidurį – augintiniai lieka matomi */}</div>
+<button class="uilvl" onclick="A.go('stats')" aria-label="Lygis ${L}, iki kito lygio liko ${hi - st.xp} XP. Statistika">${candy ? '' : uiImg('ui_level')}<b class="uilv">Lv. ${L}</b><span class="uixp"><i style="width:${Math.max(7, 100 * (st.xp - lo) / (hi - lo)).toFixed(1)}%"></i></span></button>
+<div class="uicnt"><button class="uicounter" onclick="A.go('shop')" aria-label="Letenėlės: ${st.paws}. Parduotuvė">${candy ? ic('paw_gold') : uiImg('ui_paws')}<b class="ui-paws-n">${fmtNum(st.paws)}</b>${candy ? '<u>+</u>' : ''}</button>
+<button class="uicounter" onclick="A.go('passport')" aria-label="Žvaigždutės: ${stars}. Kelionės pasas">${candy ? ic('star') : uiImg('ui_stars')}<b>${fmtNum(stars)}</b>${candy ? '<u>+</u>' : ''}</button></div>
+<div class="uilogo" onclick="A.logoTap()">${candy ? '<span>Bruno</span><i>ir</i><span>Murzė</span>' : uiImg('ui_logo', 'Bruno ir Murzė')}</div></header>
+<div class="hroom uiroom"><div class="scenebox" id="hsb">${sceneSVG().replace('xMidYMin slice', 'xMidYMid slice') /* plačiame lange (planšetė, gulsčias telefonas) kambarys kerpamas per vidurį – augintiniai lieka matomi */}</div>${candy ? `<button class="roomgo" onclick="A.go('house')" aria-label="Atidaryti kambarį"></button>` : ''}
 </div>
 <nav class="hsrow${mb ? ' mrow' : ''}" aria-label="Namai">${mb ? pb("A.go('house')", 'mb_care', 'Priežiūra') + pb('A.interior()', 'mb_interior', 'Interjeras') + pb("A.go('album')", 'mb_album', 'Albumas')
     : tile("A.go('house')", uip('p_bowl'), 'Priežiūra') + tile('A.interior()', uip('p_sofa'), 'Interjeras') + tile("A.go('album')", uip('p_frames'), 'Albumas') + giftBtn()}</nav>
 <div class="uiwrap">
-${mb ? `<button class="mbanner" onclick="${bAct}" aria-label="${esc(m.g[0])} ${esc(sub)}">${uip('mb_banner')}<span class="mbt"><b>${esc(m.g[0])}</b> ${esc(sub)}</span></button>`
+${mb ? `<button class="mbanner" onclick="${bAct}" aria-label="${esc(m.g[0])} ${esc(sub)}">${mpic('mb_banner')}<span class="mbt"><b>${esc(m.g[0])}</b> ${esc(sub)}</span></button>`
     : `<div class="uimsg">${favatar(m.who, '', 'width="34" height="40"')}<span><b>${esc(m.g[0])}</b> ${esc(sub)}</span></div>`}
 ${mb ? '' : `<button class="uichip woodchip uiday" onclick="A.go('daily')"><span class="ci">${uip('p_calendar')}</span><span class="ct"><small>${left ? `Dienos užduotis · dar liko ${left} iš 3` : 'Visi šiandienos iššūkiai atlikti ✓'}</small><b>${ds.x ? '✓ ' : ''}${DAILY_X[ds.xi][0]}</b></span></button>`}
-<div class="uichips${mb ? ' mrow2' : ''}">${mb ? pb("A.go('games')", 'mb_games', 'Žaidimai') + pb("A.go('daily')", 'mb_challenges', 'Iššūkiai', left) + pb("A.go('advent')", 'mb_advent', 'Advento kalendorius', aw) : chips}</div>
+<div class="uichips${mb ? ' mrow2' : ''}">${mb ? pb("A.go('games')", 'mb_games', 'Žaidimai') + pb("A.go('daily')", 'mb_challenges', 'Iššūkiai', left) + (xm ? pb("A.go('advent')", 'mb_advent', 'Advento kalendorius', aw) : pb("A.go('shop')", 'mb_shop', 'Parduotuvė')) : chips}</div>
 ${mb ? `<div class="uichips mrow3">${pb('A.gift()', 'mb_gift', got ? 'Dovana paimta' : 'Gauti dovaną', got ? '✓' : '', got ? 'got' : 'new') + pb("A.go('achs')", 'mb_ach', 'Pasiekimai') + pb('A.letter()', 'mb_mail', 'Laiškelis Tau', lt, 'round')}</div>` : ''}
 </div>${nav('home')}</div>${xm ? snowHTML() : ''}`;
 };
@@ -6161,7 +6277,7 @@ const seg = (opts, cur, fn) => `<div class="seg">${opts.map(([v, l]) => `<button
 SCREENS.settings = () => `${topbar('Nustatymai')}<div class="wrap">
 <div class="card"><div class="label">Kalba · Language</div>${seg([['lt', 'Lietuvių'], ['en', 'English'], ['de', 'Deutsch'], ['ru', 'Русский']], st.settings.lang || 'lt', 'A.setLang')}</div>
 ${installEvt ? `<button class="btn gold big" onclick="A.install()">Įdiegti į pagrindinį ekraną</button>` : ""}
-<div class="card"><div class="label">Spalvų nuotaika</div>${seg(UI_MOODS, st.settings.ui || 'wood', 'A.setS.bind(null,\'ui\')')}<p class="muted" style="margin:6px 0 0">Ta pati mediena, nudažyta kita spalva. Bet kada galima grįžti prie šilto medžio.</p></div>
+<div class="card"><div class="label">Spalvų nuotaika</div>${seg(UI_MOODS.filter(m => m[0] !== 'candy' || st.settings.ui === 'candy'), st.settings.ui || 'wood', 'A.setS.bind(null,\'ui\')')}<p class="muted" style="margin:6px 0 0">Ta pati mediena, nudažyta kita spalva. Bet kada galima grįžti prie šilto medžio.</p></div>
 <div class="card"><div class="label">Vaizdo stilius</div>${seg([[true, '3D – erdvinis'], [false, '2D – paprastas']], st.settings.style3d, 'A.setS.bind(null,\'style3d\')')}<p class="muted" style="margin:6px 0 0">3D – gylis, šešėliai ir judantis kambarys pakreipus telefoną. 2D – ramus, plokščias vaizdas (lengvesnis silpnam telefonui).</p></div>
 <div class="card"><div class="label">Grafikos kokybė</div>${seg([['auto', 'Automatinis'], ['eco', 'Taupus'], ['bal', 'Subalansuotas'], ['high', 'Aukštas']], st.settings.gfx, 'A.setS.bind(null,\'gfx\')')}<p class="muted" style="margin:6px 0 0">${{ auto: `Žaidimas pats parenka pagal telefoną. Dabar: <b>${GFX_LT[gfxTier()]}</b>.`, eco: 'Taupus – be šešėlių, snaigių ir mirgančių švieselių. Lengviausias senesniam telefonui.', bal: 'Subalansuotas – jauki kambario šviesa lieka, sunkiausi efektai išjungti.', high: 'Aukštas – visi efektai: gylis, snaigės, švieselės.' }[st.settings.gfx] || ''}</p></div>
 <div class="card"><div class="label">Tavo vardas</div><input id="nameIn" value="${esc(st.name)}" maxlength="24" onchange="A.setName(this.value)">
@@ -9869,6 +9985,7 @@ async function startIntro(done) {
 }
 
 // ================= Paleidimas =================
+if (location.hash === '#saldainiai') st.settings.ui = 'candy'; // nebaigta nuotaika: nustatymuose nerodoma, įjungiama tik šia nuoroda
 applySettings();
 matchMedia('(prefers-color-scheme: dark)').addEventListener && matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applySettings);
 document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
@@ -9898,7 +10015,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.176';
+const APP_VERSION = '2.0.177';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
