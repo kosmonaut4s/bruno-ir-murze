@@ -4687,7 +4687,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && doc
 // Mamos prisilietimas svarbesnis už savarankišką veiklą: veikla baigiasi, augintinis lieka ten, kur buvo
 function petStop(who) { const a = ACT[who]; if (!a || a.walking) return; clearTimeout(PET[who].t); ACT[who] = null; [a.pre, a.post, (PET_STATES[a.st] || {})[who]].forEach(c => petPose(who, c, false)); }
 const rcEnd = who => { const r = PET[who].rc; if (!r) return; clearTimeout(r.t); PET[who].rc = null; petPose(who, r.c, false); };
-const funOn = () => !!laser || ['bruno', 'murze'].some(w => ACT[w] && ACT[w].walking); // vyksta pramoga (atnešk, siūlai, lazeris) – savarankiška veikla palaukia
+const funOn = () => !!laser || !!aim || ['bruno', 'murze'].some(w => ACT[w] && ACT[w].walking); // vyksta pramoga (atnešk, siūlai, lazeris) – savarankiška veikla palaukia
 // Nueiti į tašką: tikru ėjimu (ir šuoliais), o išjungus animacijas ar neradus kelio – ramiai išnyksta ir pasirodo naujoje vietoje. Grąžina trukmę (ms).
 // xy – laisvo grindų taško 'free' vieta (poslinkis nuo augintinio vietos). Kelias skaičiuojamas vieną kartą – nuo ten, kur augintinis dabar yra (petRoute).
 function petGoTo(who, node, setPose, xy) {
@@ -6322,6 +6322,7 @@ function petClass(who, cls, ms) {
   if (who === 'bruno' && PET.bruno.carry) dropBall();
   const P = PET[who], c = P && document.querySelector('.scene[data-room="photo"] .pw-' + who) ? PHOTO_POSE[who][cls] || cls : '';
   if (!SIDE.includes(c)) return document.querySelectorAll(':is(#sb,#hsb) .pet.' + who).forEach(el => { el.classList.remove(cls); void el.getBoundingClientRect(); el.classList.add(cls); setTimeout(() => el.classList.remove(cls), ms); });
+  const sa = ACT[who]; if (sa && sa.st === 'sleep' && sa.post && !['sleep', 'liedown', sa.post].includes(c) && aMs(who + '/' + sa.post)) { petClass(who, sa.post, 0); return void setTimeout(() => { if (P.rc && P.rc.c === sa.post) { rcEnd(who); petClass(who, cls, ms); } }, aMs(who + '/' + sa.post) - 50); } // miegantis pirma atsikelia (kadrais), tik tada atlieka – nebe „peršoka“ iš miego į triuką
   // nuotraukiniame kambaryje vienu metu – viena poza (kitaip matytųsi du piešiniai): eidamas pozos nekeičia, džiaugsmas nenutraukia ką tik pradėtos reakcijos
   const r = P.rc, A = ANIMS[(POSES[who][c] || '').slice(1)];
   if (P.mv || (r && r.c !== c && cls === 'happy')) return;
@@ -6346,17 +6347,19 @@ A.care = act => {
   const anim = st.settings.anim;
   const toBowl = (act === 'feed' || act === 'water') && anim && !duoBusy && (ANIMS[who + '/walk'] || {}).stride && document.querySelector('.scene[data-room="photo"]:not(.night) .pw-' + who) && itemOn(act === 'feed' ? 'food' : 'water');
   const walked = toBowl && (petStop(who), petAct(who, { ...actOf(who, act === 'feed' ? 'eat' : 'drink'), say: null }));
+  // kai bus bendra scena (abu pareina namo), atskiros reakcijos nerodom – kitaip ji blyksteli 0,4 s ir nutrūksta
+  const D = !walked && anim && document.querySelector(':is(#hsb,#sb) svg.scene:not(.night)') && DUO_CARE[act], solo = D ? () => { } : petClass;
   if (walked) { /* eina pats */ } // nuotraukų kambaryje nueina prie tikro dubenėlio; jei dar eina ar šoka – kaip anksčiau
   else if (act === 'feed' || act === 'water') {
     fxAt(bowl(act === 'feed' ? '#a0522d' : '#5fb0e6'), P.x + (who === 'bruno' ? 0 : -2), P.fy, 'bowl');
     petClass(who, act === 'feed' ? 'eat' : 'drink', 4000); // Murzė – tikros ėdimo/gėrimo animacijos, Bruno – nulenkia galvą prie dubenėlio
     if (act === 'water') [0, 500, 1000].forEach(d => fxAt('💧', P.x + 4, P.fy - 8, 'float', d));
-  } else if (act === 'pet') { [0, 300, 600, 900].forEach((d, i) => fxAt('❤️', P.x - 6 + i * 4, P.y, 'float', d)); petClass(who, who === 'bruno' ? 'wag' : 'happy', 2800); } // glostomas Bruno vizgina uodegą
-  else if (act === 'play') { fxAt(who === 'bruno' ? '🎾' : '🧶', P.x + 14, P.fy - 6, 'bounce'); petClass(who, who === 'murze' ? 'yarn' : 'fetch', 3200); }
+  } else if (act === 'pet') { [0, 300, 600, 900].forEach((d, i) => fxAt('❤️', P.x - 6 + i * 4, P.y, 'float', d)); solo(who, who === 'bruno' ? 'wag' : 'happy', 2800); } // glostomas Bruno vizgina uodegą
+  else if (act === 'play') { fxAt(who === 'bruno' ? '🎾' : '🧶', P.x + 14, P.fy - 6, 'bounce'); solo(who, who === 'murze' ? 'yarn' : 'fetch', 3200); }
   else if (act === 'brush') { [0, 250, 500, 750, 1000].forEach((d, i) => fxAt('✨', P.x - 10 + (i * 5), P.y + (i % 2 ? 10 : -4), 'twinkle', d)); petClass(who, who === 'murze' ? 'groom' : 'happy', 2200); }
   else if (act === 'treat') { fxAt(who === 'bruno' ? '🦴' : '🐟', P.x, P.y + 4, 'fly'); setTimeout(() => { petClass(who, who === 'murze' ? 'eat' : 'happy', 2200); SFX.coin(); }, 850); }
   else if (act === 'bath') { for (let i = 0; i < 7; i++) fxAt('🫧', P.x - 10 + Math.random() * 20, P.y + 8 + Math.random() * 14, 'float', i * 220); setTimeout(() => petClass(who, who === 'murze' ? 'groom' : 'happy', 1800), 1600); setTimeout(() => fxAt('✨', P.x, P.y, 'twinkle'), 2400); }
-  else if (act === 'nap') { petClass(who, who === 'bruno' ? 'liedown' : 'sleep', 5000); [0, 1200, 2400, 3600].forEach(d => fxAt('💤', P.x + 8, P.y - 6, 'float', d)); }
+  else if (act === 'nap') { solo(who, who === 'bruno' ? 'liedown' : 'sleep', 5000); [0, 1200, 2400, 3600].forEach(d => fxAt('💤', P.x + 8, P.y - 6, 'float', d)); }
   if (!anim) toast(CARE[act][0] + ' ' + CARE[act][2][who]);
   act === 'nap' ? SFX.soft() : who === 'bruno' ? (act === 'feed' ? SFX.sniff() : act === 'play' ? (SFX.squeak(), setTimeout(SFX.woof, 600)) : act === 'pet' || act === 'treat' ? SFX.woof() : SFX.soft()) : act === 'pet' ? SFX.purrr() : SFX.purr();
   haptic(15);
@@ -6365,8 +6368,7 @@ A.care = act => {
   const after = friendLvl(c[who].xp);
   if (after > before) setTimeout(() => friendUp(who, after), 1800);
   save(); checkAch(); updateCareUI();
-  const D = !walked && DUO_CARE[act]; if (D && st.settings.anim) // einančio prie dubenėlio bendra scena nebegrąžina namo
-    setTimeout(() => duoPlay(D[0], D[1], D[2]), 350);
+  if (D) setTimeout(() => duoPlay(D[0], D[1], D[2]), 350);
 };
 function friendUp(who, L) {
   st.paws += ECON.friendUp; save();
@@ -6592,6 +6594,7 @@ A.fun = k => {
   const who = careWho;
   if (k === 'talk') { say(who, pick(TALK[who]), true); petClass(who, 'happy', 2000); petClass(who, 'look', 1600); who === 'bruno' ? SFX.woof() : SFX.purr(); funReward(k, who); return; }
   if (k === 'shell') { A.shell(); return; }
+  if (nowInfo().tod === 'night' && k !== 'hug') { toast(`😴 Ššš… ${who === 'bruno' ? 'Bruno' : 'Murzė'} saldžiai miega.`); return; } // naktį kambaryje miega abu – pramogos nepradedamos
   // kol eina ar dar žaidžia ankstesnę pramogą – nauja nepradedama (kitaip jis liktų pusiaukelėje)
   if (['fetch', 'walk', 'yarn', 'laser'].includes(k) && (PET[who].mv || (ACT[who] && ACT[who].walking))) { toast(`${who === 'bruno' ? 'Bruno' : 'Murzė'} tuoj ateis – palauk akimirką ${ic('paw_gold')}`); return; }
   if (k === 'hug') { // abu prisiglaudžia, širdelės, lojimas ir murkimas
@@ -9878,7 +9881,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.167';
+const APP_VERSION = '2.0.168';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
