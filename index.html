@@ -4228,7 +4228,7 @@ const ANIM = (() => {
         if (el.dataset.once && e >= A.total) i = A.n - 1;
         else { e %= A.total; while (i < A.n - 1 && e >= A.durs[i]) e -= A.durs[i++]; }
       }
-      if (el._f !== i) { el._f = i; el.setAttribute('viewBox', `${i * A.fw} 0 ${A.fw} ${A.fh}`); }
+      if (el._f !== i) { el._f = i; el.setAttribute('viewBox', `${i * A.fw} 0 ${A.fw} ${A.fh}`); const g = el.nextElementSibling; if (g && g.classList.contains('aacc')) accFrame(g, el.dataset.anim, i); }
     }
     if (on && live) t = setTimeout(tick, 45); // nėra ką animuoti – laikmatis ilsisi; vėl paleidžia render(), modal(), say(), duoPlay()
   }
@@ -4341,21 +4341,28 @@ const ACCX = {
   murze_bigbow: `<path d="M-48 -2 Q0 16 48 -2 L48 2 Q0 20 -48 2Z" fill="#3a63a3"/><g transform="translate(0 10)">${axBow('#7fa8e8', '#4f7fc9', '#2f5a96', 1.15)}</g>`,
   murze_amber: axBeads(13, 'amber', true), murze_sash: axSash()
 };
-function petAcc(n, acc) {
-  const A = PET_ANCH[n]; if (!A || !acc) return '';
-  const b = petBox(n), P = (x, y) => [b.x + x * b.k, b.y + y * b.k], order = { neck: 0, face: 1, head: 2 };
-  return (typeof acc === 'string' ? [acc] : Object.values(acc)).filter(id => ACCX[id] && ACC[id]).sort((p, q) => order[ACC[p].slot] - order[ACC[q].slot]).map(id => {
-    const sl = ACC[id].slot; let x, y, w, ang;
-    if (sl === 'face') { const [[x1, y1], [x2, y2]] = A.eyes;[x, y] = P((x1 + x2) / 2, (y1 + y2) / 2); w = Math.hypot(x2 - x1, y2 - y1) * b.k / 50; ang = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI; }
-    else { const a = A[sl];[x, y] = P(a[0], a[1]); w = a[2] * b.k / 100; ang = a[3]; }
-    return `<g class="acc acc-${sl}" transform="translate(${f1(x)} ${f1(y)}) rotate(${ang.toFixed(1)}) scale(${w.toFixed(3)})">${ACCX[id]}</g>`;
-  }).join('');
+const accT = (A, b, sl) => {
+  const P = (x, y) => [b.x + x * b.k, b.y + y * b.k]; let x, y, w, ang;
+  if (sl === 'face') { const [[x1, y1], [x2, y2]] = A.eyes;[x, y] = P((x1 + x2) / 2, (y1 + y2) / 2); w = Math.hypot(x2 - x1, y2 - y1) * b.k / 50; ang = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI; }
+  else { const a = A[sl];[x, y] = P(a[0], a[1]); w = a[2] * b.k / 100; ang = a[3]; }
+  return `translate(${f1(x)} ${f1(y)}) rotate(${ang.toFixed(1)}) scale(${w.toFixed(3)})`;
+};
+function accAt(A, b, acc) {
+  if (!A || !acc) return ''; const order = { neck: 0, face: 1, head: 2 };
+  return (typeof acc === 'string' ? [acc] : Object.values(acc)).filter(id => ACCX[id] && ACC[id]).sort((p, q) => order[ACC[p].slot] - order[ACC[q].slot]).map(id => `<g class="acc acc-${ACC[id].slot}" transform="${accT(A, b, ACC[id].slot)}">${ACCX[id]}</g>`).join('');
 }
+const petAcc = (n, acc) => accAt(PET_ANCH[n], petBox(n), acc);
+// Aksesuarai ant kadrinių animacijų (kambaryje): taškai kiekvienam kadrui – ACC_ANCH (tools/acc_anch.py); kadrą keičia ANIM, tada accFrame perstumia aksesuarus.
+// Animacijos be taškų rodomos be aksesuarų. Filtrai (šešėlio liejimas, kailis) čia nuimami – kas kadrą perpiešiami jie telefonui per brangūs.
+const ACC_ANCH = {"bruno/idle":[{"head":[222,8,104,6],"eyes":[[234,50],[266,46]],"neck":[204,106,86,14]},{"head":[188,5,118,11],"eyes":[[158,45],[194,52]],"neck":[182,112,100,8]}],"bruno/walk":[{"head":[266,8,100,8],"eyes":[[262,54],[292,50]],"neck":[248,124,80,15]},{"head":[270,10,100,8],"eyes":[[266,56],[296,52]],"neck":[252,126,80,15]},{"head":[272,12,100,8],"eyes":[[268,58],[298,54]],"neck":[254,128,80,15]},{"head":[274,14,100,8],"eyes":[[270,60],[300,56]],"neck":[256,130,80,15]},{"head":[273,17,100,8],"eyes":[[269,63],[299,59]],"neck":[255,133,80,15]},{"head":[275,17,100,8],"eyes":[[271,63],[301,59]],"neck":[257,133,80,15]},{"head":[275,16,100,8],"eyes":[[271,62],[301,58]],"neck":[257,132,80,15]},{"head":[276,16,100,8],"eyes":[[272,62],[302,58]],"neck":[258,132,80,15]},{"head":[274,17,100,8],"eyes":[[270,63],[300,59]],"neck":[256,133,80,15]},{"head":[274,16,100,8],"eyes":[[270,62],[300,58]],"neck":[256,132,80,15]},{"head":[273,15,100,8],"eyes":[[269,61],[299,57]],"neck":[255,131,80,15]},{"head":[274,14,100,8],"eyes":[[270,60],[300,56]],"neck":[256,130,80,15]},{"head":[272,15,100,8],"eyes":[[268,61],[298,57]],"neck":[254,131,80,15]},{"head":[271,16,100,8],"eyes":[[267,62],[297,58]],"neck":[253,132,80,15]},{"head":[271,15,100,8],"eyes":[[267,61],[297,57]],"neck":[253,131,80,15]},{"head":[269,13,100,8],"eyes":[[265,59],[295,55]],"neck":[251,129,80,15]}],"bruno/sit":[{"head":[232,28,100,8],"eyes":[[265,78],[293,76]],"neck":[237,146,85,15]},{"head":[229,20,100,8],"eyes":[[262,70],[290,68]],"neck":[234,138,85,15]},{"head":[214,14,100,8],"eyes":[[247,64],[275,62]],"neck":[219,132,85,15]},{"head":[196,3,100,8],"eyes":[[229,53],[257,51]],"neck":[201,121,85,15]}],"murze/idle":[{"head":[170,42,85,-10],"eyes":[[176,78],[205,73]],"neck":[168,120,62,12]},{"head":[170,42,85,-10],"eyes":[[176,78],[205,73]],"neck":[168,120,62,12]},{"head":[170,42,85,-10],"eyes":[[176,78],[205,73]],"neck":[168,120,62,12]},{"head":[170,42,85,-10],"eyes":[[176,78],[205,73]],"neck":[168,120,62,12]},{"head":[170,42,85,-10],"eyes":[[176,78],[205,73]],"neck":[168,120,62,12]},{"head":[170,42,85,-10],"eyes":[[176,78],[205,73]],"neck":[168,120,62,12]},{"head":[170,42,85,-10],"eyes":[[176,78],[205,73]],"neck":[168,120,62,12]},{"head":[170,42,85,-10],"eyes":[[176,78],[205,73]],"neck":[168,120,62,12]}],"murze/walk":[{"head":[205,88,75,-9],"eyes":[[210,112],[235,108]],"neck":[194,147,55,15]},{"head":[207,89,75,-9],"eyes":[[212,113],[237,109]],"neck":[196,148,55,15]},{"head":[209,87,75,-9],"eyes":[[214,111],[239,107]],"neck":[198,146,55,15]},{"head":[211,85,75,-9],"eyes":[[216,109],[241,105]],"neck":[200,144,55,15]},{"head":[213,85,75,-9],"eyes":[[218,109],[243,105]],"neck":[202,144,55,15]},{"head":[213,84,75,-9],"eyes":[[218,108],[243,104]],"neck":[202,143,55,15]},{"head":[210,81,75,-9],"eyes":[[215,105],[240,101]],"neck":[199,140,55,15]},{"head":[212,80,75,-9],"eyes":[[217,104],[242,100]],"neck":[201,139,55,15]},{"head":[212,83,75,-9],"eyes":[[217,107],[242,103]],"neck":[201,142,55,15]},{"head":[212,86,75,-9],"eyes":[[217,110],[242,106]],"neck":[201,145,55,15]},{"head":[213,91,75,-9],"eyes":[[218,115],[243,111]],"neck":[202,150,55,15]},{"head":[214,95,75,-9],"eyes":[[219,119],[244,115]],"neck":[203,154,55,15]},{"head":[214,95,75,-9],"eyes":[[219,119],[244,115]],"neck":[203,154,55,15]},{"head":[213,92,75,-9],"eyes":[[218,116],[243,112]],"neck":[202,151,55,15]},{"head":[210,92,75,-9],"eyes":[[215,116],[240,112]],"neck":[199,151,55,15]},{"head":[208,91,75,-9],"eyes":[[213,115],[238,111]],"neck":[197,150,55,15]}]};
+const animBox = (who, name) => { const A = ANIMS[name], k = petBox(POSES[who].calm).h * WALK_H[who] / A.ref; return { x: 60 - A.fw * k / 2, y: 130 - A.fh * k, k }; };
+const animAcc = (who, name, acc) => { const F = ACC_ANCH[name]; if (!F || !acc) return ''; const b = animBox(who, name), s = accAt(F[0], b, acc); return s && `<g class="aacc" data-b="${b.x},${b.y},${b.k}">${s.replace(/ filter="url\(#ax\w+\)"/g, '')}</g>`; };
+const accFrame = (g, name, i) => { const F = ACC_ANCH[name], [x, y, k] = g.dataset.b.split(',').map(Number); if (F && F[i]) for (const c of g.children) c.setAttribute('transform', accT(F[i], { x, y, k }, c.classList[1].slice(4))); };
 function petPhoto(who, mood, acc, attrs) {
   const P = POSES[who];
   return `<svg ${attrs || ''} class="pet ${who} ${mood || ''}" viewBox="0 -14 120 144" role="img" aria-label="${who === 'bruno' ? 'Bruno' : 'Murzė'}">
 <ellipse class="pshadow" cx="60" cy="129" rx="44" ry="5"/>
-${Object.keys(P).map(p => `<g class="pp pp-${p}">${P[p][0] === '@' ? ((ANIMS[P[p].slice(1)] || {}).ref ? animScaled(who, P[p].slice(1)) : animIn(P[p].slice(1))) : useImg(P[p]) + petAcc(P[p], acc)}</g>`).join('')}
+${Object.keys(P).map(p => `<g class="pp pp-${p}">${P[p][0] === '@' ? ((ANIMS[P[p].slice(1)] || {}).ref ? animScaled(who, P[p].slice(1)) + animAcc(who, P[p].slice(1), acc) : animIn(P[p].slice(1))) : useImg(P[p]) + petAcc(P[p], acc)}</g>`).join('')}
 <text class="zzz" x="92" y="10">z z</text></svg>`;
 }
 // ---------- Bendros Bruno ir Murzės scenos (abu viename paveikslėlyje) ----------
@@ -6566,7 +6573,7 @@ ${grp.filter(g => g[1].length).map(([t, ds], gi) => `<div class="card tone t-${T
 <div class="card center"><button class="btn primary" onclick="A.go('interior')">✓ Grįžti į kambarį</button></div></div>`;
 };
 SCREENS.house = () => {
-  return `${topbar('Bruno ir Murzės namai')}<div class="scenebox" id="sb">${sceneSVG()}</div><div class="wrap">
+  return `${topbar('Bruno ir Murzės namai')}<div class="scenebox r2box" id="sb">${sceneSVG()}</div><div class="wrap">
 ${snapRow()}
 ${roomBar()}
 ${guestCard()}${careCard()}
@@ -9891,7 +9898,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.174';
+const APP_VERSION = '2.0.175';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
