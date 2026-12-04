@@ -7516,7 +7516,7 @@ function sudCheck() {
   const who = S.helper || (race ? S.bots[0].who : 'bruno');
   S.wave = [...Array(S.n * S.n).keys()]; render();
   setTimeout(() => modal(`<div class="center" data-confetti ${stars === 3 ? 'data-fireworks' : ''}><div class="ribbon">${race ? (won ? 'Varžybos laimėtos!' : 'Lenta išspręsta!') : 'Šaunuolė, ' + nm() + '!'}</div>${starsHTML(stars)}${duoHTML('pose', 'duo_happy', 220, 150)}
-${brunoSVG('happy', st.equip.bacc, 'width="80" height="96"')}${murzeSVG('happy', st.equip.macc, 'width="68" height="82"')}
+${[st.equip.bacc, st.equip.macc].some(a => a && (typeof a === 'string' || Object.values(a).some(Boolean))) ? brunoSVG('happy', st.equip.bacc, 'width="80" height="96"') + murzeSVG('happy', st.equip.macc, 'width="68" height="82"') : '' /* mažoji pora – tik kai yra ką parodyti (aksesuarai); kitaip tai būtų tie patys augintiniai du kartus */}
 <p><b>${esc(fline(who, race && !won ? 'botwin' : 'win').replace('{v}', st.name))}</b></p>
 <p>${st.settings.timer ? `⏱️ ${fmtTime(S.elapsed)}${newBest ? ' · <b>Naujas rekordas!</b>' : ''} · ` : ''}Klaidos: ${S.mistakes} · Užuominos: ${S.hints}</p>
 ${stars < 3 ? '<p class="muted" style="font-size:.85rem">⭐⭐⭐ – be klaidų ir be užuominų</p>' : ''}${lw.html}${rewardHTML(paws)}</div>`,
@@ -9890,7 +9890,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.171';
+const APP_VERSION = '2.0.172';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
