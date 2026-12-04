@@ -4050,7 +4050,7 @@ const EMO_T = new RegExp(EMO_RE.source, 'u'), EI_SKIP = /^(SCRIPT|STYLE|TEXTAREA
 const eiImg = n => { const i = document.createElement('img'); i.className = 'ei'; i.src = ICONS[n]; i.alt = ''; i.draggable = false; i.dataset.ic = n; return i; };
 function eiText(n) {
   if (TR) trNode(n);
-  const p = n.parentNode; if (!p || EI_SKIP.test(p.nodeName) || !EMO_T.test(n.data)) return;
+  const p = n.parentNode; if (!p || EI_SKIP.test(p.nodeName) || !EMO_T.test(n.data) || (p.closest && p.closest('.raw'))) return; // žmogaus rašytas tekstas (.raw) – jaustukai lieka tokie, kokius parašė
   const flat = p instanceof SVGElement || /^(OPTION|TITLE)$/.test(p.nodeName), s = n.data, f = document.createDocumentFragment();
   let last = 0, txt = '';
   for (const m of s.matchAll(EMO_RE)) {
@@ -9825,6 +9825,7 @@ const xmasBanner = () => {
 
 // ================= Įžanga paleidžiant (10–15 s, keičiamos nuotraukos) =================
 async function startIntro(done) {
+  if (ED_GIFT && location.hash === '#kurti') return; // dovanotojui – iškart forma, be įžangos ir dienos dovanos
   // Rodoma kiekvieną kartą paleidus (ir po atnaujinimo). Grįžus iš fono puslapis neperkraunamas, todėl nesikartoja.
   if (!st.settings.intro) { done(); return; }
   const v = esc(st.name || DEF_NAME);
@@ -9889,7 +9890,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.170';
+const APP_VERSION = '2.0.171';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
