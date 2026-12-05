@@ -2188,7 +2188,7 @@ html[data-ui="candy"][data-ui][data-ui][data-ui] #intro .iskip{font-family:var(-
 html[data-ui="candy"][data-ui][data-ui][data-ui] #loading{background:radial-gradient(circle at 50% 38%,#fff6fb,#ffc3e0 55%,#9fd6ff);color:#b3186a;font-family:var(--rf);font-weight:800;font-size:1.35rem}
 html[data-ui="candy"][data-ui][data-ui][data-ui] #loading #loadpets{animation:cdLogo 2.4s ease-in-out infinite}
 html[data-ui="candy"][data-ui][data-ui][data-ui] .uiroom{position:relative}
-html[data-ui="candy"][data-ui][data-ui][data-ui] .roomgo{position:absolute;inset:0;width:100%;background:none;border:0;border-radius:30px;cursor:pointer;z-index:5}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .roomgo{position:absolute;right:12px;top:12px;width:48px;height:48px;padding:0;display:grid;place-items:center;background:rgba(255,255,255,.88);border:3px solid #fff;border-radius:50%;box-shadow:0 4px 0 #c2356f,0 6px 10px rgba(40,40,120,.3);color:#a8146a;cursor:pointer;z-index:5}html[data-ui="candy"][data-ui][data-ui][data-ui] .roomgo svg{width:24px;height:24px}html[data-ui="candy"][data-ui][data-ui][data-ui] .roomgo:active{transform:translateY(2px)}
 :root[data-ui]:not([data-ui="wood"]) .top:not(.smhero .top):not(.smhead .top){box-shadow:inset 0 0 0 100vmax var(--ut),0 2px 0 #c8973f,0 6px 14px rgba(0,0,0,.45)}
 :root[data-ui]:not([data-ui="wood"]) :is(.top .title,.top>.btn.icon){box-shadow:inset 0 0 0 100vmax var(--ut),0 4px 0 rgba(0,0,0,.45)}
 :root[data-ui]:not([data-ui="wood"]) .nav{box-shadow:inset 0 0 0 100vmax var(--ut),0 6px 0 rgba(0,0,0,.5),0 12px 26px rgba(0,0,0,.45)}
@@ -6341,7 +6341,7 @@ SCREENS.home = () => {
 <div class="uicnt"><button class="uicounter" onclick="A.go('shop')" aria-label="Letenėlės: ${st.paws}. Parduotuvė">${candy ? ic('paw_gold') : uiImg('ui_paws')}<b class="ui-paws-n">${fmtNum(st.paws)}</b>${candy ? '<u>+</u>' : ''}</button>
 <button class="uicounter" onclick="A.go('passport')" aria-label="Žvaigždutės: ${stars}. Kelionės pasas">${candy ? ic('star') : uiImg('ui_stars')}<b>${fmtNum(stars)}</b>${candy ? '<u>+</u>' : ''}</button></div>
 <div class="uilogo" onclick="A.logoTap()">${candy ? '<span>Bruno</span><i>ir</i><span>Murzė</span>' : uiImg('ui_logo', 'Bruno ir Murzė')}</div></header>
-<div class="hroom uiroom"><div class="scenebox" id="hsb">${sceneSVG().replace('xMidYMin slice', 'xMidYMid slice') /* plačiame lange (planšetė, gulsčias telefonas) kambarys kerpamas per vidurį – augintiniai lieka matomi */}</div>${candy ? `<button class="roomgo" onclick="A.go('house')" aria-label="Atidaryti kambarį"></button>` : ''}
+<div class="hroom uiroom"><div class="scenebox" id="hsb">${sceneSVG().replace('xMidYMin slice', 'xMidYMid slice') /* plačiame lange (planšetė, gulsčias telefonas) kambarys kerpamas per vidurį – augintiniai lieka matomi */}</div>${candy ? `<button class="roomgo" onclick="A.go('house')" aria-label="Atidaryti visą kambarį"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></button>` : ''}
 </div>
 <nav class="hsrow${mb ? ' mrow' : ''}" aria-label="Namai">${mb ? pb("A.go('house')", 'mb_care', 'Priežiūra') + pb('A.interior()', 'mb_interior', 'Interjeras') + pb("A.go('album')", 'mb_album', 'Albumas')
     : tile("A.go('house')", uip('p_bowl'), 'Priežiūra') + tile('A.interior()', uip('p_sofa'), 'Interjeras') + tile("A.go('album')", uip('p_frames'), 'Albumas') + giftBtn()}</nav>
@@ -6452,7 +6452,7 @@ const TAPS = {
 const tapStep = () => { const c = PET.bruno.pos || [0, 0], h = petHome('bruno'); if (!navGrid('bruno')) return PET.bruno.at === 'rug' ? [34, 14] : null; const xy = navPick('bruno', [h[0] + c[0] + 34, h[1] + c[1] + 14]); return xy && Math.hypot(xy[0] - c[0] - 34, xy[1] - c[1] - 14) < 30 ? xy : null; };
 A.petTap = who => {
   if ((ACT[who] && ACT[who].walking) || PET[who].mv || (PET[who].busyTill || 0) > Date.now()) return; // eidamas nereaguoja – nebent sustojęs
-  setTimeout(() => { if (typeof A.petMenu === 'function' && (document.getElementById('sb') || document.getElementById('hsb')) && !(ACT[who] && ACT[who].walking) && !PET[who].mv) A.petMenu(who); }, 0); // kambaryje – meniu šalia augintinio
+  setTimeout(() => { if (typeof A.petMenu === 'function' && (document.getElementById('sb') || document.getElementById('hsb') && st.settings.ui !== 'candy') && !(ACT[who] && ACT[who].walking) && !PET[who].mv) A.petMenu(who); }, 0); // kambaryje – meniu šalia augintinio; „Saldainių“ namų ekrane kambarys mažas – ten tik reakcija, meniu atsidaro visame kambaryje
   const n = (A.petTap[who] = ((A.petTap[who] || 0) + 1) % 5), [pose, snd, fx, line] = TAPS[who][n], P = petXY(who);
   if (st.settings.sound) sample(snd, .3, .97 + Math.random() * .06);
   [0, 300].forEach((d, i) => fxAt(fx, P.x - 4 + i * 8, P.y - 6, 'float', d));
@@ -10234,7 +10234,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.206';
+const APP_VERSION = '2.0.207';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
