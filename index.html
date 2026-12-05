@@ -2160,7 +2160,14 @@ html[data-ui="candy"][data-ui][data-ui][data-ui] .gcard:nth-child(2n)::before{an
 html[data-ui="candy"][data-ui][data-ui][data-ui] #intro .t1{font-family:var(--rf);font-weight:800;background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#fff;-webkit-text-stroke:7px #b3186a;paint-order:stroke fill;filter:drop-shadow(0 4px 0 #8a1050) drop-shadow(0 8px 12px rgba(120,20,80,.4));animation:cdLogo 3.2s ease-in-out infinite}
 html[data-ui="candy"][data-ui][data-ui][data-ui] #intro .t2{font-family:var(--rf);font-weight:800;font-size:1.05rem;color:#ffe76a;text-shadow:0 2px 0 #8a1050,0 3px 8px rgba(80,10,60,.5)}
 html[data-ui="candy"][data-ui][data-ui][data-ui] #loading{background:radial-gradient(circle at 50% 38%,#fff6fb,#ffc3e0 55%,#9fd6ff);color:#b3186a;font-family:var(--rf);font-weight:800;font-size:1.35rem}
-html[data-ui="candy"][data-ui][data-ui][data-ui] #loading #loadpets{animation:cdLogo 2.4s ease-in-out infinite}
+/* laukimo ekranas: tas pats 9:16 paveikslėlis per visą ekraną, lėtai artėja, žybsi žvaigždutės */
+:is(#loading,html[data-ui="candy"][data-ui][data-ui][data-ui] #loading){background:#a5e8cd;justify-content:flex-start;padding:calc(9vh + env(safe-area-inset-top)) 16px 0;overflow:hidden;text-align:center}
+#loading #loadpets{position:absolute;inset:0;z-index:-1;animation:none}#loading #loadpets img{width:100%;height:100%;object-fit:cover;object-position:center 70%;animation:loadzoom 9s ease-in-out infinite alternate}
+@keyframes loadzoom{from{transform:scale(1)}to{transform:scale(1.12) translateY(-2%)}}
+#loading #loadtxt{background:rgba(255,255,255,.92);color:#b3186a;padding:10px 18px;border-radius:22px;box-shadow:0 4px 0 rgba(120,30,90,.25)}
+#loading::before,#loading::after{content:'✦';position:absolute;color:#fffbe0;text-shadow:0 0 10px #fff;font-size:2rem;animation:cdTwinkle 2.4s ease-in-out infinite}
+#loading::before{left:12%;top:34%}#loading::after{right:12%;top:44%;font-size:1.4rem;animation-delay:-1.2s}
+body.noanim #loading #loadpets img,body.noanim #loading::before,body.noanim #loading::after{animation:none}
 html[data-ui="candy"][data-ui][data-ui][data-ui] .uiroom{position:relative}
 html[data-ui="candy"][data-ui][data-ui][data-ui] .roomgo{position:absolute;right:12px;top:12px;width:48px;height:48px;padding:0;display:grid;place-items:center;background:rgba(255,255,255,.88);border:3px solid #fff;border-radius:50%;box-shadow:0 4px 0 #c2356f,0 6px 10px rgba(40,40,120,.3);color:#a8146a;cursor:pointer;z-index:5}html[data-ui="candy"][data-ui][data-ui][data-ui] .roomgo svg{width:24px;height:24px}html[data-ui="candy"][data-ui][data-ui][data-ui] .roomgo:active{transform:translateY(2px)}
 :root[data-ui]:not([data-ui="wood"]) .top:not(.smhero .top):not(.smhead .top){box-shadow:inset 0 0 0 100vmax var(--ut),0 2px 0 #c8973f,0 6px 14px rgba(0,0,0,.45)}
@@ -2309,6 +2316,9 @@ body.noanim .rlive :is(.rspark,.rmote){display:none}@media (prefers-reduced-moti
 #modalbox:has(.qz) .row{flex-direction:column}.qzph img{width:100%;height:auto;max-height:34vh;object-fit:cover;border-radius:12px;display:block}.qzf{font-style:italic;font-size:1.08rem;line-height:1.4;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.18)}
 
 .fambd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid rgba(255,224,150,.18)}.fambd .btn.icon{--u:40px;min-height:40px}
+/* 2.0.213: stačiame telefone kambarys – per visą ekraną už viršutinės juostos, pasisveikinimo ir apatinių mygtukų; mygtukai – dviem stulpeliais šonuose */
+@media (orientation:portrait) and (max-width:699px) and (min-height:600px){html[data-ui="candy"][data-ui][data-ui][data-ui] .uihome{position:relative}html[data-ui="candy"][data-ui][data-ui][data-ui] .uihome .uiroom{position:absolute !important;inset:0;margin:0 !important;max-height:none !important;z-index:0}html[data-ui="candy"][data-ui][data-ui][data-ui] .uihome .uiroom .scenebox{aspect-ratio:auto !important;height:100% !important;width:100%;border:0 !important;border-radius:0 !important;box-shadow:none !important}html[data-ui="candy"][data-ui][data-ui][data-ui] .uihome .uiroom .scene{border-radius:0 !important}html[data-ui="candy"][data-ui][data-ui][data-ui] .uihome :is(.uihead,.mbanner,.nav){position:relative;z-index:2}html[data-ui="candy"][data-ui][data-ui][data-ui] .uihome .uiwrap{position:static !important}html[data-ui="candy"][data-ui][data-ui][data-ui] .uihome .uiwrap{margin-top:auto !important}html[data-ui="candy"][data-ui][data-ui][data-ui] .uihome :is(.hsrow.mrow,.mrow4){position:absolute;z-index:6;top:var(--sdt,118px);bottom:var(--sdb,196px);width:68px;display:flex !important;flex-direction:column;justify-content:center;gap:12px !important;padding:0 !important;margin:0 !important;height:auto !important;pointer-events:none}html[data-ui="candy"][data-ui][data-ui][data-ui] .uihome .hsrow.mrow{left:10px}html[data-ui="candy"][data-ui][data-ui][data-ui] .uihome .mrow4{right:10px}html[data-ui="candy"][data-ui][data-ui][data-ui] .uihome :is(.hsrow.mrow,.mrow4) .mbtn{flex:none;width:68px !important;height:62px !important;padding:3px 2px 4px !important;border-radius:18px !important;pointer-events:auto}html[data-ui="candy"][data-ui][data-ui][data-ui] .uihome :is(.hsrow.mrow,.mrow4) .mbtn img{height:34px !important;margin-top:-8px !important}html[data-ui="candy"][data-ui][data-ui][data-ui] .uihome :is(.hsrow.mrow,.mrow4) .mbtn .mlbl{font-size:.62rem !important;-webkit-text-stroke-width:2.5px !important;line-height:1 !important;overflow-wrap:anywhere}html:not([lang="lt"])[data-ui="candy"][data-ui][data-ui][data-ui] .uihome :is(.hsrow.mrow,.mrow4) .mbtn .mlbl{font-size:.5rem !important}html[data-ui="candy"][data-ui][data-ui][data-ui] .uihome .roomgo{display:none}}
+@media (orientation:portrait) and (max-width:699px) and (min-height:600px) and (max-height:700px){html[data-ui="candy"][data-ui][data-ui][data-ui] .uihome :is(.hsrow.mrow,.mrow4){--sdt:108px;--sdb:176px;gap:7px !important;width:60px}html[data-ui="candy"][data-ui][data-ui][data-ui] .uihome :is(.hsrow.mrow,.mrow4) .mbtn{width:60px !important;height:52px !important}html[data-ui="candy"][data-ui][data-ui][data-ui] .uihome :is(.hsrow.mrow,.mrow4) .mbtn img{height:28px !important;margin-top:-6px !important}html[data-ui="candy"][data-ui][data-ui][data-ui] .uihome :is(.hsrow.mrow,.mrow4) .mbtn .mlbl{font-size:.55rem !important}}
 </style>
 </head>
 <body>
@@ -4785,8 +4795,9 @@ const apart = (p, q) => { const k = 1 + ((p[1] + q[1]) / 2 - petHome('bruno')[1]
 // Matoma scenos dalis scenos vienetais: namų ekrane kraštai nukirpti, priežiūros ekrane matyti tik kambario viršus; jei apačią dengtų meniu juosta – tik iki jos
 function navVis() {
   const sc = document.querySelector('.scene[data-room="photo"]'), m = sc && sc.getScreenCTM(); if (!m || !m.a) return null;
-  const r = sc.getBoundingClientRect(), n = document.querySelector('.nav'), q = n && n.getBoundingClientRect();
-  const bot = q && q.width > r.width / 2 && q.top > r.top && q.top < r.bottom && q.left < r.right && q.right > r.left ? q.top : r.bottom;
+  const r = sc.getBoundingClientRect();
+  // apačią dengia meniu juosta, o namų ekrane (kambarys per visą ekraną) – dar ir pasisveikinimo juosta: vaikščioti galima tik iki aukščiausios iš jų
+  const bot = [...document.querySelectorAll('.nav,.uihome .mbanner')].map(n => n.getBoundingClientRect()).filter(q => q.width > r.width / 2 && q.top > r.top && q.top < r.bottom && q.left < r.right && q.right > r.left).reduce((m, q) => Math.min(m, q.top), r.bottom);
   return [(r.left - m.e) / m.a, (r.top - m.f) / m.d, (r.right - m.e) / m.a, (bot - m.f) / m.d];
 }
 function navGrid(who) {
@@ -5613,7 +5624,7 @@ const ask = (text, yes = 'Taip', no = 'Ne') => modal(`<p style="font-size:1.1rem
 function loading(on, txt) {
   const l = document.getElementById('loading');
   l.style.display = on ? 'flex' : 'none';
-  if (on) { document.getElementById('loadtxt').textContent = txt || 'Ruošiame…'; document.getElementById('loadpets').innerHTML = brunoSVG('happy', st.equip.bacc, 'width="90" height="108"') + murzeSVG('', st.equip.macc, 'width="76" height="92"'); }
+  if (on) { document.getElementById('loadtxt').textContent = txt || 'Ruošiame…'; document.getElementById('loadpets').innerHTML = `<img src="${PETS.splash.d}" alt="">`; }
 }
 // Personažų komentarai
 const LINES = {
@@ -6324,7 +6335,7 @@ SCREENS.home = () => {
 <div class="uicnt"><button class="uicounter" onclick="A.go('shop')" aria-label="Letenėlės: ${st.paws}. Parduotuvė">${candy ? ic('paw_gold') : uiImg('ui_paws')}<b class="ui-paws-n">${fmtNum(st.paws)}</b>${candy ? '<u>+</u>' : ''}</button>
 <button class="uicounter" onclick="A.go('passport')" aria-label="Žvaigždutės: ${stars}. Kelionės pasas">${candy ? ic('star') : uiImg('ui_stars')}<b>${fmtNum(stars)}</b>${candy ? '<u>+</u>' : ''}</button></div>
 <div class="uilogo" onclick="A.logoTap()">${candy ? '<span>Bruno</span><i>ir</i><span>Murzė</span>' : uiImg('ui_logo', 'Bruno ir Murzė')}</div></header>
-<div class="hroom uiroom"><div class="scenebox" id="hsb">${sceneSVG().replace('xMidYMin slice', 'xMidYMid slice') /* plačiame lange (planšetė, gulsčias telefonas) kambarys kerpamas per vidurį – augintiniai lieka matomi */}</div>${candy ? `<button class="roomgo" onclick="A.go('house')" aria-label="Atidaryti visą kambarį"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></button>` : ''}
+<div class="hroom uiroom"><div class="scenebox" id="hsb">${sceneSVG().replace('xMidYMin slice', 'xMidYMid slice').replace('viewBox="0 -45 400 450"', candy && r2On() ? `viewBox="${ROOM2.bg.join(' ')}"` : '$&') /* „Saldainių“ namuose – visas aukštas kambario fonas (9:16), baldai tose pačiose vietose; plačiame lange (planšetė, gulsčias telefonas) kambarys kerpamas per vidurį – augintiniai lieka matomi */}</div>${candy ? `<button class="roomgo" onclick="A.go('house')" aria-label="Atidaryti visą kambarį"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></button>` : ''}
 </div>
 <nav class="hsrow${mb ? ' mrow' : ''}" aria-label="Namai">${mb ? pb("A.go('house')", 'mb_care', 'Priežiūra') + pb('A.interior()', 'mb_interior', 'Interjeras') + pb("A.go('album')", 'mb_album', 'Albumas')
     : tile("A.go('house')", uip('p_bowl'), 'Priežiūra') + tile('A.interior()', uip('p_sofa'), 'Interjeras') + tile("A.go('album')", uip('p_frames'), 'Albumas') + giftBtn()}</nav>
@@ -10195,7 +10206,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.212';
+const APP_VERSION = '2.0.213';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
