@@ -1543,6 +1543,10 @@ html:has(.smscr){overflow-x:hidden}
 .rm-bar .btn.icon{width:46px;height:46px;min-height:46px;min-width:46px;padding:0;border-radius:50%;background:linear-gradient(#61462e,#432e1d);color:#efdbca;box-shadow:0 3px 0 #3b2412;font-size:1.1rem}
 .rm-lane{position:relative;max-width:560px;margin:0 auto}
 .rm-map.pm{background:linear-gradient(var(--c1),var(--c2))}.rm-map.pm .rm-top::before{background:var(--c1)}.rm-pmi{position:absolute;inset:0;width:100%;height:100%}.pm .rm-n{transform:scale(.78)}.pm .rm-n.cur{transform:scale(.95)}.pm .rm-pets{transform:translate(-50%,-62%) scale(.8)}
+.rm-road{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.pm .rm-n,.pm .rm-n.lock{width:60px;height:60px;margin:-30px 0 0 -30px;padding:0;background:linear-gradient(var(--s1),var(--s2));border-radius:var(--sr);box-shadow:0 4px 0 var(--s3),0 6px 7px rgba(0,0,0,.4),inset 0 2px 0 rgba(255,255,255,.45),inset 0 0 0 2px var(--s3)}
+.pm .rm-n.lock{filter:grayscale(.9) brightness(.85);opacity:1}.pm .rm-n.cur::before{border-radius:inherit}
+.rm-n.v0{--s1:#f6e2a8;--s2:#d9a94e;--s3:#8a5f1e;--sr:16px}.rm-n.v1{--s1:#c98d4c;--s2:#8a5526;--s3:#4e2f14;--sr:50%}.rm-n.v2{--s1:#a9cf7a;--s2:#5f9440;--s3:#2f5a1e;--sr:46% 54% 50% 50%/56% 48% 52% 44%}.rm-n.v3{--s1:#f08a6a;--s2:#b8492f;--s3:#6e2a1e;--sr:8px}
 .rm-trail{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .rm-trail path{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .rm-trail .o{stroke:rgba(60,34,12,.45);stroke-width:32}.rm-trail .a{stroke:var(--tr);stroke-width:24;opacity:.95}
@@ -10244,7 +10248,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.201';
+const APP_VERSION = '2.0.202';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
@@ -10842,6 +10846,7 @@ function rsStuck() {
   const MODE = { daily: 'Dienos iššūkis', weekly: 'Savaitės iššūkis', practice: 'Treniruotė', random: 'Atsitiktinis galvosūkis', custom: 'Mano lygis' };
   const PT = Array.from({ length: RW }, (_, i) => [180 + 104 * Math.sin(i * .8), MH - 170 - i * STEP]); // takelio taškai 360 pločio tinklelyje
   const RS_PM = { pts: [[146, 861], [283, 829], [421, 826], [418, 730], [278, 704], [228, 616], [366, 583], [446, 494], [340, 408], [305, 331]], chest: [590, 420], flag: [112, 610], pets: [630, 700] }; // taškai 768×1300 piešinyje (rs_map_N – tools/islands.py); visos 10 salų to paties išdėstymo
+  const RS_ROAD = [['#a67c3f', '#ecd49a', '#c9a866', '4 14', 50], ['#4e2f14', '#b07a40', '#6e4520', '3 13', 50], ['#4d545c', '#8f98a1', '#d5dbe0', '14 8', 34], ['#6e2a1e', '#c8644a', '#8a3a2a', '2 10', 50]]; // kas 25 lygius kitas takas: kraštas, pagrindas, raštas, brūkšniai, rašto plotis (grindinys, lentos, akmenys, plytos); akmenų spalvos – CSS .rm-n.v0–v3
   const RS_SKY = ["#bc8c9c,#a3727a", "#86caf5,#8eb9de", "#88c8ef,#8cb7dc", "#87c7ef,#8ab6db", "#85c7f0,#8ab5da", "#af96bc,#a1859e", "#7cbfec,#7ab0d5", "#49609d,#59649a", "#465f9b,#576399", "#8795d5,#6571a9"];
   const CARDS = [6, 33, 53, 76, 92]; // atvirukai su pasaulio vaizdu – ten, kur takas labiausiai nukrypęs į šoną
   const M = { shown: 0, last: 0, keep: 0, top: 0, alt: {} }; // tik šios sesijos atmintis: kur žemėlapyje stovi augintiniai, paskutinis žaistas lygis
@@ -10897,7 +10902,10 @@ function rsStuck() {
       const SG = RW / 10, sg = M.stg && M.stg[0] === w && M.stg[2] === s.cur ? M.stg[1] : here ? Math.floor(ci / 10) : w < cw ? SG - 1 : 0, f0 = first + sg * 10, last = f0 + 9, k = (sg + 1) * 10 / E.chest.every;
       M.stg = [w, sg, s.cur]; M.keep = 0; M.top = 0; if (here) M.shown = s.cur;
       const ap = ([x, y]) => `style="left:${f1(x / PM.w * 100)}%;top:${f1(y / PM.h * 100)}%"`, [k1, k2] = RS_SKY[w - 1].split(',');
-      let h = RS_PM.pts.map((p, i) => { const n = f0 + i, sn = s.stars[n] || 0, state = n === s.cur ? 'cur' : n < s.cur ? 'done' : 'lock'; return `<button class="rm-n ${state}"${state === 'cur' ? ' id="rmcur"' : ''} ${ap(p)} onclick="A.rescueLevel(${n})" aria-label="Lygis ${n}${state === 'lock' ? ', dar užrakintas' : sn ? ', žvaigždutės: ' + sn : ''}"><b>${n}</b>${state === 'lock' ? '' : `<i class="s${sn}"></i>`}</button>`; }).join('');
+      const pv = n => Math.floor((n - 1) / 25) % 4, P = RS_PM.pts;
+      const seg = i => { const a = P[i - 1], b = P[i], z = P[i - 2] || a, c = P[i + 1] || b; return `M${a[0]} ${a[1]}C${f1(a[0] + (b[0] - z[0]) / 6)} ${f1(a[1] + (b[1] - z[1]) / 6)} ${f1(b[0] - (c[0] - a[0]) / 6)} ${f1(b[1] - (c[1] - a[1]) / 6)} ${b[0]} ${b[1]}`; };
+      const road = `<svg class="rm-road" viewBox="0 0 ${PM.w} ${PM.h}" preserveAspectRatio="none" fill="none" stroke-linecap="round" aria-hidden="true">${[0, 1, 2].map(L => P.slice(1).map((_, j) => { const v = RS_ROAD[pv(f0 + j + 1)]; return `<path d="${seg(j + 1)}" stroke="${v[L]}" stroke-width="${[62, 50, v[4]][L]}"${L === 2 ? ` stroke-dasharray="${v[3]}" stroke-linecap="butt"` : ''}/>`; }).join('')).join('')}</svg>`;
+      let h = road + RS_PM.pts.map((p, i) => { const n = f0 + i, sn = s.stars[n] || 0, state = n === s.cur ? 'cur' : n < s.cur ? 'done' : 'lock'; return `<button class="rm-n ${state} v${pv(n)}"${state === 'cur' ? ' id="rmcur"' : ''} ${ap(p)} onclick="A.rescueLevel(${n})" aria-label="Lygis ${n}${state === 'lock' ? ', dar užrakintas' : sn ? ', žvaigždutės: ' + sn : ''}"><b>${n}</b>${state === 'lock' ? '' : `<i class="s${sn}"></i>`}</button>`; }).join('');
       if (sg === SG - 1) { const ts = s.chests['w' + w] ? 'open' : wd >= RW ? 'ready' : 'wait'; h += `<button class="rm-chest rm-trophy ${ts}" ${ap(RS_PM.chest)} onclick="A.rescueWorldGift(${w})" aria-label="Pasaulio apdovanojimas: ${ts === 'open' ? 'jau atsiimtas' : ts === 'ready' ? 'galima atsiimti' : 'įveikta ' + wd + ' iš ' + RW}"><span>${ts === 'open' ? 'Atsiimta' : ts === 'ready' ? 'Atsiimk!' : `${wd}/${RW}`}</span></button>`; }
       else if (k % 1 === 0) { const need = E.chest.stars * k, cs = s.chests['c' + last] ? 'open' : ws >= need ? 'ready' : 'wait'; h += `<button class="rm-chest ${cs}" ${ap(RS_PM.chest)} onclick="A.rescueChest(${last})" aria-label="Skrynelė: ${cs === 'open' ? 'jau atidaryta' : cs === 'ready' ? 'galima atidaryti' : 'reikia ' + need + ' žvaigždučių, turi ' + ws}"><span>${cs === 'open' ? 'Atidaryta' : cs === 'ready' ? 'Atidaryk!' : `<u></u>${ws}/${need}`}</span></button>`; }
       if (modes && sg % 4 === 0) h += `<button class="rm-flag" ${ap(RS_PM.flag)} onclick="A.go('rescueModes')" aria-label="Kiti režimai ir iššūkiai"><span>Iššūkiai</span></button>`;
