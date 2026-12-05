@@ -1360,6 +1360,25 @@ html:has(.smscr){overflow-x:hidden}
 .smgo,.smlk{flex:none;width:50px;height:50px;border-radius:50%;display:grid;place-items:center}
 .smgo{background:radial-gradient(circle at 35% 30%,#8be86a,#2f9a2a);border:3px solid transparent;outline:3px solid #c89741;outline-offset:-3px;box-shadow:0 3px 0 #1f6e1c,0 5px 10px rgba(30,80,20,.35)}.smlk{background:radial-gradient(circle at 35% 30%,#8f8f8f,#5f5f5f);border:3px solid transparent;outline:3px solid #c89741;outline-offset:-3px;box-shadow:0 3px 0 #6a6a6a}
 .smlist .sudmapbar{margin:14px 8px 0}
+/* Salynas: 10 plaukiojančių salų jūroje (paveikslėlis – pasaulio kortelė, uola ir tiltai – piešti) */
+.smlist.sea{position:relative;isolation:isolate;margin:0 calc(50% - 50vw);padding:0 calc(50vw - 50%) 10px;min-height:100vh;background:radial-gradient(120% 40% at 50% 0,#d9f3ff,rgba(217,243,255,0) 70%),linear-gradient(#7fd0ff,#3fa3ee 30%,#2b82dc 70%,#2a6ccc)}
+.smlist.sea .top{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:8px}.smlist.sea .smtot{flex:1}
+.arch{position:relative;width:min(100%,520px);margin:6px auto 0;overflow-x:clip}.arch-way{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.arch-way path{fill:none;stroke:rgba(255,255,255,.55);stroke-width:7;stroke-linecap:round;stroke-dasharray:1 15;vector-effect:non-scaling-stroke}.arch-way path.on{stroke:#ffd84d;filter:drop-shadow(0 2px 0 rgba(120,70,0,.5))}
+.isl{position:absolute;width:56%;padding:0;border:0;background:none;font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;animation:islBob 5.5s ease-in-out infinite;animation-delay:calc(var(--i) * -.8s);filter:drop-shadow(0 16px 10px rgba(10,40,110,.35))}
+.isl.l{left:4%}.isl.r{right:4%}.isl:active{transform:scale(.97)}
+.isl-top{position:relative;z-index:1;display:block;aspect-ratio:1.5;border-radius:50%;overflow:hidden;border:5px solid var(--g);background:var(--g);box-shadow:inset 0 -10px 14px rgba(0,0,0,.25),inset 0 5px 6px rgba(255,255,255,.45)}
+.isl-top img{display:block;width:100%;height:100%;object-fit:cover}
+.isl-rock{display:block;width:88%;margin:-18% auto 0;overflow:visible}.isl-fall{fill:none;stroke:#d8f4ff;stroke-width:6;stroke-linecap:round;stroke-dasharray:7 5;opacity:.9;animation:islFall .7s linear infinite}
+.isl-plq{position:absolute;left:50%;top:42%;z-index:2;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:2px;width:max-content;max-width:100%;padding:4px 10px 5px;border-radius:16px;background:linear-gradient(#fff,#ffeef7);border:3px solid #fff;box-shadow:0 4px 0 #d85a9c,0 8px 12px rgba(20,40,110,.35);color:#7a1d5a;text-align:center}
+.isl-plq b{font-weight:900;font-size:.95rem;line-height:1.1;overflow-wrap:anywhere}.isl-plq small{font-weight:800;font-size:.8rem;color:#fff;background:linear-gradient(#59c93f,#2f9a2a);border-radius:10px;padding:0 9px;line-height:1.5}
+.isl-plq .smprog{flex-wrap:nowrap}.isl-plq .smpill{flex:none;width:84px;height:20px;background:#e9c9da}.isl-plq .smst{color:#7a1d5a}
+.isl-bdg{position:absolute;right:6%;top:-2%;z-index:3;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:1.5rem;background:radial-gradient(circle at 35% 30%,#fff3b0,#ffc531);border:3px solid #fff;box-shadow:0 3px 0 #b97a10}.isl-bdg.lk{background:radial-gradient(circle at 35% 30%,#d9dde6,#8e96a8);box-shadow:0 3px 0 #5d6475}
+.isl.lock .isl-top{filter:grayscale(.75) brightness(.8)}.isl.lock .isl-plq{background:linear-gradient(#f3f4f8,#dcdfe8);box-shadow:0 4px 0 #8e96a8;color:#4b5263}.isl.lock .isl-plq small{background:linear-gradient(#aab0bf,#7f8799)}
+.isl.cur .isl-top{border-color:#ffd84d;box-shadow:0 0 0 4px #fff,0 0 26px 10px rgba(255,226,90,.95),inset 0 -10px 14px rgba(0,0,0,.25)}.isl.cur .isl-plq{animation:smBtn 1.6s ease-in-out infinite}
+.cld{position:absolute;left:0;width:120px;height:38px;border-radius:40px;background:#fff;opacity:.8;pointer-events:none;transform:translateX(-140px) scale(var(--s));animation:cldGo 50s linear infinite;box-shadow:34px -16px 0 2px #fff,74px -6px 0 -4px #fff}
+@keyframes islBob{50%{translate:0 -7px}}@keyframes islFall{to{stroke-dashoffset:-12}}@keyframes cldGo{to{transform:translateX(110vw) scale(var(--s))}}
+.smlist.sea .smwind::before{background:repeating-linear-gradient(90deg,rgba(255,255,255,0) 0,rgba(255,255,255,.2) 60px,rgba(255,255,255,0) 130px,rgba(10,40,120,0) 200px,rgba(10,40,120,.14) 270px,rgba(10,40,120,0) 360px)}
 .smbig{font-size:4rem;line-height:1.15}.smwin{margin:6px 0;font-size:.95rem;font-weight:800;color:#f4d4b2}
 /* ===== Platus ekranas: pagrindinis ekranas, žaidimų centras, „Daugiau“ ===== */
 /* Saugios zonos (išpjova, užapvalinti kampai), kai programėlė atidaryta visame ekrane */
@@ -7562,14 +7581,17 @@ function smBarFix() {
 if (window.visualViewport) visualViewport.addEventListener('resize', smBarFix);
 // Pasaulių sąrašas: miniatiūra, pavadinimas, pažanga; atrakintas pasaulis – kai atrakintas jo pirmas lygis
 SCREENS.sudWorlds = () => {
-  const q = sudQ(), wCur = sudWorldOf(q.cur), bg = PETS.sm_hero; let all = 0, allStars = 0;
-  setTimeout(() => { const e = document.querySelector('.smrow.cur'); if (e && scr === 'sudWorlds' && e.getBoundingClientRect().bottom > innerHeight - 70) e.scrollIntoView({ block: 'center' }); }, 60); // dabartinis pasaulis – matomoje vietoje
-  const rows = SUD_WORLDS.map((T, w) => {
-    const s = sudWorldStat(q, w), open = w <= wCur, im = PETS['sm_world_' + (w + 1)]; all += s.done; allStars += s.stars;
-    return `<button class="smrow${w === wCur ? ' cur' : ''}${open ? '' : ' lock'}" onclick="A.sudWorld(${w})" aria-label="${w + 1}. ${T[0]}: ${open ? `įveikta ${s.done} iš ${SUD_PER} lygių, žvaigždutės: ${s.stars}` : 'dar užrakintas'}">${im ? `<img src="${im.d}" alt="" style="object-position:${T[1]}% 30%" draggable="false">` : ''}${s.done === SUD_PER ? '<span class="smtr">🏆</span>' : ''}<span class="smrt"><b>${w + 1}. ${T[0]}</b><span class="smprog"><span class="smpill"><i style="width:${s.done}%"></i><em>${s.done} / ${SUD_PER}</em></span><span class="smst">${smIcon('smStar', 18)}${s.stars}</span></span></span><span class="${open ? 'smgo' : 'smlk'}">${open ? '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M8 5v14l12-7Z" fill="#fff"/></svg>' : smIcon('smLock', 22, 26)}</span></button>`;
+  const q = sudQ(), wCur = sudWorldOf(q.cur), R = 226, N = SUD_WORLDS.length; let all = 0, allStars = 0; // R – eilės aukštis px; salos kaitaliojasi kairė / dešinė
+  setTimeout(() => { const e = document.querySelector('.isl.cur'); if (e && scr === 'sudWorlds') e.scrollIntoView({ block: 'center' }); }, 60); // dabartinė sala – matomoje vietoje
+  const cx = w => w % 2 ? 68 : 32, cy = w => w * R + 96;
+  const isles = SUD_WORLDS.map((T, w) => {
+    const s = sudWorldStat(q, w), open = w <= wCur, im = PETS['sm_world_' + (w + 1)], first = w * SUD_PER + 1; all += s.done; allStars += s.stars;
+    return `<button class="isl ${w % 2 ? 'r' : 'l'}${w === wCur ? ' cur' : ''}${open ? '' : ' lock'}" style="top:${w * R}px;--i:${w};--g:${T[2]}" onclick="A.sudWorld(${w})" aria-label="${w + 1}. ${T[0]}: ${open ? `įveikta ${s.done} iš ${SUD_PER} lygių, žvaigždutės: ${s.stars}` : 'dar užrakintas'}"><span class="isl-top">${im ? `<img src="${im.d}" alt="" style="object-position:${T[1]}% 30%" draggable="false">` : ''}</span><svg class="isl-rock" viewBox="0 0 160 120" aria-hidden="true"><path d="M2 14Q80 46 158 14L140 58Q130 84 112 72L98 108Q84 122 70 96L50 80Q34 86 24 58Z" fill="url(#islR)"/><path d="M24 58 44 34 50 80ZM70 96 84 46 98 108ZM112 72 124 40 140 58Z" fill="#000" opacity=".17"/><path d="M50 80 62 44 70 96ZM98 108 106 60 112 72Z" fill="#fff" opacity=".1"/>${open ? '<path class="isl-fall" d="M120 34V118"/>' : ''}</svg>${s.done === SUD_PER ? '<span class="isl-bdg">🏆</span>' : open ? '' : `<span class="isl-bdg lk">${smIcon('smLock', 26, 30)}</span>`}<span class="isl-plq"><b>${w + 1}. ${T[0]}</b>${open ? '' : `<small>${first} – ${first + SUD_PER - 1}</small>`}${open ? `<span class="smprog"><span class="smpill"><i style="width:${s.done}%"></i><em>${s.done} / ${SUD_PER}</em></span><span class="smst">${smIcon('smStar', 16)}${s.stars}</span></span>` : ''}</span></button>`;
   }).join('');
-  return `${SM_DEFS}<div class="smlist"><div class="smhero"${bg ? ` style="background-image:${cssU(bg.d)}"` : ''}><div class="top"><button class="btn icon bk" onclick="A.back()" aria-label="Atgal į pradžią">${uip('p_back') || '←'}</button></div><span role="img" aria-label="Sudoku nuotykiai: Bruno ir Murzė"></span></div>
-<div class="smpanel"><div class="smtot"><span>Įveikta <b>${all}</b> iš 1000 lygių</span><span>· ${smIcon('smStar', 18)} <b>${allStars}</b></span></div>${rows}</div>
+  let way = ''; for (let w = 0; w < N - 1; w++) way += `<path class="${w < wCur ? 'on' : ''}" d="M${cx(w)} ${cy(w)}C${cx(w)} ${cy(w) + R * .6} ${cx(w + 1)} ${cy(w + 1) - R * .6} ${cx(w + 1)} ${cy(w + 1)}"/>`; // tiltas tarp salų: atrakintas – auksinis
+  const clouds = st.settings.anim ? [3, 19, 34, 52, 68, 83, 95].map((t, k) => `<i class="cld" style="top:${t}%;--s:${(.7 + (k * 37 % 10) / 14).toFixed(2)};animation-duration:${38 + k * 9}s;animation-delay:-${k * 13}s"></i>`).join('') : '';
+  return `${SM_DEFS}<div class="smlist sea"><div class="smwind" aria-hidden="true"></div><div class="top"><button class="btn icon bk" onclick="A.back()" aria-label="Atgal į pradžią">${uip('p_back') || '←'}</button><div class="smtot"><span>Įveikta <b>${all}</b> iš 1000 lygių</span><span>· ${smIcon('smStar', 18)} <b>${allStars}</b></span></div></div>
+<div class="arch" style="height:${N * R + 40}px"><svg class="arch-way" viewBox="0 0 100 ${N * R + 40}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="islR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b98a5e"/><stop offset=".5" stop-color="#8a5f3c"/><stop offset="1" stop-color="#5b3a22"/></linearGradient></defs>${way}</svg>${clouds}${isles}</div>
 <div class="sudmapbar"><button class="btn" onclick="A.go('sudSetup')">⚙️ Laisva lenta</button><button class="btn primary" onclick="A.sudLevel(${q.cur})">▶ Lygis ${q.cur}</button></div></div>`;
 };
 A.sudWorld = w => { const q = sudQ(); if (w <= sudWorldOf(q.cur)) return A.go('sudMap', w); toast(`🔒 „${SUD_WORLDS[w][0]}“ atsivers, kai įveiksi ${w * SUD_PER} lygį. Viskas savo laiku.`); };
@@ -10206,7 +10228,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.191';
+const APP_VERSION = '2.0.192';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
