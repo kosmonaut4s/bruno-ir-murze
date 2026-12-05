@@ -1378,6 +1378,7 @@ html:has(.smscr){overflow-x:hidden}
 .isl.cur .isl-top{border-color:#ffd84d;box-shadow:0 0 0 4px #fff,0 0 26px 10px rgba(255,226,90,.95),inset 0 -10px 14px rgba(0,0,0,.25)}.isl.cur .isl-plq{animation:smBtn 1.6s ease-in-out infinite}
 .isl.pic{width:56%}.isl.pic.l{left:2%}.isl.pic.r{right:2%}.isl-img{display:block;width:100%;height:auto}.isl.pic .isl-rock{width:70%;margin:-12% auto 0;position:relative;z-index:-1}
 .isl.pic .isl-plq{top:auto;bottom:-26px}.isl.pic .isl-bdg{right:0;top:4%}.isl.pic.lock .isl-img{filter:saturate(.55) brightness(.82)}.isl.pic.cur .isl-img{filter:drop-shadow(0 0 5px #fff) drop-shadow(0 0 14px #ffe25a)}
+.seasky{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}.seasky i{display:block;width:100%;background-size:100% 50%;will-change:transform}.seasky.go i{animation:seaSky 80s linear infinite}@keyframes seaSky{to{transform:translateY(-50%)}}
 .cld{position:absolute;left:0;width:120px;height:38px;border-radius:40px;background:#fff;opacity:.8;pointer-events:none;transform:translateX(-140px) scale(var(--s));animation:cldGo 50s linear infinite;box-shadow:34px -16px 0 2px #fff,74px -6px 0 -4px #fff}
 @keyframes islBob{50%{translate:0 -7px}}@keyframes islFall{to{stroke-dashoffset:-12}}@keyframes cldGo{to{transform:translateX(110vw) scale(var(--s))}}
 .smlist.sea .smwind::before{background:repeating-linear-gradient(90deg,rgba(255,255,255,0) 0,rgba(255,255,255,.2) 60px,rgba(255,255,255,0) 130px,rgba(10,40,120,0) 200px,rgba(10,40,120,.14) 270px,rgba(10,40,120,0) 360px)}
@@ -7603,7 +7604,7 @@ SCREENS.sudWorlds = () => {
   }).join('');
   let way = ''; for (let w = 0; w < N - 1; w++) way += `<path class="${w < wCur ? 'on' : ''}" d="M${cx(w)} ${cy(w)}C${cx(w)} ${cy(w) + R * .6} ${cx(w + 1)} ${cy(w + 1) - R * .6} ${cx(w + 1)} ${cy(w + 1)}"/>`; // tiltas tarp salų: atrakintas – auksinis
   const sky = PETS.sm_sky; // fonas – pieštas dangus, kartojamas žemyn (antra pusė apversta – be siūlės)
-  return `${SM_DEFS}<div class="smlist sea" style="background:#7fc0f2 ${sky ? cssU(sky.d) + ' center top/100% auto repeat-y' : ''}"><div class="smwind" aria-hidden="true"></div><div class="top"><button class="btn icon bk" onclick="A.back()" aria-label="Atgal į pradžią">${uip('p_back') || '←'}</button><div class="smtot"><span>Įveikta <b>${all}</b> iš 1000 lygių</span><span>· ${smIcon('smStar', 18)} <b>${allStars}</b></span></div></div>
+  return `${SM_DEFS}<div class="smlist sea" style="background:#7fc0f2">${sky ? `<div class="seasky${st.settings.anim ? ' go' : ''}" aria-hidden="true"><i style="aspect-ratio:${sky.w}/${sky.h * 2};background-image:${cssU(sky.d)}"></i></div>` : ''}<div class="top"><button class="btn icon bk" onclick="A.back()" aria-label="Atgal į pradžią">${uip('p_back') || '←'}</button><div class="smtot"><span>Įveikta <b>${all}</b> iš 1000 lygių</span><span>· ${smIcon('smStar', 18)} <b>${allStars}</b></span></div></div>
 <div class="arch" style="height:${N * R + 40}px"><svg class="arch-way" viewBox="0 0 100 ${N * R + 40}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="islR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b98a5e"/><stop offset=".5" stop-color="#8a5f3c"/><stop offset="1" stop-color="#5b3a22"/></linearGradient></defs>${way}</svg>${isles}</div>
 <div class="sudmapbar"><button class="btn" onclick="A.go('sudSetup')">⚙️ Laisva lenta</button><button class="btn primary" onclick="A.sudLevel(${q.cur})">▶ Lygis ${q.cur}</button></div></div>`;
 };
@@ -10242,7 +10243,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.198';
+const APP_VERSION = '2.0.199';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
