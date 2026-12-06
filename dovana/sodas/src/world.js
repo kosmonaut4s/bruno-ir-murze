@@ -160,7 +160,7 @@
         if (!b) {
           if (gh && c.lv('siltnamis') < gh) continue;
           this.drawBed(ctx, x, y, water, true);
-          push(x + y + .5, () => bub(this.bubble(ctx, p.x, p.y - 4, '🪙 ' + cost, 'buy'), x, y));
+          push(x + y + .5, () => bub(this.bubble(ctx, p.x, p.y - 4, cost ? '🪙 ' + cost : 'Nemokamai', 'buy'), x, y));
           continue;
         }
         this.drawBed(ctx, x, y, water, false);
@@ -249,7 +249,8 @@
   };
   World.prototype.drawPlant = function (ctx, b, x, y) {
     const c = this.c, p = c.P[b.plant], st = c.stage(b), n = p.growthStages.length, id = `plants/${p.id}/stage${st + 1}`;
-    const r = A.draw(ctx, id, x, y, A.reg[id] && A.reg[id].wu || 64);
+    const tree = p.type === 'tree'; // medžio šaknų kauburys platesnis už lysvę – mažiau ir aukščiau, kad augtų lysvės viduje
+    const r = A.draw(ctx, id, x, tree ? y - 7 : y, (A.reg[id] && A.reg[id].wu || 64) * (tree ? .8 : 1));
     if (r) return r;
     if (st === 0) { // Saat: drei Erdhäufchen
       ctx.fillStyle = '#4a2d17'; for (const dx of [-9, 0, 9]) { ctx.beginPath(); ctx.ellipse(x + dx, y - 6 + Math.abs(dx) / 3, 3, 1.6, 0, 0, 7); ctx.fill(); }
