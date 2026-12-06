@@ -228,6 +228,7 @@
           s.level < r.unlockLevel ? `<span class="btn gray small">🔒 Lv. ${r.unlockLevel}</span>` : btn('craft', 'Gaminti', { id: r.id }, 'small', !ok || !!s.craft), s.level < r.unlockLevel);
       }).join('');
     }
+    html += `<p>${btn('bmove', '✋ Perkelti kitur', { id: b.id }, 'alt small')}</p>`;
     if (o.id === 'turgelis') html += `<p>${btn('goto', '🧺 Atidaryti turgelį', { to: 'parduotuve' })}</p>`;
     if (o.id === 'sandelis') html += `<p>${btn('goto', '📦 Atidaryti inventorių', { to: 'inventorius' })}</p>`;
     return { title: b.name, html };
@@ -273,6 +274,7 @@
   UI.prototype.act = function (a, d) {
     const c = this.c, g = this.g;
     const done = r => { if (r) g.save(); this.render(); return r; };
+    const act_bmove = id => { const b = c.s.buildings[id]; g.world.focus(b.x + .5, b.y + .5, Math.max(g.world.cam.z, 1)); return this.startPlace({ kind: 'building', id, uid: 'b:' + id, x: b.x, y: b.y, flip: b.flip }); };
     switch (a) {
       case 'plant': if (c.plant(this.cur.opts.bed.x, this.cur.opts.bed.y, d.id)) { g.save(); this.close(); } else this.render(); return;
       case 'sell': return done(c.sell(d.id, +d.n));
@@ -285,7 +287,9 @@
       case 'bedsell': { const o = this.cur.opts.bed, b = c.s.beds[o.x + ',' + o.y];
         return this.modal(`<h2>Parduoti lysvę?</h2><p>Gausi 🪙 ${Math.floor((b.paid || 0) / 2)}.${b.plant ? ' Augalas joje dings.' : ''} Vėliau galėsi pasistatyti naują kitoje vietoje.</p>`,
           [['Parduoti', 'gray', () => { if (c.sellBed(o.x, o.y)) { g.save(); this.close(); } }], ['Ne', '', null]]); }
-      case 'upgrade': return done(c.upgrade(d.id));
+      case 'upgrade': { const first = !c.lv(d.id); if (!c.upgrade(d.id)) return this.render(); g.save();
+        if (first) { this.toast('Pastatyta! Pasirink, kur jis stovės ✋'); return act_bmove(d.id); } return this.render(); }
+      case 'bmove': return act_bmove(d.id);
       case 'honey': return done(c.collectHoney());
       case 'craft': return done(c.craft(d.id));
       case 'craftget': return done(c.collectCraft());
