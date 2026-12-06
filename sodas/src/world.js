@@ -68,7 +68,8 @@
     // salos viršus = viso žemėlapio apvalkalas (be laiptuotų kraštų), priekinės briaunos – uolų sienelė, ant kurios remiasi apačios paveikslas
     const bridges = [];
     const pts = []; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (c.tileKind(x, y)) pts.push(iso(x, y), iso(x + 1, y), iso(x, y + 1), iso(x + 1, y + 1));
-    const hull = convexHull(pts);
+    const isl = A.img('world/terrain/island'); // vienas paveikslas: žolė + kraštai + uolos + krioklys
+    const hull = isl ? [] : convexHull(pts);
     if (hull.length > 2) {
       const cx = hull.reduce((t, q) => t + q.x, 0) / hull.length, cy = hull.reduce((t, q) => t + q.y, 0) / hull.length;
       for (let i = 0; i < hull.length; i++) {
@@ -86,7 +87,7 @@
       diamond(g, x, y, 0);
       if (kind === 'water') { g.fillStyle = pats.water || '#5fb9e3'; g.fill(); }
       else {
-        g.fillStyle = pat || '#7cbf4a'; g.fill();
+        if (!isl) { g.fillStyle = pat || '#7cbf4a'; g.fill(); }
         if (z.tint && z.tint.length === 9 && z.tint.slice(7) !== '00') { g.fillStyle = z.tint; g.fill(); }
         if (c.isBridge(x, y)) { diamond(g, x, y, 0); g.fillStyle = pats.water || '#5fb9e3'; g.fill(); bridges.push([x, y]); }
         else if (kind === 'path') { diamond(g, x, y, .12); g.fillStyle = pats.path || '#e9d4a6'; g.fill(); g.strokeStyle = 'rgba(150,110,60,.35)'; g.lineWidth = .6; g.stroke(); }
@@ -96,7 +97,7 @@
     for (const [x, y] of bridges) drawBridge(g, x, y);
     // upė nubėga per salos kraštą – vandens sienelė virš krioklio paveikslo
     const falls = this.falls = [];
-    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (c.tileKind(x, y) === 'water' && !c.tileKind(x, y + 1)) {
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (!isl && c.tileKind(x, y) === 'water' && !c.tileKind(x, y + 1)) {
       const L = iso(x, y + 1), B = iso(x + 1, y + 1); falls.push({ L, B, m: { x: (L.x + B.x) / 2, y: (L.y + B.y) / 2 } });
       if (A.img('world/terrain/waterfall')) continue;
       const gr = g.createLinearGradient(0, L.y, 0, L.y + CLIFF);
@@ -143,7 +144,7 @@
       if (L.x < x0) { x0 = L.x; } if (R.x > x1) { x1 = R.x; }
     }
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (!void_(x, y)) { const L = iso(x, y + 1), R = iso(x + 1, y); if (L.x === x0 || R.x === x1) ySide = Math.max(ySide, L.x === x0 ? L.y : R.y); }
-    this.under = x1 > x0 ? { x: x0 - 6, y: ySide + CLIFF * .4, w: x1 - x0 + 12 } : null;
+    this.under = !isl && x1 > x0 ? { x: x0 - 6, y: ySide + CLIFF * .4, w: x1 - x0 + 12 } : null;
     this.terrain = cv; this.tW = W; this.tH = H; this.dirty = false;
     function diamond(g, x, y, ins) {
       const a = iso(x + ins, y + ins), b = iso(x + 1 - ins, y + ins), cc = iso(x + 1 - ins, y + 1 - ins), d = iso(x + ins, y + 1 - ins);
@@ -184,6 +185,8 @@
     ctx.imageSmoothingQuality = 'high';
     const ui = this.under && A.img('world/terrain/underside');
     if (ui) ctx.drawImage(ui, this.under.x, this.under.y, this.under.w, this.under.w * ui.height / ui.width);
+    const isl = A.img('world/terrain/island');
+    if (isl) ctx.drawImage(isl, -820, -80, 1640, 1560); // tools: scratchpad island.py – drobė x -820..820, y -80..1480
     ctx.drawImage(this.terrain, -this.tW / 2, 0, this.tW, this.tH);
     const wf = A.img('world/terrain/waterfall');
     if (wf) for (const f of this.falls || []) { // viršus – virš upės krašto, vanduo ištempiamas žemyn, puta – natūralaus dydžio
