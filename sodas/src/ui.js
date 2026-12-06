@@ -368,6 +368,7 @@
       [p.x, p.y] = best;
       if (p.kind === 'bed') w.focus(best[0] + .5, best[1] + .5, Math.max(w.cam.z, 1));
     }
+    if (p.uid && p.ox == null) { const o = p.uid.startsWith('bed:') ? c.s.beds[p.key] : p.uid.startsWith('b:') ? c.s.buildings[p.id] : c.s.decos.find(d => d.uid === p.uid); if (o) { p.ox = o.ox || 0; p.oy = o.oy || 0; } } // perkeliant – nuo ten, kur stovi
     w.place = p;
     $('#placebar').classList.remove('hidden');
     $('#pb-store').classList.toggle('hidden', p.kind !== 'deco' || !p.uid);
@@ -375,7 +376,7 @@
   };
   UI.prototype.confirmPlace = function () {
     const c = this.c, p = this.g.world.place;
-    const ok = p.kind === 'bed' && !p.uid ? c.buyBed(p.zone, p.x, p.y) : p.uid ? c.moveObj(p.uid, p.x, p.y, p.flip) : c.placeDeco(p.id, p.x, p.y, p.flip);
+    const off = { ox: p.ox, oy: p.oy }, ok = p.kind === 'bed' && !p.uid ? c.buyBed(p.zone, p.x, p.y, off) : p.uid ? c.moveObj(p.uid, p.x, p.y, p.flip, off) : c.placeDeco(p.id, p.x, p.y, p.flip, off);
     if (!ok) return this.toast(p.kind === 'bed' ? (c.s.zones[p.zone] ? 'Lysvę statyk ant žolės savo teritorijoje' : 'Čia negalima') : 'Čia padėti negalima');
     if (p.kind === 'bed') this.g.world.dirty = true; // žolės kuokštai po lysve perpiešiami
     this.g.save(); this.endPlace();

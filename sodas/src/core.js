@@ -229,14 +229,14 @@
     if (this.s.level < p.unlockLevel) return 'Lv. ' + p.unlockLevel;
     return '';
   };
-  Core.prototype.buyBed = function (zone, x, y) {
+  Core.prototype.buyBed = function (zone, x, y, off) {
     const d = this.Z[zone] && this.nextBed(zone);
     if (!this.Z[zone] || !this.s.zones[zone]) return this.fail('Teritorija dar neatrakinta');
     if (!d) return this.fail('Šioje teritorijoje daugiau lysvių nebetelpa');
     if (d.needGh && this.lv('siltnamis') < d.needGh) return this.fail('Reikia šiltnamio ' + d.needGh + ' lygio');
     if (this.s.coins < d.cost) return this.fail('Trūksta monetų');
     if (!this.canPlaceBed(zone, x, y)) return this.fail('Čia lysvės statyti negalima');
-    this.s.coins -= d.cost; this.s.beds[k(x, y)] = { bought: true, z: zone, paid: d.cost };
+    this.s.coins -= d.cost; this.s.beds[k(x, y)] = { bought: true, z: zone, paid: d.cost }; nudge(this.s.beds[k(x, y)], off);
     this.emit('bed', { x, y });
     return true;
   };
@@ -428,24 +428,25 @@
     this.s.coins -= d.cost; this.add('deco:' + id, 1);
     return true;
   };
-  Core.prototype.placeDeco = function (id, x, y, flip) {
+  const nudge = (o, off) => { if (!off) return; const v = n => Math.max(-.5, Math.min(.5, +n || 0)); o.ox = v(off.ox); o.oy = v(off.oy); }; // laisvas poslinkis langelio viduje (mama derina „milimetru“)
+  Core.prototype.placeDeco = function (id, x, y, flip, off) {
     if ((this.s.inv['deco:' + id] || 0) < 1 || !this.canPlace(x, y)) return false;
     this.add('deco:' + id, -1);
-    this.s.decos.push({ uid: 'd' + this.s.uid++, id, x, y, flip: !!flip });
+    this.s.decos.push({ uid: 'd' + this.s.uid++, id, x, y, flip: !!flip }); nudge(this.s.decos[this.s.decos.length - 1], off);
     this.count('decorate', id);
     this.emit('decorate', { id, x, y });
     return true;
   };
-  Core.prototype.moveObj = function (uid, x, y, flip) {
+  Core.prototype.moveObj = function (uid, x, y, flip, off) {
     if (uid.startsWith('bed:')) { // lysvė keliauja su augalu, tik savo teritorijoje
       const key = uid.slice(4), b = this.s.beds[key];
       if (!b || !this.canPlaceBed(b.z, x, y, key)) return false;
-      delete this.s.beds[key]; this.s.beds[k(x, y)] = b;
+      delete this.s.beds[key]; this.s.beds[k(x, y)] = b; nudge(b, off);
       return true;
     }
     if (!this.canPlace(x, y, uid)) return false;
-    if (uid.startsWith('b:')) { const b = this.s.buildings[uid.slice(2)]; b.x = x; b.y = y; b.flip = !!flip; }
-    else { const d = this.s.decos.find(d => d.uid === uid); if (!d) return false; d.x = x; d.y = y; d.flip = !!flip; }
+    if (uid.startsWith('b:')) { const b = this.s.buildings[uid.slice(2)]; b.x = x; b.y = y; b.flip = !!flip; nudge(b, off); }
+    else { const d = this.s.decos.find(d => d.uid === uid); if (!d) return false; d.x = x; d.y = y; d.flip = !!flip; nudge(d, off); }
     return true;
   };
   Core.prototype.storeDeco = function (uid) {

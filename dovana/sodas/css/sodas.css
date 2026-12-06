@@ -162,3 +162,8 @@ input[type=search]{width:100%;min-height:44px;border-radius:12px;border:2px soli
 #sh-tabs:has(>:nth-child(4):last-child){grid-template-columns:1fr 1fr}
 #sh-tabs button{min-width:0;min-height:40px;padding:2px 6px 0 24px;font-size:14px;line-height:1.05;white-space:normal;text-align:center;border-image-width:18px 19px 18px 28px}
 #sh-tabs button.on{border-image-width:18px 19px 18px 30px}
+/* 2026-12-06: didesni apatinės juostos mygtukai su naujomis ChatGPT piktogramomis (g_732) */
+#nav button{min-height:80px;gap:0;padding:0 1px 4px}
+#nav button img{width:58px;height:58px;margin-top:-2px}
+#sheet,#placebar{bottom:calc(110px + var(--safe-b))}
+#side{bottom:calc(112px + var(--safe-b))}
