@@ -198,7 +198,7 @@
   Core.prototype.nextBed = function (zone) { return this.bedSlots(zone)[this.bedCount(zone)] || null; };
   Core.prototype.canPlaceBed = function (zone, x, y, ignoreKey) {
     if (this.zoneAt(x, y) !== zone || !this.s.zones[zone]) return false;
-    if (this.tileKind(x, y) !== (zone === 'pond' ? 'water' : 'grass')) return false; // tvenkinyje – vandens lelijos ant vandens
+    const kind = this.tileKind(x, y); if (zone === 'pond' ? kind !== 'water' : kind !== 'grass' && kind !== 'path') return false; // tvenkinyje – vandens lelijos ant vandens; kitur ir ant takų
     return !this.occupied(x, y, ignoreKey ? 'bed:' + ignoreKey : undefined);
   };
   Core.prototype.sellBed = function (x, y) {
@@ -418,7 +418,8 @@
   };
   Core.prototype.canPlace = function (x, y, ignoreUid) {
     const z = this.zoneAt(x, y);
-    return !!z && this.s.zones[z] && this.tileKind(x, y) === 'grass' && !this.occupied(x, y, ignoreUid);
+    const kind = this.tileKind(x, y); // bet kur atrakintoje žemėje – ir ant takų (mama nori statyti kur nori)
+    return !!z && this.s.zones[z] && (kind === 'grass' || kind === 'path') && !this.occupied(x, y, ignoreUid);
   };
   Core.prototype.buyDeco = function (id) {
     const d = this.DEC[id];

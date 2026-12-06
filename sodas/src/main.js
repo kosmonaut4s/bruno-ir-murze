@@ -79,6 +79,8 @@
   world.pets = pets;
   const ui = G.ui = new window.SodasUI(G);
   world.onTap = h => ui.tap(h);
+  world.onPress = h => { if (ui.moveMode) ui.pickUp(h); }; // perkėlimo režime: prisilietus prie daikto jis iškart tempiamas
+  world.onHold = h => ui.pickUp(h); // ilgas paspaudimas – bet kurį daiktą galima paimti ir tempti (ir tuos, kurių bakstelėjimas atidaro meniu)
   window.SodasAssets.onLoad = id => { if (id.startsWith('world/')) world.dirty = true; };
   G.applySettings();
   // Wichtige Grafiken vorladen (Rest bei Bedarf)

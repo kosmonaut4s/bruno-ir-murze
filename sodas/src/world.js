@@ -10,6 +10,7 @@
     this.cam = { x: 0, y: 0, z: 1 };
     this.fx = []; this.hits = []; this.place = null; this.t = 0; this.pets = null; this.sel = null;
     this.onTap = () => {}; this.terrain = null; this.dirty = true;
+    this.onPress = null; this.onHold = null; this.drag = null; // perkėlimas: daiktas tempiamas pirštu (drag), ne bakstelint langelius
     this.pointers = new Map();
     this.bindInput();
     this.resize();
@@ -213,6 +214,11 @@
     this.t += dt;
     const ctx = this.ctx, c = this.c, s = c.s, cam = this.cam, now = this.t * 1000;
     if (this.dirty || !this.terrain) this.buildTerrain();
+    if (this.drag && this.place) { // tempiant prie ekrano krašto vaizdas slenka kartu – galima nunešti bet kur
+      const d = this.drag, r = this.cv.getBoundingClientRect(), v = 420 * dt / cam.z;
+      const ex = d.x < r.left + 44 ? -1 : d.x > r.right - 44 ? 1 : 0, ey = d.y < r.top + 150 ? -1 : d.y > r.bottom - 230 ? 1 : 0;
+      if (ex || ey) { cam.x += ex * v; cam.y += ey * v; this.clamp(); this.dragPlace(); }
+    }
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, this.cv.width, this.cv.height);
     const k = this.dpr * cam.z;
     ctx.setTransform(k, 0, 0, k, this.dpr * (this.W / 2 - cam.x * cam.z), this.dpr * (this.H / 2 - cam.y * cam.z));
@@ -480,8 +486,16 @@
     let start = null, pinch = null;
     cv.addEventListener('pointerdown', e => {
       cv.setPointerCapture(e.pointerId); P.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      if (P.size === 1) start = { x: e.clientX, y: e.clientY, cx: this.cam.x, cy: this.cam.y, moved: false };
-      if (P.size === 2) { const [a, b] = [...P.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), z: this.cam.z }; start && (start.moved = true); }
+      if (P.size === 1) {
+        const st = start = { x: e.clientX, y: e.clientY, cx: this.cam.x, cy: this.cam.y, moved: false };
+        const r = cv.getBoundingClientRect(), sx = e.clientX - r.left, sy = e.clientY - r.top, h = this.place ? null : this.pick(sx, sy, true); // tik perkeliami daiktai – gyvūnas prieš būdą netrukdo
+        if (h && this.onPress) this.onPress(h); // perkėlimo režime daiktas paimamas vos prisilietus
+        if (h && !this.place && this.onHold) st.hold = setTimeout(() => { // ilgas paspaudimas – pastatas (ir turgelis, būdos, kurių bakstelėjimas atidaro meniu), dekoracija ar lysvė pakyla tempti
+          if (start === st && !st.moved && P.size === 1 && this.onHold(h)) { navigator.vibrate && navigator.vibrate(25); this.grabAt(st, sx, sy); }
+        }, 550);
+        this.grabAt(st, sx, sy);
+      }
+      if (P.size === 2) { const [a, b] = [...P.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), z: this.cam.z }; if (start) { start.moved = true; start.grab = null; clearTimeout(start.hold); } this.drag = null; }
     });
     cv.addEventListener('pointermove', e => {
       if (!P.has(e.pointerId)) return;
@@ -491,16 +505,19 @@
         this.zoomAt(mx, my, pinch.z * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d);
       } else if (start && P.size === 1) {
         const dx = e.clientX - start.x, dy = e.clientY - start.y;
-        if (Math.hypot(dx, dy) > 8) start.moved = true;
-        if (start.moved) { this.cam.x = start.cx - dx / this.cam.z; this.cam.y = start.cy - dy / this.cam.z; this.clamp(); }
+        if (Math.hypot(dx, dy) > 8) { start.moved = true; clearTimeout(start.hold); }
+        if (start.moved && start.grab && this.place) { this.drag = { x: e.clientX, y: e.clientY, g: start.grab }; this.dragPlace(); }
+        else if (start.moved) { this.cam.x = start.cx - dx / this.cam.z; this.cam.y = start.cy - dy / this.cam.z; this.clamp(); }
       }
     });
     const up = e => {
       if (!P.has(e.pointerId)) return;
       P.delete(e.pointerId);
       if (P.size < 2) pinch = null;
+      this.drag = null;
       if (P.size === 0 && start) {
-        if (!start.moved) { const r = this.cv.getBoundingClientRect(); this.tap(e.clientX - r.left, e.clientY - r.top); }
+        clearTimeout(start.hold);
+        if (!start.moved && !start.grab) { const r = this.cv.getBoundingClientRect(); this.tap(e.clientX - r.left, e.clientY - r.top); }
         start = null;
       }
     };
@@ -513,16 +530,31 @@
     const after = this.screenToWorld(sx, sy);
     this.cam.x += before.x - after.x; this.cam.y += before.y - after.y; this.clamp();
   };
+  World.prototype.grabAt = function (st, sx, sy) { // pirštas ant perkeliamo daikto? – įsimenam poslinkį ir tempsim jį
+    const pl = this.place; if (!pl) return;
+    const w = this.screenToWorld(sx, sy), p = iso(pl.x + .5, pl.y + .5);
+    if (Math.abs(w.x - p.x) < 64 && w.y > p.y - 130 && w.y < p.y + 40) st.grab = { ox: w.x - p.x, oy: w.y - p.y };
+  };
+  World.prototype.dragPlace = function () { // daiktas po pirštu (su paėmimo poslinkiu), pririštas prie langelio
+    const d = this.drag, pl = this.place; if (!d || !pl) return;
+    const r = this.cv.getBoundingClientRect(), w = this.screenToWorld(d.x - r.left, d.y - r.top), t = this.toTile(w.x - d.g.ox, w.y - d.g.oy);
+    const x = Math.max(0, Math.min(this.N - 1, Math.floor(t.x))), y = Math.max(0, Math.min(this.N - 1, Math.floor(t.y)));
+    if (x !== pl.x || y !== pl.y) { pl.x = x; pl.y = y; this.onTap({ t: 'placeTile', x, y }); }
+  };
   World.prototype.tap = function (sx, sy) {
     const w = this.screenToWorld(sx, sy), t = this.toTile(w.x, w.y), tx = Math.floor(t.x), ty = Math.floor(t.y);
     if (this.place) { this.place.x = tx; this.place.y = ty; this.onTap({ t: 'placeTile', x: tx, y: ty }); return; }
+    this.onTap(this.pick(sx, sy));
+  };
+  World.prototype.pick = function (sx, sy, movable) { // kas po pirštu: daiktas, lysvė ar langelis (movable – tik pastatai/dekoracijos/lysvės)
+    const w = this.screenToWorld(sx, sy), t = this.toTile(w.x, w.y), tx = Math.floor(t.x), ty = Math.floor(t.y);
     const pad = 4 / this.cam.z;
-    let hit = this.hits.filter(h => w.x >= h.r[0] - pad && w.x <= h.r[2] + pad && w.y >= h.r[1] - pad && w.y <= h.r[3] + pad).sort((a, b) => b.d - a.d)[0];
+    let hit = this.hits.filter(h => (!movable || h.t === 'building' || h.t === 'deco') && w.x >= h.r[0] - pad && w.x <= h.r[2] + pad && w.y >= h.r[1] - pad && w.y <= h.r[3] + pad).sort((a, b) => b.d - a.d)[0];
     // lysvė po pirštu visada laimi: prieš ją uždengiantį kaimyninį augalą ar ant jos atsidūrusį gyvūną (mamai buvo sunku nuimti derlių)
     const b = this.c.s.beds[tx + ',' + ty], onBed = this.c.bedDef(tx, ty);
     if (hit && hit.t === 'bub') hit = { t: 'tile', x: hit.x, y: hit.y }; // užrašas virš lysvės (🪙 600, + Sodinti) priklauso savo lysvei, ne tai, ant kurios nupieštas
     else if (hit && onBed && hit.t !== 'zone') hit = b && b.plant ? { t: 'bed', x: tx, y: ty } : null;
-    this.onTap(hit || { t: 'tile', x: tx, y: ty });
+    return hit || { t: 'tile', x: tx, y: ty };
   };
 
   window.SodasWorld = World;

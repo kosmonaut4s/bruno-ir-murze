@@ -43,7 +43,7 @@
     $('#n-badge').textContent = badge; $('#n-badge').classList.toggle('hidden', !badge);
     const now = performance.now();
     if (this.cur && now - this.last > 1000 && ['pastatas', 'gyvunai'].includes(this.cur.name)) this.render();
-    if (this.g.world.place) { const p = this.g.world.place; $('#pb-text').textContent = p.ok ? 'Bakstelk vietą sode ir spausk „Padėti“' : '🚫 Čia padėti negalima – rinkis laisvą žolės langelį'; }
+    if (this.g.world.place) { const p = this.g.world.place; $('#pb-text').textContent = p.ok ? 'Tempk pirštu kur nori ir spausk „Padėti“' : '🚫 Čia užimta – tempk kitur'; }
   };
 
   // ---------- Sheets ----------
@@ -194,7 +194,7 @@
       }).join('');
     } else {
       const decos = Object.keys(s.inv).filter(i => i.startsWith('deco:'));
-      html = `<p>${btn('movemode', this.moveMode ? '✔ Baigti perkėlimą' : '✋ Perkelti objektus sode', {}, 'alt')}</p><p class="note">Įjungus perkėlimą bakstelk dekoraciją ar pastatą sode.</p>` +
+      html = `<p>${btn('movemode', this.moveMode ? '✔ Baigti perkėlimą' : '✋ Perkelti objektus sode', {}, 'alt')}</p><p class="note">Įjungus perkėlimą uždėk pirštą ant dekoracijos, pastato ar lysvės ir tempk. Ir be šio mygtuko: palaikyk pirštą ant daikto, kol jis pakils, ir tempk.</p>` +
         (decos.length ? decos.map(i => { const d = c.DEC[i.slice(5)]; return row(ic(`decorations/${d.id}/icon`, d.emoji), `${esc(d.name)} ×${s.inv[i]}`, esc(d.cat), btn('decoplace', 'Padėti', { id: d.id }, 'small')); }).join('')
           : '<p class="note">Sandėlyje dekoracijų nėra. Jų rasi Parduotuvėje → Dekoracijos.</p>');
     }
@@ -299,7 +299,7 @@
       case 'claimcol': return done(c.claimCollection(d.id));
       case 'zone': if (c.unlockZone(d.id)) { g.save(); this.close(); } else this.render(); return;
       case 'zonego': this.close(); g.world.fitZone(d.id); return;
-      case 'movemode': this.moveMode = !this.moveMode; if (this.moveMode) { this.close(); this.toast('Bakstelk objektą, kurį nori perkelti ✋'); } else this.render(); return;
+      case 'movemode': this.moveMode = !this.moveMode; if (this.moveMode) { this.close(); this.toast('Uždėk pirštą ant daikto ir tempk ✋'); } else this.render(); return;
       case 'goto': return this.open(d.to);
       case 'sort': this.invSort = this.invSort === 'n' ? 'name' : 'n'; return this.render();
       case 'set': c.s.settings[d.k] = !c.s.settings[d.k]; g.applySettings(); return done(true);
@@ -314,11 +314,7 @@
   UI.prototype.tap = function (h) {
     const c = this.c, s = c.s, g = this.g;
     if (h.t === 'placeTile') return;
-    if (this.moveMode && (h.t === 'bed' || h.t === 'tile') && s.beds[h.x + ',' + h.y]) { const key = h.x + ',' + h.y; return this.startPlace({ kind: 'bed', zone: c.bedDef(h.x, h.y).zone, key, uid: 'bed:' + key, x: h.x, y: h.y }); }
-    if (this.moveMode && (h.t === 'deco' || h.t === 'building')) {
-      if (h.t === 'building') { const b = s.buildings[h.id]; return this.startPlace({ kind: 'building', id: h.id, uid: 'b:' + h.id, x: b.x, y: b.y, flip: b.flip }); }
-      const d = s.decos.find(d => d.uid === h.uid); return this.startPlace({ kind: 'deco', id: d.id, uid: d.uid, x: d.x, y: d.y, flip: d.flip });
-    }
+    if (this.moveMode && this.pickUp(h)) return;
     if (h.t === 'treasure') { c.findTreasure(h.x, h.y); g.save(); return; }
     if (h.t === 'pet') return this.open('gyvunai', { who: h.who });
     if (h.t === 'zone') return this.zoneModal(h.id);
@@ -350,6 +346,15 @@
   };
 
   // ---------- Platzieren ----------
+  UI.prototype.pickUp = function (h) { // daiktas paimamas perkelti: perkėlimo režime arba ilgai palaikius pirštą
+    const c = this.c, s = c.s;
+    if (!h) return false;
+    if ((h.t === 'bed' || h.t === 'tile') && s.beds[h.x + ',' + h.y]) { const key = h.x + ',' + h.y; this.startPlace({ kind: 'bed', zone: c.bedDef(h.x, h.y).zone, key, uid: 'bed:' + key, x: h.x, y: h.y }); return true; }
+    if (h.t === 'building' && s.buildings[h.id]) { const b = s.buildings[h.id]; this.startPlace({ kind: 'building', id: h.id, uid: 'b:' + h.id, x: b.x, y: b.y, flip: b.flip }); return true; }
+    const d = h.t === 'deco' && s.decos.find(d => d.uid === h.uid);
+    if (d) { this.startPlace({ kind: 'deco', id: d.id, uid: d.uid, x: d.x, y: d.y, flip: d.flip }); return true; }
+    return false;
+  };
   UI.prototype.startPlace = function (p) {
     const c = this.c, w = this.g.world;
     this.close();
