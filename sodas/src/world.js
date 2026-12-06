@@ -58,7 +58,8 @@
     if (pat && pat.setTransform) pat.setTransform(new DOMMatrix().scale(128 / grass.width));
     const tex = { path: A.img('world/paths/path'), water: A.img('world/water/water'), cliff: A.img('world/terrain/cliff') };
     const pats = {}; for (const k in tex) if (tex[k]) { pats[k] = g.createPattern(tex[k], 'repeat'); pats[k].setTransform && pats[k].setTransform(new DOMMatrix().scale(128 / tex[k].width)); }
-    const void_ = (x, y) => !c.tileKind(x, y);
+    const locked = (x, y) => !!c.tileKind(x, y) && !c.s.zones[c.zoneAt(x, y)];
+    const void_ = (x, y) => !c.tileKind(x, y) || locked(x, y); // užrakintos teritorijos – debesys, sodas – sala danguje
     // Felskanten zuerst (liegen unter den Kacheln davor)
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
       if (void_(x, y)) continue;
@@ -67,7 +68,7 @@
       if (void_(x + 1, y)) face(g, B, R, pats.cliff || grad(g, B.y, '#86592f', '#4f3119'));
     }
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-      const kind = c.tileKind(x, y); if (!kind) continue;
+      const kind = c.tileKind(x, y); if (!kind || locked(x, y)) continue;
       const z = c.Z[c.zoneAt(x, y)];
       diamond(g, x, y, 0);
       if (kind === 'water') { g.fillStyle = pats.water || '#5fb9e3'; g.fill(); }
@@ -76,7 +77,19 @@
         if (z.tint && z.tint.length === 9 && z.tint.slice(7) !== '00') { g.fillStyle = z.tint; g.fill(); }
         if (kind === 'path') { diamond(g, x, y, .12); g.fillStyle = pats.path || '#e9d4a6'; g.fill(); g.strokeStyle = 'rgba(150,110,60,.35)'; g.lineWidth = .6; g.stroke(); }
       }
-      if (!c.s.zones[z.id]) { diamond(g, x, y, 0); g.fillStyle = 'rgba(232,238,240,.62)'; g.fill(); }
+    }
+    // debesų kamuoliai ant užrakintų teritorijų (atsitiktinumas pagal langelį – kiekvieną kartą tie patys)
+    for (let sum = 0; sum < N * 2; sum++) for (let x = 0; x <= sum; x++) {
+      const y = sum - x; if (y >= N || x >= N || !locked(x, y)) continue;
+      let h = (x * 73856093 ^ y * 19349663) >>> 0; const rnd = () => (h = (h * 1103515245 + 12345) >>> 0) / 4294967296;
+      const p = iso(x + .5, y + .5);
+      for (let k = 0; k < 2; k++) {
+        const cx = p.x + (rnd() - .5) * 36, cy = p.y + (rnd() - .5) * 12 - 4, r = 24 + rnd() * 14;
+        g.fillStyle = 'rgba(176,206,232,.35)'; g.beginPath(); g.ellipse(cx, cy + 6, r, r * .62, 0, 0, 7); g.fill();
+        const gr = g.createRadialGradient(cx - r * .2, cy - r * .3, r * .1, cx, cy, r);
+        gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.65, 'rgba(250,252,255,.9)'); gr.addColorStop(1, 'rgba(240,247,255,0)');
+        g.fillStyle = gr; g.beginPath(); g.ellipse(cx, cy, r, r * .62, 0, 0, 7); g.fill();
+      }
     }
     // Wasser-Glanz (Platzhalter ohne Textur)
     if (!pats.water) for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (c.tileKind(x, y) === 'water') {
@@ -108,7 +121,7 @@
     // sichtbarer Ausschnitt in Weltkoordinaten (für Culling)
     const v0 = this.screenToWorld(-80, -120), v1 = this.screenToWorld(this.W + 80, this.H + 60);
     const vis = (x, y) => { const p = iso(x + .5, y + .5); return p.x > v0.x && p.x < v1.x && p.y > v0.y && p.y < v1.y; };
-    const list = [], hits = [];
+    const list = [], hits = []; this.signs = [];
     const push = (depth, fn) => list.push({ d: depth, fn });
 
     // Lysvės (Bodenebene) + Pflanzen (Objekte)
@@ -164,7 +177,7 @@
     // Schilder gesperrter Teritorijos
     for (const z of c.D.zones.zones) if (!s.zones[z.id]) {
       const cz = this.zoneCenter(z.id), p = iso(cz.x, cz.y);
-      push(cz.x + cz.y + 50, () => { const r = this.lockSign(ctx, z, p.x, p.y); hits.push({ t: 'zone', id: z.id, r, d: 999 }); });
+      push(cz.x + cz.y + 50, () => { const r = this.lockSign(ctx, z, p.x, p.y); if (r) hits.push({ t: 'zone', id: z.id, r, d: 999 }); });
     }
     // Platzier-Vorschau
     if (this.place) {
@@ -189,10 +202,7 @@
       else { ctx.font = `700 ${f.size}px Baloo, "Segoe UI Emoji", sans-serif`; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(70,40,10,.8)'; ctx.fillStyle = '#fff'; const y = f.y - 22 * q; ctx.strokeText(f.txt, f.x, y); ctx.fillText(f.txt, f.x, y); }
       ctx.restore();
     }
-    // Nacht: sanft abdunkeln (Ortszeit)
-    const hr = new Date().getHours() + new Date().getMinutes() / 60, night = hr >= 21 || hr < 6 ? 1 : hr >= 19 ? (hr - 19) / 2 : hr < 7 ? 7 - hr : 0;
-    if (night > 0) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = `rgba(30,40,90,${.28 * night})`; ctx.fillRect(0, 0, this.cv.width, this.cv.height); }
-    this.hits = hits;
+    this.hits = hits; // naktinis patamsinimas pašalintas: vakare mamai buvo sunku įžiūrėti
   };
 
   World.prototype.drawBed = function (ctx, x, y, water, locked) {
@@ -255,13 +265,25 @@
   };
   World.prototype.lockSign = function (ctx, z, x, y) {
     const c = this.c, ok = c.s.level >= z.unlockLevel;
-    ctx.save(); ctx.font = '800 9px Baloo, sans-serif'; ctx.textAlign = 'center';
-    const t1 = (ok ? '🔓 ' : '🔒 ') + z.name, t2 = ok ? `Atkurti: 🪙 ${z.cost}  ⭐ ${z.stars}` : `atsirakina Lv. ${z.unlockLevel}`;
-    const w = Math.max(ctx.measureText(t1).width, ctx.measureText(t2).width) + 16;
-    ctx.fillStyle = ok ? 'rgba(76,140,40,.92)' : 'rgba(92,58,30,.9)'; A.rr(ctx, x - w / 2, y - 26, w, 28, 8); ctx.fill();
-    ctx.fillStyle = '#fff'; ctx.fillText(t1, x, y - 15); ctx.font = '600 7.5px Baloo, sans-serif'; ctx.fillStyle = '#ffe9c4'; ctx.fillText(t2, x, y - 5);
+    // 2026-12-06: didesnė, aiški medinė lentelė (mama sakė – sunkiai skaitoma)
+    const k = Math.max(1, .9 / this.cam.z); // nutolinus – lentelė nemažėja tiek, kad būtų neįskaitoma
+    ctx.save(); ctx.textAlign = 'center';
+    const t1 = (ok ? '🔓 ' : '🔒 ') + z.name, t2 = ok ? `Atkurti: 🪙 ${z.cost}  ⭐ ${z.stars}` : `atsirakina ${z.unlockLevel} lygyje`;
+    ctx.font = '800 13px Baloo, sans-serif'; const w1 = ctx.measureText(t1).width; ctx.font = '800 10px Baloo, sans-serif';
+    const w = Math.max(w1, ctx.measureText(t2).width) + 22, h = 38;
+    // rodoma tik visa (ne nukirsta krašte, ne po viršutine juosta ar mygtukais) ir neužlendanti ant kitos lentelės; visos teritorijos – „Žemėlapyje“
+    const lo = this.screenToWorld(4, Math.min(200, this.H * .25)), hi = this.screenToWorld(this.W - 4 - (this.W < 700 ? 70 : 0), this.H - 110);
+    const box = [x - w / 2 * k, y - h * k, x + w / 2 * k, y];
+    if (box[0] < lo.x || box[2] > hi.x || box[1] < lo.y || box[3] > hi.y || this.signs.some(o => box[0] < o[2] && box[2] > o[0] && box[1] < o[3] && box[3] > o[1])) { ctx.restore(); return null; }
+    this.signs.push(box);
+    ctx.translate(x, y); ctx.scale(k, k);
+    ctx.fillStyle = 'rgba(60,35,15,.3)'; A.rr(ctx, -w / 2, -h + 3, w, h, 10); ctx.fill();
+    ctx.fillStyle = ok ? '#4f9a2a' : '#8a5426'; A.rr(ctx, -w / 2, -h, w, h, 10); ctx.fill();
+    ctx.strokeStyle = ok ? '#d9f7b8' : '#f3cf8e'; ctx.lineWidth = 2; A.rr(ctx, -w / 2 + 2, -h + 2, w - 4, h - 4, 8); ctx.stroke();
+    ctx.font = '800 13px Baloo, sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText(t1, 0, -h + 17);
+    ctx.font = '800 10px Baloo, sans-serif'; ctx.fillStyle = '#fff2d6'; ctx.fillText(t2, 0, -h + 31);
     ctx.restore();
-    return [x - w / 2, y - 26, x + w / 2, y + 2];
+    return [x - w / 2 * k, y - h * k, x + w / 2 * k, y];
   };
   World.prototype.bubble = function (ctx, x, y, txt, cls, frac) {
     if (this.cam.z < .45) return;
@@ -345,9 +367,9 @@
     if (this.place) { this.place.x = tx; this.place.y = ty; this.onTap({ t: 'placeTile', x: tx, y: ty }); return; }
     const pad = 4 / this.cam.z;
     let hit = this.hits.filter(h => w.x >= h.r[0] - pad && w.x <= h.r[2] + pad && w.y >= h.r[1] - pad && w.y <= h.r[3] + pad).sort((a, b) => b.d - a.d)[0];
-    // lysvė po pirštu svarbesnė už ant jos stovintį gyvūną; tuščia – ir už ją uždengiantį kaimyninį augalą
+    // lysvė po pirštu visada laimi: prieš ją uždengiantį kaimyninį augalą ar ant jos atsidūrusį gyvūną (mamai buvo sunku nuimti derlių)
     const b = this.c.s.beds[tx + ',' + ty], onBed = this.c.bedDef(tx, ty);
-    if (hit && onBed && (hit.t === 'pet' || hit.t === 'bed' && !(hit.x === tx && hit.y === ty) && !(b && b.plant))) hit = b && b.plant ? { t: 'bed', x: tx, y: ty } : null;
+    if (hit && onBed && hit.t !== 'zone') hit = b && b.plant ? { t: 'bed', x: tx, y: ty } : null;
     this.onTap(hit || { t: 'tile', x: tx, y: ty });
   };
 

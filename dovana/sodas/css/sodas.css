@@ -6,11 +6,13 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:Baloo,"Segoe UI",syst
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
 .hidden{display:none!important}
 .emo{font-family:"Segoe UI Emoji","Noto Color Emoji",sans-serif;font-weight:400}
-#sky{position:fixed;inset:0;background:linear-gradient(#8fd0f0 0%,#c6ebf7 55%,#eaf7e2 100%);overflow:hidden}
+@media (prefers-color-scheme:dark){:root{color-scheme:light dark}} /* sodas pats valdo spalvas – naršyklė jo netamsina */
+#sky{position:fixed;inset:0;background:url(../assets/garden/world/sky_bg.webp) center/cover no-repeat,linear-gradient(#8fd0f0 0%,#c6ebf7 55%,#eaf7e2 100%);overflow:hidden}
 #sky .cl{position:absolute;width:260px;height:80px;border-radius:50px;background:#fff;opacity:.75;filter:blur(2px);box-shadow:60px -26px 0 8px #fff,140px -6px 0 -4px #fff}
 #sky .c1{top:22%;left:-80px;animation:cloud 90s linear infinite}#sky .c2{top:62%;left:-300px;animation:cloud 130s linear infinite -40s}#sky .c3{top:85%;left:-200px;animation:cloud 110s linear infinite -70s;opacity:.6}
 @keyframes cloud{to{transform:translateX(130vw)}}
 body.noanim #sky .cl{animation:none}
+#sky .cl{display:none} /* debesys jau nupiešti fone; judantys sluoksniai telefone mirga */
 #world{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
 
 /* Kopfzeile wie im Mockup docs/sodas-pavyzdys */

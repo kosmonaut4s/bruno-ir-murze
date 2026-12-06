@@ -48,6 +48,11 @@
     const fresh = this.newState(wall);
     for (const f in fresh) if (!(f in s)) s[f] = fresh[f];
     for (const b of this.D.buildings) if (!s.buildings[b.id]) s.buildings[b.id] = fresh.buildings[b.id];
+    if (!s.lay2) { // 2026-12-06: sandėlis ir vandens bokštas stovėjo vienas už kito – perkeliami, jei mama jų nejudino ir vieta laisva
+      s.lay2 = 1; const OLD = { sandelis: [19, 15], vandens_bokstas: [20, 16] };
+      for (const id in OLD) { const st = s.buildings[id], to = this.D.buildings.find(b => b.id === id).tile;
+        if (st && st.x === OLD[id][0] && st.y === OLD[id][1] && !s.decos.some(d => d.x === to[0] && d.y === to[1]) && !Object.values(s.buildings).some(o => o.x === to[0] && o.y === to[1])) { st.x = to[0]; st.y = to[1]; } }
+    }
     for (const p of ['bruno', 'murze']) s.pets[p] = Object.assign({ hearts: 0, cd: {}, rew: 1 }, s.pets[p]);
     this.s = s;
     return s;
@@ -430,8 +435,10 @@
   Core.prototype.walkable = function (x, y) {
     const z = this.zoneAt(x, y), t = this.tileKind(x, y);
     if (!z || !this.s.zones[z] || t === 'water') return false;
-    const o = this.occupied(x, y);
-    return o !== 'building' && o !== 'deco';
+    if (this.occupied(x, y)) return false; // ne per lysves, pastatus ir dekoracijas
+    // ir ne už pastatų (aukštas paveikslėlis uždengia langelius už jo)
+    for (const id in this.s.buildings) { const b = this.s.buildings[id]; if (this.lv(id) && (x === b.x - 1 || x === b.x) && (y === b.y - 1 || y === b.y)) return false; }
+    return true;
   };
   Core.prototype.spawnTreasures = function (day) {
     const s = this.s, free = [];
