@@ -156,7 +156,8 @@
     for (let sum = 0; sum < N * 2; sum++) for (let x = 0; x <= sum; x++) {
       const y = sum - x; if (y >= N || x >= N || !locked(x, y)) continue;
       let h = (x * 73856093 ^ y * 19349663) >>> 0; const rnd = () => (h = (h * 1103515245 + 12345) >>> 0) / 4294967296;
-      const p = iso(x + .5, y + .5);
+      const p = iso(x + .5, y + .5), cid = 'world/terrain/cloud_' + (1 + (h % 8));
+      if (A.img(cid)) { if ((x + y) % 2 === 0) A.draw(g, cid, p.x + (rnd() - .5) * 20, p.y + (rnd() - .5) * 8, 140 + rnd() * 50, rnd() < .5); continue; } // ChatGPT debesys (g_722)
       for (let k = 0; k < 2; k++) {
         const cx = p.x + (rnd() - .5) * 36, cy = p.y + (rnd() - .5) * 12 - 4, r = 24 + rnd() * 14;
         g.fillStyle = 'rgba(176,206,232,.35)'; g.beginPath(); g.ellipse(cx, cy + 6, r, r * .62, 0, 0, 7); g.fill();
