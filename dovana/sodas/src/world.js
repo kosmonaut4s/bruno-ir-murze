@@ -59,7 +59,7 @@
     const tex = { path: A.img('world/paths/path'), water: A.img('world/water/water'), cliff: A.img('world/terrain/underside') || A.img('world/terrain/cliff') }; // sienelės – ta pati uola kaip salos apačia
     const pats = {}; for (const k in tex) if (tex[k]) { pats[k] = g.createPattern(tex[k], 'repeat'); pats[k].setTransform && pats[k].setTransform(k === 'cliff' && tex[k] === A.img('world/terrain/underside') ? new DOMMatrix().translate(0, -14).scale(300 / tex[k].width) : new DOMMatrix().scale(128 / tex[k].width)); }
     const locked = (x, y) => !!c.tileKind(x, y) && !c.s.zones[c.zoneAt(x, y)];
-    const void_ = (x, y) => !c.tileKind(x, y) || locked(x, y); // užrakintos teritorijos – debesys, sodas – sala danguje
+    const void_ = (x, y) => !c.tileKind(x, y); // visa sala visada matoma; užrakintos teritorijos tik po rūku (mamai nepatiko, kad sala „auga“ iš debesų lopo)
     // Felskanten zuerst (liegen unter den Kacheln davor)
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
       if (void_(x, y)) continue;
@@ -68,7 +68,7 @@
       if (void_(x + 1, y)) face(g, B, R, pats.cliff || grad(g, B.y, '#86592f', '#4f3119'));
     }
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-      const kind = c.tileKind(x, y); if (!kind || locked(x, y)) continue;
+      const kind = c.tileKind(x, y); if (!kind) continue;
       const z = c.Z[c.zoneAt(x, y)];
       diamond(g, x, y, 0);
       if (kind === 'water') { g.fillStyle = pats.water || '#5fb9e3'; g.fill(); }
@@ -77,20 +77,22 @@
         if (z.tint && z.tint.length === 9 && z.tint.slice(7) !== '00') { g.fillStyle = z.tint; g.fill(); }
         if (kind === 'path') { diamond(g, x, y, .12); g.fillStyle = pats.path || '#e9d4a6'; g.fill(); g.strokeStyle = 'rgba(150,110,60,.35)'; g.lineWidth = .6; g.stroke(); }
       }
+      if (locked(x, y)) { diamond(g, x, y, -.01); g.fillStyle = 'rgba(232,240,250,.38)'; g.fill(); }
     }
-    // debesų kamuoliai ant užrakintų teritorijų (atsitiktinumas pagal langelį – kiekvieną kartą tie patys)
+    // rūko kamuoliai ant užrakintų teritorijų (atsitiktinumas pagal langelį – kiekvieną kartą tie patys)
+    g.save(); g.globalAlpha = .3;
     for (let sum = 0; sum < N * 2; sum++) for (let x = 0; x <= sum; x++) {
       const y = sum - x; if (y >= N || x >= N || !locked(x, y)) continue;
       let h = (x * 73856093 ^ y * 19349663) >>> 0; const rnd = () => (h = (h * 1103515245 + 12345) >>> 0) / 4294967296;
       const p = iso(x + .5, y + .5);
-      for (let k = 0; k < 2; k++) {
-        const cx = p.x + (rnd() - .5) * 36, cy = p.y + (rnd() - .5) * 12 - 4, r = 24 + rnd() * 14;
-        g.fillStyle = 'rgba(176,206,232,.35)'; g.beginPath(); g.ellipse(cx, cy + 6, r, r * .62, 0, 0, 7); g.fill();
-        const gr = g.createRadialGradient(cx - r * .2, cy - r * .3, r * .1, cx, cy, r);
+      for (let k = 0; k < 1; k++) {
+        const cx = p.x + (rnd() - .5) * 36, cy = p.y + (rnd() - .5) * 12 - 4, r = 34 + rnd() * 18;
+                const gr = g.createRadialGradient(cx - r * .2, cy - r * .3, r * .1, cx, cy, r);
         gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.65, 'rgba(250,252,255,.9)'); gr.addColorStop(1, 'rgba(240,247,255,0)');
         g.fillStyle = gr; g.beginPath(); g.ellipse(cx, cy, r, r * .62, 0, 0, 7); g.fill();
       }
     }
+    g.restore();
     // Wasser-Glanz (Platzhalter ohne Textur)
     if (!pats.water) for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (c.tileKind(x, y) === 'water') {
       const p = iso(x + .5, y + .5); g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.ellipse(p.x - 6, p.y - 2, 7, 1.4, 0, 0, 7); g.fill();
