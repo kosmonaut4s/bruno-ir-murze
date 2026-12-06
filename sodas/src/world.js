@@ -186,7 +186,7 @@
     const ui = this.under && A.img('world/terrain/underside');
     if (ui) ctx.drawImage(ui, this.under.x, this.under.y, this.under.w, this.under.w * ui.height / ui.width);
     const isl = A.img('world/terrain/island');
-    if (isl) ctx.drawImage(isl, -820, -80, 1640, 1560); // tools: scratchpad island.py – drobė x -820..820, y -80..1480
+    if (isl) { const k = this.N / 21; ctx.drawImage(isl, -820 * k, -80 * k, 1640 * k, 1560 * k); } // paveikslas 21 mastelio // tools: scratchpad island.py – drobė x -820..820, y -80..1480
     ctx.drawImage(this.terrain, -this.tW / 2, 0, this.tW, this.tH);
     const wf = A.img('world/terrain/waterfall');
     if (wf) for (const f of this.falls || []) { // viršus – virš upės krašto, vanduo ištempiamas žemyn, puta – natūralaus dydžio
