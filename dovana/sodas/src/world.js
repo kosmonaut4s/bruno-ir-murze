@@ -132,6 +132,7 @@
     const v0 = this.screenToWorld(-80, -120), v1 = this.screenToWorld(this.W + 80, this.H + 60);
     const vis = (x, y) => { const p = iso(x + .5, y + .5); return p.x > v0.x && p.x < v1.x && p.y > v0.y && p.y < v1.y; };
     const list = [], hits = []; this.signs = [];
+    const bub = (r, x, y) => { if (r) hits.push({ t: 'bub', x, y, r, d: 1e4 }); }; // užrašai visada viršuje
     const push = (depth, fn) => list.push({ d: depth, fn });
 
     // Lysvės (Bodenebene) + Pflanzen (Objekte)
@@ -143,7 +144,7 @@
         if (!b) {
           if (gh && c.lv('siltnamis') < gh) continue;
           this.drawBed(ctx, x, y, water, true);
-          push(x + y + .5, () => this.bubble(ctx, p.x, p.y - 4, '🪙 ' + cost, 'buy'));
+          push(x + y + .5, () => bub(this.bubble(ctx, p.x, p.y - 4, '🪙 ' + cost, 'buy'), x, y));
           continue;
         }
         this.drawBed(ctx, x, y, water, false);
@@ -152,7 +153,7 @@
           if (r) hits.push({ t: 'bed', x, y, r, d: x + y + 1 });
           this.bedBubble(ctx, b, p.x, (r ? r[1] : p.y - 20) - 2);
         });
-        else if (cam.z > .55) push(x + y + 1, () => this.bubble(ctx, p.x, p.y - 6, '+ Sodinti', 'go'));
+        else if (cam.z > .55) push(x + y + 1, () => bub(this.bubble(ctx, p.x, p.y - 6, '+ Sodinti', 'go'), x, y));
       }
     }
     // Gebäude
@@ -296,7 +297,7 @@
     return [x - w / 2 * k, y - h * k, x + w / 2 * k, y];
   };
   World.prototype.bubble = function (ctx, x, y, txt, cls, frac) {
-    if (this.cam.z < .45) return;
+    if (this.cam.z < .45) return null;
     ctx.save(); ctx.font = '800 8px Baloo, "Segoe UI Emoji", sans-serif'; ctx.textAlign = 'center';
     const w = ctx.measureText(txt).width + (frac != null ? 30 : 10), h = 13, x0 = x - w / 2, y0 = y - h - 4;
     ctx.fillStyle = cls === 'go' ? '#5fb236' : cls === 'ok' ? '#f0ffe4' : cls === 'buy' ? 'rgba(255,248,230,.92)' : '#fff';
@@ -308,6 +309,7 @@
     ctx.fillText(txt, frac != null ? x0 + 4 + ctx.measureText(txt).width / 2 : x, y0 + 9.5);
     if (frac != null) { const bx = x0 + w - 24; ctx.fillStyle = '#e6dcc8'; A.rr(ctx, bx, y0 + 5, 20, 3.5, 1.7); ctx.fill(); ctx.fillStyle = '#6cc43a'; A.rr(ctx, bx, y0 + 5, Math.max(2, 20 * frac), 3.5, 1.7); ctx.fill(); }
     ctx.restore();
+    return [x0, y0, x0 + w, y0 + h + 4];
   };
   World.prototype.bedBubble = function (ctx, b, x, y) {
     const c = this.c, p = c.P[b.plant], pr = c.progress(b);
@@ -379,7 +381,8 @@
     let hit = this.hits.filter(h => w.x >= h.r[0] - pad && w.x <= h.r[2] + pad && w.y >= h.r[1] - pad && w.y <= h.r[3] + pad).sort((a, b) => b.d - a.d)[0];
     // lysvė po pirštu visada laimi: prieš ją uždengiantį kaimyninį augalą ar ant jos atsidūrusį gyvūną (mamai buvo sunku nuimti derlių)
     const b = this.c.s.beds[tx + ',' + ty], onBed = this.c.bedDef(tx, ty);
-    if (hit && onBed && hit.t !== 'zone') hit = b && b.plant ? { t: 'bed', x: tx, y: ty } : null;
+    if (hit && hit.t === 'bub') hit = { t: 'tile', x: hit.x, y: hit.y }; // užrašas virš lysvės (🪙 600, + Sodinti) priklauso savo lysvei, ne tai, ant kurios nupieštas
+    else if (hit && onBed && hit.t !== 'zone') hit = b && b.plant ? { t: 'bed', x: tx, y: ty } : null;
     this.onTap(hit || { t: 'tile', x: tx, y: ty });
   };
 
