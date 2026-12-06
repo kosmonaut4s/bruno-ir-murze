@@ -16,9 +16,24 @@
     }
     core.newState(now); return 'new';
   }
+  // Bendros letenėlės su Mamos namais: sodas atidaromas iš …/sodas/, ta pati naršyklės saugykla. Atskirai paleistas sodas (be Mamos namų įrašo) turi savo monetas.
+  const WKEY = /\/dovana\//.test(location.pathname) ? 'bmd_v1' : 'bm_jolita_v1';
+  const wallet = G.wallet = {
+    read() { try { const o = JSON.parse(localStorage.getItem(WKEY)); return o && o.v && typeof o.paws === 'number' && isFinite(o.paws) ? o : null; } catch (e) { return null; } },
+    pull() { // Mamos namų letenėlės -> sodo monetos; pirmą kartą sodo monetos pridedamos prie letenėlių
+      const m = this.read(), s = core.s; if (!m) return;
+      if (!s.walletMerged) { m.paws += Math.max(0, Math.floor(s.coins)); s.walletMerged = 1; localStorage.setItem(WKEY, JSON.stringify(m)); }
+      s.coins = m.paws;
+    },
+    push() { // sodo monetos -> Mamos namų letenėlės (keičiamas tik šis laukas)
+      const m = this.read(), s = core.s; if (!m || !s.walletMerged || m.paws === s.coins) return;
+      m.paws = Math.max(0, Math.floor(s.coins)); localStorage.setItem(WKEY, JSON.stringify(m));
+    }
+  };
   let locked = false; // nach Reset/Import: pagehide beim Neuladen darf den neuen Stand nicht überschreiben
   G.save = function () {
     if (locked) return;
+    try { wallet.push(); } catch (e) { console.error('Letenėlės neįrašytos', e); }
     try {
       const cur = localStorage.getItem(KEY);
       if (cur) localStorage.setItem(BAK, cur);
@@ -48,6 +63,7 @@
   window.SodasAssets.preload(Object.keys(window.SODAS_ASSETS).filter(id => /^(world|characters\/\w+\/(idle|walk))/.test(id)));
 
   const report = core.resume(Date.now());
+  wallet.pull();
   world.resize(); world.fitZone('flower_garden');
   if (state === 'backup') ui.toast('Atkurta iš atsarginės kopijos');
   G.save();
