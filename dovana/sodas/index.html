@@ -13,18 +13,17 @@
 <canvas id="world" aria-label="Sodas"></canvas>
 
 <header id="hud">
-  <button class="lvl" data-open="gyvunai" aria-label="Lygis"><img data-asset="ui/level" alt=""><b id="h-lvl">1</b><i id="h-xp"></i></button>
-  <div class="title"><img data-asset="ui/sign" alt=""><span>Bruno ir Murzės<br><small>sodas</small></span></div>
-  <div class="cur">
-    <div class="pill big"><img data-asset="ui/coin" alt="" class="ic"><b id="h-coins">0</b></div>
-    <div class="pill big"><span class="ic emo">⭐</span><b id="h-stars">0</b></div>
+  <div class="hrow">
+    <button class="lvl" data-open="gyvunai" aria-label="Lygis"><b><small>lygis</small><span id="h-lvl">1</span></b><span class="xp"><i id="h-xp"></i></span></button>
+    <div class="pill"><img data-asset="ui/coin" alt="" class="ic"><b id="h-coins">0</b></div>
+    <div class="pill"><span class="ic emo">⭐</span><b id="h-stars">0</b></div>
   </div>
-</header>
-<button id="quest" data-open="uzduotys" aria-label="Užduotis"><img data-asset="ui/plank" alt=""><span class="qt" id="q-title"></span><span class="qn" id="q-name"></span><span class="qb"><i id="q-bar"></i></span><span class="qc" id="q-count"></span></button>
-<div id="pills">
-  <button class="pill" data-open="inventorius" id="p-store">📦 0/0</button>
+  <div class="hrow">
+    <button id="quest" class="pill" data-open="uzduotys" aria-label="Užduotis"><span class="qt" id="q-title"></span><span class="qn" id="q-name"></span><span class="qp"><span class="qb"><i id="q-bar"></i></span><span class="qc" id="q-count"></span></span></button>
+    <button class="pill" data-open="inventorius" id="p-store">📦 0/0</button>
+  </div>
   <button class="pill go hidden" id="p-collect">🧺 Surinkti viską</button>
-</div>
+</header>
 <div id="side">
   <button class="round" onclick="location.href='../'" aria-label="Atgal į Mamos namus"><span class="emo">🏠</span><small>Namai</small></button>
   <button class="round" data-open="zemelapis"><img data-asset="ui/btn_map" alt=""><span class="emo fb">🗺️</span><small>Žemėlapis</small></button>

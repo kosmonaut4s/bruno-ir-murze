@@ -26,7 +26,7 @@
   UI.prototype.update = function () {
     const c = this.c, s = c.s;
     $('#h-lvl').textContent = s.level;
-    $('#h-xp').style.width = (56 * s.xp / c.need(s.level)) + '%';
+    $('#h-xp').style.width = (100 * s.xp / c.need(s.level)) + '%';
     $('#h-coins').textContent = num(s.coins); $('#h-stars').textContent = num(s.stars);
     const st = c.stored(), cap = c.capacity();
     $('#p-store').textContent = `📦 ${st} / ${cap}`; $('#p-store').style.color = st >= cap ? '#c0301e' : '';

@@ -56,8 +56,8 @@
     g.setTransform(TS, 0, 0, TS, W / 2 * TS, 0); g.clearRect(-W, 0, W * 2, H);
     const grass = A.img('world/terrain/grass'), pat = grass && g.createPattern(grass, 'repeat');
     if (pat && pat.setTransform) pat.setTransform(new DOMMatrix().scale(128 / grass.width));
-    const tex = { path: A.img('world/paths/path'), water: A.img('world/water/water'), cliff: A.img('world/terrain/cliff') };
-    const pats = {}; for (const k in tex) if (tex[k]) { pats[k] = g.createPattern(tex[k], 'repeat'); pats[k].setTransform && pats[k].setTransform(new DOMMatrix().scale(128 / tex[k].width)); }
+    const tex = { path: A.img('world/paths/path'), water: A.img('world/water/water'), cliff: A.img('world/terrain/underside') || A.img('world/terrain/cliff') }; // sienelės – ta pati uola kaip salos apačia
+    const pats = {}; for (const k in tex) if (tex[k]) { pats[k] = g.createPattern(tex[k], 'repeat'); pats[k].setTransform && pats[k].setTransform(k === 'cliff' && tex[k] === A.img('world/terrain/underside') ? new DOMMatrix().translate(0, -14).scale(300 / tex[k].width) : new DOMMatrix().scale(128 / tex[k].width)); }
     const locked = (x, y) => !!c.tileKind(x, y) && !c.s.zones[c.zoneAt(x, y)];
     const void_ = (x, y) => !c.tileKind(x, y) || locked(x, y); // užrakintos teritorijos – debesys, sodas – sala danguje
     // Felskanten zuerst (liegen unter den Kacheln davor)
@@ -95,6 +95,14 @@
     if (!pats.water) for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (c.tileKind(x, y) === 'water') {
       const p = iso(x + .5, y + .5); g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.ellipse(p.x - 6, p.y - 2, 7, 1.4, 0, 0, 7); g.fill();
     }
+    // skraidančios salos uolėta apačia: tiek pločio, kiek atrakinta sala; viršus – ties šoniniais kampais (už uolų sienelių)
+    let x0 = 1e9, x1 = -1e9, ySide = 0;
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (!void_(x, y)) {
+      const L = iso(x, y + 1), R = iso(x + 1, y);
+      if (L.x < x0) { x0 = L.x; } if (R.x > x1) { x1 = R.x; }
+    }
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (!void_(x, y)) { const L = iso(x, y + 1), R = iso(x + 1, y); if (L.x === x0 || R.x === x1) ySide = Math.max(ySide, L.x === x0 ? L.y : R.y); }
+    this.under = x1 > x0 ? { x: x0 - 6, y: ySide + CLIFF * .4, w: x1 - x0 + 12 } : null;
     this.terrain = cv; this.tW = W; this.tH = H; this.dirty = false;
     function diamond(g, x, y, ins) {
       const a = iso(x + ins, y + ins), b = iso(x + 1 - ins, y + ins), cc = iso(x + 1 - ins, y + 1 - ins), d = iso(x + ins, y + 1 - ins);
@@ -117,6 +125,8 @@
     const k = this.dpr * cam.z;
     ctx.setTransform(k, 0, 0, k, this.dpr * (this.W / 2 - cam.x * cam.z), this.dpr * (this.H / 2 - cam.y * cam.z));
     ctx.imageSmoothingQuality = 'high';
+    const ui = this.under && A.img('world/terrain/underside');
+    if (ui) ctx.drawImage(ui, this.under.x, this.under.y, this.under.w, this.under.w * ui.height / ui.width);
     ctx.drawImage(this.terrain, -this.tW / 2, 0, this.tW, this.tH);
     // sichtbarer Ausschnitt in Weltkoordinaten (für Culling)
     const v0 = this.screenToWorld(-80, -120), v1 = this.screenToWorld(this.W + 80, this.H + 60);
