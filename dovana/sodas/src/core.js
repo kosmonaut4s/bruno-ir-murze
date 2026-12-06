@@ -53,6 +53,12 @@
       for (const id in OLD) { const st = s.buildings[id], to = this.D.buildings.find(b => b.id === id).tile;
         if (st && st.x === OLD[id][0] && st.y === OLD[id][1] && !s.decos.some(d => d.x === to[0] && d.y === to[1]) && !Object.values(s.buildings).some(o => o.x === to[0] && o.y === to[1])) { st.x = to[0]; st.y = to[1]; } }
     }
+    if (!s.lay3) { // 2026-12-06: upė nuo tvenkinio iki krioklio – daiktai ant jos į sandėlį; Bruno namelis nuo vidurio prie upės
+      s.lay3 = 1;
+      for (const d of s.decos.slice()) if ((this.map[d.y] || '')[d.x] === 'r') { s.decos = s.decos.filter(o => o !== d); s.inv['deco:' + d.id] = (s.inv['deco:' + d.id] || 0) + 1; }
+      const st = s.buildings.bruno_namelis, to = this.D.buildings.find(b => b.id === 'bruno_namelis').tile;
+      if (st && st.x === 10 && st.y === 15 && !s.decos.some(d => d.x === to[0] && d.y === to[1]) && !Object.values(s.buildings).some(o => o.x === to[0] && o.y === to[1])) { st.x = to[0]; st.y = to[1]; }
+    }
     for (const p of ['bruno', 'murze']) s.pets[p] = Object.assign({ hearts: 0, cd: {}, rew: 1 }, s.pets[p]);
     this.s = s;
     return s;
@@ -125,10 +131,13 @@
     const c = (this.map[y] || '')[x];
     if (!c || c === '.') return null;
     if (c === '~') return 'pond';
+    if (c === 'r') return null; // upė – niekieno, visada matoma, ant jos nieko nestatoma
+    if (c === '=') return this.zoneAt(x + 1, y); // tiltelis priklauso tako teritorijai
     const n = c >= '1' && c <= '9' ? +c : c.charCodeAt(0) - 96;
     return this.D.zones.zones[n - 1].id;
   };
-  Core.prototype.tileKind = function (x, y) { const c = (this.map[y] || '')[x]; return !c || c === '.' ? null : c === '~' ? 'water' : c >= 'a' && c <= 'i' ? 'path' : 'grass'; };
+  Core.prototype.tileKind = function (x, y) { const c = (this.map[y] || '')[x]; return !c || c === '.' ? null : c === '~' || c === 'r' ? 'water' : c === '=' || c >= 'a' && c <= 'i' ? 'path' : 'grass'; };
+  Core.prototype.isBridge = function (x, y) { return (this.map[y] || '')[x] === '='; };
   Core.prototype.emit = function (type, data) { this.events.push(Object.assign({ type }, data)); };
   Core.prototype.count = function (t, id, n) {
     const c = this.s.cnt; n = n || 1;

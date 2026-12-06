@@ -58,9 +58,10 @@
     if (pat && pat.setTransform) pat.setTransform(new DOMMatrix().scale(128 / grass.width));
     const tex = { path: A.img('world/paths/path'), water: A.img('world/water/water'), cliff: A.img('world/terrain/underside') || A.img('world/terrain/cliff') }; // sienelės – ta pati uola kaip salos apačia
     const pats = {}; for (const k in tex) if (tex[k]) { pats[k] = g.createPattern(tex[k], 'repeat'); pats[k].setTransform && pats[k].setTransform(k === 'cliff' && tex[k] === A.img('world/terrain/underside') ? new DOMMatrix().translate(0, -14).scale(300 / tex[k].width) : new DOMMatrix().scale(128 / tex[k].width)); }
-    const locked = (x, y) => !!c.tileKind(x, y) && !c.s.zones[c.zoneAt(x, y)];
+    const locked = (x, y) => !!c.tileKind(x, y) && !!c.zoneAt(x, y) && !c.s.zones[c.zoneAt(x, y)]; // upė (be teritorijos) niekada po rūku
     const void_ = (x, y) => !c.tileKind(x, y); // visa sala visada matoma; užrakintos teritorijos tik po rūku (mamai nepatiko, kad sala „auga“ iš debesų lopo)
     // salos viršus = viso žemėlapio apvalkalas (be laiptuotų kraštų), priekinės briaunos – uolų sienelė, ant kurios remiasi apačios paveikslas
+    const bridges = [];
     const pts = []; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (c.tileKind(x, y)) pts.push(iso(x, y), iso(x + 1, y), iso(x, y + 1), iso(x + 1, y + 1));
     const hull = convexHull(pts);
     if (hull.length > 2) {
@@ -76,15 +77,23 @@
     }
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
       const kind = c.tileKind(x, y); if (!kind) continue;
-      const z = c.Z[c.zoneAt(x, y)];
+      const z = c.Z[c.zoneAt(x, y)] || {};
       diamond(g, x, y, 0);
       if (kind === 'water') { g.fillStyle = pats.water || '#5fb9e3'; g.fill(); }
       else {
         g.fillStyle = pat || '#7cbf4a'; g.fill();
         if (z.tint && z.tint.length === 9 && z.tint.slice(7) !== '00') { g.fillStyle = z.tint; g.fill(); }
-        if (kind === 'path') { diamond(g, x, y, .12); g.fillStyle = pats.path || '#e9d4a6'; g.fill(); g.strokeStyle = 'rgba(150,110,60,.35)'; g.lineWidth = .6; g.stroke(); }
+        if (c.isBridge(x, y)) { diamond(g, x, y, 0); g.fillStyle = pats.water || '#5fb9e3'; g.fill(); bridges.push([x, y]); }
+        else if (kind === 'path') { diamond(g, x, y, .12); g.fillStyle = pats.path || '#e9d4a6'; g.fill(); g.strokeStyle = 'rgba(150,110,60,.35)'; g.lineWidth = .6; g.stroke(); }
       }
       if (locked(x, y)) { diamond(g, x, y, -.01); g.fillStyle = 'rgba(232,240,250,.38)'; g.fill(); }
+    }
+    for (const [x, y] of bridges) drawBridge(g, x, y);
+    // upė nubėga per salos kraštą – vandens sienelė virš krioklio paveikslo
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (c.tileKind(x, y) === 'water' && !c.tileKind(x, y + 1)) {
+      const L = iso(x, y + 1), B = iso(x + 1, y + 1), gr = g.createLinearGradient(0, L.y, 0, L.y + CLIFF);
+      gr.addColorStop(0, '#8fd6f5'); gr.addColorStop(1, 'rgba(120,200,240,.85)');
+      g.beginPath(); g.moveTo(L.x, L.y); g.lineTo(B.x, B.y); g.lineTo(B.x, B.y + CLIFF); g.lineTo(L.x, L.y + CLIFF * .8); g.closePath(); g.fillStyle = gr; g.fill();
     }
     // rūko kamuoliai ant užrakintų teritorijų (atsitiktinumas pagal langelį – kiekvieną kartą tie patys)
     g.save(); g.globalAlpha = .3;
@@ -121,6 +130,15 @@
       g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(q.x, q.y); g.lineTo(q.x, q.y + CLIFF); g.lineTo(p.x, p.y + CLIFF * .8); g.closePath();
       g.fillStyle = fill; g.fill();
       g.strokeStyle = '#5d9a3a'; g.lineWidth = 2; g.beginPath(); g.moveTo(p.x, p.y + .5); g.lineTo(q.x, q.y + .5); g.stroke();
+    }
+    function drawBridge(g, x, y) { // medinis tiltelis išilgai x (takas eina per upę); paveikslas, jei yra, kitaip piešiamas
+      const im = A.img('world/terrain/bridge');
+      if (im) { const p = iso(x + .5, y + .5), w = HW * 2.5, h = w * im.height / im.width; g.drawImage(im, p.x - w / 2, p.y - h * .55, w, h); return; }
+      const q = (u, v) => iso(x + u, y + v), poly = (pts, fill) => { g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y)); g.closePath(); g.fillStyle = fill; g.fill(); };
+      poly([q(-.1, .22), q(1.1, .22), q(1.1, .78), q(-.1, .78)], '#b9844d');
+      g.strokeStyle = '#7a4f26'; g.lineWidth = .8;
+      for (let u = -.1; u <= 1.1; u += .15) { const a = q(u, .22), b = q(u, .78); g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); }
+      g.lineWidth = 2; for (const v of [.22, .78]) { const a = q(-.1, v), b = q(1.1, v); g.beginPath(); g.moveTo(a.x, a.y - 6); g.lineTo(b.x, b.y - 6); g.stroke(); for (const u of [-.1, .5, 1.1]) { const p = q(u, v); g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(p.x, p.y - 7); g.stroke(); } }
     }
     function convexHull(P) { // monotone chain
       P = P.slice().sort((a, b) => a.x - b.x || a.y - b.y);
@@ -233,8 +251,8 @@
   };
 
   World.prototype.drawBed = function (ctx, x, y, water, locked) {
-    const p = iso(x + .5, y + .5), id = water ? 'world/terrain/lilypad' : locked ? 'world/terrain/bed_locked' : 'world/terrain/bed';
-    if (A.draw(ctx, A.has(id) ? id : 'world/terrain/bed', p.x, p.y, 58, false, locked ? .5 : 1)) return;
+    const p = iso(x + .5, y + .5), id = water ? (locked && A.has('world/terrain/lilypad_locked') ? 'world/terrain/lilypad_locked' : 'world/terrain/lilypad') : locked ? 'world/terrain/bed_locked' : 'world/terrain/bed';
+    if (A.draw(ctx, A.has(id) ? id : 'world/terrain/bed', p.x, p.y, 58, false, locked && !id.endsWith('_locked') ? .5 : 1)) return;
     // Platzhalter-Lysvė: Holzrahmen + Erde (prozedural)
     ctx.save();
     const d = (ins, dy) => { const a = iso(x + ins, y + ins), b = iso(x + 1 - ins, y + ins), cc = iso(x + 1 - ins, y + 1 - ins), e = iso(x + ins, y + 1 - ins); ctx.beginPath(); ctx.moveTo(a.x, a.y + dy); ctx.lineTo(b.x, b.y + dy); ctx.lineTo(cc.x, cc.y + dy); ctx.lineTo(e.x, e.y + dy); ctx.closePath(); };
