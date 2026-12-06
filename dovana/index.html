@@ -2367,6 +2367,35 @@ html[data-ui="candy"][data-ui][data-ui][data-ui] #app[data-scr="daily"] .top .pa
 html[data-ui="candy"][data-ui][data-ui][data-ui] #app[data-scr="daily"] .wrap{gap:20px !important;padding-bottom:26px !important}
 html[data-ui="candy"][data-ui][data-ui][data-ui] #app[data-scr="daily"] .wrap>.card{position:relative;overflow:visible !important;border:3px solid #fff3dc !important;border-radius:22px !important;box-shadow:0 6px 0 #dba45c,0 10px 0 #9c5e2a,0 17px 14px rgba(40,30,80,.28) !important}
 html[data-ui="candy"][data-ui][data-ui][data-ui] #app[data-scr="daily"] .wrap>.card::before{content:'' !important;display:block !important;position:absolute;left:-12px;right:-12px;bottom:-20px;top:auto;width:auto;height:48px;background:var(--dq-leaf) left bottom/54px auto no-repeat,var(--dq-leaf) right bottom/54px auto no-repeat;pointer-events:none;z-index:2;border-radius:0;transform:none;opacity:1}
+/* 2.0.248: Priežiūra – žaidimo kampelis (spalvinga sąsaja) */
+html[data-ui="candy"] #careCard.cc2{background:linear-gradient(#fff8ee,#ffeccf) !important;border:3px solid #fff !important;border-radius:26px !important;box-shadow:0 6px 0 #e3a85d,0 12px 18px rgba(80,40,10,.25) !important;padding:12px 10px 14px !important}
+.ccsw{display:flex;gap:10px;justify-content:center;margin-top:-4px}
+.ccsg{flex:1;max-width:170px;display:flex;align-items:center;justify-content:center;gap:6px;border:0;cursor:pointer;padding:6px 8px 9px;border-radius:18px;background:linear-gradient(#e8b36a,#c07a35);box-shadow:inset 0 2px 0 rgba(255,255,255,.45),0 4px 0 #7d4618;color:#fff;font:900 1.05rem/1 var(--rf,inherit);-webkit-text-stroke:3px #6a3500;paint-order:stroke fill;opacity:.6;transform:scale(.94);transition:transform .2s,opacity .2s}
+.ccsg.on{opacity:1;transform:none;background:linear-gradient(#ffcf5a,#f39a1d);box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 4px 0 #a85a06,0 0 0 3px #fff,0 0 16px 4px rgba(255,190,60,.55)}
+.ccsg .uip{--u:38px}
+.cchl{text-align:center;margin:10px 0 6px}.cchl small{display:block;font:800 .82rem/1.2 var(--rf,inherit);color:#8a4a22}
+.cchl span{display:inline-flex;gap:3px;margin-top:4px;padding:4px 10px;border-radius:999px;background:rgba(160,80,40,.12)}
+.cchl i{width:20px;height:18px;background:#e6cbb8;-webkit-mask:var(--hrt) center/contain no-repeat;mask:var(--hrt) center/contain no-repeat}.cchl i.on{background:linear-gradient(#ff8fae,#e2385f)}
+.cchl{--hrt:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 22'%3E%3Cpath d='M12 21C5 15.5 1 11.8 1 7.2 1 3.8 3.6 1 7 1c2 0 3.8 1 5 2.6C13.2 2 15 1 17 1c3.4 0 6 2.8 6 6.2 0 4.6-4 8.3-11 13.8z'/%3E%3C/svg%3E")}
+.cc8{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 6px}
+.ccb{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ccb span{display:grid;place-items:center;width:min(100%,19vw,76px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 35%,#fff 0 55%,#ffe2ef 100%);box-shadow:inset 0 -4px 0 rgba(226,87,122,.18),0 0 0 3px #fff,0 4px 0 3px #f2a7c0,0 8px 10px rgba(120,40,70,.2);transition:transform .15s}
+.ccb span .uip{--u:78%}.ccb:active span{transform:scale(.92)}
+.ccb b{font:800 min(.8rem,3.5vw)/1.1 var(--rf,inherit);color:#6b2a4a;text-align:center}
+.ccb.dn span{background:radial-gradient(circle at 50% 35%,#fffbe6 0 55%,#ffe7a6 100%);box-shadow:inset 0 -4px 0 rgba(200,140,20,.2),0 0 0 3px #fff,0 4px 0 3px #f1c24a,0 8px 10px rgba(120,80,10,.2)}
+.ccb.dn::after{content:'✓';position:absolute;top:-2px;right:2px;width:22px;height:22px;border-radius:50%;background:#3fb54a;color:#fff;font:900 .8rem/22px var(--rf,inherit);box-shadow:0 0 0 2px #fff}
+.ccchest{display:flex;align-items:center;gap:10px;width:100%;margin-top:14px;border:0;cursor:pointer;padding:8px 14px;border-radius:20px;background:linear-gradient(#b8742f,#8a4f1c);box-shadow:inset 0 2px 0 rgba(255,220,160,.5),inset 0 0 0 3px #e9b15a,0 5px 0 #5b3009,0 8px 12px rgba(60,30,5,.3);color:#fff;text-align:left}
+.ccchest .uip{--u:52px}.ccchest b{font:900 1.1rem/1.1 var(--rf,inherit);-webkit-text-stroke:3px #5b3009;paint-order:stroke fill}.ccchest small{display:block;font-size:.78rem;-webkit-text-stroke:0;color:#ffe6b8;margin-top:2px}
+.cctr{margin-top:12px}.cctr>small{display:block;font:800 .82rem/1 var(--rf,inherit);color:#8a4a22;margin:0 0 6px 4px}
+.cctr>div{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none}.cctr>div::-webkit-scrollbar{display:none}
+.cctr button{flex:none;border:0;cursor:pointer;padding:9px 14px;border-radius:999px;background:linear-gradient(#b98cf5,#7c3fd6);color:#fff;font:800 .86rem/1 var(--rf,inherit);box-shadow:0 3px 0 #4b1f8f;white-space:nowrap}
+.ccfab{display:flex;justify-content:space-between;gap:4px;margin:-2px 0 4px}
+.ccf{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ccf .uip{--u:min(13vw,52px);padding:6px;box-sizing:content-box!important;border-radius:50%;background:linear-gradient(#ffffff,#f3e6ff)!important;box-shadow:0 0 0 3px #fff,0 4px 0 3px #c7a6ee,0 7px 10px rgba(60,20,100,.25)!important}
+.ccf b{font:800 min(.7rem,2.9vw)/1 var(--rf,inherit);color:#fff;-webkit-text-stroke:2.5px #4a1670;paint-order:stroke fill}
+.ccf[aria-pressed="false"] .uip{filter:grayscale(.85) brightness(.9)}.ccf:active .uip{transform:scale(.92)}
+.ccmore{display:flex;gap:10px}.ccmore button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;border:0;cursor:pointer;padding:6px 10px;border-radius:18px;background:linear-gradient(#ffcf5a,#f39a1d);box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 4px 0 #a85a06;color:#fff;font:900 .9rem/1.1 var(--rf,inherit);-webkit-text-stroke:3px #8a4200;paint-order:stroke fill}.ccmore .uip{--u:36px}
+.ccfun{grid-template-columns:repeat(3,1fr)}.cctt{display:flex;align-items:center;justify-content:center;gap:8px}.cctt .uip{--u:44px}.ccfun{margin-top:8px}
 </style>
 </head>
 <body>
@@ -6886,6 +6915,14 @@ function careCard() {
   const c = careState(), who = careWho, xp = c[who].xp, L = friendLvl(xp), lo = 30 * (L - 1) ** 2, hi = 30 * L ** 2;
   const icons = { play: who === 'bruno' ? '🎾' : '🧶', treat: who === 'bruno' ? '🦴' : '🐟' }, pic = k => actPic(k, who);
   const tricks = TRICKS[who].filter(t => L >= t[0]), next = TRICKS[who].find(t => L < t[0]);
+  if (st.settings.ui === 'candy') { // 2.0.248: ne formos sąrašas, o žaidimo „kampelis“ (ChatGPT kryptis): viskas matoma be ilgo slinkimo
+    const hearts = Math.max(0, Math.min(10, Math.round(10 * (xp - lo) / (hi - lo))));
+    return `<div class="card cc2" id="careCard"><div class="ccsw">${['bruno', 'murze'].map(w => `<button class="ccsg${w === who ? ' on' : ''}" aria-pressed="${w === who}" onclick="A.careWho('${w}')">${uip('p_' + w)}<b>${w === 'bruno' ? 'Bruno' : 'Murzė'}</b></button>`).join('')}</div>
+<div class="cchl"><small>Draugystė · ${L} lygis${next ? ` · ${next[0]} lygyje – naujas triukas` : ''}</small><span aria-label="${hearts} iš 10">${Array.from({ length: 10 }, (_, i) => `<i class="${i < hearts ? 'on' : ''}"></i>`).join('')}</span></div>
+<div class="cc8">${Object.entries(CARE).map(([k, v]) => `<button class="ccb${c.done[who + '_' + k] ? ' dn' : ''}" onclick="A.care('${k}')"><span>${pic(k) || icons[k] || v[0]}</span><b>${v[1]}</b></button>`).join('')}</div>
+<button class="ccchest" onclick="A.careToys()">${uip('p_gift')}<b>Žaislų skrynia<small>${FUN[who].length} pramogos · +${ECON.fun} 🐾</small></b></button>
+${tricks.length ? `<div class="cctr"><small>Triukai</small><div>${tricks.map(t => `<button onclick="A.trick('${t[1]}')">${t[2]}</button>`).join('')}</div></div>` : ''}</div>`;
+  }
   return `<div class="card" id="careCard">${seg([['bruno', uip('p_bruno') + 'Bruno'], ['murze', uip('p_murze') + 'Murzė']], who, 'A.careWho')}
 <div class="friend" style="margin-top:10px">${petSVG(who, 'happy')}<div class="bar"><b>Draugystė: lygis ${L}</b><div class="xpbar" style="margin:4px 0"><i style="width:${Math.max(4, 100 * (xp - lo) / (hi - lo))}%;background:linear-gradient(180deg,#ff9fb5,#e2577a)"></i></div><small class="muted">${next ? `Lygyje ${next[0]} – naujas triukas` : 'Visi triukai atrakinti!'}</small></div></div>
 <div class="care" style="margin-top:10px">${Object.entries(CARE).map(([k, v]) => `<button class="btn ${c.done[who + '_' + k] ? 'donetoday' : ''}" onclick="A.care('${k}')"><span>${pic(k) || icons[k] || v[0]}</span>${v[1]}</button>`).join('')}</div>
@@ -6894,6 +6931,7 @@ function careCard() {
 ${tricks.length ? `<div class="label" style="margin-top:10px">Triukai</div><div class="row">${tricks.map(t => `<button class="btn" onclick="A.trick('${t[1]}')">${t[2]}</button>`).join('')}</div>` : ''}</div>`;
 }
 A.careWho = w => { careWho = w; SFX.tap(); updateCareUI(); };
+A.careToys = () => { const who = careWho; modal(`<h2 class="cctt">${uip('p_gift')}Žaislų skrynia</h2><div class="cc8 ccfun">${FUN[who].map(([k, ic, l]) => `<button class="ccb" onclick="closeModal();A.fun('${k}')"><span>${actPic(k, who) || ic}</span><b>${l}</b></button>`).join('')}</div>`, [{ label: 'Uždaryti', value: false }]); };
 // ---------- Interjeras: mama renkasi, kurios dekoracijos kambaryje, ir variantus (naujasis kambarys, tools/room2.py LAYOUT) ----------
 SCREENS.interior = () => {
   const items = ROOM2 ? ROOM2.items : [], groups = [...new Set(items.filter(i => i.opt).map(i => i.opt[2]))];
@@ -7000,7 +7038,12 @@ SCREENS.decor = () => {
 ${grp.filter(g => g[1].length).map(([t, ds], gi) => `<div class="card tone t-${TONES[gi % TONES.length]}"><div class="label">${t}</div>${ds.filter(d => d.v.length > 1).map(d => `<div class="dkrow"><b>${d.name}</b><div class="dkvars">${d.v.filter(v => PETS[v[1]]).map(v => btn(d, v)).join('')}</div></div>`).join('')}${(o => o.length ? `<div class="dkvars dksing">${o.map(d => `<div class="dkone">${btn(d, d.v[0])}<small>${d.name}</small></div>`).join('')}</div>` : '')(ds.filter(d => d.v.length === 1 && PETS[d.v[0][1]]))}</div>`).join('')}
 <div class="card center"><button class="btn primary" onclick="A.go('interior')">✓ Grįžti į kambarį</button></div></div>`;
 };
+const careFabs = () => { const on = st.equip.light !== false, photo = (st.equip.room || 'svetaine') === 'svetaine' && PETS.room_bg, f = (act, pic, l, pr) => `<button class="ccf"${pr === undefined ? '' : ` aria-pressed="${pr}"`} onclick="${act}">${uip(pic)}<b>${l}</b></button>`;
+  return `<div class="ccfab">${f('A.snap()', 'p_camera', 'Nuotrauka') + f("A.albTab('kambarys')", 'p_frames', 'Albumas') + (photo ? f('A.throwBall()', 'p_ball', 'Kamuoliukas') : '') + f('A.light()', 'p_lamp', 'Šviesa', on) + f("A.tog('music')", 'p_music', 'Muzika', !!st.settings.music)}</div>`; };
 SCREENS.house = () => {
+  if (st.settings.ui === 'candy') return `${topbar('Bruno ir Murzės namai')}<div class="scenebox r2box" id="sb">${sceneSVG()}</div><div class="wrap ccwrap">
+${careFabs()}${guestCard()}${careCard()}
+<div class="ccmore"><button onclick="A.interior()">${uip('p_sofa')}<b>Interjeras</b></button><button onclick="A.go('shop')">${uip('p_shop')}<b>Atrakinti daugiau</b></button></div></div>`;
   return `${topbar('Bruno ir Murzės namai')}<div class="scenebox r2box" id="sb">${sceneSVG()}</div><div class="wrap">
 ${snapRow()}
 ${roomBar()}
@@ -10358,7 +10401,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.247';
+const APP_VERSION = '2.0.248';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
