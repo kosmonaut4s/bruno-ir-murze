@@ -24,7 +24,7 @@
     const s = {
       v: SAVE_VERSION, created: wall, lastWall: wall, maxWall: wall, gt: 0,
       coins: 60, stars: 0, xp: 0, level: 1, inv: {}, beds: {}, buildings: {}, zones: { flower_garden: true },
-      decos: [], uid: 1, craft: null, hive: { t: 0 }, lay4: 1,
+      decos: [], uid: 1, craft: null, hive: { t: 0 }, lay4: 1, lay5: 1,
       pets: { bruno: { hearts: 0, cd: {}, rew: 1 }, murze: { hearts: 0, cd: {}, rew: 1 } },
       q: { si: 0, base: {}, day: '', daily: [], dclaimed: {}, week: '', wclaimed: {} },
       cnt: {}, col: { flower_atlas: {}, murze_treasures: {}, claimed: {} },
@@ -45,7 +45,7 @@
     // Migrationen: if (s.v === 1) { ...; s.v = 2 }
     for (const f of ['gt', 'coins', 'stars', 'xp', 'level', 'lastWall', 'maxWall'])
       if (typeof s[f] !== 'number' || !isFinite(s[f]) || s[f] < 0) throw new Error('ungültiges Feld ' + f);
-    const mig4 = !('lay4' in s), fresh = this.newState(wall);
+    const mig4 = !('lay4' in s), mig5 = !('lay5' in s), fresh = this.newState(wall);
     for (const f in fresh) if (!(f in s)) s[f] = fresh[f];
     for (const b of this.D.buildings) if (!s.buildings[b.id]) s.buildings[b.id] = fresh.buildings[b.id];
     if (!s.lay2) { // 2026-12-06: sandėlis ir vandens bokštas stovėjo vienas už kito – perkeliami, jei mama jų nejudino ir vieta laisva
@@ -59,12 +59,20 @@
       const st = s.buildings.bruno_namelis, to = this.D.buildings.find(b => b.id === 'bruno_namelis').tile;
       if (st && st.x === 10 && st.y === 15 && !s.decos.some(d => d.x === to[0] && d.y === to[1]) && !Object.values(s.buildings).some(o => o.x === to[0] && o.y === to[1])) { st.x = to[0]; st.y = to[1]; }
     }
-    if (mig4) { // 2026-12-06: ChatGPT perpiešta sala – lysvės ant pieštos žemės, namai prie takų; mamos lysvės su augalais ir namai keliauja kartu
-      s.lay4 = 1;
-      const BM = {"14,14":"18,16","15,14":"17,16","16,14":"19,17","14,15":"19,16","15,15":"18,15","16,15":"17,15","14,18":"19,14","15,18":"15,20","14,19":"19,21","15,19":"15,21","8,19":"13,21","9,19":"13,20","10,19":"12,21","11,19":"12,20","15,11":"18,13","15,12":"18,12","16,11":"17,13","16,12":"19,13","1,15":"3,19","3,15":"2,16","5,15":"4,16","2,18":"2,19","4,19":"1,16","2,20":"5,16","9,9":"11,12","11,10":"13,11","10,11":"13,9","14,1":"17,3","15,1":"17,4","14,2":"18,3","15,2":"18,4","16,1":"16,4","16,2":"17,2","14,4":"18,2","15,4":"17,5","16,4":"16,2","14,5":"18,5","15,5":"16,5","16,5":"17,1","2,9":"4,12","3,9":"3,10","4,11":"4,10","2,12":"2,12","9,2":"12,4","10,2":"13,4","9,4":"12,2","11,4":"13,2","2,2":"3,2","3,2":"2,2","2,3":"3,3","3,3":"2,3"};
-      const HM = {"sandelis":[18,14,16,14],"turgelis":[19,19,21,20],"bruno_namelis":[8,15,7,14],"siltnamis":[19,3,22,3]};
+    const relay = (BM, HM) => { // lysvės (su augalais) ir nejudinti namai į naujas vietas
       const nb = {}; for (const key in s.beds) nb[BM[key] || key] = s.beds[key]; s.beds = nb;
       for (const id in HM) { const st = s.buildings[id], m = HM[id]; if (st && st.x === m[0] && st.y === m[1]) { st.x = m[2]; st.y = m[3]; } }
+    };
+    if (mig4) { // 2026-12-06: ChatGPT perpiešta sala – lysvės ant pieštos žemės, namai prie takų
+      s.lay4 = 1;
+      relay({"14,14":"18,16","15,14":"17,16","16,14":"19,17","14,15":"19,16","15,15":"18,15","16,15":"17,15","14,18":"19,14","15,18":"15,20","14,19":"19,21","15,19":"15,21","8,19":"13,21","9,19":"13,20","10,19":"12,21","11,19":"12,20","15,11":"18,13","15,12":"18,12","16,11":"17,13","16,12":"19,13","1,15":"3,19","3,15":"2,16","5,15":"4,16","2,18":"2,19","4,19":"1,16","2,20":"5,16","9,9":"11,12","11,10":"13,11","10,11":"13,9","14,1":"17,3","15,1":"17,4","14,2":"18,3","15,2":"18,4","16,1":"16,4","16,2":"17,2","14,4":"18,2","15,4":"17,5","16,4":"16,2","14,5":"18,5","15,5":"16,5","16,5":"17,1","2,9":"4,12","3,9":"3,10","4,11":"4,10","2,12":"2,12","9,2":"12,4","10,2":"13,4","9,4":"12,2","11,4":"13,2","2,2":"3,2","3,2":"2,2","2,3":"3,3","3,3":"2,3"}, {"sandelis":[18,14,16,14],"turgelis":[19,19,21,20],"bruno_namelis":[8,15,7,14],"siltnamis":[19,3,22,3]});
+    }
+    if (mig5) { // 2026-12-06: mamai per daug sugrūsta – lysvės ir namai išsklaidyti su tarpais
+      s.lay5 = 1;
+      relay({"18,16":"19,21","17,16":"18,15","19,17":"19,17","19,16":"15,20","18,15":"21,22","17,15":"17,20","19,14":"17,18","15,20":"23,17","19,21":"24,19","15,21":"20,15","13,21":"12,20","13,20":"11,17","12,21":"13,17","12,20":"10,20","18,13":"18,12","18,12":"22,10","17,13":"19,9","19,13":"19,7","3,19":"3,19","2,16":"5,19","4,16":"4,16","2,19":"2,16","1,16":"3,21","5,16":"1,18","11,12":"9,9","13,11":"11,8","13,9":"11,10","17,3":"18,4","17,4":"18,2","18,3":"16,2","18,4":"16,4","16,4":"17,6","17,2":"21,4","18,2":"22,6","17,5":"24,3","16,2":"24,5","18,5":"25,1","16,5":"23,1","17,1":"15,6","4,12":"3,10","3,10":"4,12","4,10":"2,12","2,12":"5,9","12,4":"11,2","13,4":"12,4","12,2":"13,2","13,2":"9,5","3,2":"3,3","2,2":"2,1","3,3":"2,5","2,3":"4,6"},
+        {"vandens_bokstas":[20,18,23,23],"avilys":[20,14,23,14],"dirbtuves":[18,20,18,23],"bruno_namelis":[7,14,11,15],"murzes_namelis":[19,9,22,8],"siltnamis":[22,3,21,2]});
+    }
+    if (mig4 || mig5) { // kas atsidūrė ant tako, vandens ar lysvės: namai į numatytą vietą, dekoracijos į sandėlį
       const bad = (x, y) => this.tileKind(x, y) !== 'grass' || !!this.bedDef(x, y);
       for (const id in s.buildings) { const st = s.buildings[id], b = this.D.buildings.find(o => o.id === id); if (b && bad(st.x, st.y)) { st.x = b.tile[0]; st.y = b.tile[1]; } }
       for (const d of s.decos.slice()) if (bad(d.x, d.y) || Object.values(s.buildings).some(o => o.x === d.x && o.y === d.y)) { s.decos = s.decos.filter(o => o !== d); s.inv['deco:' + d.id] = (s.inv['deco:' + d.id] || 0) + 1; }
