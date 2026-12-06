@@ -2398,13 +2398,19 @@ html[data-ui="candy"][data-ui][data-ui][data-ui] #app[data-scr="daily"] .wrap>.c
 .cctr{display:flex;gap:6px;overflow-x:auto;margin:8px -2px 0;padding:2px 2px 4px;scrollbar-width:none}.cctr::-webkit-scrollbar{display:none}
 .cctr button{flex:none;border:0;cursor:pointer;padding:7px 12px;border-radius:999px;background:linear-gradient(#b98cf5,#7c3fd6);color:#fff;font:800 .8rem/1 var(--rf,inherit);box-shadow:0 3px 0 #4b1f8f;white-space:nowrap}
 .cctt{display:flex;align-items:center;justify-content:center;gap:8px}.cctt .uip{--u:44px}.ccfun{margin-top:8px;grid-template-columns:repeat(3,1fr)}.ccfun .ccb span{width:min(100%,19vw,72px)}
-/* 2.0.249: Dienos iššūkio salos – užrašai ant nupieštų lentelių, paspaudžiama ir visa sala virš lentelės */
-.gworld.dw .gwi{align-items:center}.gworld.dw .gwi::before{content:'';position:absolute;left:0;right:0;bottom:100%;height:260%}
-.gworld.dw .gwi b{width:100%;height:100%;aspect-ratio:auto;background:none !important;filter:none;margin:0 !important;padding:0 4% !important;line-height:1 !important;font-size:min(.62rem,2.7vw) !important;color:#4a2206 !important}
-.gworld.dw .gwc{transform:translate(-50%,30%) scale(.8)}
+/* 2.0.251: Dienos iššūkio salos – medinė lentelė (kaip Žaidimų pasaulyje) uždengia mažą nupieštą, šiek tiek žemiau, kad daiktai liktų matomi; atlygis – ženkliukas kampe */
+.gworld.dw .gwi{align-items:center;overflow:visible;transform:translate(-50%,-30%)}.gworld.dw .gwi:active{transform:translate(-50%,-30%) scale(.95)}.gworld.dw .gwi::before{content:'';position:absolute;left:0;right:0;bottom:100%;height:260%}
+.gworld.dw .gwi b{position:relative;flex:none;width:min(35vw,19dvh,142px) !important;height:auto;aspect-ratio:300/140;display:grid;place-items:center;padding:7% 9% 4% !important;margin:0 !important;white-space:normal;text-align:center;overflow-wrap:normal !important;line-height:1.05 !important;font-size:min(.84rem,3.6vw) !important;color:#5a2a08 !important}
+.gworld.dw .gwi b small{position:absolute;top:-9px;right:-4px;font:900 min(.7rem,3vw)/1 var(--rf,inherit);color:#8a4a00;background:linear-gradient(#fff3b0,#ffd23f);border:2px solid #fff;border-radius:999px;padding:3px 7px;box-shadow:0 2px 3px rgba(60,30,0,.35);text-shadow:none;white-space:nowrap}
+.gworld.dw .gwi b small.dn{background:linear-gradient(#d9f7c8,#8fdc6a);color:#245a10}
 .mbanner.mbsay{animation:mbsay .45s ease-out}@keyframes mbsay{0%{transform:scale(.96)}60%{transform:scale(1.03)}to{transform:none}}
 /* 2.0.250: kambario judesiai per SVG (SMIL), ne CSS transform – CSS transform per visą ekraną kūrė ~50 MB GPU sluoksnių ir mirgėjimą */
 .pbub .pbi{animation:none !important}
+/* 2.0.251: meniu kortelių perėjimas – trumpas slinkimas į šoną */
+#app.scr-sl{animation:scrSl .24s cubic-bezier(.2,.8,.2,1)}#app.scr-sr{animation:scrSr .24s cubic-bezier(.2,.8,.2,1)}
+@keyframes scrSl{from{transform:translateX(22%);opacity:.4}to{transform:none;opacity:1}}@keyframes scrSr{from{transform:translateX(-22%);opacity:.4}to{transform:none;opacity:1}}
+html,body{overflow-x:clip}/* kas išlenda į šoną (slinkimas, augintinis, burbulas), nepraplatina puslapio – kitaip telefonas visą vaizdą sumažina */
+body.noanim #app:is(.scr-sl,.scr-sr){animation:none}@media (prefers-reduced-motion:reduce){#app:is(.scr-sl,.scr-sr){animation:none}}
 </style>
 </head>
 <body>
@@ -4731,11 +4737,11 @@ const ACC_ANCH = {"bruno/idle":[{"head":[222,8,104,6],"eyes":[[234,50],[266,46]]
 const animBox = (who, name) => { const A = ANIMS[name]; if (!A.ref) return fitBox(A.fw, A.fh); const k = petBox(POSES[who].calm).h * WALK_H[who] / A.ref; return { x: 60 - A.fw * k / 2, y: 130 - A.fh * k, k }; };
 const animAcc = (who, name, acc) => { const F = ACC_ANCH[name]; if (!F || !acc) return ''; const b = animBox(who, name), s = accAt(F[0], b, acc); return s && `<g class="aacc" data-b="${b.x},${b.y},${b.k}">${s.replace(/ filter="url\(#ax\w+\)"/g, '')}</g>`; };
 const accFrame = (g, name, i) => { const F = ACC_ANCH[name], [x, y, k] = g.dataset.b.split(',').map(Number); if (F && F[i]) for (const c of g.children) c.setAttribute('transform', accT(F[i], { x, y, k }, c.classList[1].slice(4))); };
-function petPhoto(who, mood, acc, attrs) {
+function petPhoto(who, mood, acc, attrs, one) { // one – tik ši poza (parduotuvės peržiūrose kitos 58 nematomos pozos tik lėtino ekraną)
   const P = POSES[who];
   return `<svg ${attrs || ''} class="pet ${who} ${mood || ''}" viewBox="0 -14 120 144" role="img" aria-label="${who === 'bruno' ? 'Bruno' : 'Murzė'}">
 <ellipse class="pshadow" cx="60" cy="129" rx="44" ry="5"/>
-${Object.keys(P).map(p => `<g class="pp pp-${p}">${P[p][0] === '@' ? ((ANIMS[P[p].slice(1)] || {}).ref ? animScaled(who, P[p].slice(1)) : animIn(P[p].slice(1))) + animAcc(who, P[p].slice(1), acc) : useImg(P[p]) + petAcc(P[p], acc)}</g>`).join('')}
+${Object.keys(P).filter(p => !one || !P[one] || p === one).map(p => `<g class="pp pp-${p}">${P[p][0] === '@' ? ((ANIMS[P[p].slice(1)] || {}).ref ? animScaled(who, P[p].slice(1)) : animIn(P[p].slice(1))) + animAcc(who, P[p].slice(1), acc) : useImg(P[p]) + petAcc(P[p], acc)}</g>`).join('')}
 <text class="zzz" x="92" y="10">z z</text></svg>`;
 }
 // ---------- Bendros Bruno ir Murzės scenos (abu viename paveikslėlyje) ----------
@@ -6066,17 +6072,23 @@ function go(name, arg, noPush) {
   if (ALB) { ALB = null; albView(); }
   if (Array.isArray(PARENT[name]) && scr !== name) cameFrom[name] = PARENT[name].includes(scr) ? [scr, screenArg] : null;
   if (GAME_SCR.includes(name) && st.lastGame !== name) { st.lastGame = name; save(); } // namų „Tęsti“ mygtukui
+  const slide = NAVS.includes(scr) && NAVS.includes(name) && scr !== name ? (NAVS.indexOf(name) > NAVS.indexOf(scr) ? 'scr-sl' : 'scr-sr') : '';
   scr = name; screenArg = arg;
   go.fresh = 1; // žemėlapis atidarytas iš naujo – centruojamas ties dabartine vieta
   if (!noPush) history.pushState({ s: name }, '');
   document.getElementById('bubble').style.display = 'none';
   render(); window.scrollTo(0, 0); if (name !== 'home') sample('page', .2);
-  const app = document.getElementById('app'); app.classList.remove('scr-in'); void app.offsetWidth; if (name !== 'home') app.classList.add('scr-in'); // pagrindinis meniu atsiranda ramiai, be „iššokančių“ mygtukų
-  clearTimeout(go.t); go.t = setTimeout(() => app.classList.remove('scr-in'), 800); // kitaip kiekvienas perpiešimas (botų ėjimai) vėl įjungtų įėjimo animaciją
+  const app = document.getElementById('app'); app.classList.remove('scr-in', 'scr-sl', 'scr-sr'); void app.offsetWidth; if (slide) app.classList.add(slide); else if (name !== 'home') app.classList.add('scr-in'); // meniu kortelės – greitas slinkimas į šoną, be laiptuoto kortelių iškilimo // pagrindinis meniu atsiranda ramiai, be „iššokančių“ mygtukų
+  clearTimeout(go.t); go.t = setTimeout(() => app.classList.remove('scr-in', 'scr-sl', 'scr-sr'), 800); // kitaip kiekvienas perpiešimas (botų ėjimai) vėl įjungtų įėjimo animaciją
   if (name === 'home' && st.lastGift !== today()) setTimeout(showGift, 900);
 }
 // „Atgal“ grįžta į logišką vietą, o ne visada į namus. Sąrašas – kai į ekraną patenkama iš kelių vietų: grįžtame ten, iš kur atėjome (jei ta vieta sąraše), kitaip – į pirmą.
 const GAME_SCR = ['sudoku', 'domino', 'puzzle', 'mahjong'], cameFrom = {};
+// 2.0.251: apačios meniu kortelės keičiamos ir braukiant pirštu į šoną (ne nuo slenkamų juostų, laukelių ir augintinių)
+const NAVS = ['home', 'games', 'daily', 'shop', 'more'];
+{ let sw = null; const hScroll = el => { for (; el && el !== document.body; el = el.parentElement) if (el.scrollWidth > el.clientWidth + 4 && /auto|scroll/.test(getComputedStyle(el).overflowX)) return true; return false; };
+  document.addEventListener('touchstart', e => { const t = e.touches[0]; sw = e.touches.length === 1 && NAVS.includes(scr) && !modalOpen() && !e.target.closest('input,textarea,select,canvas,.pw,.pet,[data-noswipe]') && !hScroll(e.target) ? [t.clientX, t.clientY, Date.now()] : null; }, { passive: true });
+  document.addEventListener('touchend', e => { if (!sw) return; const t = e.changedTouches[0], dx = t.clientX - sw[0], dy = t.clientY - sw[1], ok = Math.abs(dx) > 70 && Math.abs(dx) > 1.8 * Math.abs(dy) && Date.now() - sw[2] < 700; sw = null; if (!ok || !NAVS.includes(scr) || modalOpen()) return; const n = NAVS[NAVS.indexOf(scr) + (dx < 0 ? 1 : -1)]; if (n) A.go(n); }, { passive: true }); }
 const PARENT = {
   sudMap: 'games', sudWorlds: 'sudMap', rescueMap: 'games', rescueModes: 'rescueMap', rescueEdit: 'rescueModes', rescue: ['rescueMap', 'rescueModes', 'rescueEdit', 'games', 'home'], travelCredits: ['city', 'travel', 'passport'], domSetup: 'games', puzzles: 'games', mjSetup: 'games', travel: 'games', sudSetup: 'sudMap', pzSetup: 'puzzles', crop: 'puzzles', city: 'travel',
   friends: 'more', friend: 'friends', achs: 'more', book: 'more', bookch: 'book', cloudbook: 'book', rules: 'more', settings: 'more', heart: ED_GIFT ? 'home' : 'more', // dovanos laiškas – pirmas ekranas, „atgal“ iš jo veda į namus
@@ -7413,8 +7425,8 @@ function isUsing(cat, id) {
   return st.equip[cat] === id;
 }
 function itemPrev(cat, id, ic) {
-  if (cat === 'bruno') return brunoSVG('happy', { x: id }, 'width="64" height="76" style="margin:auto;display:block"');
-  if (cat === 'murze') return murzeSVG('happy', { x: id }, 'width="58" height="70" style="margin:auto;display:block"');
+  if (cat === 'bruno') return petPhoto('bruno', 'happy', { x: id }, 'width="64" height="76" style="margin:auto;display:block"', 'happy');
+  if (cat === 'murze') return petPhoto('murze', 'happy', { x: id }, 'width="58" height="70" style="margin:auto;display:block"', 'happy');
   if (cat === 'board') return `<div class="board skin-${id}" style="--bw:64px;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);--cf:17px;margin:4px auto;border-width:2px">${[5, '', 3, '', 7, '', 9, '', 1].map((v, i) => `<span class="cell ${v && i !== 4 ? 'given' : ''} ${i === 4 ? 'sel' : ''}" style="border-width:0 ${i % 3 < 2 ? 1 : 0}px ${i < 6 ? 1 : 0}px 0">${v}</span>`).join('')}</div>`;
   if (cat === 'table') return `<div class="table mini-table t-${id}"></div>`;
   if (cat === 'tiles') return `<div style="margin:6px auto">${tileSVG(5, 2, false, 26, '', id)}</div>`;
@@ -7522,7 +7534,7 @@ SCREENS.daily = () => {
   // Iššūkių salos (Gemini pieštas fonas, kaip „Žaidimų pasaulis“): zonos x, y, plotis, aukštis – % nuo paveikslo; senasis kortelių sąrašas lieka per „Sąrašas“
   if (st.settings.ui === 'candy' && PETS.dworld && !dailyList) {
     const rw = (dn, t = `+${ECON.daily} 🐾`) => dn ? '✓ Atlikta' : t, td = bookToday(), qz = (st.settings.lang || 'lt') === 'lt' && qzPool().length > 5;
-    const isl = (act, x, y, w, h, name, chip) => `<button class="gwi" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%" onclick="${act}" aria-label="${name}"><b>${name}</b></button>${chip ? `<button class="gwc ${chip[0] === '✓' ? 'dn' : 'go'}" style="left:${x}%;top:${y + h / 2}%" onclick="${act}">${chip}</button>` : ''}`;
+    const isl = (act, x, y, w, h, name, chip) => `<button class="gwi" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%" onclick="${act}" aria-label="${name}"><b>${name}${chip ? `<small class="${chip[0] === '✓' ? 'dn' : ''}">${chip}</small>` : ''}</b></button>`; // atlygis – pačioje lentelėje, kad niekas neuždengtų salų daiktų
     return `<style>.gworld{--gw-sign:${cssU(PETS.gw_sign.d)};--gw-big:${cssU(PETS.gw_big.d)};--gw-pill:${cssU(PETS.gw_pill.d)}}</style><div class="gworld dw"><div class="gwbox"><img src="${PETS.dworld.d}" alt="" draggable="false">
 ${isl('A.dailyInfo()', DW[0][0], DW[0][1], DW[0][2], DW[0][3], d.toLocaleDateString(LOC, { month: 'long', day: 'numeric' })) + isl(`A.dailySud(${lvl})`, ...DW[1], 'Dienos Sudoku', rw(ds.s)) + isl('A.dailyDom()', ...DW[2], 'Dienos Domino', rw(ds.d)) + isl('A.dailyPuz()', ...DW[3], 'Dienos dėlionė', rw(ds.p))
   + (td ? isl(`A.go('bookch',${td[0]})`, ...DW[4], 'Mamos knyga', ((st.book || {})[td[0] + '_' + td[1]] || {}).r ? '' : '+5 🐾') : '') + (qz ? isl('A.quiz()', ...DW[5], 'Kelionės viktorina') : '') + isl('A.dailyX()', ...DW[6], 'Papildoma užduotis', rw(ds.x)) + isl('A.dailyGiftInfo()', ...DW[7], 'Dienos dovana', rw(ds.gift, `+${ECON.dailyAll} 🐾`))}
@@ -10421,7 +10433,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.250';
+const APP_VERSION = '2.0.251';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
