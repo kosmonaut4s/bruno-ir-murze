@@ -153,7 +153,12 @@ input[type=search]{width:100%;min-height:44px;border-radius:12px;border:2px soli
 #placebar button{color:#4a2a10;padding:0 18px 0 26px}
 #placebar .go{color:#fff;padding:0 24px 0 16px}
 #sh-close{width:46px;height:46px;border-radius:0;background:url(../assets/garden/ui/kit/close.webp) center/contain no-repeat;font-size:0;color:transparent}
-#sh-tabs button{border:3px solid transparent;border-image:url(../assets/garden/ui/kit/tab_off.webp) 67 85 67 110 fill/20px 25px 20px 33px;border-radius:0;background:none;padding:2px 16px 0 28px}
-#sh-tabs button.on{border-image:url(../assets/garden/ui/kit/tab_on.webp) 66 70 66 120 fill/20px 21px 20px 36px;background:none;color:#fff;text-shadow:0 1px 1px #1f4a0c,0 0 3px #1f4a0c}
+#sh-tabs button{border:3px solid transparent;border-image:url(../assets/garden/ui/kit/tab_off.webp) 58 85 58 110 fill/20px 25px 20px 33px;border-radius:0;background:none;padding:2px 16px 0 28px}
+#sh-tabs button.on{border-image:url(../assets/garden/ui/kit/tab_on.webp) 58 70 58 120 fill/20px 21px 20px 36px;background:none;color:#fff;text-shadow:0 1px 1px #1f4a0c,0 0 3px #1f4a0c}
 .row,.cell,.pet,#modal .lines div{background:linear-gradient(#fffdf5,#fcf0d6);border:2px solid #e3c28a;box-shadow:0 2px 0 #d1a865}
 .row .ico{background:radial-gradient(circle at 50% 40%,#fff8e6,#f1dcb0);box-shadow:inset 0 0 0 2px #ead2a2}
+/* skirtukai be slinkimo: tinklelis, ilgas užrašas lūžta į 2 eilutes; 4 skirtukai – 2×2 */
+#sh-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:4px 6px;overflow:visible;padding:0 8px 6px}
+#sh-tabs:has(>:nth-child(4):last-child){grid-template-columns:1fr 1fr}
+#sh-tabs button{min-width:0;min-height:40px;padding:2px 6px 0 24px;font-size:14px;line-height:1.05;white-space:normal;text-align:center;border-image-width:18px 19px 18px 28px}
+#sh-tabs button.on{border-image-width:18px 19px 18px 30px}
