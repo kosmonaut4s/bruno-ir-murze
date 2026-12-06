@@ -2,7 +2,7 @@
 <html lang="lt">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#4a2f1b">
 <meta name="color-scheme" content="light dark"><!-- žaidimas pats valdo šviesią ir tamsią temą: Samsung ir Chrome tada jo priverstinai netamsina ir nenuima fono paveikslėlių („only light“ Samsung naršyklė nesupranta) -->
 <meta name="mobile-web-app-capable" content="yes">
@@ -6113,7 +6113,7 @@ function render() {
   document.documentElement.classList.toggle('xbg', nowInfo().hols.includes('xmas'));
   const fn = SCREENS[scr] || SCREENS.home;
   document.documentElement.dataset.lv = ((scr === 'sudoku' && S ? (S.lvlNo || S.level) - 1 : scr === 'domino' && D ? D.g.round || 0 : scr === 'mahjong' && MJ ? MJ.lv || 0 : scr === 'rescue' && RS ? (RS.cfg.n || 1) - 1 : 0) % 6 + 6) % 6; // „Saldainių“ nuotaikoje lentos spalva keičiasi su lygiu (6 paletės)
-  document.getElementById('app').innerHTML = fn(screenArg); eiScan(document.getElementById('app')); // jaustukai -> piktogramos iškart (ne tik stebėtojo mikroužduotyje)
+  const html = fn(screenArg); document.getElementById('app').innerHTML = html; eiScan(document.getElementById('app')); imgKeep(html); // jaustukai -> piktogramos iškart (ne tik stebėtojo mikroužduotyje)
   petReset();
   if (scr === 'domino') domAfterRender();
   if (scr === 'puzzle') pzMount();
@@ -6127,6 +6127,11 @@ function render() {
   { const hb = document.querySelector('.hcbot'); if (hb) hb.parentNode.style.setProperty('--hcb', hb.offsetHeight + 'px'); } // šoniniai mygtukai – virš apatinės lentynos
   ANIM.start();
 }
+// 2.0.252: kartą matyti paveikslėliai laikomi atmintyje – grįžus į kortelę nereikia vėl prašyti service worker'io (telefone jis užmiega ir pabudimas užtrunka ~1 s)
+const IMG_KEEP = new Map();
+function imgKeep(html) { for (const m of html.matchAll(/(?:src="|url\(["']?)([^"')\s]+\.(?:webp|png|jpe?g|svg|gif))/g)) { const u = m[1]; if (u.startsWith('data:') || IMG_KEEP.has(u)) continue; const i = new Image(); i.src = u; if (i.decode) i.decode().catch(() => { }); IMG_KEEP.set(u, i); } }
+// meniu kortelių paveikslėliai pakraunami iš anksto, kai programa ilsisi (pirmas atidarymas irgi greitas)
+setTimeout(() => (window.requestIdleCallback || setTimeout)(() => { for (const n of ['games', 'daily', 'shop', 'more']) try { imgKeep(SCREENS[n]()); } catch (e) { } }), 4000);
 // Ekrano pavadinimas ant #app (data-scr) – pagal jį CSS plačiame lange kiekvienam ekranui parenka išdėstymą; render() neliečiam
 new MutationObserver(() => { document.getElementById('app').dataset.scr = scr; }).observe(document.getElementById('app'), { childList: true });
 // Sudoku lenta sumažėja tiek, kad visi skaičių mygtukai tilptų ekrane (žemi telefonai, didelis tekstas, varžovų juosta)
@@ -10433,7 +10438,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.251';
+const APP_VERSION = '2.0.252';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
