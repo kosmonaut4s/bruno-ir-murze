@@ -56,8 +56,13 @@
     g.setTransform(TS, 0, 0, TS, W / 2 * TS, 0); g.clearRect(-W, 0, W * 2, H);
     const grass = A.img('world/terrain/grass'), pat = grass && g.createPattern(grass, 'repeat');
     if (pat && pat.setTransform) pat.setTransform(new DOMMatrix().scale(128 / grass.width));
-    const tex = { path: A.img('world/paths/path'), water: A.img('world/water/water'), cliff: A.img('world/terrain/underside') || A.img('world/terrain/cliff') }; // sienelės – ta pati uola kaip salos apačia
-    const pats = {}; for (const k in tex) if (tex[k]) { pats[k] = g.createPattern(tex[k], 'repeat'); pats[k].setTransform && pats[k].setTransform(k === 'cliff' && tex[k] === A.img('world/terrain/underside') ? new DOMMatrix().translate(0, -14).scale(300 / tex[k].width) : new DOMMatrix().scale(128 / tex[k].width)); }
+    const und = A.img('world/terrain/underside');
+    let rock = null; if (und) { // sienelėms – tik uolos juosta be krioklio (kitaip kartojosi krioklio gabaliukai)
+      const sx = und.width * .4, sw = und.width * .32, sh = und.height * .3; rock = document.createElement('canvas'); rock.width = sw; rock.height = sh;
+      const rg = rock.getContext('2d'); rg.drawImage(und, sx, 0, sw, sh, 0, 0, sw, sh); rg.globalCompositeOperation = 'destination-over'; rg.fillStyle = '#b8743a'; rg.fillRect(0, 0, sw, sh);
+    }
+    const tex = { path: A.img('world/paths/path'), water: A.img('world/water/water'), cliff: rock || A.img('world/terrain/cliff') }; // sienelės – ta pati uola kaip salos apačia
+    const pats = {}; for (const k in tex) if (tex[k]) { pats[k] = g.createPattern(tex[k], 'repeat'); pats[k].setTransform && pats[k].setTransform(k === 'cliff' && rock ? new DOMMatrix().translate(0, -6).scale(300 / und.width) : new DOMMatrix().scale(128 / tex[k].width)); }
     const locked = (x, y) => !!c.tileKind(x, y) && !!c.zoneAt(x, y) && !c.s.zones[c.zoneAt(x, y)]; // upė (be teritorijos) niekada po rūku
     const void_ = (x, y) => !c.tileKind(x, y); // visa sala visada matoma; užrakintos teritorijos tik po rūku (mamai nepatiko, kad sala „auga“ iš debesų lopo)
     // salos viršus = viso žemėlapio apvalkalas (be laiptuotų kraštų), priekinės briaunos – uolų sienelė, ant kurios remiasi apačios paveikslas
@@ -90,10 +95,28 @@
     }
     for (const [x, y] of bridges) drawBridge(g, x, y);
     // upė nubėga per salos kraštą – vandens sienelė virš krioklio paveikslo
+    const falls = this.falls = [];
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (c.tileKind(x, y) === 'water' && !c.tileKind(x, y + 1)) {
-      const L = iso(x, y + 1), B = iso(x + 1, y + 1), gr = g.createLinearGradient(0, L.y, 0, L.y + CLIFF);
+      const L = iso(x, y + 1), B = iso(x + 1, y + 1); falls.push({ L, B, m: { x: (L.x + B.x) / 2, y: (L.y + B.y) / 2 } });
+      if (A.img('world/terrain/waterfall')) continue;
+      const gr = g.createLinearGradient(0, L.y, 0, L.y + CLIFF);
       gr.addColorStop(0, '#8fd6f5'); gr.addColorStop(1, 'rgba(120,200,240,.85)');
       g.beginPath(); g.moveTo(L.x, L.y); g.lineTo(B.x, B.y); g.lineTo(B.x, B.y + CLIFF); g.lineTo(L.x, L.y + CLIFF * .8); g.closePath(); g.fillStyle = gr; g.fill();
+    }
+    const fence = this.fence = [], seg = Math.hypot(HW, HH);
+    if (hull.length > 2) {
+      const cx = hull.reduce((t, q) => t + q.x, 0) / hull.length, cy = hull.reduce((t, q) => t + q.y, 0) / hull.length;
+      for (let i = 0; i < hull.length; i++) {
+        const a = hull[i], b = hull[(i + 1) % hull.length], len = Math.hypot(b.x - a.x, b.y - a.y), n = Math.round(len / seg);
+        if (n < 1 || a.x === b.x) continue;
+        let ny = b.x - a.x, nx = a.y - b.y; if (nx * (cx - a.x) + ny * (cy - a.y) > 0) { ny = -ny; }
+        const l = a.x < b.x ? a : b, r = a.x < b.x ? b : a, type = r.y > l.y ? 'a' : 'b'; // a: krenta į dešinę, b: kyla į dešinę
+        for (let k = 0; k < n; k++) {
+          const m = { x: l.x + (r.x - l.x) * (k + .5) / n, y: l.y + (r.y - l.y) * (k + .5) / n };
+          if (falls.some(f => Math.hypot(f.m.x - m.x, f.m.y - m.y) < seg * .9)) continue; // ties kriokliu – tarpas
+          fence.push({ x: m.x, y: m.y, type, front: ny > 0, d: m.y / HH + .05 });
+        }
+      }
     }
     // rūko kamuoliai ant užrakintų teritorijų (atsitiktinumas pagal langelį – kiekvieną kartą tie patys)
     g.save(); g.globalAlpha = .3;
@@ -162,12 +185,21 @@
     const ui = this.under && A.img('world/terrain/underside');
     if (ui) ctx.drawImage(ui, this.under.x, this.under.y, this.under.w, this.under.w * ui.height / ui.width);
     ctx.drawImage(this.terrain, -this.tW / 2, 0, this.tW, this.tH);
+    const wf = A.img('world/terrain/waterfall');
+    if (wf) for (const f of this.falls || []) { // viršus – virš upės krašto, vanduo ištempiamas žemyn, puta – natūralaus dydžio
+      const w = 46, cut = .72, top = f.m.y - 9, hTop = 210, hFoam = w * wf.height * (1 - cut) / wf.width;
+      ctx.drawImage(wf, 0, 0, wf.width, wf.height * cut, f.m.x - w / 2, top, w, hTop);
+      ctx.drawImage(wf, 0, wf.height * cut, wf.width, wf.height * (1 - cut), f.m.x - w / 2, top + hTop - 2, w, hFoam);
+    }
+    const fenceDraw = f => { const im = A.img('world/terrain/fence_' + f.type); if (!im) return; const w = 42, h = w * im.height / im.width * .8; ctx.drawImage(im, f.x - w * (f.type === 'a' ? .515 : .485), f.y - h * .68, w, h); };
+    for (const f of this.fence || []) if (!f.front) fenceDraw(f);
     // sichtbarer Ausschnitt in Weltkoordinaten (für Culling)
     const v0 = this.screenToWorld(-80, -120), v1 = this.screenToWorld(this.W + 80, this.H + 60);
     const vis = (x, y) => { const p = iso(x + .5, y + .5); return p.x > v0.x && p.x < v1.x && p.y > v0.y && p.y < v1.y; };
     const list = [], hits = []; this.signs = [];
     const bub = (r, x, y) => { if (r) hits.push({ t: 'bub', x, y, r, d: 1e4 + x + y }); }; // užrašai (kaina, ⏱, 💧) virš visko: bakstelėjus – jų lysvė
     const push = (depth, fn) => list.push({ d: depth, fn });
+    for (const f of this.fence || []) if (f.front) push(f.d, () => fenceDraw(f));
 
     // Lysvės (Bodenebene) + Pflanzen (Objekte)
     for (const z of c.D.zones.zones) {
