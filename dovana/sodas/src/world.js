@@ -344,7 +344,10 @@
     const w = this.screenToWorld(sx, sy), t = this.toTile(w.x, w.y), tx = Math.floor(t.x), ty = Math.floor(t.y);
     if (this.place) { this.place.x = tx; this.place.y = ty; this.onTap({ t: 'placeTile', x: tx, y: ty }); return; }
     const pad = 4 / this.cam.z;
-    const hit = this.hits.filter(h => w.x >= h.r[0] - pad && w.x <= h.r[2] + pad && w.y >= h.r[1] - pad && w.y <= h.r[3] + pad).sort((a, b) => b.d - a.d)[0];
+    let hit = this.hits.filter(h => w.x >= h.r[0] - pad && w.x <= h.r[2] + pad && w.y >= h.r[1] - pad && w.y <= h.r[3] + pad).sort((a, b) => b.d - a.d)[0];
+    // lysvė po pirštu svarbesnė už ant jos stovintį gyvūną; tuščia – ir už ją uždengiantį kaimyninį augalą
+    const b = this.c.s.beds[tx + ',' + ty], onBed = this.c.bedDef(tx, ty);
+    if (hit && onBed && (hit.t === 'pet' || hit.t === 'bed' && !(hit.x === tx && hit.y === ty) && !(b && b.plant))) hit = b && b.plant ? { t: 'bed', x: tx, y: ty } : null;
     this.onTap(hit || { t: 'tile', x: tx, y: ty });
   };
 
