@@ -59,5 +59,14 @@
 <script src="src/pets.js"></script>
 <script src="src/ui.js"></script>
 <script src="src/main.js"></script>
+<script>(function(){var V='2.0.267',n=function(v){return String(v||0).split('.').reduce(function(a,x){return a*1000+(+x||0)},0)},busy=0,ready=0,sw=navigator.serviceWorker;
+function go(){try{window.SodasGame&&SodasGame.save()}catch(e){}location.reload()}
+function show(){if(ready)return;ready=1;var b=document.createElement('button');b.id='bm-upd';b.textContent='✨ Nauja versija – 🔄 Atnaujinti';b.onclick=go;
+b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 118px);z-index:40;height:48px;padding:0 18px;border:3px solid #c98f4f;border-radius:24px;background:linear-gradient(#8fdc5a,#4c9e2a);color:#fff;font:800 18px Baloo,sans-serif;text-shadow:0 1px 0 #2f6b17;box-shadow:0 3px 0 #a3713a,0 4px 10px rgba(0,0,0,.3);white-space:nowrap';document.body.appendChild(b)}
+function check(){if(busy||ready||!navigator.onLine)return;busy=1;fetch('../version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
+if(n(j.version)<=n(V)){busy=0;return}if(!sw||!sw.controller){busy=0;show();return}
+var t=setTimeout(show,15000);sw.addEventListener('controllerchange',function(){clearTimeout(t);show()},{once:true});sw.getRegistration('../').then(function(r){r&&r.update()})}).catch(function(){busy=0})}
+setTimeout(check,3000);setInterval(function(){if(!document.hidden)check()},60000);addEventListener('online',check);
+document.addEventListener('visibilitychange',function(){if(document.hidden){if(ready)go()}else check()})})()</script>
 </body>
 </html>
