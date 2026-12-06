@@ -132,7 +132,7 @@
     const v0 = this.screenToWorld(-80, -120), v1 = this.screenToWorld(this.W + 80, this.H + 60);
     const vis = (x, y) => { const p = iso(x + .5, y + .5); return p.x > v0.x && p.x < v1.x && p.y > v0.y && p.y < v1.y; };
     const list = [], hits = []; this.signs = [];
-    const bub = (r, x, y) => { if (r) hits.push({ t: 'bub', x, y, r, d: 1e4 }); }; // užrašai visada viršuje
+    const bub = (r, x, y) => { if (r) hits.push({ t: 'bub', x, y, r, d: 1e4 + x + y }); }; // užrašai (kaina, ⏱, 💧) virš visko: bakstelėjus – jų lysvė
     const push = (depth, fn) => list.push({ d: depth, fn });
 
     // Lysvės (Bodenebene) + Pflanzen (Objekte)
@@ -151,7 +151,7 @@
         if (b.plant) push(x + y + 1, () => {
           const r = this.drawPlant(ctx, b, p.x, p.y + 6);
           if (r) hits.push({ t: 'bed', x, y, r, d: x + y + 1 });
-          this.bedBubble(ctx, b, p.x, (r ? r[1] : p.y - 20) - 2);
+          bub(this.bedBubble(ctx, b, p.x, (r ? r[1] : p.y - 20) - 2), x, y);
         });
         else if (cam.z > .55) push(x + y + 1, () => bub(this.bubble(ctx, p.x, p.y - 6, '+ Sodinti', 'go'), x, y));
       }
@@ -313,8 +313,8 @@
   };
   World.prototype.bedBubble = function (ctx, b, x, y) {
     const c = this.c, p = c.P[b.plant], pr = c.progress(b);
-    if (pr >= 1) this.bubble(ctx, x, y, `${p.emoji} ×${p.harvestYield} ✔`, 'ok');
-    else if (this.cam.z > .7) this.bubble(ctx, x, y, (b.water < p.water ? '💧 ' : '⏱ ') + fmtT(c.remaining(b)), '', pr);
+    if (pr >= 1) return this.bubble(ctx, x, y, `${p.emoji} ×${p.harvestYield} ✔`, 'ok');
+    if (this.cam.z > .7) return this.bubble(ctx, x, y, (b.water < p.water ? '💧 ' : '⏱ ') + fmtT(c.remaining(b)), '', pr);
   };
   World.prototype.buildingNote = function (id) {
     const c = this.c, s = c.s;
