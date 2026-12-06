@@ -588,7 +588,7 @@ body:not(.flat) .scene .pet .fz,body:not(.flat) .pet[width="100"] .fz,body:not(.
 .fxe.rollL{animation:rollL 2.2s linear forwards}
 @keyframes rollL{0%{transform:translate(-50%,-50%) rotate(0)}100%{transform:translate(calc(-50% - 230px),-50%) rotate(-720deg)}}
 .laser.sun{width:46px;height:24px;background:radial-gradient(ellipse,rgba(255,248,214,.95),rgba(255,226,150,.55) 45%,rgba(255,210,120,0) 72%);box-shadow:none;mix-blend-mode:screen}
-.sunspot{animation:sunspot 9s ease-in-out infinite;mix-blend-mode:screen}@keyframes sunspot{50%{transform:translate(14px,4px)}}
+.sunspot{mix-blend-mode:screen}@keyframes sunspot{50%{transform:translate(14px,4px)}}
 .laser{position:absolute;width:14px;height:14px;border-radius:50%;background:#ff2a2a;box-shadow:0 0 10px 4px rgba(255,40,40,.6);transform:translate(-50%,-50%);transition:left .35s ease,top .35s ease;z-index:4;pointer-events:none}
 #sb{touch-action:none}
 .shell{position:relative;height:120px;margin:10px 0}
@@ -1165,7 +1165,7 @@ body.noanim .rlive *{animation:none!important}
 /* . */
 /* @lane:weather css */
 /* Gyvas langas: juda tik kelios grupės (transform); išjungus animacijas orai lieka matomi, tik nejuda */
-.wx .wxm{animation:wxmove 10s linear infinite}
+
 @keyframes wxmove{to{transform:translate(var(--wx),var(--wy))}}
 .wx .wxfog{animation:wxfog 9s ease-in-out infinite alternate}
 @keyframes wxfog{to{opacity:.56}}
@@ -2403,6 +2403,8 @@ html[data-ui="candy"][data-ui][data-ui][data-ui] #app[data-scr="daily"] .wrap>.c
 .gworld.dw .gwi b{width:100%;height:100%;aspect-ratio:auto;background:none !important;filter:none;margin:0 !important;padding:0 4% !important;line-height:1 !important;font-size:min(.62rem,2.7vw) !important;color:#4a2206 !important}
 .gworld.dw .gwc{transform:translate(-50%,30%) scale(.8)}
 .mbanner.mbsay{animation:mbsay .45s ease-out}@keyframes mbsay{0%{transform:scale(.96)}60%{transform:scale(1.03)}to{transform:none}}
+/* 2.0.250: kambario judesiai per SVG (SMIL), ne CSS transform – CSS transform per visą ekraną kūrė ~50 MB GPU sluoksnių ir mirgėjimą */
+.pbub .pbi{animation:none !important}
 </style>
 </head>
 <body>
@@ -5382,7 +5384,7 @@ const wxKey = ni => [ni.tod, ni.weather, ni.hols.join('+')].join('|');
 function windowFX(ni, x, y, w, h, photo) {
   const r = Engine.rng(11), wx = photo === 2 && /cloudy|fog|rain/.test(ni.weather) ? 'snow' : ni.weather, night = ni.tod === 'night', snowy = photo || ni.season === 'winter' || ni.hol === 'xmas';
   // dvi vienodos kopijos viena paskui kitą – slinkdamas ciklas nenutrūksta, o išjungus animacijas vaizdas lieka lange
-  const loop = (inner, dx, dy, dur, attr = '') => `<g class="wxm" ${attr} style="--wx:${dx}px;--wy:${dy}px;animation-duration:${dur}s">${inner}<g transform="translate(${-dx},${-dy})">${inner}</g></g>`;
+  const loop = (inner, dx, dy, dur, attr = '') => `<g class="wxm" ${attr}><animateTransform attributeName="transform" type="translate" from="0 0" to="${dx} ${dy}" dur="${dur}s" repeatCount="indefinite"/>${inner}<g transform="translate(${-dx},${-dy})">${inner}</g></g>`;
   const pts = (n, pad, fn) => Array.from({ length: n }, () => fn(f1(r() * (w + 2 * pad) - pad), f1(r() * h), r())).join('');
   const veil = (c, o, cls = '') => photo ? '' : `<rect class="${cls}" width="${w}" height="${h}" fill="${c}" opacity="${o}"/>`;
   const clouds = (n, o, y0, y1, dur) => loop(pts(n, 0, (cx, cy, k) => { const ry = 4 + k * 4, yy = f1(y0 + cy / h * (y1 - y0)); return `<ellipse cx="${cx}" cy="${yy}" rx="${f1(ry * 3.4)}" ry="${f1(ry * 1.5)}"/><ellipse cx="${f1(+cx + ry * 1.8)}" cy="${f1(yy - ry * .6)}" rx="${f1(ry * 2.2)}" ry="${f1(ry * 1.3)}"/>`; }), w + 50, 0, dur, `fill="url(#wxcg)" opacity="${o}"`);
@@ -6916,7 +6918,7 @@ function petNeed(who) {
   }[w[1]];
 }
 const BUBPOS = w => w === 'bruno' ? [PETXY.bruno[0] + 88, PETXY.bruno[1] - 6 + (PETXY.small ? 38 : 0)] : [PETXY.murze[0] + 70 - (PETXY.small ? 8 : 0), PETXY.murze[1] - 14 + (PETXY.small ? 30 : 0)];
-const petBubbles = () => ['bruno', 'murze'].map(w => { const [e] = petNeed(w), [x, y] = BUBPOS(w); return `<g class="pmv pmv-${w}"><g class="pbub${e === '❤️' ? ' love' : ''}" transform="translate(${x},${y})" onclick="A.bubble('${w}')" role="button" aria-label="${w === 'bruno' ? 'Bruno' : 'Murzė'} nori"><g class="pbi"><path d="M-17 -15 h34 a8 8 0 0 1 8 8 v14 a8 8 0 0 1 -8 8 h-20 l-9 8 l1 -8 h-6 a8 8 0 0 1 -8 -8 v-14 a8 8 0 0 1 8 -8z" fill="#fffaf2" stroke="#e0c9a6" stroke-width="1.5"/>${icSvg(e, -11, -11, 22)}</g></g></g>`; }).join('');
+const petBubbles = () => ['bruno', 'murze'].map(w => { const [e] = petNeed(w), [x, y] = BUBPOS(w); return `<g class="pmv pmv-${w}"><g class="pbub${e === '❤️' ? ' love' : ''}" transform="translate(${x},${y})" onclick="A.bubble('${w}')" role="button" aria-label="${w === 'bruno' ? 'Bruno' : 'Murzė'} nori"><g class="pbi"><animateTransform attributeName="transform" type="translate" values="0 0;0 -4;0 0" dur="2.6s" begin="${w === 'murze' ? '-1.3s' : '0s'}" repeatCount="indefinite"/><path d="M-17 -15 h34 a8 8 0 0 1 8 8 v14 a8 8 0 0 1 -8 8 h-20 l-9 8 l1 -8 h-6 a8 8 0 0 1 -8 -8 v-14 a8 8 0 0 1 8 -8z" fill="#fffaf2" stroke="#e0c9a6" stroke-width="1.5"/>${icSvg(e, -11, -11, 22)}</g></g></g>`; }).join('');
 A.bubble = who => {
   const [, act, words] = petNeed(who);
   careWho = who;
@@ -10419,7 +10421,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.249';
+const APP_VERSION = '2.0.250';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
