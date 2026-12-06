@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const A = window.SodasAssets;
-  const HW = 32, HH = 16, CLIFF = 34, TS = 2; // halbe Kachel (64×32 logisch), Felskante, Cache-Auflösung
+  const HW = 32, HH = 16, CLIFF = 34, TS = 2, TM = 96; // TM – paraštė aplink rūko debesis (kitaip nukerpami ties drobės kraštu) // halbe Kachel (64×32 logisch), Felskante, Cache-Auflösung
 
   function World(core, canvas) {
     this.c = core; this.cv = canvas; this.ctx = canvas.getContext('2d');
@@ -49,11 +49,11 @@
 
   // ---------- Gelände (einmal in ein Offscreen-Canvas, neu nur bei Freischaltung) ----------
   World.prototype.buildTerrain = function () {
-    const N = this.N, c = this.c, W = N * HW * 2, H = N * HH * 2 + CLIFF + 8;
+    const N = this.N, c = this.c, W = N * HW * 2, H = N * HH * 2 + CLIFF + 8, CW = W + TM * 2, CH = H + TM;
     const cv = this.terrain || document.createElement('canvas');
-    cv.width = W * TS; cv.height = H * TS;
+    cv.width = CW * TS; cv.height = CH * TS;
     const g = cv.getContext('2d');
-    g.setTransform(TS, 0, 0, TS, W / 2 * TS, 0); g.clearRect(-W, 0, W * 2, H);
+    g.setTransform(TS, 0, 0, TS, CW / 2 * TS, TM * TS); g.clearRect(-CW, -TM, CW * 2, CH);
     const grass = A.img('world/terrain/grass'), pat = grass && g.createPattern(grass, 'repeat');
     if (pat && pat.setTransform) pat.setTransform(new DOMMatrix().scale(128 / grass.width));
     const und = A.img('world/terrain/underside');
@@ -179,7 +179,7 @@
     }
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (!void_(x, y)) { const L = iso(x, y + 1), R = iso(x + 1, y); if (L.x === x0 || R.x === x1) ySide = Math.max(ySide, L.x === x0 ? L.y : R.y); }
     this.under = !isl && x1 > x0 ? { x: x0 - 6, y: ySide + CLIFF * .4, w: x1 - x0 + 12 } : null;
-    this.terrain = cv; this.tW = W; this.tH = H; this.dirty = false;
+    this.terrain = cv; this.tW = CW; this.tH = CH; this.dirty = false;
     function diamond(g, x, y, ins) {
       const a = iso(x + ins, y + ins), b = iso(x + 1 - ins, y + ins), cc = iso(x + 1 - ins, y + 1 - ins), d = iso(x + ins, y + 1 - ins);
       g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.lineTo(cc.x, cc.y); g.lineTo(d.x, d.y); g.closePath();
@@ -221,7 +221,7 @@
     if (ui) ctx.drawImage(ui, this.under.x, this.under.y, this.under.w, this.under.w * ui.height / ui.width);
     const isl = A.img('world/terrain/island');
     if (isl) { const k = this.N / 21; ctx.drawImage(isl, -820 * k, -80 * k, 1640 * k, 1560 * k); } // paveikslas 21 mastelio // tools: scratchpad island.py – drobė x -820..820, y -80..1480
-    ctx.drawImage(this.terrain, -this.tW / 2, 0, this.tW, this.tH);
+    ctx.drawImage(this.terrain, -this.tW / 2, -TM, this.tW, this.tH);
     const wf = A.img('world/terrain/waterfall');
     if (wf) for (const f of this.falls || []) { // viršus – virš upės krašto, vanduo ištempiamas žemyn, puta – natūralaus dydžio
       const w = 46, cut = .72, top = f.m.y - 9, hTop = 210, hFoam = w * wf.height * (1 - cut) / wf.width;

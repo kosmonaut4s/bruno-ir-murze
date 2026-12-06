@@ -26,7 +26,7 @@
   UI.prototype.update = function () {
     const c = this.c, s = c.s;
     $('#h-lvl').textContent = s.level;
-    $('#h-xp').style.width = (100 * s.xp / c.need(s.level)) + '%';
+    $('#h-xp').style.setProperty('--p', Math.min(1, s.xp / c.need(s.level))); // plotis – CSS (ChatGPT juosta su gėlyte kairėje)
     $('#h-coins').textContent = num(s.coins); $('#h-stars').textContent = num(s.stars);
     const st = c.stored(), cap = c.capacity();
     $('#p-store').textContent = `📦 ${st} / ${cap}`; $('#p-store').style.color = st >= cap ? '#c0301e' : '';

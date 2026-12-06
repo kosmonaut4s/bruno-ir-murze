@@ -117,3 +117,43 @@ input[type=search]{width:100%;min-height:44px;border-radius:12px;border:2px soli
   #side{left:16px;right:auto}
 }
 @media (max-height:640px){#quest{display:none}}
+
+/* ===== ChatGPT sodo UI rinkinys (g_721 -> assets/garden/ui/kit): mediniai rėmai su lapais ir gėlytėmis. 9-slice per border-image (border-style būtinas, kitaip Chromium nepiešia) ===== */
+.pill,#placebar button{border:3px solid transparent;border-image:url(../assets/garden/ui/kit/pill.webp) 67 75 67 130 fill/24px 27px 24px 46px;border-radius:0;background:none;box-shadow:none;padding:0 20px 0 26px}
+#quest{height:58px;padding:6px 22px 2px 26px;gap:2px}
+#sh-tabs{scrollbar-width:none}
+#sheet,#placebar{bottom:calc(94px + var(--safe-b))}
+.pill.go,#quest.done,#placebar .go,.btn{border:3px solid transparent;border-image:url(../assets/garden/ui/kit/btn_green.webp) 94 101 94 55 fill/24px 26px 24px 14px;border-radius:0;background:none;box-shadow:none;color:#fff;text-shadow:0 1px 1px #1f4a0c,0 0 3px #1f4a0c}
+.btn{display:inline-flex;align-items:center;justify-content:center;border-image-width:22px 24px 22px 13px;padding:2px 22px 4px 15px}
+.btn.alt{border-image:url(../assets/garden/ui/kit/btn_gold.webp) 63 60 63 85 fill/22px 21px 22px 30px;background:none;box-shadow:none;padding:2px 15px 4px 24px;text-shadow:0 1px 1px #7a4a08,0 0 3px #7a4a08}
+.btn.gray,.btn:disabled{border-image:url(../assets/garden/ui/kit/btn_gray.webp) 67 70 67 80 fill/22px 23px 22px 26px;background:none;box-shadow:none;color:#5d4a36;text-shadow:0 1px 0 rgba(255,255,255,.7);padding:2px 20px 4px 22px}
+.btn:active:not(:disabled){transform:translateY(2px)}
+.lvl>b{width:62px;height:58px;border:0;border-radius:0;background:url(../assets/garden/ui/kit/badge.webp) center/contain no-repeat;box-shadow:none}
+.lvl small{font-size:9px}
+.lvl span#h-lvl{font-size:20px}
+.lvl .xp{position:relative;height:26px;max-width:160px;margin-left:-12px;border:3px solid transparent;border-image:url(../assets/garden/ui/kit/bar.webp) 51 50 51 100 fill/13px 13px 13px 26px;border-radius:0;background:none;box-shadow:none;overflow:visible;container-type:inline-size}
+.lvl .xp i{position:absolute;left:-3px;top:-3px;bottom:-3px;height:auto;overflow:hidden;background:none;width:calc(24px + (100% - 18px) * var(--p,0))}
+.lvl .xp i::before{content:'';position:absolute;left:0;top:0;bottom:0;width:120px;width:calc(100cqw + 6px);border:3px solid transparent;border-image:url(../assets/garden/ui/kit/bar_fill.webp) 51 50 51 100 fill/13px 13px 13px 26px}
+#quest .qb,.bar{height:12px;border:2px solid #c98f4f;border-radius:7px;background:#fff3d6;box-shadow:inset 0 1px 2px rgba(0,0,0,.2)}
+#quest .qb i,.bar i{background:linear-gradient(#b5f070,#5aa82a)}
+#side{gap:6px}
+.round{width:68px;height:78px;border:0;border-radius:0;background:url(../assets/garden/ui/kit/round.webp) center top/68px 68px no-repeat;box-shadow:none;justify-content:flex-start;padding:17px 0 0}
+.round:active{transform:translateY(2px);box-shadow:none}
+.round img{width:34px;height:34px}
+.round .emo{font-size:26px;line-height:34px;height:34px}
+.round small{position:absolute;left:50%;bottom:0;transform:translateX(-50%);padding:2px 6px 1px;border-radius:9px;background:linear-gradient(#fffaf0,#f3e3c3);border:2px solid #c98f4f;box-shadow:0 2px 0 #a3713a}
+#nav{left:8px;right:8px;border:3px solid transparent;border-image:url(../assets/garden/ui/kit/nav.webp) 72 140 72 140 fill/36px 69px 36px 69px/0 14px;border-radius:0;background:none;box-shadow:none;padding:6px 6px 8px}
+#nav button{color:#fff;text-shadow:0 1px 0 #5a3010,0 0 3px #5a3010,0 0 2px #5a3010}
+#nav button.on{border:3px solid transparent;border-image:url(../assets/garden/ui/kit/btn_green.webp) 94 101 94 55 fill/18px 20px 18px 11px;border-radius:0;background:none;box-shadow:none}
+#sheet,#modal .box,#placebar{border:3px solid transparent;border-image:url(../assets/garden/ui/kit/panel.webp) 220 240 220 200/48px 53px 48px 44px/8px;border-radius:0;box-shadow:none;background:linear-gradient(#fdeab8,#fdeab8) center/calc(100% - 24px) calc(100% - 24px) no-repeat}
+#sheet>header{padding:10px 8px 4px 40px}
+#sh-body{padding:4px 10px 18px}
+#modal .box{padding:22px 20px 20px}
+#placebar{padding:14px 16px 12px}
+#placebar button{color:#4a2a10;padding:0 18px 0 26px}
+#placebar .go{color:#fff;padding:0 24px 0 16px}
+#sh-close{width:46px;height:46px;border-radius:0;background:url(../assets/garden/ui/kit/close.webp) center/contain no-repeat;font-size:0;color:transparent}
+#sh-tabs button{border:3px solid transparent;border-image:url(../assets/garden/ui/kit/tab_off.webp) 67 85 67 110 fill/20px 25px 20px 33px;border-radius:0;background:none;padding:2px 16px 0 28px}
+#sh-tabs button.on{border-image:url(../assets/garden/ui/kit/tab_on.webp) 66 70 66 120 fill/20px 21px 20px 36px;background:none;color:#fff;text-shadow:0 1px 1px #1f4a0c,0 0 3px #1f4a0c}
+.row,.cell,.pet,#modal .lines div{background:linear-gradient(#fffdf5,#fcf0d6);border:2px solid #e3c28a;box-shadow:0 2px 0 #d1a865}
+.row .ico{background:radial-gradient(circle at 50% 40%,#fff8e6,#f1dcb0);box-shadow:inset 0 0 0 2px #ead2a2}
