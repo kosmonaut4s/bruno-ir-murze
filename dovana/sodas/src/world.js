@@ -111,6 +111,21 @@
       g.strokeStyle = 'rgba(255,236,190,.22)'; g.lineWidth = 8; g.stroke(T);   // šviesesnis vidurys – išmintas takas
       g.restore();
     }
+    { // žolės kuokštai, gėlytės, akmenukai – pseudoatsitiktinai pagal langelį, ne ant lysvių/pastatų/takų
+      const busy = new Set(); for (const z of c.D.zones.zones) for (const b of z.beds) busy.add(b[0] + ',' + b[1]);
+      for (const id in c.s.buildings) { const b = c.s.buildings[id]; busy.add(b.x + ',' + b.y); }
+      for (const d of c.s.decos) busy.add(d.x + ',' + d.y);
+      const SC = [['tuft1', 22], ['tuft2', 22], ['tuft3', 20], ['tuft4', 20], ['tuft1', 18], ['tuft3', 18], ['daisy', 20], ['buttercup', 20], ['bell', 19], ['stones', 18], ['fern', 26]];
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+        const kind = c.tileKind(x, y); if (!kind || kind === 'water' || kind === 'path' || c.isBridge(x, y) || busy.has(x + ',' + y) || x === N - 1 || y === N - 1) continue; // ne ant salos krašto lapų
+        let h = (x * 92837111 ^ y * 689287499) >>> 0; const rnd = () => (h = (h * 1103515245 + 12345) >>> 0) / 4294967296;
+        if (rnd() > .42) continue;
+        const [nm, w] = SC[Math.floor(rnd() * SC.length)], id = 'world/deco/' + nm, im = A.img(id); if (!im) continue;
+        const p = iso(x + .25 + rnd() * .5, y + .25 + rnd() * .5), r = A.reg[id], ww = w * (.9 + rnd() * .25), hh = ww * r.h / r.w;
+        g.save(); if (rnd() < .5) { g.translate(p.x, 0); g.scale(-1, 1); g.translate(-p.x, 0); }
+        g.drawImage(im, p.x - ww * r.a[0], p.y - hh * r.a[1], ww, hh); g.restore();
+      }
+    }
     for (const [st, P] of veil) { g.fillStyle = st; g.fill(P); }
     for (const [x, y] of bridges) drawBridge(g, x, y);
     // upė nubėga per salos kraštą – vandens sienelė virš krioklio paveikslo
@@ -235,6 +250,7 @@
           continue;
         }
         this.drawBed(ctx, x, y, water, false);
+        if (!water) tufts(ctx, p.x, p.y + 2, 64, 4, x * 31 + y);
         if (b.plant) push(x + y + 1, () => {
           const r = this.drawPlant(ctx, b, p.x, p.y + 6);
           if (r) hits.push({ t: 'bed', x, y, r, d: x + y + 1 });
@@ -250,6 +266,7 @@
       const p = iso(st.x + .5, st.y + .5);
       push(st.x + st.y + 1, () => {
         const r = this.drawBuilding(ctx, bd, st, p.x, p.y + 8, 1);
+        if (st.lv) tufts(ctx, p.x, p.y + 6, (r[2] - r[0]) * .8, 3, st.x * 17 + st.y);
         hits.push({ t: 'building', id: bd.id, r, d: st.x + st.y + 1 });
         const note = this.buildingNote(bd.id);
         if (note && cam.z > .45) this.bubble(ctx, p.x, r[1] - 2, note.txt, note.cls);
@@ -291,6 +308,7 @@
     }
     list.sort((a, b) => a.d - b.d);
     for (const e of list) e.fn();
+    this.drawButterflies(ctx);
     // Effekte (schwebende Texte, Partikel)
     this.fx = this.fx.filter(f => (f.t += dt) < f.life);
     for (const f of this.fx) {
@@ -303,17 +321,36 @@
     this.hits = hits; // naktinis patamsinimas pašalintas: vakare mamai buvo sunku įžiūrėti
   };
 
+  function tufts(ctx, x, y, w, n, seed) { // kuokštai priekiniame daikto krašte – daiktas „įaugęs“ į žolę
+    const ids = ['tuft1', 'tuft2', 'tuft3', 'tuft4']; let h = (seed * 2654435761) >>> 0; const rnd = () => (h = (h * 1103515245 + 12345) >>> 0) / 4294967296;
+    for (let i = 0; i < n; i++) {
+      const t = (i + .5) / n * 2 - 1 + (rnd() - .5) * .25, id = 'world/deco/' + ids[Math.floor(rnd() * 4)];
+      const im = A.img(id); if (!im) continue;
+      const r = A.reg[id], ww = w * (.24 + rnd() * .08), hh = ww * r.h / r.w, px = x + t * w * .44, py = y + (1 - Math.abs(t)) * w * .2 - w * .03;
+      ctx.drawImage(im, px - ww * r.a[0], py - hh * r.a[1], ww, hh);
+    }
+  }
   function shadow(ctx, x, y, w, a) { // minkštas šešėlis po daiktu: elipsė su gradientu (be filter – greita telefone)
     ctx.save(); ctx.translate(x + 2, y + 2); ctx.scale(1, .45);
     const r = w / 2, gr = ctx.createRadialGradient(0, 0, r * .2, 0, 0, r);
     gr.addColorStop(0, `rgba(67,80,43,${a || .28})`); gr.addColorStop(1, 'rgba(67,80,43,0)');
     ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill(); ctx.restore();
   }
+  World.prototype.drawButterflies = function (ctx) {
+    const open = this.c.D.zones.zones.filter(z => this.c.s.zones[z.id]).slice(0, 3), t = this.t;
+    open.forEach((z, i) => {
+      const id = 'world/fx/butterfly_' + 'obw'[i % 3], im = A.img(id); if (!im) return;
+      const cz = this.zoneCenter(z.id), c0 = iso(cz.x, cz.y), k = .13 + i * .04, ph = i * 2.1;
+      const x = c0.x + Math.sin(t * k * 2 + ph) * 90 + Math.sin(t * k * 5.3) * 18, y = c0.y - 30 + Math.sin(t * k * 3 + ph) * 40 + Math.sin(t * 2.2 + ph) * 4;
+      const r = A.reg[id], w = 18, h = w * r.h / r.w, f = .35 + .65 * Math.abs(Math.sin(t * 11 + ph)); // sparnų plasnojimas
+      ctx.save(); ctx.translate(x, y); ctx.scale(f * (Math.cos(t * k * 2 + ph) < 0 ? -1 : 1), 1); ctx.drawImage(im, -w / 2, -h / 2, w, h); ctx.restore();
+    });
+  };
   World.prototype.drawBed = function (ctx, x, y, water, locked) {
     const p = iso(x + .5, y + .5);
-    if (!water && !locked) shadow(ctx, p.x, p.y + 4, 62);
+    if (!water && !locked) shadow(ctx, p.x, p.y + 4, 68);
     const id = water ? (locked && A.has('world/terrain/lilypad_locked') ? 'world/terrain/lilypad_locked' : 'world/terrain/lilypad') : locked ? 'world/terrain/bed_locked' : 'world/terrain/bed';
-    if (A.draw(ctx, A.has(id) ? id : 'world/terrain/bed', p.x, p.y, 58, false, locked && !id.endsWith('_locked') ? .5 : 1)) return;
+    if (A.draw(ctx, A.has(id) ? id : 'world/terrain/bed', p.x, p.y, water ? 58 : 64, false, locked && !id.endsWith('_locked') ? .5 : 1)) return;
     // Platzhalter-Lysvė: Holzrahmen + Erde (prozedural)
     ctx.save();
     const d = (ins, dy) => { const a = iso(x + ins, y + ins), b = iso(x + 1 - ins, y + ins), cc = iso(x + 1 - ins, y + 1 - ins), e = iso(x + ins, y + 1 - ins); ctx.beginPath(); ctx.moveTo(a.x, a.y + dy); ctx.lineTo(b.x, b.y + dy); ctx.lineTo(cc.x, cc.y + dy); ctx.lineTo(e.x, e.y + dy); ctx.closePath(); };
@@ -329,7 +366,10 @@
   World.prototype.drawPlant = function (ctx, b, x, y) {
     const c = this.c, p = c.P[b.plant], st = c.stage(b), n = p.growthStages.length, id = `plants/${p.id}/stage${st + 1}`;
     const tree = p.type === 'tree'; // medžio šaknų kauburys platesnis už lysvę – mažiau ir aukščiau, kad augtų lysvės viduje
-    const r = A.draw(ctx, id, x, tree ? y - 7 : y, (A.reg[id] && A.reg[id].wu || 64) * (tree ? .8 : 1));
+    const yy = tree ? y - 7 : y, sw = Math.sin(this.t * (tree ? 1.1 : 1.6) + x * .37 + y * .21) * (tree ? .02 : .035);
+    ctx.save(); ctx.translate(x, yy); ctx.rotate(sw); ctx.translate(-x, -yy);
+    const r = A.draw(ctx, id, x, yy, (A.reg[id] && A.reg[id].wu || 64) * (tree ? .8 : 1));
+    ctx.restore();
     if (r) return r;
     if (st === 0) { // Saat: drei Erdhäufchen
       ctx.fillStyle = '#4a2d17'; for (const dx of [-9, 0, 9]) { ctx.beginPath(); ctx.ellipse(x + dx, y - 6 + Math.abs(dx) / 3, 3, 1.6, 0, 0, 7); ctx.fill(); }
