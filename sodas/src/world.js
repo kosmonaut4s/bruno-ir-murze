@@ -60,12 +60,19 @@
     const pats = {}; for (const k in tex) if (tex[k]) { pats[k] = g.createPattern(tex[k], 'repeat'); pats[k].setTransform && pats[k].setTransform(k === 'cliff' && tex[k] === A.img('world/terrain/underside') ? new DOMMatrix().translate(0, -14).scale(300 / tex[k].width) : new DOMMatrix().scale(128 / tex[k].width)); }
     const locked = (x, y) => !!c.tileKind(x, y) && !c.s.zones[c.zoneAt(x, y)];
     const void_ = (x, y) => !c.tileKind(x, y); // visa sala visada matoma; užrakintos teritorijos tik po rūku (mamai nepatiko, kad sala „auga“ iš debesų lopo)
-    // Felskanten zuerst (liegen unter den Kacheln davor)
-    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-      if (void_(x, y)) continue;
-      const L = iso(x, y + 1), B = iso(x + 1, y + 1), R = iso(x + 1, y);
-      if (void_(x, y + 1)) face(g, L, B, pats.cliff || grad(g, B.y, '#9b6a3c', '#5e3b1f'));
-      if (void_(x + 1, y)) face(g, B, R, pats.cliff || grad(g, B.y, '#86592f', '#4f3119'));
+    // salos viršus = viso žemėlapio apvalkalas (be laiptuotų kraštų), priekinės briaunos – uolų sienelė, ant kurios remiasi apačios paveikslas
+    const pts = []; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (c.tileKind(x, y)) pts.push(iso(x, y), iso(x + 1, y), iso(x, y + 1), iso(x + 1, y + 1));
+    const hull = convexHull(pts);
+    if (hull.length > 2) {
+      const cx = hull.reduce((t, q) => t + q.x, 0) / hull.length, cy = hull.reduce((t, q) => t + q.y, 0) / hull.length;
+      for (let i = 0; i < hull.length; i++) {
+        const a = hull[i], b = hull[(i + 1) % hull.length]; let nx = a.y - b.y, ny = b.x - a.x;
+        if (nx * (cx - a.x) + ny * (cy - a.y) > 0) { nx = -nx; ny = -ny; } // normalė į išorę
+        if (ny > 0 && a.x !== b.x) face(g, a.x < b.x ? a : b, a.x < b.x ? b : a, pats.cliff || grad(g, a.y, '#9b6a3c', '#5e3b1f')); // tik apatinės (matomos) briaunos
+      }
+      g.beginPath(); hull.forEach((q, i) => i ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y)); g.closePath();
+      g.lineJoin = 'round'; g.strokeStyle = '#5d9a3a'; g.lineWidth = 3; g.stroke();
+      g.fillStyle = pat || '#7cbf4a'; g.fill(); g.fillStyle = 'rgba(232,240,250,.38)'; g.fill(); // rūkas – atrakinti langeliai piešiami ant viršaus be jo
     }
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
       const kind = c.tileKind(x, y); if (!kind) continue;
@@ -114,6 +121,13 @@
       g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(q.x, q.y); g.lineTo(q.x, q.y + CLIFF); g.lineTo(p.x, p.y + CLIFF * .8); g.closePath();
       g.fillStyle = fill; g.fill();
       g.strokeStyle = '#5d9a3a'; g.lineWidth = 2; g.beginPath(); g.moveTo(p.x, p.y + .5); g.lineTo(q.x, q.y + .5); g.stroke();
+    }
+    function convexHull(P) { // monotone chain
+      P = P.slice().sort((a, b) => a.x - b.x || a.y - b.y);
+      const cr = (o, a, b) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x), lo = [], up = [];
+      for (const q of P) { while (lo.length > 1 && cr(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); }
+      for (let i = P.length - 1; i >= 0; i--) { const q = P[i]; while (up.length > 1 && cr(up[up.length - 2], up[up.length - 1], q) <= 0) up.pop(); up.push(q); }
+      return lo.slice(0, -1).concat(up.slice(0, -1));
     }
     function grad(g, y, a, b) { const gr = g.createLinearGradient(0, y - 10, 0, y + CLIFF); gr.addColorStop(0, a); gr.addColorStop(1, b); return gr; }
   };
