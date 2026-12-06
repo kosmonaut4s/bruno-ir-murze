@@ -326,6 +326,7 @@
     }
   }
   function ground(ctx, x, y, w, alpha) { // išmintos žemės dėmė po pastatu, minkštais kraštais į žolę – pastatas „įaugęs“ į vietą
+    if (A.draw(ctx, 'world/terrain/base_' + (1 + Math.abs(Math.round(x * .1 + y * .37)) % 3), x, y, w * 1.3, false, alpha)) return; // ChatGPT pamatas
     ctx.save(); ctx.globalAlpha = alpha == null ? 1 : alpha; ctx.translate(x, y); ctx.scale(1, .5);
     const r = w / 2, g = ctx.createRadialGradient(0, 0, r * .15, 0, 0, r);
     g.addColorStop(0, 'rgba(190,146,88,.55)'); g.addColorStop(.55, 'rgba(176,138,80,.35)'); g.addColorStop(.8, 'rgba(120,140,50,.15)'); g.addColorStop(1, 'rgba(120,140,50,0)');
@@ -349,7 +350,7 @@
   };
   World.prototype.drawBed = function (ctx, x, y, water, locked) {
     const p = iso(x + .5, y + .5);
-    if (!water && !locked) shadow(ctx, p.x, p.y + 4, 68);
+    if (!water && !locked) { A.draw(ctx, 'world/terrain/base_' + (4 + (x * 7 + y * 13) % 3), p.x, p.y + 3, 90); shadow(ctx, p.x, p.y + 4, 68); }
     const id = water ? (locked && A.has('world/terrain/lilypad_locked') ? 'world/terrain/lilypad_locked' : 'world/terrain/lilypad') : locked ? 'world/terrain/bed_locked' : 'world/terrain/bed';
     if (A.draw(ctx, A.has(id) ? id : 'world/terrain/bed', p.x, p.y, water ? 58 : 64, false, locked && !id.endsWith('_locked') ? .5 : 1)) return;
     // Platzhalter-Lysvė: Holzrahmen + Erde (prozedural)
