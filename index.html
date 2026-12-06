@@ -6475,9 +6475,9 @@ SCREENS.games = () => {
   const card = (pic, lines, save, to, lbl, life, tone, ring) => `<div class="card gcard tone t-${tone}"><div class="gctop">${ring ? `<div class="gring" style="--p:${Math.max(2, Math.min(100, Math.round(100 * ring[0] / ring[1])))}"><b>${ring[0]}</b></div>` : ''}${pic}<div class="gcinfo">${lines.map(l => `<span>${l}</span>`).join('')}${life ? livesBadge(life) : ''}</div></div>${save ? `<div class="gcsave"><span>▶ Nebaigta: ${save[1]}</span><button class="btn gold" onclick="${save[0]}">Tęsti</button></div>` : ''}<button class="btn primary" onclick="A.go('${to}')">${lbl}</button></div>`;
   // 2.0.216: „Žaidimų pasaulis“ – ChatGPT pieštas salų fonas, ant jo paspaudžiamos zonos (x, y, plotis, aukštis – % nuo paveikslo) ir verčiami užrašai; senasis kortelių sąrašas lieka per „Sąrašas“
   if (st.settings.ui === 'candy' && PETS.world && !gamesList) {
-    const rc = typeof rescueCard === 'function' && rescueCard(), isl = (to, x, y, w, h, name, sv, big) => `<button class="gwi${big ? ' big' : ''}" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%" onclick="A.go('${to}')" aria-label="${name}"><b>${name}</b></button>${sv ? `<button class="gwc" style="left:${x}%;top:${y + h / 2}%" onclick="${sv[0]}">▶ Tęsti</button>` : ''}`;
+    const rc = typeof rescueCard === 'function' && rescueCard(), isl = (to, x, y, w, h, name, sv, big) => `<button class="gwi${big ? ' big' : ''}" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%" onclick="${to.includes('=') ? to : `A.go('${to}')`}" aria-label="${name}"><b>${name}</b></button>${sv ? `<button class="gwc" style="left:${x}%;top:${y + h / 2}%" onclick="${sv[0]}">▶ Tęsti</button>` : ''}`;
     return `<style>.gworld{--gw-sign:${cssU(PETS.gw_sign.d)};--gw-big:${cssU(PETS.gw_big.d)};--gw-pill:${cssU(PETS.gw_pill.d)}}</style><div class="gworld"><div class="gwbox"><img src="${PETS.world.d}" alt="" draggable="false">
-${isl('sudMap', 19, 17, 36, 17, 'Sudoku', cont.sudoku) + isl('domSetup', 80, 17, 36, 16, 'Domino', cont.domino) + (rc ? isl('rescueMap', 54, 40, 56, 25, rc.title, rc.resume && ['A.rescueContinue()'], 1) : '') + isl('mjSetup', 16, 54, 31, 15, 'Mahjongas', cont.mahjong) + isl('travel', 83, 58, 32, 17, 'Kelionė po Lietuvą') + isl('puzzles', 47, 77, 56, 17, 'Dėlionės', cont.puzzle)}
+${isl('sudMap', 19, 17, 36, 17, 'Sudoku', cont.sudoku) + isl('domSetup', 80, 17, 36, 16, 'Domino', cont.domino) + (rc ? isl('rescueMap', 54, 40, 56, 25, rc.title, rc.resume && ['A.rescueContinue()'], 1) : '') + isl('mjSetup', 16, 54, 31, 15, 'Mahjongas', cont.mahjong) + isl('travel', 83, 58, 32, 17, 'Kelionė po Lietuvą') + isl("location.href='sodas/'", 47, 77, 56, 17, 'Sodas')}
 </div><div class="gwtop"><button class="gwbk" onclick="A.back()" aria-label="Atgal"><img src="${PETS.gw_back.d}" alt="" draggable="false"></button><h1>Žaidimų pasaulis</h1><div class="gwr"><span class="gwpaws"><img src="${PETS.hud_coin.d}" alt=""><b class="ui-paws-n">${fmtNum(st.paws)}</b></span><button class="gwlist" onclick="A.gamesView()">Sąrašas</button></div></div></div>${nav('games')}`;
   }
   return `${topbar('Žaidimai', PETS.world && st.settings.ui === 'candy' ? `<button class="gwlist" onclick="A.gamesView()">Salos</button>` : '')}<div class="wrap">
@@ -10438,7 +10438,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.252';
+const APP_VERSION = '2.0.253';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;

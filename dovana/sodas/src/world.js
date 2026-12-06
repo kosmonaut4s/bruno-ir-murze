@@ -1,0 +1,352 @@
+// Isometrische Welt: Kamera, Gelände-Cache, Tiefensortierung, Trefferprüfung, Touch/Maus, Platzieren.
+(function () {
+  'use strict';
+  const A = window.SodasAssets;
+  const HW = 32, HH = 16, CLIFF = 34, TS = 2; // halbe Kachel (64×32 logisch), Felskante, Cache-Auflösung
+
+  function World(core, canvas) {
+    this.c = core; this.cv = canvas; this.ctx = canvas.getContext('2d');
+    this.N = core.map.length;
+    this.cam = { x: 0, y: 0, z: 1 };
+    this.fx = []; this.hits = []; this.place = null; this.t = 0; this.pets = null; this.sel = null;
+    this.onTap = () => {}; this.terrain = null; this.dirty = true;
+    this.pointers = new Map();
+    this.bindInput();
+    this.resize();
+  }
+  const iso = (x, y) => ({ x: (x - y) * HW, y: (x + y) * HH });
+  World.iso = iso;
+  World.prototype.toTile = function (wx, wy) { return { x: (wx / HW + wy / HH) / 2, y: (wy / HH - wx / HW) / 2 }; };
+
+  // ---------- Kamera ----------
+  World.prototype.resize = function () {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2), r = this.cv.getBoundingClientRect();
+    this.W = r.width; this.H = r.height; this.dpr = dpr;
+    this.cv.width = Math.round(r.width * dpr); this.cv.height = Math.round(r.height * dpr);
+    this.minZ = Math.min(this.W / (this.N * HW * 2 + 40), this.H / (this.N * HH * 2 + 120));
+    this.maxZ = Math.max(2.6, this.minZ * 4);
+    this.clamp();
+  };
+  World.prototype.focus = function (tx, ty, z) {
+    const p = iso(tx, ty); this.cam.x = p.x; this.cam.y = p.y;
+    if (z) this.cam.z = z;
+    this.clamp();
+  };
+  World.prototype.fitZone = function (zid) {
+    let x0 = 99, y0 = 99, x1 = 0, y1 = 0;
+    for (let y = 0; y < this.N; y++) for (let x = 0; x < this.N; x++) if (this.c.zoneAt(x, y) === zid) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+    const w = (x1 - x0 + y1 - y0 + 2) * HW;
+    this.focus((x0 + x1 + 1) / 2, (y0 + y1 + 1) / 2, Math.min(this.maxZ, Math.max(this.minZ, Math.min(this.W / (w * 1.05), (this.H - 200) / (w * .55)))));
+  };
+  World.prototype.clamp = function () {
+    const c = this.cam, half = this.N * HW;
+    c.z = Math.max(this.minZ || .2, Math.min(this.maxZ || 3, c.z));
+    c.x = Math.max(-half, Math.min(half, c.x));
+    c.y = Math.max(0, Math.min(this.N * HH * 2, c.y));
+  };
+  World.prototype.screenToWorld = function (sx, sy) { const c = this.cam; return { x: (sx - this.W / 2) / c.z + c.x, y: (sy - this.H / 2) / c.z + c.y }; };
+  World.prototype.worldToScreen = function (wx, wy) { const c = this.cam; return { x: (wx - c.x) * c.z + this.W / 2, y: (wy - c.y) * c.z + this.H / 2 }; };
+
+  // ---------- Gelände (einmal in ein Offscreen-Canvas, neu nur bei Freischaltung) ----------
+  World.prototype.buildTerrain = function () {
+    const N = this.N, c = this.c, W = N * HW * 2, H = N * HH * 2 + CLIFF + 8;
+    const cv = this.terrain || document.createElement('canvas');
+    cv.width = W * TS; cv.height = H * TS;
+    const g = cv.getContext('2d');
+    g.setTransform(TS, 0, 0, TS, W / 2 * TS, 0); g.clearRect(-W, 0, W * 2, H);
+    const grass = A.img('world/terrain/grass'), pat = grass && g.createPattern(grass, 'repeat');
+    if (pat && pat.setTransform) pat.setTransform(new DOMMatrix().scale(128 / grass.width));
+    const tex = { path: A.img('world/paths/path'), water: A.img('world/water/water'), cliff: A.img('world/terrain/cliff') };
+    const pats = {}; for (const k in tex) if (tex[k]) { pats[k] = g.createPattern(tex[k], 'repeat'); pats[k].setTransform && pats[k].setTransform(new DOMMatrix().scale(128 / tex[k].width)); }
+    const void_ = (x, y) => !c.tileKind(x, y);
+    // Felskanten zuerst (liegen unter den Kacheln davor)
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      if (void_(x, y)) continue;
+      const L = iso(x, y + 1), B = iso(x + 1, y + 1), R = iso(x + 1, y);
+      if (void_(x, y + 1)) face(g, L, B, pats.cliff || grad(g, B.y, '#9b6a3c', '#5e3b1f'));
+      if (void_(x + 1, y)) face(g, B, R, pats.cliff || grad(g, B.y, '#86592f', '#4f3119'));
+    }
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const kind = c.tileKind(x, y); if (!kind) continue;
+      const z = c.Z[c.zoneAt(x, y)];
+      diamond(g, x, y, 0);
+      if (kind === 'water') { g.fillStyle = pats.water || '#5fb9e3'; g.fill(); }
+      else {
+        g.fillStyle = pat || '#7cbf4a'; g.fill();
+        if (z.tint && z.tint.length === 9 && z.tint.slice(7) !== '00') { g.fillStyle = z.tint; g.fill(); }
+        if (kind === 'path') { diamond(g, x, y, .12); g.fillStyle = pats.path || '#e9d4a6'; g.fill(); g.strokeStyle = 'rgba(150,110,60,.35)'; g.lineWidth = .6; g.stroke(); }
+      }
+      if (!c.s.zones[z.id]) { diamond(g, x, y, 0); g.fillStyle = 'rgba(232,238,240,.62)'; g.fill(); }
+    }
+    // Wasser-Glanz (Platzhalter ohne Textur)
+    if (!pats.water) for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (c.tileKind(x, y) === 'water') {
+      const p = iso(x + .5, y + .5); g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.ellipse(p.x - 6, p.y - 2, 7, 1.4, 0, 0, 7); g.fill();
+    }
+    this.terrain = cv; this.tW = W; this.tH = H; this.dirty = false;
+    function diamond(g, x, y, ins) {
+      const a = iso(x + ins, y + ins), b = iso(x + 1 - ins, y + ins), cc = iso(x + 1 - ins, y + 1 - ins), d = iso(x + ins, y + 1 - ins);
+      g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.lineTo(cc.x, cc.y); g.lineTo(d.x, d.y); g.closePath();
+    }
+    function face(g, p, q, fill) {
+      g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(q.x, q.y); g.lineTo(q.x, q.y + CLIFF); g.lineTo(p.x, p.y + CLIFF * .8); g.closePath();
+      g.fillStyle = fill; g.fill();
+      g.strokeStyle = '#5d9a3a'; g.lineWidth = 2; g.beginPath(); g.moveTo(p.x, p.y + .5); g.lineTo(q.x, q.y + .5); g.stroke();
+    }
+    function grad(g, y, a, b) { const gr = g.createLinearGradient(0, y - 10, 0, y + CLIFF); gr.addColorStop(0, a); gr.addColorStop(1, b); return gr; }
+  };
+
+  // ---------- Zeichnen ----------
+  World.prototype.render = function (dt) {
+    this.t += dt;
+    const ctx = this.ctx, c = this.c, s = c.s, cam = this.cam, now = this.t * 1000;
+    if (this.dirty || !this.terrain) this.buildTerrain();
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, this.cv.width, this.cv.height);
+    const k = this.dpr * cam.z;
+    ctx.setTransform(k, 0, 0, k, this.dpr * (this.W / 2 - cam.x * cam.z), this.dpr * (this.H / 2 - cam.y * cam.z));
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(this.terrain, -this.tW / 2, 0, this.tW, this.tH);
+    // sichtbarer Ausschnitt in Weltkoordinaten (für Culling)
+    const v0 = this.screenToWorld(-80, -120), v1 = this.screenToWorld(this.W + 80, this.H + 60);
+    const vis = (x, y) => { const p = iso(x + .5, y + .5); return p.x > v0.x && p.x < v1.x && p.y > v0.y && p.y < v1.y; };
+    const list = [], hits = [];
+    const push = (depth, fn) => list.push({ d: depth, fn });
+
+    // Lysvės (Bodenebene) + Pflanzen (Objekte)
+    for (const z of c.D.zones.zones) {
+      if (!s.zones[z.id]) continue;
+      for (const bd of z.beds) {
+        const [x, y, cost, gh] = bd; if (!vis(x, y)) continue;
+        const key = x + ',' + y, b = s.beds[key], p = iso(x + .5, y + .5), water = c.tileKind(x, y) === 'water';
+        if (!b) {
+          if (gh && c.lv('siltnamis') < gh) continue;
+          this.drawBed(ctx, x, y, water, true);
+          push(x + y + .5, () => this.bubble(ctx, p.x, p.y - 4, '🪙 ' + cost, 'buy'));
+          continue;
+        }
+        this.drawBed(ctx, x, y, water, false);
+        if (b.plant) push(x + y + 1, () => {
+          const r = this.drawPlant(ctx, b, p.x, p.y + 6);
+          if (r) hits.push({ t: 'bed', x, y, r, d: x + y + 1 });
+          this.bedBubble(ctx, b, p.x, (r ? r[1] : p.y - 20) - 2);
+        });
+        else if (cam.z > .55) push(x + y + 1, () => this.bubble(ctx, p.x, p.y - 6, '+ Sodinti', 'go'));
+      }
+    }
+    // Gebäude
+    for (const bd of c.D.buildings) {
+      const st = s.buildings[bd.id]; if (!s.zones[bd.zone] || !vis(st.x, st.y)) continue;
+      if (this.place && this.place.uid === 'b:' + bd.id) continue;
+      const p = iso(st.x + .5, st.y + .5);
+      push(st.x + st.y + 1, () => {
+        const r = this.drawBuilding(ctx, bd, st, p.x, p.y + 8, 1);
+        hits.push({ t: 'building', id: bd.id, r, d: st.x + st.y + 1 });
+        const note = this.buildingNote(bd.id);
+        if (note && cam.z > .45) this.bubble(ctx, p.x, r[1] - 2, note.txt, note.cls);
+      });
+    }
+    // Dekorationen
+    for (const d of s.decos) {
+      if (!vis(d.x, d.y) || (this.place && this.place.uid === d.uid)) continue;
+      const p = iso(d.x + .5, d.y + .5);
+      push(d.x + d.y + 1, () => { const r = this.drawDeco(ctx, d.id, p.x, p.y + 6, d.flip, 1); hits.push({ t: 'deco', uid: d.uid, r, d: d.x + d.y + 1 }); });
+    }
+    // Murzės Schätze (glitzern)
+    for (const t of s.treasures.spots) {
+      if (!vis(t.x, t.y) || !s.zones[c.zoneAt(t.x, t.y)]) continue;
+      const p = iso(t.x + .5, t.y + .5);
+      push(t.x + t.y + .9, () => { const r = this.drawSparkle(ctx, p.x, p.y, now); hits.push({ t: 'treasure', x: t.x, y: t.y, r, d: t.x + t.y + 2 }); });
+    }
+    // Bruno und Murzė
+    if (this.pets) for (const pt of this.pets.list) {
+      if (pt.hidden) continue;
+      push(pt.x + pt.y + .05, () => { const r = this.pets.draw(ctx, pt, now); if (r) hits.push({ t: 'pet', who: pt.who, r, d: pt.x + pt.y + 3 }); });
+    }
+    // Schilder gesperrter Teritorijos
+    for (const z of c.D.zones.zones) if (!s.zones[z.id]) {
+      const cz = this.zoneCenter(z.id), p = iso(cz.x, cz.y);
+      push(cz.x + cz.y + 50, () => { const r = this.lockSign(ctx, z, p.x, p.y); hits.push({ t: 'zone', id: z.id, r, d: 999 }); });
+    }
+    // Platzier-Vorschau
+    if (this.place) {
+      const pl = this.place, p = iso(pl.x + .5, pl.y + .5);
+      pl.ok = c.canPlace(pl.x, pl.y, pl.uid);
+      push(pl.x + pl.y + 1.01, () => {
+        ctx.save(); ctx.beginPath(); const a = iso(pl.x, pl.y), b = iso(pl.x + 1, pl.y), cc = iso(pl.x + 1, pl.y + 1), dd = iso(pl.x, pl.y + 1);
+        ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.lineTo(cc.x, cc.y); ctx.lineTo(dd.x, dd.y); ctx.closePath();
+        ctx.fillStyle = pl.ok ? 'rgba(120,220,90,.45)' : 'rgba(240,90,70,.45)'; ctx.fill(); ctx.restore();
+        if (pl.kind === 'building') { const bd = c.B[pl.id]; this.drawBuilding(ctx, bd, Object.assign({}, s.buildings[pl.id], { flip: pl.flip }), p.x, p.y + 8, .8); }
+        else this.drawDeco(ctx, pl.id, p.x, p.y + 6, pl.flip, .8);
+      });
+    }
+    list.sort((a, b) => a.d - b.d);
+    for (const e of list) e.fn();
+    // Effekte (schwebende Texte, Partikel)
+    this.fx = this.fx.filter(f => (f.t += dt) < f.life);
+    for (const f of this.fx) {
+      const q = f.t / f.life;
+      ctx.save(); ctx.globalAlpha = 1 - q * q;
+      if (f.img && A.img(f.img)) { const s2 = f.size; ctx.translate(f.x + f.vx * f.t, f.y + f.vy * f.t + 40 * f.t * f.t); ctx.rotate(f.t * f.spin); ctx.drawImage(A.img(f.img), -s2 / 2, -s2 / 2, s2, s2); }
+      else { ctx.font = `700 ${f.size}px Baloo, "Segoe UI Emoji", sans-serif`; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(70,40,10,.8)'; ctx.fillStyle = '#fff'; const y = f.y - 22 * q; ctx.strokeText(f.txt, f.x, y); ctx.fillText(f.txt, f.x, y); }
+      ctx.restore();
+    }
+    // Nacht: sanft abdunkeln (Ortszeit)
+    const hr = new Date().getHours() + new Date().getMinutes() / 60, night = hr >= 21 || hr < 6 ? 1 : hr >= 19 ? (hr - 19) / 2 : hr < 7 ? 7 - hr : 0;
+    if (night > 0) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = `rgba(30,40,90,${.28 * night})`; ctx.fillRect(0, 0, this.cv.width, this.cv.height); }
+    this.hits = hits;
+  };
+
+  World.prototype.drawBed = function (ctx, x, y, water, locked) {
+    const p = iso(x + .5, y + .5), id = water ? 'world/terrain/lilypad' : locked ? 'world/terrain/bed_locked' : 'world/terrain/bed';
+    if (A.draw(ctx, A.has(id) ? id : 'world/terrain/bed', p.x, p.y, 58, false, locked ? .5 : 1)) return;
+    // Platzhalter-Lysvė: Holzrahmen + Erde (prozedural)
+    ctx.save();
+    const d = (ins, dy) => { const a = iso(x + ins, y + ins), b = iso(x + 1 - ins, y + ins), cc = iso(x + 1 - ins, y + 1 - ins), e = iso(x + ins, y + 1 - ins); ctx.beginPath(); ctx.moveTo(a.x, a.y + dy); ctx.lineTo(b.x, b.y + dy); ctx.lineTo(cc.x, cc.y + dy); ctx.lineTo(e.x, e.y + dy); ctx.closePath(); };
+    if (water) { ctx.fillStyle = locked ? 'rgba(80,160,80,.35)' : '#5aa845'; ctx.beginPath(); ctx.ellipse(p.x, p.y, 20, 9, 0, .3, Math.PI * 2 - .1); ctx.lineTo(p.x, p.y); ctx.fill(); ctx.restore(); return; }
+    if (locked) { d(.1, 0); ctx.setLineDash([3, 2]); ctx.strokeStyle = 'rgba(110,70,30,.7)'; ctx.lineWidth = 1.2; ctx.stroke(); ctx.fillStyle = 'rgba(120,80,40,.18)'; ctx.fill(); ctx.restore(); return; }
+    d(.06, 2); ctx.fillStyle = '#7a4a24'; ctx.fill();
+    d(.06, 0); ctx.fillStyle = '#b07a45'; ctx.fill();
+    d(.15, 0); ctx.fillStyle = '#6b4226'; ctx.fill();
+    ctx.strokeStyle = 'rgba(60,35,15,.35)'; ctx.lineWidth = .7;
+    for (let i = 1; i < 4; i++) { const a = iso(x + .15 + i * .175, y + .2), b = iso(x + .15 + i * .175, y + .8); ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
+    ctx.restore();
+  };
+  World.prototype.drawPlant = function (ctx, b, x, y) {
+    const c = this.c, p = c.P[b.plant], st = c.stage(b), n = p.growthStages.length, id = `plants/${p.id}/stage${st + 1}`;
+    const r = A.draw(ctx, id, x, y, A.reg[id] && A.reg[id].wu || 64);
+    if (r) return r;
+    if (st === 0) { // Saat: drei Erdhäufchen
+      ctx.fillStyle = '#4a2d17'; for (const dx of [-9, 0, 9]) { ctx.beginPath(); ctx.ellipse(x + dx, y - 6 + Math.abs(dx) / 3, 3, 1.6, 0, 0, 7); ctx.fill(); }
+      return [x - 14, y - 12, x + 14, y];
+    }
+    const sz = 16 + 26 * st / (n - 1);
+    return A.placeholder(ctx, x, y - 4, sz, sz, { icon: `plants/${p.id}/icon`, emoji: p.emoji, id, iconScale: .9, fill: 'rgba(255,255,255,.25)' });
+  };
+  World.prototype.drawBuilding = function (ctx, bd, st, x, y, alpha) {
+    const L = st.lv || 0;
+    if (!L) { // Bauplatz
+      ctx.save(); ctx.globalAlpha = .9 * alpha;
+      const r = A.placeholder(ctx, x, y, 44, 40, { icon: `buildings/${bd.id}/icon`, emoji: bd.emoji, id: `buildings/${bd.id}/lv1`, fill: 'rgba(255,240,200,.4)', iconScale: .7 });
+      ctx.restore(); return r;
+    }
+    let id = null;
+    for (const lv of bd.levelArt) if (lv <= L && A.has(`buildings/${bd.id}/lv${lv}`)) id = `buildings/${bd.id}/lv${lv}`;
+    const w = 64 * bd.size[0] * 1.3 * (1 + .03 * (L - 1));
+    if (id) { const r = A.draw(ctx, id, x, y, A.reg[id].wu ? A.reg[id].wu * (1 + .03 * (L - 1)) : w, st.flip, alpha); if (r) return r; }
+    return A.placeholder(ctx, x, y, w * .8, w * .8, { icon: `buildings/${bd.id}/icon`, emoji: bd.emoji, id: `buildings/${bd.id}/lv1`, iconScale: .75 });
+  };
+  World.prototype.drawDeco = function (ctx, id, x, y, flip, alpha) {
+    const wid = `decorations/${id}/world`, d = this.c.DEC[id];
+    const r = A.draw(ctx, wid, x, y, A.reg[wid] && A.reg[wid].wu || 48, flip, alpha);
+    return r || A.placeholder(ctx, x, y, 34, 34, { icon: `decorations/${id}/icon`, emoji: d.emoji, id: wid });
+  };
+  World.prototype.drawSparkle = function (ctx, x, y, now) {
+    const tw = .6 + .4 * Math.sin(now / 250 + x);
+    if (A.draw(ctx, 'particles/sparkle', x, y, 26 * tw)) return [x - 16, y - 30, x + 16, y + 4];
+    ctx.save(); ctx.translate(x, y - 12); ctx.rotate(now / 900);
+    ctx.fillStyle = `rgba(255,240,140,${tw})`; ctx.shadowColor = '#fff6b0'; ctx.shadowBlur = 8;
+    ctx.beginPath(); for (let i = 0; i < 8; i++) { const r = i % 2 ? 3 : 9 * tw; ctx.lineTo(Math.cos(i * Math.PI / 4) * r, Math.sin(i * Math.PI / 4) * r); } ctx.fill();
+    ctx.restore();
+    return [x - 16, y - 28, x + 16, y + 4];
+  };
+  World.prototype.zoneCenter = function (zid) {
+    let sx = 0, sy = 0, n = 0;
+    for (let y = 0; y < this.N; y++) for (let x = 0; x < this.N; x++) if (this.c.zoneAt(x, y) === zid) { sx += x + .5; sy += y + .5; n++; }
+    return { x: sx / n, y: sy / n };
+  };
+  World.prototype.lockSign = function (ctx, z, x, y) {
+    const c = this.c, ok = c.s.level >= z.unlockLevel;
+    ctx.save(); ctx.font = '800 9px Baloo, sans-serif'; ctx.textAlign = 'center';
+    const t1 = (ok ? '🔓 ' : '🔒 ') + z.name, t2 = ok ? `Atkurti: 🪙 ${z.cost}  ⭐ ${z.stars}` : `atsirakina Lv. ${z.unlockLevel}`;
+    const w = Math.max(ctx.measureText(t1).width, ctx.measureText(t2).width) + 16;
+    ctx.fillStyle = ok ? 'rgba(76,140,40,.92)' : 'rgba(92,58,30,.9)'; A.rr(ctx, x - w / 2, y - 26, w, 28, 8); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.fillText(t1, x, y - 15); ctx.font = '600 7.5px Baloo, sans-serif'; ctx.fillStyle = '#ffe9c4'; ctx.fillText(t2, x, y - 5);
+    ctx.restore();
+    return [x - w / 2, y - 26, x + w / 2, y + 2];
+  };
+  World.prototype.bubble = function (ctx, x, y, txt, cls, frac) {
+    if (this.cam.z < .45) return;
+    ctx.save(); ctx.font = '800 8px Baloo, "Segoe UI Emoji", sans-serif'; ctx.textAlign = 'center';
+    const w = ctx.measureText(txt).width + (frac != null ? 30 : 10), h = 13, x0 = x - w / 2, y0 = y - h - 4;
+    ctx.fillStyle = cls === 'go' ? '#5fb236' : cls === 'ok' ? '#f0ffe4' : cls === 'buy' ? 'rgba(255,248,230,.92)' : '#fff';
+    ctx.shadowColor = 'rgba(0,0,0,.25)'; ctx.shadowBlur = 3; ctx.shadowOffsetY = 1;
+    A.rr(ctx, x0, y0, w, h, 6.5); ctx.fill(); ctx.shadowColor = 'transparent';
+    ctx.beginPath(); ctx.moveTo(x - 3, y0 + h); ctx.lineTo(x, y0 + h + 3.5); ctx.lineTo(x + 3, y0 + h); ctx.fill();
+    if (cls === 'ok') { ctx.strokeStyle = '#5fb236'; ctx.lineWidth = 1.2; A.rr(ctx, x0, y0, w, h, 6.5); ctx.stroke(); }
+    ctx.fillStyle = cls === 'go' ? '#fff' : '#5a3517';
+    ctx.fillText(txt, frac != null ? x0 + 4 + ctx.measureText(txt).width / 2 : x, y0 + 9.5);
+    if (frac != null) { const bx = x0 + w - 24; ctx.fillStyle = '#e6dcc8'; A.rr(ctx, bx, y0 + 5, 20, 3.5, 1.7); ctx.fill(); ctx.fillStyle = '#6cc43a'; A.rr(ctx, bx, y0 + 5, Math.max(2, 20 * frac), 3.5, 1.7); ctx.fill(); }
+    ctx.restore();
+  };
+  World.prototype.bedBubble = function (ctx, b, x, y) {
+    const c = this.c, p = c.P[b.plant], pr = c.progress(b);
+    if (pr >= 1) this.bubble(ctx, x, y, `${p.emoji} ×${p.harvestYield} ✔`, 'ok');
+    else if (this.cam.z > .7) this.bubble(ctx, x, y, (b.water < p.water ? '💧 ' : '⏱ ') + fmtT(c.remaining(b)), '', pr);
+  };
+  World.prototype.buildingNote = function (id) {
+    const c = this.c, s = c.s;
+    if (!c.lv(id)) return s.level >= c.B[id].unlockLevel ? { txt: '🔨 Statyti', cls: 'go' } : null;
+    if (id === 'avilys' && c.honey() >= 1) return { txt: `🍯 ×${Math.floor(c.honey())}`, cls: 'ok' };
+    if (id === 'dirbtuves' && s.craft) return s.gt >= s.craft.t0 + s.craft.dur ? { txt: c.itemInfo(c.REC[s.craft.r].out).emoji + ' paruošta ✔', cls: 'ok' } : { txt: '⏱ ' + fmtT(s.craft.t0 + s.craft.dur - s.gt), cls: '' };
+    if (id === 'turgelis') return { txt: `Turgelis · ${s.orders.length} užs.`, cls: '' };
+    return null;
+  };
+  function fmtT(sec) { sec = Math.ceil(sec); if (sec < 60) return sec + ' s'; if (sec < 3600) return Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0'); const h = Math.floor(sec / 3600); return h + ' val. ' + Math.floor(sec % 3600 / 60) + ' min.'; }
+  World.fmtT = fmtT;
+
+  // Effekte
+  World.prototype.floatText = function (tx, ty, txt, size) { const p = iso(tx + .5, ty + .5); this.fx.push({ x: p.x, y: p.y - 24, txt, size: size || 11, t: 0, life: 1.4 }); };
+  World.prototype.burst = function (tx, ty, img, n) {
+    if (!this.anim) return;
+    const p = iso(tx + .5, ty + .5);
+    for (let i = 0; i < (n || 6); i++) this.fx.push({ x: p.x, y: p.y - 12, img, size: 7 + Math.random() * 5, vx: (Math.random() - .5) * 50, vy: -30 - Math.random() * 30, spin: (Math.random() - .5) * 8, t: 0, life: 1 });
+  };
+
+  // ---------- Eingabe: Tippen, Ziehen, Zwei-Finger-Zoom, Mausrad ----------
+  World.prototype.bindInput = function () {
+    const cv = this.cv, P = this.pointers;
+    let start = null, pinch = null;
+    cv.addEventListener('pointerdown', e => {
+      cv.setPointerCapture(e.pointerId); P.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (P.size === 1) start = { x: e.clientX, y: e.clientY, cx: this.cam.x, cy: this.cam.y, moved: false };
+      if (P.size === 2) { const [a, b] = [...P.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), z: this.cam.z }; start && (start.moved = true); }
+    });
+    cv.addEventListener('pointermove', e => {
+      if (!P.has(e.pointerId)) return;
+      P.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (P.size === 2 && pinch) {
+        const [a, b] = [...P.values()], r = this.cv.getBoundingClientRect(), mx = (a.x + b.x) / 2 - r.left, my = (a.y + b.y) / 2 - r.top;
+        this.zoomAt(mx, my, pinch.z * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d);
+      } else if (start && P.size === 1) {
+        const dx = e.clientX - start.x, dy = e.clientY - start.y;
+        if (Math.hypot(dx, dy) > 8) start.moved = true;
+        if (start.moved) { this.cam.x = start.cx - dx / this.cam.z; this.cam.y = start.cy - dy / this.cam.z; this.clamp(); }
+      }
+    });
+    const up = e => {
+      if (!P.has(e.pointerId)) return;
+      P.delete(e.pointerId);
+      if (P.size < 2) pinch = null;
+      if (P.size === 0 && start) {
+        if (!start.moved) { const r = this.cv.getBoundingClientRect(); this.tap(e.clientX - r.left, e.clientY - r.top); }
+        start = null;
+      }
+    };
+    cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+    cv.addEventListener('wheel', e => { e.preventDefault(); const r = cv.getBoundingClientRect(); this.zoomAt(e.clientX - r.left, e.clientY - r.top, this.cam.z * Math.pow(1.0015, -e.deltaY)); }, { passive: false });
+  };
+  World.prototype.zoomAt = function (sx, sy, z) {
+    const before = this.screenToWorld(sx, sy);
+    this.cam.z = Math.max(this.minZ, Math.min(this.maxZ, z));
+    const after = this.screenToWorld(sx, sy);
+    this.cam.x += before.x - after.x; this.cam.y += before.y - after.y; this.clamp();
+  };
+  World.prototype.tap = function (sx, sy) {
+    const w = this.screenToWorld(sx, sy), t = this.toTile(w.x, w.y), tx = Math.floor(t.x), ty = Math.floor(t.y);
+    if (this.place) { this.place.x = tx; this.place.y = ty; this.onTap({ t: 'placeTile', x: tx, y: ty }); return; }
+    const pad = 4 / this.cam.z;
+    const hit = this.hits.filter(h => w.x >= h.r[0] - pad && w.x <= h.r[2] + pad && w.y >= h.r[1] - pad && w.y <= h.r[3] + pad).sort((a, b) => b.d - a.d)[0];
+    this.onTap(hit || { t: 'tile', x: tx, y: ty });
+  };
+
+  window.SodasWorld = World;
+})();

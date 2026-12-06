@@ -1,0 +1,512 @@
+// Spielkern: reine Logik ohne DOM (läuft im Browser und in Node-Tests).
+// Alle Zeiten im Spielzustand sind SPIELZEIT in Sekunden (s.gt). Die Spieluhr läuft nur vorwärts:
+// beim Start wird die Abwesenheit begrenzt gutgeschrieben, eine zurückgestellte Uhr bringt nichts.
+(function (root) {
+  'use strict';
+  const SAVE_VERSION = 1;
+  const MIN_REPORT = 300; // Rückkehrfenster erst ab 5 Minuten Abwesenheit
+
+  function Core(D, rng) {
+    this.D = D;
+    this.rng = rng || Math.random;
+    this.P = idx(D.plants); this.B = idx(D.buildings); this.Z = idx(D.zones.zones);
+    this.DEC = idx(D.decorations); this.IT = idx(D.recipes.items); this.REC = idx(D.recipes.recipes);
+    this.TREAS = D.quests.collections.find(c => c.id === 'murze_treasures').items;
+    this.map = D.zones.map;
+    this.events = [];
+  }
+  function idx(a) { const o = {}; a.forEach(x => o[x.id] = x); return o; }
+  const k = (x, y) => x + ',' + y;
+  Core.key = k;
+
+  // ---------- Zustand ----------
+  Core.prototype.newState = function (wall) {
+    const s = {
+      v: SAVE_VERSION, created: wall, lastWall: wall, maxWall: wall, gt: 0,
+      coins: 60, stars: 0, xp: 0, level: 1, inv: {}, beds: {}, buildings: {}, zones: { flower_garden: true },
+      decos: [], uid: 1, craft: null, hive: { t: 0 },
+      pets: { bruno: { hearts: 0, cd: {}, rew: 1 }, murze: { hearts: 0, cd: {}, rew: 1 } },
+      q: { si: 0, base: {}, day: '', daily: [], dclaimed: {}, week: '', wclaimed: {} },
+      cnt: {}, col: { flower_atlas: {}, murze_treasures: {}, claimed: {} },
+      treasures: { day: '', spots: [] }, orders: [], report: null, settings: { anim: true, fps30: false }
+    };
+    for (const b of this.D.buildings) s.buildings[b.id] = { lv: b.startLevel, x: b.tile[0], y: b.tile[1] };
+    for (const z of this.D.zones.zones) if (s.zones[z.id]) for (const b of z.beds) if (b[2] === 0 && !b[3]) s.beds[k(b[0], b[1])] = { bought: true };
+    this.s = s;
+    this.questBase(this.story());
+    return s;
+  };
+
+  // Laden mit Migration und Plausibilitätsprüfung. Wirft bei kaputten Daten (Aufrufer nimmt dann die Sicherung).
+  Core.prototype.load = function (raw, wall) {
+    const s = typeof raw === 'string' ? JSON.parse(raw) : raw;
+    if (!s || typeof s !== 'object' || typeof s.v !== 'number') throw new Error('kein Spielstand');
+    if (s.v > SAVE_VERSION) throw new Error('Spielstand aus neuerer Version');
+    // Migrationen: if (s.v === 1) { ...; s.v = 2 }
+    for (const f of ['gt', 'coins', 'stars', 'xp', 'level', 'lastWall', 'maxWall'])
+      if (typeof s[f] !== 'number' || !isFinite(s[f]) || s[f] < 0) throw new Error('ungültiges Feld ' + f);
+    const fresh = this.newState(wall);
+    for (const f in fresh) if (!(f in s)) s[f] = fresh[f];
+    for (const b of this.D.buildings) if (!s.buildings[b.id]) s.buildings[b.id] = fresh.buildings[b.id];
+    for (const p of ['bruno', 'murze']) s.pets[p] = Object.assign({ hearts: 0, cd: {}, rew: 1 }, s.pets[p]);
+    this.s = s;
+    return s;
+  };
+
+  Core.prototype.serialize = function () {
+    const json = JSON.stringify(this.s);
+    return JSON.stringify({ sum: hash(json), data: json });
+  };
+  Core.unwrap = function (txt) {
+    const o = JSON.parse(txt);
+    if (!o || typeof o.data !== 'string' || hash(o.data) !== o.sum) throw new Error('Prüfsumme falsch');
+    return o.data;
+  };
+  function hash(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+
+  // ---------- Spieluhr und Offline ----------
+  Core.prototype.offlineCap = function () { const L = this.lv('sandelis'); return Math.round((8 + (Math.max(L, 1) - 1) * 16 / 9) * 3600); };
+
+  // Rechnet die Abwesenheit an und erstellt das Rückkehrfenster (einmalig, s.report.id gegen Doppelanzeige).
+  Core.prototype.resume = function (wall) {
+    const s = this.s;
+    const away = (wall - s.lastWall) / 1000;
+    let credit = 0, clockBack = false;
+    if (wall + 120000 < s.maxWall) clockBack = true;      // Uhr zurückgestellt -> nichts gutschreiben
+    else credit = Math.max(0, Math.min(away, this.offlineCap()));
+    const before = this.snapshot();
+    s.gt += credit;
+    s.lastWall = wall; s.maxWall = Math.max(s.maxWall, wall);
+    this.daily(wall);
+    if (away >= MIN_REPORT || clockBack) {
+      const after = this.snapshot();
+      s.report = {
+        id: s.uid++, away: Math.round(away), credit: Math.round(credit), capped: away > credit + 1, clockBack,
+        grown: after.ready - before.ready, readyNow: after.ready, honey: Math.floor(after.honey) - Math.floor(before.honey),
+        crafted: !before.craftDone && after.craftDone, value: after.value, quests: this.questsDone().length,
+        treasures: s.treasures.spots.length, seen: false
+      };
+    }
+    return s.report;
+  };
+  Core.prototype.snapshot = function () {
+    let ready = 0, value = 0;
+    for (const key in this.s.beds) { const b = this.s.beds[key]; if (b.plant && this.progress(b) >= 1) { ready++; value += this.P[b.plant].harvestYield * this.P[b.plant].harvestValue; } }
+    const honey = this.honey();
+    return { ready, honey, value: Math.round(value + Math.floor(honey) * this.IT.honey.value), craftDone: !!(this.s.craft && this.s.gt >= this.s.craft.t0 + this.s.craft.dur) };
+  };
+  // Laufende Sitzung: dt aus performance.now (monoton). Große Sprünge (Tab schlief) übernimmt resume().
+  Core.prototype.tick = function (dt, wall) {
+    const s = this.s;
+    s.gt += Math.min(Math.max(dt, 0), 5);
+    s.lastWall = wall; s.maxWall = Math.max(s.maxWall, wall);
+  };
+
+  // ---------- Hilfen ----------
+  Core.prototype.lv = function (id) { return this.s.buildings[id] ? this.s.buildings[id].lv : 0; };
+  Core.prototype.need = function (L) { return Math.round(20 * Math.pow(1.25, L - 1)); };
+  Core.prototype.cost = function (base, L) { return Math.round(base * Math.pow(1.35, L - 1)); };
+  Core.prototype.prod = function (base, L) { return base * Math.pow(1.15, L - 1); };
+  Core.prototype.capacity = function () { return 50 + 25 * (Math.max(this.lv('sandelis'), 1) - 1); };
+  Core.prototype.stored = function () { let n = 0; for (const i in this.s.inv) if (!i.includes(':')) n += this.s.inv[i]; return n; };
+  Core.prototype.space = function () { return this.capacity() - this.stored(); };
+  Core.prototype.add = function (item, n) { this.s.inv[item] = (this.s.inv[item] || 0) + n; if (this.s.inv[item] <= 0) delete this.s.inv[item]; };
+  Core.prototype.itemInfo = function (id) {
+    if (this.P[id]) return { id, name: this.P[id].name, emoji: this.P[id].emoji, value: this.P[id].harvestValue, icon: 'plants/' + id + '/icon', kind: 'harvest' };
+    if (this.IT[id]) return { id, name: this.IT[id].name, emoji: this.IT[id].emoji, value: this.IT[id].value, icon: 'production/' + id + '/icon', kind: 'product' };
+    return { id, name: id, emoji: '❔', value: 0, icon: '', kind: '?' };
+  };
+  Core.prototype.zoneAt = function (x, y) {
+    const c = (this.map[y] || '')[x];
+    if (!c || c === '.') return null;
+    if (c === '~') return 'pond';
+    const n = c >= '1' && c <= '9' ? +c : c.charCodeAt(0) - 96;
+    return this.D.zones.zones[n - 1].id;
+  };
+  Core.prototype.tileKind = function (x, y) { const c = (this.map[y] || '')[x]; return !c || c === '.' ? null : c === '~' ? 'water' : c >= 'a' && c <= 'i' ? 'path' : 'grass'; };
+  Core.prototype.emit = function (type, data) { this.events.push(Object.assign({ type }, data)); };
+  Core.prototype.count = function (t, id, n) {
+    const c = this.s.cnt; n = n || 1;
+    c[t + ':any'] = (c[t + ':any'] || 0) + n;
+    if (id) c[t + ':' + id] = (c[t + ':' + id] || 0) + n;
+  };
+  Core.prototype.gainXp = function (n) {
+    const s = this.s; s.xp += n;
+    while (s.xp >= this.need(s.level)) { s.xp -= this.need(s.level); s.level++; this.emit('level', { level: s.level }); }
+  };
+  Core.prototype.reward = function (r, who) {
+    if (!r) return;
+    this.s.coins += r.coins || 0; this.s.stars += r.stars || 0;
+    if (r.hearts && who) { this.s.pets[who].hearts += r.hearts; this.friendRewards(who); }
+    if (r.xp) this.gainXp(r.xp);
+  };
+  Core.prototype.fail = function (msg) { this.emit('fail', { msg }); return false; };
+
+  // ---------- Lysvės und Pflanzen ----------
+  Core.prototype.bedDef = function (x, y) {
+    for (const z of this.D.zones.zones) for (const b of z.beds) if (b[0] === x && b[1] === y) return { zone: z.id, cost: b[2], needGh: b[3] || 0 };
+    return null;
+  };
+  Core.prototype.speed = function (zone) {
+    let m = 1 + 0.02 * (this.friend('bruno') - 1);
+    if (zone === 'greenhouse') m *= this.prod(1, this.lv('siltnamis'));
+    return m;
+  };
+  Core.prototype.progress = function (b) { if (!b.plant) return 0; return Math.min(1, Math.max(0, (this.s.gt - b.t0 + b.boost) / b.dur)); };
+  Core.prototype.stage = function (b) {
+    const p = this.P[b.plant], n = p.growthStages.length, pr = this.progress(b);
+    const st = pr >= 1 ? n - 1 : Math.min(n - 2, Math.floor(pr * (n - 1)));
+    return Math.max(st, b.regrow ? n - 2 : 0);
+  };
+  Core.prototype.remaining = function (b) { return Math.max(0, b.dur - (this.s.gt - b.t0 + b.boost)); };
+  Core.prototype.canPlant = function (id, zone) {
+    const p = this.P[id];
+    if (!p) return 'nėra';
+    if (p.zone !== zone && !(zone === 'greenhouse' && p.type !== 'tree')) return 'kita teritorija';
+    if (this.s.level < p.unlockLevel) return 'Lv. ' + p.unlockLevel;
+    return '';
+  };
+  Core.prototype.buyBed = function (x, y) {
+    const d = this.bedDef(x, y), key = k(x, y);
+    if (!d || this.s.beds[key]) return false;
+    if (!this.s.zones[d.zone]) return this.fail('Teritorija dar neatrakinta');
+    if (d.needGh && this.lv('siltnamis') < d.needGh) return this.fail('Reikia šiltnamio ' + d.needGh + ' lygio');
+    if (this.s.coins < d.cost) return this.fail('Trūksta monetų');
+    this.s.coins -= d.cost; this.s.beds[key] = { bought: true };
+    this.emit('bed', { x, y });
+    return true;
+  };
+  Core.prototype.plant = function (x, y, id) {
+    const key = k(x, y), b = this.s.beds[key], d = this.bedDef(x, y), p = this.P[id];
+    if (!b || !d || b.plant) return false;
+    const why = this.canPlant(id, d.zone);
+    if (why) return this.fail('Negalima: ' + why);
+    const seed = 'seed:' + id;
+    if (this.s.inv[seed] > 0) this.add(seed, -1);
+    else if (this.s.coins >= p.seedCost) this.s.coins -= p.seedCost;
+    else return this.fail('Trūksta monetų sėklai');
+    Object.assign(b, { plant: id, t0: this.s.gt, dur: p.growthTime / this.speed(d.zone), boost: 0, water: 0, regrow: false });
+    this.count('plant', id);
+    this.emit('plant', { x, y, id });
+    return true;
+  };
+  Core.prototype.buySeed = function (id, n) {
+    const p = this.P[id]; n = n || 1;
+    if (this.s.level < p.unlockLevel) return this.fail('Reikia ' + p.unlockLevel + ' lygio');
+    if (this.s.coins < p.seedCost * n) return this.fail('Trūksta monetų');
+    this.s.coins -= p.seedCost * n; this.add('seed:' + id, n);
+    return true;
+  };
+  Core.prototype.waterFrac = function () { const L = this.lv('vandens_bokstas'); return L ? Math.min(0.5, this.prod(0.15, L)) : 0.1; };
+  Core.prototype.water = function (x, y) {
+    const b = this.s.beds[k(x, y)];
+    if (!b || !b.plant || this.progress(b) >= 1) return false;
+    const p = this.P[b.plant];
+    if (b.water >= p.water) return this.fail(p.water ? 'Jau palaistyta' : 'Šiam augalui vandens nereikia');
+    b.boost += this.remaining(b) * this.waterFrac(); b.water++;
+    this.count('water', b.plant);
+    this.emit('water', { x, y });
+    return true;
+  };
+  Core.prototype.harvest = function (x, y) {
+    const b = this.s.beds[k(x, y)];
+    if (!b || !b.plant || this.progress(b) < 1) return false;
+    const p = this.P[b.plant];
+    if (this.space() < p.harvestYield) return this.fail('Sandėlis pilnas! Parduok ką nors turgelyje arba patobulink sandėlį.');
+    this.add(p.id, p.harvestYield);
+    this.count('harvest', p.id, p.harvestYield);
+    this.gainXp(p.xp);
+    if (p.zone === 'flower_garden') this.s.col.flower_atlas[p.id] = true;
+    this.emit('harvest', { x, y, id: p.id, n: p.harvestYield });
+    if (p.regrowTime) Object.assign(b, { t0: this.s.gt, dur: p.regrowTime / this.speed(this.bedDef(x, y).zone), boost: 0, water: 0, regrow: true });
+    else { delete b.plant; delete b.t0; delete b.dur; delete b.boost; delete b.water; delete b.regrow; }
+    return true;
+  };
+  Core.prototype.readyBeds = function () {
+    const r = [];
+    for (const key in this.s.beds) { const b = this.s.beds[key]; if (b.plant && this.progress(b) >= 1) r.push(key.split(',').map(Number)); }
+    return r;
+  };
+  // „Surinkti viską“: alles Fertige mit einem Tipp (Ernte, Honig, Werkstatt). Gibt Anzahl zurück.
+  Core.prototype.collectAll = function () {
+    let n = 0;
+    for (const [x, y] of this.readyBeds()) if (this.harvest(x, y)) n++; else break;
+    if (this.collectHoney()) n++;
+    if (this.collectCraft()) n++;
+    return n;
+  };
+
+  // ---------- Gebäude, Produktion ----------
+  Core.prototype.upgradeCost = function (id) { const L = this.lv(id); return L >= this.B[id].maxLevel ? 0 : this.cost(this.B[id].baseCost, L + 1); };
+  Core.prototype.upgrade = function (id) {
+    const b = this.B[id], L = this.lv(id);
+    if (L >= b.maxLevel) return this.fail('Jau aukščiausias lygis');
+    if (!this.s.zones[b.zone]) return this.fail('Teritorija dar neatrakinta');
+    if (this.s.level < b.unlockLevel) return this.fail('Reikia ' + b.unlockLevel + ' lygio');
+    const c = this.upgradeCost(id);
+    if (this.s.coins < c) return this.fail('Trūksta monetų');
+    if (id === 'avilys' && L) this.collectHoney(true);
+    this.s.coins -= c; this.s.buildings[id].lv = L + 1;
+    if (id === 'avilys' && !L) this.s.hive.t = this.s.gt;
+    this.count('upgrade', id);
+    this.gainXp(5 + 3 * L);
+    this.emit('upgrade', { id, lv: L + 1 });
+    return true;
+  };
+  Core.prototype.honeyRate = function () { const L = this.lv('avilys'); return L ? this.prod(4, L) : 0; }; // je Stunde
+  Core.prototype.honey = function () {
+    const r = this.honeyRate(); if (!r) return 0;
+    return Math.min(r * (this.s.gt - this.s.hive.t) / 3600, r * this.offlineCap() / 3600);
+  };
+  Core.prototype.collectHoney = function (silent) {
+    const h = Math.floor(this.honey()), n = Math.min(h, this.space());
+    if (n <= 0) { if (h > 0 && !silent) this.fail('Sandėlis pilnas!'); return false; }
+    this.add('honey', n);
+    // Rest bleibt im Stock: Startzeit um den entnommenen Anteil vorrücken
+    this.s.hive.t = this.s.gt - (this.honey() - n) * 3600 / this.honeyRate();
+    this.emit('collect', { id: 'honey', n });
+    return true;
+  };
+  Core.prototype.craftTime = function (r) { return this.REC[r].time / this.prod(1, Math.max(1, this.lv('dirbtuves'))); };
+  Core.prototype.craft = function (rid) {
+    const r = this.REC[rid];
+    if (!this.lv('dirbtuves')) return this.fail('Pirmiausia pastatyk dirbtuves');
+    if (this.s.craft) return this.fail('Dirbtuvės užimtos');
+    if (this.s.level < r.unlockLevel) return this.fail('Reikia ' + r.unlockLevel + ' lygio');
+    for (const i in r.in) if ((this.s.inv[i] || 0) < r.in[i]) return this.fail('Trūksta: ' + this.itemInfo(i).name);
+    for (const i in r.in) this.add(i, -r.in[i]);
+    this.s.craft = { r: rid, t0: this.s.gt, dur: this.craftTime(rid) };
+    this.emit('craftStart', { id: rid });
+    return true;
+  };
+  Core.prototype.collectCraft = function () {
+    const c = this.s.craft;
+    if (!c || this.s.gt < c.t0 + c.dur) return false;
+    if (this.space() < 1) return this.fail('Sandėlis pilnas!');
+    const r = this.REC[c.r];
+    this.add(r.out, 1); this.s.craft = null;
+    this.count('craft', r.id); this.gainXp(r.xp);
+    this.emit('collect', { id: r.out, n: 1 });
+    return true;
+  };
+
+  // ---------- Handel ----------
+  Core.prototype.price = function (id) { return Math.round(this.itemInfo(id).value * (1 + 0.03 * (Math.max(1, this.lv('turgelis')) - 1))); };
+  Core.prototype.sell = function (id, n) {
+    n = Math.min(n, this.s.inv[id] || 0);
+    if (n <= 0 || id.includes(':')) return false;
+    this.add(id, -n); this.s.coins += this.price(id) * n;
+    this.count('sell', id, n);
+    this.emit('sell', { id, n });
+    return true;
+  };
+  Core.prototype.orderSlots = function () { return 2 + Math.floor((Math.max(1, this.lv('turgelis')) - 1) / 3); };
+  Core.prototype.refreshOrders = function () {
+    const s = this.s;
+    const pool = this.D.plants.filter(p => s.zones[p.zone] && s.level >= p.unlockLevel).map(p => p.id);
+    if (this.lv('avilys')) pool.push('honey');
+    if (this.lv('dirbtuves')) this.D.recipes.recipes.filter(r => s.level >= r.unlockLevel).forEach(r => pool.push(r.out));
+    while (s.orders.length < this.orderSlots()) {
+      const items = {}, kinds = 1 + (this.rng() < 0.4 ? 1 : 0);
+      for (let i = 0; i < kinds; i++) {
+        const id = pool[Math.floor(this.rng() * pool.length)];
+        items[id] = (items[id] || 0) + (this.IT[id] && id !== 'honey' ? 1 : 3 + Math.floor(this.rng() * 5));
+      }
+      let v = 0; for (const i in items) v += this.itemInfo(i).value * items[i];
+      s.orders.push({ id: s.uid++, items, coins: Math.round(v * 1.6), xp: Math.max(3, Math.round(v / 8)) });
+    }
+  };
+  Core.prototype.fulfill = function (oid) {
+    const o = this.s.orders.find(o => o.id === oid);
+    if (!o) return false;
+    for (const i in o.items) if ((this.s.inv[i] || 0) < o.items[i]) return this.fail('Trūksta: ' + this.itemInfo(i).name);
+    let n = 0;
+    for (const i in o.items) { this.add(i, -o.items[i]); n += o.items[i]; }
+    this.s.coins += o.coins; this.gainXp(o.xp);
+    this.count('sell', null, n); this.count('order');
+    this.s.orders = this.s.orders.filter(x => x !== o);
+    this.refreshOrders();
+    this.emit('order', { coins: o.coins });
+    return true;
+  };
+
+  // ---------- Teritorijos ----------
+  Core.prototype.unlockZone = function (id) {
+    const z = this.Z[id];
+    if (this.s.zones[id]) return false;
+    if (this.s.level < z.unlockLevel) return this.fail('Reikia ' + z.unlockLevel + ' lygio');
+    if (this.s.coins < z.cost) return this.fail('Trūksta monetų');
+    if (this.s.stars < z.stars) return this.fail('Trūksta sodo žvaigždžių (gausi už užduotis)');
+    this.s.coins -= z.cost; this.s.stars -= z.stars; this.s.zones[id] = true;
+    for (const b of z.beds) if (b[2] === 0 && !b[3]) this.s.beds[k(b[0], b[1])] = { bought: true };
+    this.gainXp(10 * z.num);
+    this.emit('zone', { id });
+    return true;
+  };
+
+  // ---------- Dekoracijos und Platzierung ----------
+  Core.prototype.occupied = function (x, y, ignoreUid) {
+    const s = this.s;
+    if (this.bedDef(x, y) && s.zones[this.bedDef(x, y).zone]) return 'bed';
+    for (const id in s.buildings) { const b = s.buildings[id]; if (b.x === x && b.y === y && ignoreUid !== 'b:' + id) return 'building'; }  // auch unbebaute Bauplätze
+    for (const d of s.decos) if (d.x === x && d.y === y && d.uid !== ignoreUid) return 'deco';
+    return '';
+  };
+  Core.prototype.canPlace = function (x, y, ignoreUid) {
+    const z = this.zoneAt(x, y);
+    return !!z && this.s.zones[z] && this.tileKind(x, y) === 'grass' && !this.occupied(x, y, ignoreUid);
+  };
+  Core.prototype.buyDeco = function (id) {
+    const d = this.DEC[id];
+    if (this.s.level < d.unlockLevel) return this.fail('Reikia ' + d.unlockLevel + ' lygio');
+    if (this.s.coins < d.cost) return this.fail('Trūksta monetų');
+    this.s.coins -= d.cost; this.add('deco:' + id, 1);
+    return true;
+  };
+  Core.prototype.placeDeco = function (id, x, y, flip) {
+    if ((this.s.inv['deco:' + id] || 0) < 1 || !this.canPlace(x, y)) return false;
+    this.add('deco:' + id, -1);
+    this.s.decos.push({ uid: 'd' + this.s.uid++, id, x, y, flip: !!flip });
+    this.count('decorate', id);
+    this.emit('decorate', { id, x, y });
+    return true;
+  };
+  Core.prototype.moveObj = function (uid, x, y, flip) {
+    if (!this.canPlace(x, y, uid)) return false;
+    if (uid.startsWith('b:')) { const b = this.s.buildings[uid.slice(2)]; b.x = x; b.y = y; b.flip = !!flip; }
+    else { const d = this.s.decos.find(d => d.uid === uid); if (!d) return false; d.x = x; d.y = y; d.flip = !!flip; }
+    return true;
+  };
+  Core.prototype.storeDeco = function (uid) {
+    const d = this.s.decos.find(d => d.uid === uid); if (!d) return false;
+    this.s.decos = this.s.decos.filter(x => x !== d); this.add('deco:' + d.id, 1);
+    return true;
+  };
+
+  // ---------- Bruno und Murzė ----------
+  Core.prototype.friend = function (who) { const h = this.s.pets[who].hearts, T = this.D.characters.hearts; let L = 1; while (L < T.length && h >= T[L]) L++; return L; };
+  Core.prototype.cooldown = function (who, kind) { const c = this.s.pets[who].cd[kind]; return c ? Math.max(0, c - this.s.gt) : 0; };
+  Core.prototype.interact = function (who, kind) {
+    const I = this.D.characters.interactions[kind], pet = this.s.pets[who];
+    if (this.cooldown(who, kind) > 0) return this.fail(this.D.characters.pets[who].name + ' dar ilsisi po ankstesnio karto');
+    if (this.s.coins < I.cost) return this.fail('Trūksta monetų');
+    this.s.coins -= I.cost;
+    const before = this.friend(who);
+    pet.hearts += I.hearts + Math.floor(this.lv(who === 'bruno' ? 'bruno_namelis' : 'murzes_namelis') / 3);
+    pet.cd[kind] = this.s.gt + I.cooldown;
+    this.count(kind, who);
+    let found = null;
+    if (who === 'bruno' && kind === 'play' && this.friend('bruno') >= 4 && this.rng() < 0.5) {  // Bruno randa sėklų
+      const ok = this.D.plants.filter(p => this.s.zones[p.zone] && this.s.level >= p.unlockLevel);
+      found = ok[Math.floor(this.rng() * ok.length)].id; this.add('seed:' + found, 1);
+    }
+    this.friendRewards(who);
+    this.emit('pet', { who, kind, levelUp: this.friend(who) > before, seed: found });
+    return true;
+  };
+  Core.prototype.friendRewards = function (who) {
+    const pet = this.s.pets[who], L = this.friend(who);
+    const gifts = { bruno: { 3: 'ball', 5: 'bone' }, murze: { 3: 'scratching_post', 5: 'flower_pot' } }[who];
+    while (pet.rew < L) { pet.rew++; if (gifts[pet.rew]) { this.add('deco:' + gifts[pet.rew], 1); this.emit('gift', { who, id: gifts[pet.rew] }); } }
+  };
+
+  // ---------- Tagesaufgaben, Murzės Schätze ----------
+  Core.dayKey = function (wall) { const d = new Date(wall); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+  Core.weekKey = function (wall) { return 'w' + Math.floor((wall / 86400000 + 3) / 7); };
+  Core.prototype.daily = function (wall) {
+    const s = this.s, day = Core.dayKey(wall), Q = this.D.quests;
+    if (s.q.day !== day) {
+      s.q.day = day; s.q.dclaimed = {};
+      const pool = Q.dailyPool.filter(d => !d.needBuilding || this.lv(d.needBuilding));
+      let h = 0; for (const c of day) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+      s.q.daily = Q.dailyFixed.map(d => d.id).concat(pool[h % pool.length].id);
+      for (const id of s.q.daily) this.questBase(this.quest(id));
+      this.spawnTreasures(day);
+      this.refreshOrders();
+    }
+    const wk = Core.weekKey(wall);
+    if (s.q.week !== wk) { s.q.week = wk; s.q.wclaimed = {}; for (const w of Q.weekly) this.questBase(w); }
+  };
+  Core.prototype.walkable = function (x, y) {
+    const z = this.zoneAt(x, y), t = this.tileKind(x, y);
+    if (!z || !this.s.zones[z] || t === 'water') return false;
+    const o = this.occupied(x, y);
+    return o !== 'building' && o !== 'deco';
+  };
+  Core.prototype.spawnTreasures = function (day) {
+    const s = this.s, free = [];
+    for (let y = 0; y < this.map.length; y++) for (let x = 0; x < this.map[y].length; x++) if (this.walkable(x, y) && !this.occupied(x, y)) free.push([x, y]);
+    const n = 2 + Math.floor((this.friend('murze') - 1) / 3), notFound = this.TREAS.filter(t => !s.col.murze_treasures[t.id]);
+    s.treasures = { day, spots: [] };
+    for (let i = 0; i < n && free.length; i++) {
+      const [x, y] = free.splice(Math.floor(this.rng() * free.length), 1)[0];
+      const src = notFound.length ? notFound : this.TREAS;
+      s.treasures.spots.push({ x, y, item: src[Math.floor(this.rng() * src.length)].id });
+    }
+  };
+  Core.prototype.findTreasure = function (x, y) {
+    const s = this.s, i = s.treasures.spots.findIndex(t => t.x === x && t.y === y);
+    if (i < 0) return false;
+    const t = s.treasures.spots.splice(i, 1)[0], dup = !!s.col.murze_treasures[t.item];
+    s.col.murze_treasures[t.item] = true;
+    if (dup) s.coins += 15;
+    this.count('find', t.item); this.gainXp(5);
+    this.emit('find', { item: t.item, dup, x, y });
+    return true;
+  };
+
+  // ---------- Aufgaben ----------
+  Core.prototype.story = function () { return this.D.quests.story[this.s.q.si] || null; };
+  Core.prototype.quest = function (id) {
+    const Q = this.D.quests;
+    return Q.story.concat(Q.dailyFixed, Q.dailyPool, Q.weekly).find(q => q.id === id);
+  };
+  const STATE_GOALS = { build: 1, upgrade: 1, unlockZone: 1, level: 1 };
+  Core.prototype.questBase = function (q) { if (q && !STATE_GOALS[q.goal.t]) this.s.q.base[q.id] = this.s.cnt[q.goal.t + ':' + (q.goal.id || 'any')] || 0; };
+  Core.prototype.questProgress = function (q) {
+    const g = q.goal, s = this.s;
+    if (g.t === 'build') return [this.lv(g.id) >= 1 ? 1 : 0, 1];
+    if (g.t === 'upgrade') return [Math.min(this.lv(g.id), g.n), g.n];
+    if (g.t === 'unlockZone') return [s.zones[g.id] ? 1 : 0, 1];
+    if (g.t === 'level') return [Math.min(s.level, g.n), g.n];
+    const have = (s.cnt[g.t + ':' + (g.id || 'any')] || 0) - (s.q.base[q.id] || 0);
+    return [Math.min(have, g.n), g.n];
+  };
+  Core.prototype.questOpen = function () {
+    const s = this.s, r = [], st = this.story();
+    if (st) r.push({ q: st, kind: 'story' });
+    for (const id of s.q.daily) r.push({ q: this.quest(id), kind: 'daily', claimed: !!s.q.dclaimed[id] });
+    for (const w of this.D.quests.weekly) r.push({ q: w, kind: 'weekly', claimed: !!s.q.wclaimed[w.id] });
+    return r.map(e => Object.assign(e, { p: this.questProgress(e.q) }));
+  };
+  Core.prototype.questsDone = function () { return this.questOpen().filter(e => !e.claimed && e.p[0] >= e.p[1]); };
+  Core.prototype.claim = function (id) {
+    const e = this.questOpen().find(e => e.q.id === id);
+    if (!e || e.claimed || e.p[0] < e.p[1]) return false;
+    if (e.kind === 'story') { this.s.q.si++; this.questBase(this.story()); }
+    else if (e.kind === 'daily') this.s.q.dclaimed[id] = true;
+    else this.s.q.wclaimed[id] = true;
+    this.reward(e.q.reward, e.q.who);
+    this.emit('claim', { id, reward: e.q.reward });
+    return true;
+  };
+
+  // ---------- Sammlungen ----------
+  Core.prototype.collections = function () {
+    return this.D.quests.collections.map(c => {
+      const items = c.items || this.D.plants.filter(p => p.zone === c.zone).map(p => ({ id: p.id, name: p.name, emoji: p.emoji, icon: 'plants/' + p.id + '/icon' }));
+      const got = this.s.col[c.id] || {};
+      return { c, items: items.map(i => Object.assign({ got: !!got[i.id] }, i)), done: items.every(i => got[i.id]), claimed: !!this.s.col.claimed[c.id] };
+    });
+  };
+  Core.prototype.claimCollection = function (id) {
+    const e = this.collections().find(e => e.c.id === id);
+    if (!e || !e.done || e.claimed) return false;
+    this.s.col.claimed[id] = true; this.reward(e.c.reward);
+    this.emit('claim', { id, reward: e.c.reward });
+    return true;
+  };
+
+  Core.SAVE_VERSION = SAVE_VERSION;
+  if (typeof module !== 'undefined') module.exports = Core; else root.SodasCore = Core;
+})(this);

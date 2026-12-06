@@ -1,0 +1,82 @@
+// Start, Spielschleife, Speichern (mit Sicherungskopie), Rückkehr aus dem Hintergrund.
+(function () {
+  'use strict';
+  const KEY = 'bms_sodas_v1', BAK = KEY + '_bak';
+  const D = window.SODAS_DATA, Core = window.SodasCore;
+  const core = new Core(D);
+  const G = window.SodasGame = { core };
+
+  // Laden: Hauptstand, sonst Sicherung, sonst neues Spiel. Kaputte Stände werden nie überschrieben, sondern beiseitegelegt.
+  function load() {
+    const now = Date.now();
+    for (const k of [KEY, BAK]) {
+      const txt = localStorage.getItem(k); if (!txt) continue;
+      try { core.load(Core.unwrap(txt), now); return k === BAK ? 'backup' : 'ok'; }
+      catch (e) { console.warn('Spielstand', k, 'unbrauchbar:', e.message); localStorage.setItem(k + '_defekt_' + now, txt); }
+    }
+    core.newState(now); return 'new';
+  }
+  let locked = false; // nach Reset/Import: pagehide beim Neuladen darf den neuen Stand nicht überschreiben
+  G.save = function () {
+    if (locked) return;
+    try {
+      const cur = localStorage.getItem(KEY);
+      if (cur) localStorage.setItem(BAK, cur);
+      localStorage.setItem(KEY, core.serialize());
+    } catch (e) { console.error('Speichern fehlgeschlagen', e); G.ui && G.ui.toast('⚠️ Nepavyko išsaugoti'); }
+  };
+  G.reset = function () { locked = true; localStorage.removeItem(KEY); localStorage.removeItem(BAK); location.reload(); };
+  G.importSave = function (txt) {
+    try { const c2 = new Core(D); c2.load(Core.unwrap(txt), Date.now()); G.save(); locked = true; localStorage.setItem(KEY, txt); location.reload(); }
+    catch (e) { G.ui.toast('Failas netinka: ' + e.message); }
+  };
+  G.applySettings = function () {
+    const st = core.s.settings;
+    document.body.classList.toggle('noanim', !st.anim);
+    G.world.anim = G.pets.anim = st.anim;
+  };
+
+  const state = load();
+  const world = G.world = new window.SodasWorld(core, document.getElementById('world'));
+  const pets = G.pets = new window.SodasPets(core);
+  world.pets = pets;
+  const ui = G.ui = new window.SodasUI(G);
+  world.onTap = h => ui.tap(h);
+  window.SodasAssets.onLoad = id => { if (id.startsWith('world/')) world.dirty = true; };
+  G.applySettings();
+  // Wichtige Grafiken vorladen (Rest bei Bedarf)
+  window.SodasAssets.preload(Object.keys(window.SODAS_ASSETS).filter(id => /^(world|characters\/\w+\/(idle|walk))/.test(id)));
+
+  const report = core.resume(Date.now());
+  world.resize(); world.fitZone('flower_garden');
+  if (state === 'backup') ui.toast('Atkurta iš atsarginės kopijos');
+  G.save();
+
+  let last = performance.now(), saveT = 0, uiT = 0;
+  function frame(now) {
+    requestAnimationFrame(frame);
+    const step = Math.min(.1, (now - last) / 1000);
+    if (core.s.settings.fps30 && step < 1 / 31) return; // Taupus režimas: jedes zweite Bild auslassen
+    last = now;
+    core.tick(step, Date.now());
+    pets.update(step);
+    for (const e of core.events.splice(0)) ui.event(e);
+    world.render(step);
+    if ((uiT += step) > .25) { uiT = 0; ui.update(); }
+    if ((saveT += step) > 15) { saveT = 0; G.save(); }
+  }
+  requestAnimationFrame(t => { last = t; frame(t); });
+  addEventListener('resize', () => world.resize());
+  // Hintergrund: speichern; Rückkehr: Abwesenheit über resume() anrechnen (gleiche Regeln wie offline)
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) G.save();
+    else { const r = core.resume(Date.now()); last = performance.now(); if (r && !r.seen) ui.report(r); }
+  });
+  addEventListener('pagehide', G.save);
+  document.getElementById('boot').remove();
+  ui.update();
+  if (report && !report.seen) ui.report(report);
+  else if (state === 'new') ui.modal(`${window.SodasAssets.has('ui/nav_animals') ? `<img class="hero" src="${window.SodasAssets.url('ui/nav_animals')}" alt="">` : ''}<h2>Bruno ir Murzės sodas</h2>
+    <p>Bruno ir Murzė rado seną, apleistą sodą ant debesų salos. Padėk jį atkurti!</p>
+    <div class="lines"><div>🌱 Bakstelk lysvę ir pasodink ramunę</div><div>💧 Bakstelk augantį augalą – palaistysi</div><div>🧺 Subrendusį – nuimsi derlių</div><div>🐶🐱 Bakstelk Bruno ar Murzę</div></div>`, [['Pradėti', '', null]]);
+})();

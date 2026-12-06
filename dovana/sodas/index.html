@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#8fd0f0">
+<title>Bruno ir Murzės sodas</title>
+<link rel="stylesheet" href="css/sodas.css">
+</head>
+<body>
+<div id="sky"><i class="cl c1"></i><i class="cl c2"></i><i class="cl c3"></i></div>
+<canvas id="world" aria-label="Sodas"></canvas>
+
+<header id="hud">
+  <button class="lvl" data-open="gyvunai" aria-label="Lygis"><img data-asset="ui/level" alt=""><b id="h-lvl">1</b><i id="h-xp"></i></button>
+  <div class="title"><img data-asset="ui/sign" alt=""><span>Bruno ir Murzės<br><small>sodas</small></span></div>
+  <div class="cur">
+    <div class="pill big"><img data-asset="ui/coin" alt="" class="ic"><b id="h-coins">0</b></div>
+    <div class="pill big"><span class="ic emo">⭐</span><b id="h-stars">0</b></div>
+  </div>
+</header>
+<button id="quest" data-open="uzduotys" aria-label="Užduotis"><img data-asset="ui/plank" alt=""><span class="qt" id="q-title"></span><span class="qn" id="q-name"></span><span class="qb"><i id="q-bar"></i></span><span class="qc" id="q-count"></span></button>
+<div id="pills">
+  <button class="pill" data-open="inventorius" id="p-store">📦 0/0</button>
+  <button class="pill go hidden" id="p-collect">🧺 Surinkti viską</button>
+</div>
+<div id="side">
+  <button class="round" onclick="location.href='../'" aria-label="Atgal į Mamos namus"><span class="emo">🏠</span><small>Namai</small></button>
+  <button class="round" data-open="zemelapis"><img data-asset="ui/btn_map" alt=""><span class="emo fb">🗺️</span><small>Žemėlapis</small></button>
+  <button class="round" data-open="statyti"><img data-asset="ui/btn_build" alt=""><small>Statyti</small></button>
+  <button class="round" data-open="nustatymai"><img data-asset="ui/btn_settings" alt=""><small>Daugiau</small></button>
+</div>
+
+<nav id="nav">
+  <button data-open="sodas" class="on"><img data-asset="ui/nav_garden" alt=""><span>Sodas</span></button>
+  <button data-open="augalai"><img data-asset="ui/nav_plants" alt=""><span>Augalai</span></button>
+  <button data-open="parduotuve"><img data-asset="ui/nav_shop" alt=""><span>Parduotuvė</span></button>
+  <button data-open="gyvunai"><img data-asset="ui/nav_animals" alt=""><span>Gyvūnai</span></button>
+  <button data-open="uzduotys"><img data-asset="ui/nav_gifts" alt=""><span>Dovanos</span><em id="n-badge" class="hidden">0</em></button>
+</nav>
+
+<section id="sheet" class="hidden" role="dialog" aria-modal="false">
+  <header><h2 id="sh-title"></h2><button id="sh-close" aria-label="Uždaryti">✕</button></header>
+  <div id="sh-tabs"></div>
+  <div id="sh-body"></div>
+</section>
+<div id="placebar" class="hidden">
+  <span id="pb-text"></span>
+  <button id="pb-flip">↔ Pasukti</button><button id="pb-store">📦</button><button id="pb-ok" class="go">✔ Padėti</button><button id="pb-no">✕</button>
+</div>
+<div id="modal" class="hidden"><div class="box" id="md-box"></div></div>
+<div id="toast"></div>
+<div id="boot">Kraunamas sodas…</div>
+
+<script src="gen/game.js"></script>
+<script src="src/core.js"></script>
+<script src="src/assets.js"></script>
+<script src="src/world.js"></script>
+<script src="src/pets.js"></script>
+<script src="src/ui.js"></script>
+<script src="src/main.js"></script>
+</body>
+</html>

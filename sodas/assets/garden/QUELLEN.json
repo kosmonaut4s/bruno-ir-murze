@@ -1,0 +1,432 @@
+{
+ "plants/veg_tomato/icon": {
+  "quelle": "Garden/Gardening_Game_Free_Demo/All_Icons/tomato.png",
+  "lizenz": "Gardening Game Icons Free Demo – kommerziell frei, keine Namensnennung nötig (Documentation/LICENSE.txt)",
+  "pruefen": false
+ },
+ "plants/veg_carrot/icon": {
+  "quelle": "Garden/Gardening_Game_Free_Demo/All_Icons/carrot.png",
+  "lizenz": "Gardening Game Icons Free Demo – kommerziell frei, keine Namensnennung nötig (Documentation/LICENSE.txt)",
+  "pruefen": false
+ },
+ "plants/veg_lettuce/icon": {
+  "quelle": "Garden/Gardening_Game_Free_Demo/All_Icons/lettuce.png",
+  "lizenz": "Gardening Game Icons Free Demo – kommerziell frei, keine Namensnennung nötig (Documentation/LICENSE.txt)",
+  "pruefen": false
+ },
+ "plants/herb_basil/icon": {
+  "quelle": "Garden/Gardening_Game_Free_Demo/All_Icons/basil.png",
+  "lizenz": "Gardening Game Icons Free Demo – kommerziell frei, keine Namensnennung nötig (Documentation/LICENSE.txt)",
+  "pruefen": false
+ },
+ "plants/berry_strawberry/icon": {
+  "quelle": "Garden/Gardening_Game_Free_Demo/All_Icons/strawberry.png",
+  "lizenz": "Gardening Game Icons Free Demo – kommerziell frei, keine Namensnennung nötig (Documentation/LICENSE.txt)",
+  "pruefen": false
+ },
+ "plants/flower_sunflower/icon": {
+  "quelle": "Garden/Gardening_Game_Free_Demo/All_Icons/sunflower.png",
+  "lizenz": "Gardening Game Icons Free Demo – kommerziell frei, keine Namensnennung nötig (Documentation/LICENSE.txt)",
+  "pruefen": false
+ },
+ "plants/tree_apple/icon": {
+  "quelle": "Garden/Gardening_Game_Free_Demo/All_Icons/apple.png",
+  "lizenz": "Gardening Game Icons Free Demo – kommerziell frei, keine Namensnennung nötig (Documentation/LICENSE.txt)",
+  "pruefen": false
+ },
+ "plants/veg_carrot/seeds": {
+  "quelle": "Garden/Gardening_Game_Free_Demo/All_Icons/carrot_seeds.png",
+  "lizenz": "Gardening Game Icons Free Demo – kommerziell frei, keine Namensnennung nötig (Documentation/LICENSE.txt)",
+  "pruefen": false
+ },
+ "plants/berry_strawberry/seeds": {
+  "quelle": "Garden/Gardening_Game_Free_Demo/All_Icons/strawberry_seeds.png",
+  "lizenz": "Gardening Game Icons Free Demo – kommerziell frei, keine Namensnennung nötig (Documentation/LICENSE.txt)",
+  "pruefen": false
+ },
+ "plants/flower_sunflower/seeds": {
+  "quelle": "Garden/Gardening_Game_Free_Demo/All_Icons/sunflower_seeds.png",
+  "lizenz": "Gardening Game Icons Free Demo – kommerziell frei, keine Namensnennung nötig (Documentation/LICENSE.txt)",
+  "pruefen": false
+ },
+ "plants/herb_basil/seeds": {
+  "quelle": "Garden/Gardening_Game_Free_Demo/All_Icons/basil_seeds.png",
+  "lizenz": "Gardening Game Icons Free Demo – kommerziell frei, keine Namensnennung nötig (Documentation/LICENSE.txt)",
+  "pruefen": false
+ },
+ "plants/tree_apple/seeds": {
+  "quelle": "Garden/Gardening_Game_Free_Demo/All_Icons/apple_sapling.png",
+  "lizenz": "Gardening Game Icons Free Demo – kommerziell frei, keine Namensnennung nötig (Documentation/LICENSE.txt)",
+  "pruefen": false
+ },
+ "buildings/sandelis/icon": {
+  "quelle": "Garden/Gardening_Game_Free_Demo/All_Icons/seed_chest.png",
+  "lizenz": "Gardening Game Icons Free Demo – kommerziell frei, keine Namensnennung nötig (Documentation/LICENSE.txt)",
+  "pruefen": false
+ },
+ "buildings/turgelis/icon": {
+  "quelle": "Garden/Gardening_Game_Free_Demo/All_Icons/ui_shop.png",
+  "lizenz": "Gardening Game Icons Free Demo – kommerziell frei, keine Namensnennung nötig (Documentation/LICENSE.txt)",
+  "pruefen": false
+ },
+ "buildings/siltnamis/icon": {
+  "quelle": "Garden/Gardening_Game_Free_Demo/All_Icons/greenhouse.png",
+  "lizenz": "Gardening Game Icons Free Demo – kommerziell frei, keine Namensnennung nötig (Documentation/LICENSE.txt)",
+  "pruefen": false
+ },
+ "buildings/vandens_bokstas/icon": {
+  "quelle": "Garden/Gardening_Game_Free_Demo/All_Icons/watering_can.png",
+  "lizenz": "Gardening Game Icons Free Demo – kommerziell frei, keine Namensnennung nötig (Documentation/LICENSE.txt)",
+  "pruefen": false
+ },
+ "buildings/avilys/icon": {
+  "quelle": "Garden/Gardening_Game_Free_Demo/All_Icons/bee.png",
+  "lizenz": "Gardening Game Icons Free Demo – kommerziell frei, keine Namensnennung nötig (Documentation/LICENSE.txt)",
+  "pruefen": false
+ },
+ "buildings/dirbtuves/icon": {
+  "quelle": "Garden/Gardening_Game_Free_Demo/All_Icons/potting_bench.png",
+  "lizenz": "Gardening Game Icons Free Demo – kommerziell frei, keine Namensnennung nötig (Documentation/LICENSE.txt)",
+  "pruefen": false
+ },
+ "decorations/picket_fence/icon": {
+  "quelle": "Garden/Gardening_Game_Free_Demo/All_Icons/picket_fence.png",
+  "lizenz": "Gardening Game Icons Free Demo – kommerziell frei, keine Namensnennung nötig (Documentation/LICENSE.txt)",
+  "pruefen": false
+ },
+ "decorations/scarecrow/icon": {
+  "quelle": "Garden/Gardening_Game_Free_Demo/All_Icons/scarecrow.png",
+  "lizenz": "Gardening Game Icons Free Demo – kommerziell frei, keine Namensnennung nötig (Documentation/LICENSE.txt)",
+  "pruefen": false
+ },
+ "decorations/terracotta_pot/icon": {
+  "quelle": "Garden/Gardening_Game_Free_Demo/All_Icons/terracotta_pot.png",
+  "lizenz": "Gardening Game Icons Free Demo – kommerziell frei, keine Namensnennung nötig (Documentation/LICENSE.txt)",
+  "pruefen": false
+ },
+ "decorations/wheelbarrow/icon": {
+  "quelle": "Garden/Gardening_Game_Free_Demo/All_Icons/wheelbarrow.png",
+  "lizenz": "Gardening Game Icons Free Demo – kommerziell frei, keine Namensnennung nötig (Documentation/LICENSE.txt)",
+  "pruefen": false
+ },
+ "decorations/harvest_basket/icon": {
+  "quelle": "Garden/Gardening_Game_Free_Demo/All_Icons/harvest_basket.png",
+  "lizenz": "Gardening Game Icons Free Demo – kommerziell frei, keine Namensnennung nötig (Documentation/LICENSE.txt)",
+  "pruefen": false
+ },
+ "decorations/garden_cloche/icon": {
+  "quelle": "Garden/Gardening_Game_Free_Demo/All_Icons/garden_cloche.png",
+  "lizenz": "Gardening Game Icons Free Demo – kommerziell frei, keine Namensnennung nötig (Documentation/LICENSE.txt)",
+  "pruefen": false
+ },
+ "decorations/vegetable_box/icon": {
+  "quelle": "Garden/Gardening_Game_Free_Demo/All_Icons/vegetable_box.png",
+  "lizenz": "Gardening Game Icons Free Demo – kommerziell frei, keine Namensnennung nötig (Documentation/LICENSE.txt)",
+  "pruefen": false
+ },
+ "decorations/snail/icon": {
+  "quelle": "Garden/Gardening_Game_Free_Demo/All_Icons/garden_snail.png",
+  "lizenz": "Gardening Game Icons Free Demo – kommerziell frei, keine Namensnennung nötig (Documentation/LICENSE.txt)",
+  "pruefen": false
+ },
+ "ui/nav_garden": {
+  "quelle": "Garden/Gardening_Game_Free_Demo/All_Icons/ui_garden.png",
+  "lizenz": "Gardening Game Icons Free Demo – kommerziell frei, keine Namensnennung nötig (Documentation/LICENSE.txt)",
+  "pruefen": false
+ },
+ "ui/nav_plants": {
+  "quelle": "Garden/Gardening_Game_Free_Demo/All_Icons/ui_plant.png",
+  "lizenz": "Gardening Game Icons Free Demo – kommerziell frei, keine Namensnennung nötig (Documentation/LICENSE.txt)",
+  "pruefen": false
+ },
+ "ui/nav_shop": {
+  "quelle": "Garden/Gardening_Game_Free_Demo/All_Icons/ui_shop.png",
+  "lizenz": "Gardening Game Icons Free Demo – kommerziell frei, keine Namensnennung nötig (Documentation/LICENSE.txt)",
+  "pruefen": false
+ },
+ "ui/nav_gifts": {
+  "quelle": "Garden/Gardening_Game_Free_Demo/All_Icons/seed_chest.png",
+  "lizenz": "Gardening Game Icons Free Demo – kommerziell frei, keine Namensnennung nötig (Documentation/LICENSE.txt)",
+  "pruefen": false
+ },
+ "ui/btn_build": {
+  "quelle": "Garden/Gardening_Game_Free_Demo/All_Icons/garden_trowel.png",
+  "lizenz": "Gardening Game Icons Free Demo – kommerziell frei, keine Namensnennung nötig (Documentation/LICENSE.txt)",
+  "pruefen": false
+ },
+ "ui/btn_settings": {
+  "quelle": "Garden/Gardening_Game_Free_Demo/All_Icons/ui_settings.png",
+  "lizenz": "Gardening Game Icons Free Demo – kommerziell frei, keine Namensnennung nötig (Documentation/LICENSE.txt)",
+  "pruefen": false
+ },
+ "ui/btn_inventory": {
+  "quelle": "Garden/Gardening_Game_Free_Demo/All_Icons/ui_inventory.png",
+  "lizenz": "Gardening Game Icons Free Demo – kommerziell frei, keine Namensnennung nötig (Documentation/LICENSE.txt)",
+  "pruefen": false
+ },
+ "ui/tool_water": {
+  "quelle": "Garden/Gardening_Game_Free_Demo/All_Icons/watering_can.png",
+  "lizenz": "Gardening Game Icons Free Demo – kommerziell frei, keine Namensnennung nötig (Documentation/LICENSE.txt)",
+  "pruefen": false
+ },
+ "ui/tool_harvest": {
+  "quelle": "Garden/Gardening_Game_Free_Demo/All_Icons/harvest_basket.png",
+  "lizenz": "Gardening Game Icons Free Demo – kommerziell frei, keine Namensnennung nötig (Documentation/LICENSE.txt)",
+  "pruefen": false
+ },
+ "ui/star": {
+  "quelle": "Garden/Gardening_Game_Free_Demo/All_Icons/sun.png",
+  "lizenz": "Gardening Game Icons Free Demo – kommerziell frei, keine Namensnennung nötig (Documentation/LICENSE.txt)",
+  "pruefen": false
+ },
+ "world/terrain/grass": {
+  "quelle": "Mamos-namai/assets/pets/sm_ground_1.webp",
+  "lizenz": "Mamos namai – eigene Grafik des Projekts",
+  "pruefen": false
+ },
+ "buildings/murzes_namelis/lv1": {
+  "quelle": "Mamos-namai/assets/pets/dk_cat_house.webp",
+  "lizenz": "Mamos namai – eigene Grafik des Projekts",
+  "pruefen": false
+ },
+ "buildings/murzes_namelis/icon": {
+  "quelle": "Mamos-namai/assets/pets/dk_cat_house.webp",
+  "lizenz": "Mamos namai – eigene Grafik des Projekts",
+  "pruefen": false
+ },
+ "buildings/bruno_namelis/lv1": {
+  "quelle": "Mamos-namai/assets/pets/room_petbed.webp",
+  "lizenz": "Mamos namai – eigene Grafik des Projekts",
+  "pruefen": false
+ },
+ "buildings/bruno_namelis/icon": {
+  "quelle": "Mamos-namai/assets/pets/room_petbed.webp",
+  "lizenz": "Mamos namai – eigene Grafik des Projekts",
+  "pruefen": false
+ },
+ "decorations/flower_pot/world": {
+  "quelle": "Mamos-namai/assets/pets/dk_flower_pot.webp",
+  "lizenz": "Mamos namai – eigene Grafik des Projekts",
+  "pruefen": false
+ },
+ "decorations/flower_pot/icon": {
+  "quelle": "Mamos-namai/assets/pets/dk_flower_pot.webp",
+  "lizenz": "Mamos namai – eigene Grafik des Projekts",
+  "pruefen": false
+ },
+ "decorations/lantern/world": {
+  "quelle": "Mamos-namai/assets/pets/dk_lantern.webp",
+  "lizenz": "Mamos namai – eigene Grafik des Projekts",
+  "pruefen": false
+ },
+ "decorations/lantern/icon": {
+  "quelle": "Mamos-namai/assets/pets/dk_lantern.webp",
+  "lizenz": "Mamos namai – eigene Grafik des Projekts",
+  "pruefen": false
+ },
+ "decorations/bone/world": {
+  "quelle": "Mamos-namai/assets/pets/dk_bone.webp",
+  "lizenz": "Mamos namai – eigene Grafik des Projekts",
+  "pruefen": false
+ },
+ "decorations/bone/icon": {
+  "quelle": "Mamos-namai/assets/pets/dk_bone.webp",
+  "lizenz": "Mamos namai – eigene Grafik des Projekts",
+  "pruefen": false
+ },
+ "ui/coin": {
+  "quelle": "Mamos-namai/assets/pets/hud_coin.webp",
+  "lizenz": "Mamos namai – eigene Grafik des Projekts",
+  "pruefen": false
+ },
+ "ui/plank": {
+  "quelle": "Mamos-namai/assets/pets/dq_plank.webp",
+  "lizenz": "Mamos namai – eigene Grafik des Projekts",
+  "pruefen": false
+ },
+ "ui/sign": {
+  "quelle": "Mamos-namai/assets/pets/gw_sign.webp",
+  "lizenz": "Mamos namai – eigene Grafik des Projekts",
+  "pruefen": false
+ },
+ "ui/level": {
+  "quelle": "Mamos-namai/assets/pets/ui_level.webp",
+  "lizenz": "Mamos namai – eigene Grafik des Projekts",
+  "pruefen": false
+ },
+ "ui/nav_animals": {
+  "quelle": "Mamos-namai/assets/pets/duo_happy.webp",
+  "lizenz": "Mamos namai – eigene Grafik des Projekts",
+  "pruefen": false
+ },
+ "ui/bruno_portrait": {
+  "quelle": "Mamos-namai/assets/pets/bruno_happy.webp",
+  "lizenz": "Mamos namai – eigene Grafik des Projekts",
+  "pruefen": false
+ },
+ "ui/murze_portrait": {
+  "quelle": "Mamos-namai/assets/pets/murze_happy.webp",
+  "lizenz": "Mamos namai – eigene Grafik des Projekts",
+  "pruefen": false
+ },
+ "particles/leaf": {
+  "quelle": "Garden/Cozy-Orchard-Harvest-free-starter-10/Cozy-Orchard-Harvest-free-starter-10/PNG-128/free-starter-01.png",
+  "lizenz": "Cozy Orchard & Harvest Starter – kommerziell frei, KI-generiert (LICENSE.txt)",
+  "pruefen": false
+ },
+ "particles/blossom": {
+  "quelle": "Garden/Cozy-Orchard-Harvest-free-starter-10/Cozy-Orchard-Harvest-free-starter-10/PNG-128/free-starter-02.png",
+  "lizenz": "Cozy Orchard & Harvest Starter – kommerziell frei, KI-generiert (LICENSE.txt)",
+  "pruefen": false
+ },
+ "decorations/mushroom_patch/world": {
+  "quelle": "Garden/Garden-asset/Transparent/02.png",
+  "lizenz": "Garden-asset – KEINE Lizenzdatei gefunden, Herkunft klären!",
+  "pruefen": true
+ },
+ "decorations/mushroom_patch/icon": {
+  "quelle": "Garden/Garden-asset/Transparent/02.png",
+  "lizenz": "Garden-asset – KEINE Lizenzdatei gefunden, Herkunft klären!",
+  "pruefen": true
+ },
+ "decorations/mushroom_big/world": {
+  "quelle": "Garden/Garden-asset/Transparent/12.png",
+  "lizenz": "Garden-asset – KEINE Lizenzdatei gefunden, Herkunft klären!",
+  "pruefen": true
+ },
+ "decorations/mushroom_big/icon": {
+  "quelle": "Garden/Garden-asset/Transparent/12.png",
+  "lizenz": "Garden-asset – KEINE Lizenzdatei gefunden, Herkunft klären!",
+  "pruefen": true
+ },
+ "decorations/flower_jar/world": {
+  "quelle": "Garden/Garden-asset/Transparent/47.png",
+  "lizenz": "Garden-asset – KEINE Lizenzdatei gefunden, Herkunft klären!",
+  "pruefen": true
+ },
+ "decorations/flower_jar/icon": {
+  "quelle": "Garden/Garden-asset/Transparent/47.png",
+  "lizenz": "Garden-asset – KEINE Lizenzdatei gefunden, Herkunft klären!",
+  "pruefen": true
+ },
+ "characters/bruno/idle": {
+  "quelle": "Mamos-namai/assets/pets/anim_bruno_idle.webp (bruno/idle)",
+  "lizenz": "Mamos namai – eigene Grafik des Projekts",
+  "pruefen": false
+ },
+ "characters/bruno/sit": {
+  "quelle": "Mamos-namai/assets/pets/anim_bruno_sit.webp (bruno/sit)",
+  "lizenz": "Mamos namai – eigene Grafik des Projekts",
+  "pruefen": false
+ },
+ "characters/bruno/walk": {
+  "quelle": "Mamos-namai/assets/pets/anim_bruno_walk.webp (bruno/walk)",
+  "lizenz": "Mamos namai – eigene Grafik des Projekts",
+  "pruefen": false
+ },
+ "characters/bruno/walk_down": {
+  "quelle": "Mamos-namai/assets/pets/anim_bruno_walkfd.webp (bruno/walkfd)",
+  "lizenz": "Mamos namai – eigene Grafik des Projekts",
+  "pruefen": false
+ },
+ "characters/bruno/walk_up": {
+  "quelle": "Mamos-namai/assets/pets/anim_bruno_walkbd.webp (bruno/walkbd)",
+  "lizenz": "Mamos namai – eigene Grafik des Projekts",
+  "pruefen": false
+ },
+ "characters/bruno/sleep": {
+  "quelle": "Mamos-namai/assets/pets/anim_bruno_sleep.webp (bruno/sleep)",
+  "lizenz": "Mamos namai – eigene Grafik des Projekts",
+  "pruefen": false
+ },
+ "characters/bruno/play": {
+  "quelle": "Mamos-namai/assets/pets/anim_bruno_roll.webp (bruno/roll)",
+  "lizenz": "Mamos namai – eigene Grafik des Projekts",
+  "pruefen": false
+ },
+ "characters/bruno/chase_ball": {
+  "quelle": "Mamos-namai/assets/pets/anim_bruno_tennis.webp (bruno/tennis)",
+  "lizenz": "Mamos namai – eigene Grafik des Projekts",
+  "pruefen": false
+ },
+ "characters/bruno/sniff": {
+  "quelle": "Mamos-namai/assets/pets/anim_bruno_eat.webp (bruno/sniff)",
+  "lizenz": "Mamos namai – eigene Grafik des Projekts",
+  "pruefen": false
+ },
+ "characters/bruno/happy": {
+  "quelle": "Mamos-namai/assets/pets/anim_bruno_wag.webp (bruno/wag)",
+  "lizenz": "Mamos namai – eigene Grafik des Projekts",
+  "pruefen": false
+ },
+ "characters/bruno/eat": {
+  "quelle": "Mamos-namai/assets/pets/anim_bruno_eat.webp (bruno/eat)",
+  "lizenz": "Mamos namai – eigene Grafik des Projekts",
+  "pruefen": false
+ },
+ "characters/bruno/interact": {
+  "quelle": "Mamos-namai/assets/pets/anim_bruno_hi5.webp (bruno/hi5)",
+  "lizenz": "Mamos namai – eigene Grafik des Projekts",
+  "pruefen": false
+ },
+ "characters/bruno/dig": {
+  "quelle": "Mamos-namai/assets/pets/anim_bruno_dig.webp (bruno/dig)",
+  "lizenz": "Mamos namai – eigene Grafik des Projekts",
+  "pruefen": false
+ },
+ "characters/murze/idle": {
+  "quelle": "Mamos-namai/assets/pets/anim_murze_idle.webp (murze/idle)",
+  "lizenz": "Mamos namai – eigene Grafik des Projekts",
+  "pruefen": false
+ },
+ "characters/murze/sit": {
+  "quelle": "Mamos-namai/assets/pets/anim_murze_loaf.webp (murze/loaf)",
+  "lizenz": "Mamos namai – eigene Grafik des Projekts",
+  "pruefen": false
+ },
+ "characters/murze/walk": {
+  "quelle": "Mamos-namai/assets/pets/anim_murze_walk.webp (murze/walk)",
+  "lizenz": "Mamos namai – eigene Grafik des Projekts",
+  "pruefen": false
+ },
+ "characters/murze/sleep": {
+  "quelle": "Mamos-namai/assets/pets/anim_murze_sleep.webp (murze/sleep)",
+  "lizenz": "Mamos namai – eigene Grafik des Projekts",
+  "pruefen": false
+ },
+ "characters/murze/groom": {
+  "quelle": "Mamos-namai/assets/pets/anim_murze_groom.webp (murze/groom)",
+  "lizenz": "Mamos namai – eigene Grafik des Projekts",
+  "pruefen": false
+ },
+ "characters/murze/play": {
+  "quelle": "Mamos-namai/assets/pets/anim_murze_wool.webp (murze/wool)",
+  "lizenz": "Mamos namai – eigene Grafik des Projekts",
+  "pruefen": false
+ },
+ "characters/murze/jump": {
+  "quelle": "Mamos-namai/assets/pets/anim_murze_jump.webp (murze/jump)",
+  "lizenz": "Mamos namai – eigene Grafik des Projekts",
+  "pruefen": false
+ },
+ "characters/murze/watch": {
+  "quelle": "Mamos-namai/assets/pets/anim_murze_meerkat.webp (murze/meerkat)",
+  "lizenz": "Mamos namai – eigene Grafik des Projekts",
+  "pruefen": false
+ },
+ "characters/murze/eat": {
+  "quelle": "Mamos-namai/assets/pets/anim_murze_eat.webp (murze/eat)",
+  "lizenz": "Mamos namai – eigene Grafik des Projekts",
+  "pruefen": false
+ },
+ "characters/murze/stalk": {
+  "quelle": "Mamos-namai/assets/pets/anim_murze_stalk.webp (murze/stalk)",
+  "lizenz": "Mamos namai – eigene Grafik des Projekts",
+  "pruefen": false
+ },
+ "characters/murze/interact": {
+  "quelle": "Mamos-namai/assets/pets/anim_together_greeting.webp (together/greeting)",
+  "lizenz": "Mamos namai – eigene Grafik des Projekts",
+  "pruefen": false
+ }
+}

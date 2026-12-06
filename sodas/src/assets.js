@@ -1,0 +1,79 @@
+// Asset-Registry im Browser: lädt Grafiken bei Bedarf, zeichnet Sprites/Animationen und erkennbare Platzhalter.
+(function () {
+  'use strict';
+  const REG = window.SODAS_ASSETS || {};
+  const imgs = {};
+  const A = {
+    reg: REG, showIds: false, onLoad: null,
+    has(id) { return !!REG[id]; },
+    url(id) { return REG[id] ? REG[id].f : null; },
+    // Bild holen (lädt beim ersten Aufruf). Gibt null, solange nicht geladen oder nicht vorhanden.
+    img(id) {
+      const r = REG[id]; if (!r) return null;
+      let im = imgs[id];
+      if (!im) {
+        im = imgs[id] = new Image();
+        im.onload = () => { im.ok = true; A.onLoad && A.onLoad(id); };
+        im.onerror = () => { im.bad = true; console.warn('Asset nicht ladbar:', r.f); };
+        im.src = r.f;
+      }
+      return im.ok ? im : null;
+    },
+    preload(ids) { ids.forEach(id => A.img(id)); },
+    // Animationsbild zur Zeit t (ms). Nicht-Schleifen bleiben auf dem letzten Bild stehen.
+    frame(r, t) {
+      const f = r.fr; if (!f) return 0;
+      const total = f.durs.reduce((a, b) => a + b, 0);
+      if (!f.loop && t >= total) return f.n - 1;
+      let x = t % total;
+      for (let i = 0; i < f.n; i++) { x -= f.durs[i]; if (x < 0) return i; }
+      return f.n - 1;
+    },
+    animLength(id) { const r = REG[id]; return r && r.fr ? r.fr.durs.reduce((a, b) => a + b, 0) : 2000; },
+    // Sprite mit Ankerpunkt an (x,y) und Weltbreite w zeichnen. Gibt Rechteck für die Trefferprüfung zurück oder null.
+    draw(ctx, id, x, y, w, flip, alpha) {
+      const r = REG[id], im = A.img(id);
+      if (!im) return null;
+      const h = w * r.h / r.w, ax = r.a[0], ay = r.a[1];
+      const x0 = x - w * ax, y0 = y - h * ay;
+      ctx.save();
+      if (alpha != null) ctx.globalAlpha *= alpha;
+      if (flip) { ctx.translate(x, 0); ctx.scale(-1, 1); ctx.translate(-x, 0); }
+      ctx.drawImage(im, x0, y0, w, h);
+      ctx.restore();
+      return [x0, y0, x0 + w, y0 + h];
+    },
+    // Animationsstreifen: Bildhöhe in Weltpixeln = fh * scale
+    drawAnim(ctx, id, t, x, y, scale, flip) {
+      const r = REG[id], im = A.img(id);
+      if (!im || !r.fr) return null;
+      const f = r.fr, i = A.frame(r, t), w = f.fw * scale, h = f.fh * scale;
+      const x0 = x - w * r.a[0], y0 = y - h * r.a[1];
+      ctx.save();
+      if (flip) { ctx.translate(x, 0); ctx.scale(-1, 1); ctx.translate(-x, 0); }
+      ctx.drawImage(im, i * f.fw, 0, f.fw, f.fh, x0, y0, w, h);
+      ctx.restore();
+      return [x0, y0, x0 + w, y0 + h];
+    },
+    // Platzhalter: bewusst „unfertig“ (gestrichelt, halbtransparent), zeigt Icon oder Emoji und optional die Asset-ID.
+    placeholder(ctx, x, y, w, h, opt) {
+      opt = opt || {};
+      const x0 = x - w / 2, y0 = y - h;
+      ctx.save();
+      ctx.fillStyle = opt.fill || 'rgba(255,255,255,.35)';
+      ctx.strokeStyle = 'rgba(90,60,30,.55)'; ctx.lineWidth = 1; ctx.setLineDash([3, 2]);
+      rr(ctx, x0, y0, w, h, Math.min(8, w / 4)); ctx.fill(); ctx.stroke();
+      ctx.setLineDash([]);
+      const s = Math.min(w, h) * (opt.iconScale || 0.8);
+      const ic = opt.icon && A.img(opt.icon);
+      if (ic) ctx.drawImage(ic, x - s / 2, y0 + (h - s) / 2, s, s);
+      else if (opt.emoji) { ctx.fillStyle = '#000'; ctx.font = `${Math.round(s * .8)}px "Segoe UI Emoji","Noto Color Emoji",sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(opt.emoji, x, y0 + h / 2 + 1); }
+      if (A.showIds && opt.id) { ctx.font = '5px sans-serif'; ctx.fillStyle = '#5a2c0e'; ctx.textAlign = 'center'; ctx.fillText(opt.id, x, y0 - 2); }
+      ctx.restore();
+      return [x0, y0, x0 + w, y0 + h];
+    }
+  };
+  function rr(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+  A.rr = rr;
+  window.SodasAssets = A;
+})();
