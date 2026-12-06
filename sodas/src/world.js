@@ -87,16 +87,16 @@
       const kind = c.tileKind(x, y); if (!kind) continue;
       const z = c.Z[c.zoneAt(x, y)] || {};
       diamond(g, x, y, 0);
-      if (kind === 'water') { g.fillStyle = pats.water || '#5fb9e3'; g.fill(); }
+      if (kind === 'water') { if (!isl) { g.fillStyle = pats.water || '#5fb9e3'; g.fill(); } } // salos paveiksle vanduo jau nupieštas
       else {
         if (!isl) { g.fillStyle = pat || '#7cbf4a'; g.fill(); }
         if (z.tint && z.tint.length === 9 && z.tint.slice(7) !== '00' && kind !== 'path' && !c.isBridge(x, y)) addVeil(z.tint, x, y); // takų nedažom (jie jau nupiešti)
-        if (c.isBridge(x, y)) { diamond(g, x, y, 0); g.fillStyle = pats.water || '#5fb9e3'; g.fill(); bridges.push([x, y]); }
+        if (c.isBridge(x, y)) { if (isl) continue; diamond(g, x, y, 0); g.fillStyle = pats.water || '#5fb9e3'; g.fill(); bridges.push([x, y]); }
         else if (kind === 'path') paths.push([x, y]);
       }
       if (locked(x, y)) addVeil('rgba(232,240,250,.38)', x, y);
     }
-    { // takai – linijos tarp gretimų tako langelių centrų, apvalūs galai; pirma tamsesnis žolės kraštas, tada takas
+    if (!isl) { // takai – linijos tarp gretimų tako langelių centrų, apvalūs galai; pirma tamsesnis žolės kraštas, tada takas
       const isP = (x, y) => c.tileKind(x, y) === 'path' && !c.isBridge(x, y), T = new Path2D();
       for (const [x, y] of paths) {
         const a = iso(x + .5, y + .5); T.moveTo(a.x, a.y); T.lineTo(a.x + .01, a.y);

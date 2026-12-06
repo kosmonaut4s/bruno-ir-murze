@@ -24,7 +24,7 @@
     const s = {
       v: SAVE_VERSION, created: wall, lastWall: wall, maxWall: wall, gt: 0,
       coins: 60, stars: 0, xp: 0, level: 1, inv: {}, beds: {}, buildings: {}, zones: { flower_garden: true },
-      decos: [], uid: 1, craft: null, hive: { t: 0 },
+      decos: [], uid: 1, craft: null, hive: { t: 0 }, lay4: 1,
       pets: { bruno: { hearts: 0, cd: {}, rew: 1 }, murze: { hearts: 0, cd: {}, rew: 1 } },
       q: { si: 0, base: {}, day: '', daily: [], dclaimed: {}, week: '', wclaimed: {} },
       cnt: {}, col: { flower_atlas: {}, murze_treasures: {}, claimed: {} },
@@ -45,7 +45,7 @@
     // Migrationen: if (s.v === 1) { ...; s.v = 2 }
     for (const f of ['gt', 'coins', 'stars', 'xp', 'level', 'lastWall', 'maxWall'])
       if (typeof s[f] !== 'number' || !isFinite(s[f]) || s[f] < 0) throw new Error('ungültiges Feld ' + f);
-    const fresh = this.newState(wall);
+    const mig4 = !('lay4' in s), fresh = this.newState(wall);
     for (const f in fresh) if (!(f in s)) s[f] = fresh[f];
     for (const b of this.D.buildings) if (!s.buildings[b.id]) s.buildings[b.id] = fresh.buildings[b.id];
     if (!s.lay2) { // 2026-12-06: sandėlis ir vandens bokštas stovėjo vienas už kito – perkeliami, jei mama jų nejudino ir vieta laisva
@@ -58,6 +58,17 @@
       for (const d of s.decos.slice()) if ((this.map[d.y] || '')[d.x] === 'r') { s.decos = s.decos.filter(o => o !== d); s.inv['deco:' + d.id] = (s.inv['deco:' + d.id] || 0) + 1; }
       const st = s.buildings.bruno_namelis, to = this.D.buildings.find(b => b.id === 'bruno_namelis').tile;
       if (st && st.x === 10 && st.y === 15 && !s.decos.some(d => d.x === to[0] && d.y === to[1]) && !Object.values(s.buildings).some(o => o.x === to[0] && o.y === to[1])) { st.x = to[0]; st.y = to[1]; }
+    }
+    if (mig4) { // 2026-12-06: ChatGPT perpiešta sala – lysvės ant pieštos žemės, namai prie takų; mamos lysvės su augalais ir namai keliauja kartu
+      s.lay4 = 1;
+      const BM = {"14,14":"18,16","15,14":"17,16","16,14":"19,17","14,15":"19,16","15,15":"18,15","16,15":"17,15","14,18":"19,14","15,18":"15,20","14,19":"19,21","15,19":"15,21","8,19":"13,21","9,19":"13,20","10,19":"12,21","11,19":"12,20","15,11":"18,13","15,12":"18,12","16,11":"17,13","16,12":"19,13","1,15":"3,19","3,15":"2,16","5,15":"4,16","2,18":"2,19","4,19":"1,16","2,20":"5,16","9,9":"11,12","11,10":"13,11","10,11":"13,9","14,1":"17,3","15,1":"17,4","14,2":"18,3","15,2":"18,4","16,1":"16,4","16,2":"17,2","14,4":"18,2","15,4":"17,5","16,4":"16,2","14,5":"18,5","15,5":"16,5","16,5":"17,1","2,9":"4,12","3,9":"3,10","4,11":"4,10","2,12":"2,12","9,2":"12,4","10,2":"13,4","9,4":"12,2","11,4":"13,2","2,2":"3,2","3,2":"2,2","2,3":"3,3","3,3":"2,3"};
+      const HM = {"sandelis":[18,14,16,14],"turgelis":[19,19,21,20],"bruno_namelis":[8,15,7,14],"siltnamis":[19,3,22,3]};
+      const nb = {}; for (const key in s.beds) nb[BM[key] || key] = s.beds[key]; s.beds = nb;
+      for (const id in HM) { const st = s.buildings[id], m = HM[id]; if (st && st.x === m[0] && st.y === m[1]) { st.x = m[2]; st.y = m[3]; } }
+      const bad = (x, y) => this.tileKind(x, y) !== 'grass' || !!this.bedDef(x, y);
+      for (const id in s.buildings) { const st = s.buildings[id], b = this.D.buildings.find(o => o.id === id); if (b && bad(st.x, st.y)) { st.x = b.tile[0]; st.y = b.tile[1]; } }
+      for (const d of s.decos.slice()) if (bad(d.x, d.y) || Object.values(s.buildings).some(o => o.x === d.x && o.y === d.y)) { s.decos = s.decos.filter(o => o !== d); s.inv['deco:' + d.id] = (s.inv['deco:' + d.id] || 0) + 1; }
+      s.treasures.spots = s.treasures.spots.filter(t => !bad(t.x, t.y));
     }
     for (const p of ['bruno', 'murze']) s.pets[p] = Object.assign({ hearts: 0, cd: {}, rew: 1 }, s.pets[p]);
     this.s = s;
