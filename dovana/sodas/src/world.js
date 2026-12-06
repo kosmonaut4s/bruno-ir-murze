@@ -81,6 +81,8 @@
       g.lineJoin = 'round'; g.strokeStyle = '#5d9a3a'; g.lineWidth = 3; g.stroke();
       g.fillStyle = pat || '#7cbf4a'; g.fill(); g.fillStyle = 'rgba(232,240,250,.38)'; g.fill(); // rūkas – atrakinti langeliai piešiami ant viršaus be jo
     }
+    // permatomi sluoksniai (atspalvis, rūkas) – vienu keliu per spalvą, kitaip tarp langelių matosi tinklelio linijos
+    const paths = [], veil = new Map(), addVeil = (st, x, y) => { let P = veil.get(st); if (!P) veil.set(st, P = new Path2D()); const a = iso(x, y), b = iso(x + 1, y), q = iso(x + 1, y + 1), d = iso(x, y + 1); P.moveTo(a.x, a.y); P.lineTo(b.x, b.y); P.lineTo(q.x, q.y); P.lineTo(d.x, d.y); P.closePath(); };
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
       const kind = c.tileKind(x, y); if (!kind) continue;
       const z = c.Z[c.zoneAt(x, y)] || {};
@@ -88,12 +90,28 @@
       if (kind === 'water') { g.fillStyle = pats.water || '#5fb9e3'; g.fill(); }
       else {
         if (!isl) { g.fillStyle = pat || '#7cbf4a'; g.fill(); }
-        if (z.tint && z.tint.length === 9 && z.tint.slice(7) !== '00') { g.fillStyle = z.tint; g.fill(); }
+        if (z.tint && z.tint.length === 9 && z.tint.slice(7) !== '00' && kind !== 'path' && !c.isBridge(x, y)) addVeil(z.tint, x, y); // takų nedažom (jie jau nupiešti)
         if (c.isBridge(x, y)) { diamond(g, x, y, 0); g.fillStyle = pats.water || '#5fb9e3'; g.fill(); bridges.push([x, y]); }
-        else if (kind === 'path') { diamond(g, x, y, .12); g.fillStyle = pats.path || '#e9d4a6'; g.fill(); g.strokeStyle = 'rgba(150,110,60,.35)'; g.lineWidth = .6; g.stroke(); }
+        else if (kind === 'path') paths.push([x, y]);
       }
-      if (locked(x, y)) { diamond(g, x, y, -.01); g.fillStyle = 'rgba(232,240,250,.38)'; g.fill(); }
+      if (locked(x, y)) addVeil('rgba(232,240,250,.38)', x, y);
     }
+    { // takai – linijos tarp gretimų tako langelių centrų, apvalūs galai; pirma tamsesnis žolės kraštas, tada takas
+      const isP = (x, y) => c.tileKind(x, y) === 'path' && !c.isBridge(x, y), T = new Path2D();
+      for (const [x, y] of paths) {
+        const a = iso(x + .5, y + .5); T.moveTo(a.x, a.y); T.lineTo(a.x + .01, a.y);
+        for (const [dx, dy] of [[1, 0], [0, 1]]) if (isP(x + dx, y + dy) || c.isBridge(x + dx, y + dy)) { const b = iso(x + dx + .5, y + dy + .5); T.moveTo(a.x, a.y); T.lineTo(b.x, b.y); }
+        for (const [dx, dy] of [[-1, 0], [0, -1]]) if (c.isBridge(x + dx, y + dy)) { const b = iso(x + dx + .5, y + dy + .5); T.moveTo(a.x, a.y); T.lineTo(b.x, b.y); }
+      }
+      g.save(); g.lineCap = 'round'; g.lineJoin = 'round';
+      g.strokeStyle = 'rgba(70,105,25,.45)'; g.lineWidth = 26; g.stroke(T);   // žolės šešėlis prie krašto
+      g.strokeStyle = '#a9733f'; g.lineWidth = 22; g.stroke(T);                 // žemės kraštas
+      g.strokeStyle = pats.path || '#e9d4a6'; g.lineWidth = 19; g.stroke(T);
+      g.strokeStyle = 'rgba(214,150,80,.35)'; g.lineWidth = 19; g.stroke(T);   // šiltesnė žemė
+      g.strokeStyle = 'rgba(255,236,190,.22)'; g.lineWidth = 8; g.stroke(T);   // šviesesnis vidurys – išmintas takas
+      g.restore();
+    }
+    for (const [st, P] of veil) { g.fillStyle = st; g.fill(P); }
     for (const [x, y] of bridges) drawBridge(g, x, y);
     // upė nubėga per salos kraštą – vandens sienelė virš krioklio paveikslo
     const falls = this.falls = [];
@@ -120,7 +138,7 @@
       }
     }
     // rūko kamuoliai ant užrakintų teritorijų (atsitiktinumas pagal langelį – kiekvieną kartą tie patys)
-    g.save(); g.globalAlpha = .3;
+    g.save(); g.globalAlpha = .5; // purūs debesėliai kaip anksčiau (paveikslo žolė šviesesnė)
     for (let sum = 0; sum < N * 2; sum++) for (let x = 0; x <= sum; x++) {
       const y = sum - x; if (y >= N || x >= N || !locked(x, y)) continue;
       let h = (x * 73856093 ^ y * 19349663) >>> 0; const rnd = () => (h = (h * 1103515245 + 12345) >>> 0) / 4294967296;
@@ -285,8 +303,16 @@
     this.hits = hits; // naktinis patamsinimas pašalintas: vakare mamai buvo sunku įžiūrėti
   };
 
+  function shadow(ctx, x, y, w, a) { // minkštas šešėlis po daiktu: elipsė su gradientu (be filter – greita telefone)
+    ctx.save(); ctx.translate(x + 2, y + 2); ctx.scale(1, .45);
+    const r = w / 2, gr = ctx.createRadialGradient(0, 0, r * .2, 0, 0, r);
+    gr.addColorStop(0, `rgba(67,80,43,${a || .28})`); gr.addColorStop(1, 'rgba(67,80,43,0)');
+    ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill(); ctx.restore();
+  }
   World.prototype.drawBed = function (ctx, x, y, water, locked) {
-    const p = iso(x + .5, y + .5), id = water ? (locked && A.has('world/terrain/lilypad_locked') ? 'world/terrain/lilypad_locked' : 'world/terrain/lilypad') : locked ? 'world/terrain/bed_locked' : 'world/terrain/bed';
+    const p = iso(x + .5, y + .5);
+    if (!water && !locked) shadow(ctx, p.x, p.y + 4, 62);
+    const id = water ? (locked && A.has('world/terrain/lilypad_locked') ? 'world/terrain/lilypad_locked' : 'world/terrain/lilypad') : locked ? 'world/terrain/bed_locked' : 'world/terrain/bed';
     if (A.draw(ctx, A.has(id) ? id : 'world/terrain/bed', p.x, p.y, 58, false, locked && !id.endsWith('_locked') ? .5 : 1)) return;
     // Platzhalter-Lysvė: Holzrahmen + Erde (prozedural)
     ctx.save();
@@ -322,11 +348,12 @@
     let id = null;
     for (const lv of bd.levelArt) if (lv <= L && A.has(`buildings/${bd.id}/lv${lv}`)) id = `buildings/${bd.id}/lv${lv}`;
     const w = 64 * bd.size[0] * 1.3 * (1 + .03 * (L - 1));
-    if (id) { const r = A.draw(ctx, id, x, y, A.reg[id].wu ? A.reg[id].wu * (1 + .03 * (L - 1)) : w, st.flip, alpha); if (r) return r; }
+    if (id) { shadow(ctx, x, y - 2, (A.reg[id].wu || w) * .75, .3); const r = A.draw(ctx, id, x, y, A.reg[id].wu ? A.reg[id].wu * (1 + .03 * (L - 1)) : w, st.flip, alpha); if (r) return r; }
     return A.placeholder(ctx, x, y, w * .8, w * .8, { icon: `buildings/${bd.id}/icon`, emoji: bd.emoji, id: `buildings/${bd.id}/lv1`, iconScale: .75 });
   };
   World.prototype.drawDeco = function (ctx, id, x, y, flip, alpha) {
     const wid = `decorations/${id}/world`, d = this.c.DEC[id];
+    if (A.img(wid)) shadow(ctx, x, y - 2, (A.reg[wid].wu || 48) * .65, .25 * (alpha == null ? 1 : alpha));
     const r = A.draw(ctx, wid, x, y, A.reg[wid] && A.reg[wid].wu || 48, flip, alpha);
     return r || A.placeholder(ctx, x, y, 34, 34, { icon: `decorations/${id}/icon`, emoji: d.emoji, id: wid });
   };

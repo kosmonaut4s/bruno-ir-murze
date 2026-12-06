@@ -13,11 +13,11 @@
       let im = imgs[id];
       if (!im) {
         im = imgs[id] = new Image();
-        im.onload = () => { im.ok = true; A.onLoad && A.onLoad(id); };
+        im.onload = () => { im.ok = true; imgs[id] = grade(id, im); A.onLoad && A.onLoad(id); };
         im.onerror = () => { im.bad = true; console.warn('Asset nicht ladbar:', r.f); };
         im.src = r.f;
       }
-      return im.ok ? im : null;
+      return imgs[id].ok ? imgs[id] : null;
     },
     preload(ids) { ids.forEach(id => A.img(id)); },
     // Animationsbild zur Zeit t (ms). Nicht-Schleifen bleiben auf dem letzten Bild stehen.
@@ -73,6 +73,15 @@
       return [x0, y0, x0 + w, y0 + h];
     }
   };
+  const GRADE = /^(buildings|decorations|plants)\/|^world\/terrain\/(bed|bridge|lilypad)/;
+  function grade(id, im) { // pritaikymas prie ryškios salos; jei naršyklė nemoka filter – paliekam kaip yra
+    if (!GRADE.test(id) || REG[id].fr) return im;
+    try {
+      const cv = document.createElement('canvas'); cv.width = im.naturalWidth; cv.height = im.naturalHeight;
+      const g = cv.getContext('2d'); if (!('filter' in g)) return im;
+      g.filter = 'saturate(1.18) contrast(1.08) brightness(1.04)'; g.drawImage(im, 0, 0); cv.ok = true; return cv;
+    } catch (e) { return im; }
+  }
   function rr(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
   A.rr = rr;
   window.SodasAssets = A;
