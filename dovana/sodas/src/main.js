@@ -24,12 +24,34 @@
       const m = this.read(), s = core.s; if (!m) return;
       if (!s.walletMerged) { m.paws += Math.max(0, Math.floor(s.coins)); s.walletMerged = 1; localStorage.setItem(WKEY, JSON.stringify(m)); }
       s.coins = m.paws;
+      // draugystė: Mamos namų care[who].xp (lygis = ⌊√(xp/30)⌋+1) -> sodo širdelės, kad sodo lygis sutaptų; 1 širdelė = 3 XP
+      m.care = m.care || {}; let ch = !s.friendMerged;
+      for (const who of ['bruno', 'murze']) {
+        const c = m.care[who] = m.care[who] || { xp: 0 };
+        if (!s.friendMerged) c.xp += Math.max(0, Math.floor(s.pets[who].hearts)) * XP_PER_HEART;
+        s.pets[who].hearts = this.heartsBase[who] = heartsFor(c.xp);
+      }
+      if (ch) { s.friendMerged = 1; localStorage.setItem(WKEY, JSON.stringify(m)); }
     },
-    push() { // sodo monetos -> Mamos namų letenėlės (keičiamas tik šis laukas)
-      const m = this.read(), s = core.s; if (!m || !s.walletMerged || m.paws === s.coins) return;
-      m.paws = Math.max(0, Math.floor(s.coins)); localStorage.setItem(WKEY, JSON.stringify(m));
+    heartsBase: {},
+    push() { // sodo monetos ir naujos širdelės -> Mamos namai (keičiami tik šie laukai)
+      const m = this.read(), s = core.s; if (!m || !s.walletMerged) return;
+      let ch = m.paws !== s.coins; m.paws = Math.max(0, Math.floor(s.coins));
+      if (s.friendMerged && m.care) for (const who of ['bruno', 'murze']) {
+        const d = Math.floor(s.pets[who].hearts - (this.heartsBase[who] || 0)), c = m.care[who];
+        if (d > 0 && c) { c.xp += d * XP_PER_HEART; ch = true; }
+        if (c) s.pets[who].hearts = this.heartsBase[who] = heartsFor(c.xp); // sodo lygis visada = Mamos namų lygis
+      }
+      if (ch) localStorage.setItem(WKEY, JSON.stringify(m));
     }
   };
+  const XP_PER_HEART = 3;
+  function heartsFor(xp) { // Mamos namų lygis ir pažanga jame -> tiek pat sodo lygio pagal širdelių slenksčius
+    const T = D.characters.hearts, L = Math.min(T.length, Math.floor(Math.sqrt(Math.max(0, xp) / 30)) + 1);
+    if (L >= T.length) return T[T.length - 1];
+    const lo = 30 * (L - 1) ** 2, hi = 30 * L ** 2;
+    return T[L - 1] + Math.floor((xp - lo) / (hi - lo) * (T[L] - T[L - 1]));
+  }
   let locked = false; // nach Reset/Import: pagehide beim Neuladen darf den neuen Stand nicht überschreiben
   G.save = function () {
     if (locked) return;
@@ -76,7 +98,7 @@
     last = now;
     core.tick(step, Date.now());
     pets.update(step);
-    for (const e of core.events.splice(0)) ui.event(e);
+    for (const e of core.events.splice(0)) { if (e.type === 'pet') G.save(); ui.event(e); } // draugystė iškart į Mamos namus
     world.render(step);
     if ((uiT += step) > .25) { uiT = 0; ui.update(); }
     if ((saveT += step) > 15) { saveT = 0; G.save(); }
