@@ -24,14 +24,14 @@
     const s = {
       v: SAVE_VERSION, created: wall, lastWall: wall, maxWall: wall, gt: 0,
       coins: 60, stars: 0, xp: 0, level: 1, inv: {}, beds: {}, buildings: {}, zones: { flower_garden: true },
-      decos: [], uid: 1, craft: null, hive: { t: 0 }, lay4: 1, lay5: 1,
+      decos: [], uid: 1, craft: null, hive: { t: 0 }, lay4: 1, lay5: 1, lay6: 1,
       pets: { bruno: { hearts: 0, cd: {}, rew: 1 }, murze: { hearts: 0, cd: {}, rew: 1 } },
       q: { si: 0, base: {}, day: '', daily: [], dclaimed: {}, week: '', wclaimed: {} },
       cnt: {}, col: { flower_atlas: {}, murze_treasures: {}, claimed: {} },
       treasures: { day: '', spots: [] }, orders: [], report: null, settings: { anim: true, fps30: false }
     };
     for (const b of this.D.buildings) s.buildings[b.id] = { lv: b.startLevel, x: b.tile[0], y: b.tile[1] };
-    for (const z of this.D.zones.zones) if (s.zones[z.id]) for (const b of z.beds) if (b[2] === 0 && !b[3]) s.beds[k(b[0], b[1])] = { bought: true };
+    for (const z of this.D.zones.zones) if (s.zones[z.id]) for (const b of z.beds) if (b[2] === 0 && !b[3]) s.beds[k(b[0], b[1])] = { bought: true, z: z.id, paid: 0 };
     this.s = s;
     this.questBase(this.story());
     return s;
@@ -45,7 +45,7 @@
     // Migrationen: if (s.v === 1) { ...; s.v = 2 }
     for (const f of ['gt', 'coins', 'stars', 'xp', 'level', 'lastWall', 'maxWall'])
       if (typeof s[f] !== 'number' || !isFinite(s[f]) || s[f] < 0) throw new Error('ungültiges Feld ' + f);
-    const mig4 = !('lay4' in s), mig5 = !('lay5' in s), fresh = this.newState(wall);
+    const mig4 = !('lay4' in s), mig5 = !('lay5' in s), mig6 = !('lay6' in s), fresh = this.newState(wall);
     for (const f in fresh) if (!(f in s)) s[f] = fresh[f];
     for (const b of this.D.buildings) if (!s.buildings[b.id]) s.buildings[b.id] = fresh.buildings[b.id];
     if (!s.lay2) { // 2026-12-06: sandėlis ir vandens bokštas stovėjo vienas už kito – perkeliami, jei mama jų nejudino ir vieta laisva
@@ -72,9 +72,23 @@
       relay({"18,16":"19,21","17,16":"18,15","19,17":"19,17","19,16":"15,20","18,15":"21,22","17,15":"17,20","19,14":"17,18","15,20":"23,17","19,21":"24,19","15,21":"20,15","13,21":"12,20","13,20":"11,17","12,21":"13,17","12,20":"10,20","18,13":"18,12","18,12":"22,10","17,13":"19,9","19,13":"19,7","3,19":"3,19","2,16":"5,19","4,16":"4,16","2,19":"2,16","1,16":"3,21","5,16":"1,18","11,12":"9,9","13,11":"11,8","13,9":"11,10","17,3":"18,4","17,4":"18,2","18,3":"16,2","18,4":"16,4","16,4":"17,6","17,2":"21,4","18,2":"22,6","17,5":"24,3","16,2":"24,5","18,5":"25,1","16,5":"23,1","17,1":"15,6","4,12":"3,10","3,10":"4,12","4,10":"2,12","2,12":"5,9","12,4":"11,2","13,4":"12,4","12,2":"13,2","13,2":"9,5","3,2":"3,3","2,2":"2,1","3,3":"2,5","2,3":"4,6"},
         {"vandens_bokstas":[20,18,23,23],"avilys":[20,14,23,14],"dirbtuves":[18,20,18,23],"bruno_namelis":[7,14,11,15],"murzes_namelis":[19,9,22,8],"siltnamis":[22,3,21,2]});
     }
-    if (mig4 || mig5) { // kas atsidūrė ant tako, vandens ar lysvės: namai į numatytą vietą, dekoracijos į sandėlį
-      const bad = (x, y) => this.tileKind(x, y) !== 'grass' || !!this.bedDef(x, y);
-      for (const id in s.buildings) { const st = s.buildings[id], b = this.D.buildings.find(o => o.id === id); if (b && bad(st.x, st.y)) { st.x = b.tile[0]; st.y = b.tile[1]; } }
+    if (mig6) { // 2026-12-06: lysvę statosi pati – kiekviena lysvė žino savo teritoriją ir kiek už ją mokėta; nauja sala be pieštų lysvių, kiti takai
+      s.lay6 = 1;
+      const L5 = {"19,21":[0,0],"18,15":[0,0],"19,17":[0,0],"15,20":[0,0],"21,22":[0,40],"17,20":[0,80],"17,18":[0,150],"23,17":[0,250],"24,19":[0,400],"20,15":[0,600],"12,20":[1,0],"11,17":[1,0],"13,17":[1,120],"10,20":[1,200],"18,12":[2,0],"22,10":[2,0],"19,9":[2,150],"19,7":[2,250],"3,19":[3,0],"5,19":[3,0],"4,16":[3,200],"2,16":[3,300],"3,21":[3,400],"1,18":[3,500],"9,9":[4,0],"11,8":[4,0],"11,10":[4,400],"18,4":[5,0],"18,2":[5,0],"16,2":[5,0],"16,4":[5,0],"17,6":[5,0],"21,4":[5,0],"22,6":[5,0],"24,3":[5,0],"24,5":[5,0],"25,1":[5,0],"23,1":[5,0],"15,6":[5,0],"3,10":[6,0],"4,12":[6,0],"2,12":[6,500],"5,9":[6,800],"11,2":[7,0],"12,4":[7,0],"13,2":[7,800],"9,5":[7,1200],"3,3":[8,0],"2,1":[8,0],"2,5":[8,1500],"4,6":[8,2500]};
+      for (const key in s.beds) { const b = s.beds[key], d = L5[key]; if (b.z) continue; b.z = d ? this.D.zones.zones[d[0]].id : this.zoneAt(...key.split(',').map(Number)) || 'flower_garden'; b.paid = d ? d[1] : 0; }
+      // lysvė, atsidūrusi ant naujo tako ar vandens – į artimiausią laisvą savo teritorijos langelį (su augalu)
+      const ok = (z, x, y) => this.zoneAt(x, y) === z && this.tileKind(x, y) === (z === 'pond' ? 'water' : 'grass');
+      const taken = (x, y) => s.beds[x + ',' + y] || Object.values(s.buildings).some(o => o.x === x && o.y === y);
+      for (const key of Object.keys(s.beds)) {
+        const b = s.beds[key], [x, y] = key.split(',').map(Number); if (ok(b.z, x, y)) continue;
+        let best = null, bd = 1e9;
+        for (let yy = 0; yy < this.map.length; yy++) for (let xx = 0; xx < this.map.length; xx++) if (ok(b.z, xx, yy) && !taken(xx, yy)) { const dd = Math.hypot(xx - x, yy - y); if (dd < bd) { bd = dd; best = xx + ',' + yy; } }
+        if (best) { delete s.beds[key]; s.beds[best] = b; }
+      }
+    }
+    if (mig4 || mig5 || mig6) { // kas atsidūrė ant tako, vandens ar lysvės: namai į numatytą vietą, dekoracijos į sandėlį
+      const bad = (x, y) => this.tileKind(x, y) !== 'grass' || !!s.beds[x + ',' + y]; // ne this.bedDef: čia this.s dar naujo žaidimo
+      for (const id in s.buildings) { const st = s.buildings[id], b = this.D.buildings.find(o => o.id === id); if (b && (bad(st.x, st.y) || this.zoneAt(st.x, st.y) !== b.zone)) { st.x = b.tile[0]; st.y = b.tile[1]; } }
       for (const d of s.decos.slice()) if (bad(d.x, d.y) || Object.values(s.buildings).some(o => o.x === d.x && o.y === d.y)) { s.decos = s.decos.filter(o => o !== d); s.inv['deco:' + d.id] = (s.inv['deco:' + d.id] || 0) + 1; }
       s.treasures.spots = s.treasures.spots.filter(t => !bad(t.x, t.y));
     }
@@ -176,9 +190,25 @@
   Core.prototype.fail = function (msg) { this.emit('fail', { msg }); return false; };
 
   // ---------- Lysvės und Pflanzen ----------
-  Core.prototype.bedDef = function (x, y) {
-    for (const z of this.D.zones.zones) for (const b of z.beds) if (b[0] === x && b[1] === y) return { zone: z.id, cost: b[2], needGh: b[3] || 0 };
-    return null;
+  // Lysvės: zonos sąraše (zones.json) – kiek jų galima ir kainos (koordinatės – tik pradinės nemokamų vietos); kur stovi, renkasi žaidėja.
+  Core.BED_SELL_LV = 8;
+  Core.prototype.bedDef = function (x, y) { const b = this.s.beds[k(x, y)]; return b ? { zone: b.z || this.zoneAt(x, y) } : null; };
+  Core.prototype.bedSlots = function (zone) { return this.Z[zone].beds.map(b => ({ cost: b[2], needGh: b[3] || 0 })).sort((a, b) => a.needGh - b.needGh || a.cost - b.cost); };
+  Core.prototype.bedCount = function (zone) { let n = 0; for (const key in this.s.beds) if (this.s.beds[key].z === zone) n++; return n; };
+  Core.prototype.nextBed = function (zone) { return this.bedSlots(zone)[this.bedCount(zone)] || null; };
+  Core.prototype.canPlaceBed = function (zone, x, y, ignoreKey) {
+    if (this.zoneAt(x, y) !== zone || !this.s.zones[zone]) return false;
+    if (this.tileKind(x, y) !== (zone === 'pond' ? 'water' : 'grass')) return false; // tvenkinyje – vandens lelijos ant vandens
+    return !this.occupied(x, y, ignoreKey ? 'bed:' + ignoreKey : undefined);
+  };
+  Core.prototype.sellBed = function (x, y) {
+    const key = k(x, y), b = this.s.beds[key];
+    if (!b) return false;
+    if (this.s.level < Core.BED_SELL_LV) return this.fail('Lysves parduoti galima nuo ' + Core.BED_SELL_LV + ' lygio');
+    const back = Math.floor((b.paid || 0) / 2);
+    delete this.s.beds[key]; this.s.coins += back;
+    this.emit('bedSold', { x, y, coins: back });
+    return true;
   };
   Core.prototype.speed = function (zone) {
     let m = 1 + 0.02 * (this.friend('bruno') - 1);
@@ -199,13 +229,14 @@
     if (this.s.level < p.unlockLevel) return 'Lv. ' + p.unlockLevel;
     return '';
   };
-  Core.prototype.buyBed = function (x, y) {
-    const d = this.bedDef(x, y), key = k(x, y);
-    if (!d || this.s.beds[key]) return false;
-    if (!this.s.zones[d.zone]) return this.fail('Teritorija dar neatrakinta');
+  Core.prototype.buyBed = function (zone, x, y) {
+    const d = this.Z[zone] && this.nextBed(zone);
+    if (!this.Z[zone] || !this.s.zones[zone]) return this.fail('Teritorija dar neatrakinta');
+    if (!d) return this.fail('Šioje teritorijoje daugiau lysvių nebetelpa');
     if (d.needGh && this.lv('siltnamis') < d.needGh) return this.fail('Reikia šiltnamio ' + d.needGh + ' lygio');
     if (this.s.coins < d.cost) return this.fail('Trūksta monetų');
-    this.s.coins -= d.cost; this.s.beds[key] = { bought: true };
+    if (!this.canPlaceBed(zone, x, y)) return this.fail('Čia lysvės statyti negalima');
+    this.s.coins -= d.cost; this.s.beds[k(x, y)] = { bought: true, z: zone, paid: d.cost };
     this.emit('bed', { x, y });
     return true;
   };
@@ -371,7 +402,7 @@
     if (this.s.coins < z.cost) return this.fail('Trūksta monetų');
     if (this.s.stars < z.stars) return this.fail('Trūksta sodo žvaigždžių (gausi už užduotis)');
     this.s.coins -= z.cost; this.s.stars -= z.stars; this.s.zones[id] = true;
-    for (const b of z.beds) if (b[2] === 0 && !b[3]) this.s.beds[k(b[0], b[1])] = { bought: true };
+    for (const b of z.beds) if (b[2] === 0 && !b[3] && this.canPlaceBed(id, b[0], b[1])) this.s.beds[k(b[0], b[1])] = { bought: true, z: id, paid: 0 };
     this.gainXp(10 * z.num);
     this.emit('zone', { id });
     return true;
@@ -380,7 +411,7 @@
   // ---------- Dekoracijos und Platzierung ----------
   Core.prototype.occupied = function (x, y, ignoreUid) {
     const s = this.s;
-    if (this.bedDef(x, y) && s.zones[this.bedDef(x, y).zone]) return 'bed';
+    if (s.beds[k(x, y)] && ignoreUid !== 'bed:' + k(x, y)) return 'bed';
     for (const id in s.buildings) { const b = s.buildings[id]; if (b.x === x && b.y === y && ignoreUid !== 'b:' + id) return 'building'; }  // auch unbebaute Bauplätze
     for (const d of s.decos) if (d.x === x && d.y === y && d.uid !== ignoreUid) return 'deco';
     return '';
@@ -405,6 +436,12 @@
     return true;
   };
   Core.prototype.moveObj = function (uid, x, y, flip) {
+    if (uid.startsWith('bed:')) { // lysvė keliauja su augalu, tik savo teritorijoje
+      const key = uid.slice(4), b = this.s.beds[key];
+      if (!b || !this.canPlaceBed(b.z, x, y, key)) return false;
+      delete this.s.beds[key]; this.s.beds[k(x, y)] = b;
+      return true;
+    }
     if (!this.canPlace(x, y, uid)) return false;
     if (uid.startsWith('b:')) { const b = this.s.buildings[uid.slice(2)]; b.x = x; b.y = y; b.flip = !!flip; }
     else { const d = this.s.decos.find(d => d.uid === uid); if (!d) return false; d.x = x; d.y = y; d.flip = !!flip; }

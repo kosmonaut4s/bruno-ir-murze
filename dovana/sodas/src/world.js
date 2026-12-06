@@ -112,7 +112,7 @@
       g.restore();
     }
     { // žolės kuokštai, gėlytės, akmenukai – pseudoatsitiktinai pagal langelį, ne ant lysvių/pastatų/takų
-      const busy = new Set(); for (const z of c.D.zones.zones) for (const b of z.beds) busy.add(b[0] + ',' + b[1]);
+      const busy = new Set(Object.keys(c.s.beds));
       for (const id in c.s.buildings) { const b = c.s.buildings[id]; busy.add(b.x + ',' + b.y); }
       for (const d of c.s.decos) busy.add(d.x + ',' + d.y);
       const SC = [['tuft1', 22], ['tuft2', 22], ['tuft3', 20], ['tuft4', 20], ['tuft1', 18], ['tuft3', 18], ['daisy', 20], ['buttercup', 20], ['bell', 19], ['stones', 18], ['fern', 26]];
@@ -238,17 +238,10 @@
     for (const f of this.fence || []) if (f.front) push(f.d, () => fenceDraw(f));
 
     // Lysvės (Bodenebene) + Pflanzen (Objekte)
-    for (const z of c.D.zones.zones) {
-      if (!s.zones[z.id]) continue;
-      for (const bd of z.beds) {
-        const [x, y, cost, gh] = bd; if (!vis(x, y)) continue;
-        const key = x + ',' + y, b = s.beds[key], p = iso(x + .5, y + .5), water = c.tileKind(x, y) === 'water';
-        if (!b) {
-          if (gh && c.lv('siltnamis') < gh) continue;
-          this.drawBed(ctx, x, y, water, true);
-          push(x + y + .5, () => bub(this.bubble(ctx, p.x, p.y - 4, cost ? '🪙 ' + cost : 'Nemokamai', 'buy'), x, y));
-          continue;
-        }
+    { // lysvės stovi ten, kur jas pasistatė žaidėja (s.beds raktas „x,y“)
+      for (const key in s.beds) {
+        const [x, y] = key.split(',').map(Number); if (!vis(x, y) || (this.place && this.place.uid === 'bed:' + key)) continue;
+        const b = s.beds[key], p = iso(x + .5, y + .5), water = c.tileKind(x, y) === 'water';
         this.drawBed(ctx, x, y, water, false);
         if (!water) tufts(ctx, p.x, p.y + 2, 64, 4, x * 31 + y);
         if (b.plant) push(x + y + 1, () => {
@@ -297,12 +290,13 @@
     // Platzier-Vorschau
     if (this.place) {
       const pl = this.place, p = iso(pl.x + .5, pl.y + .5);
-      pl.ok = c.canPlace(pl.x, pl.y, pl.uid);
+      pl.ok = pl.kind === 'bed' ? c.canPlaceBed(pl.zone, pl.x, pl.y, pl.key) : c.canPlace(pl.x, pl.y, pl.uid);
       push(pl.x + pl.y + 1.01, () => {
         ctx.save(); ctx.beginPath(); const a = iso(pl.x, pl.y), b = iso(pl.x + 1, pl.y), cc = iso(pl.x + 1, pl.y + 1), dd = iso(pl.x, pl.y + 1);
         ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.lineTo(cc.x, cc.y); ctx.lineTo(dd.x, dd.y); ctx.closePath();
         ctx.fillStyle = pl.ok ? 'rgba(120,220,90,.45)' : 'rgba(240,90,70,.45)'; ctx.fill(); ctx.restore();
-        if (pl.kind === 'building') { const bd = c.B[pl.id]; this.drawBuilding(ctx, bd, Object.assign({}, s.buildings[pl.id], { flip: pl.flip }), p.x, p.y + 8, .8); }
+        if (pl.kind === 'bed') { ctx.save(); ctx.globalAlpha = .85; this.drawBed(ctx, pl.x, pl.y, c.tileKind(pl.x, pl.y) === 'water', false); ctx.restore(); }
+        else if (pl.kind === 'building') { const bd = c.B[pl.id]; this.drawBuilding(ctx, bd, Object.assign({}, s.buildings[pl.id], { flip: pl.flip }), p.x, p.y + 8, .8); }
         else this.drawDeco(ctx, pl.id, p.x, p.y + 6, pl.flip, .8);
       });
     }
