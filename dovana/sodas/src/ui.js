@@ -13,7 +13,7 @@
     document.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => this.open(b.dataset.open)));
     $('#sh-close').onclick = () => this.close();
     $('#sh-body').addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && !b.disabled) this.act(b.dataset.act, b.dataset, b); });
-    $('#sh-tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) { this.cur.tab = b.dataset.tab; this.render(); } });
+    $('#sh-tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b && this.cur) { this.cur.tab = b.dataset.tab; this.render(); } });
     $('#p-collect').onclick = () => { const n = this.c.collectAll(); if (n) this.toast('Surinkta! 🧺'); this.g.save(); };
     $('#pb-flip').onclick = () => { this.g.world.place.flip = !this.g.world.place.flip; };
     $('#pb-no').onclick = () => this.endPlace();
@@ -21,6 +21,7 @@
     $('#pb-store').onclick = () => { const p = this.g.world.place; if (p.uid && !p.uid.startsWith('b:')) { this.c.storeDeco(p.uid); this.toast('Padėta į sandėlį'); } this.endPlace(); };
     $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') this.closeModal(); });
     $('#b-dig').onclick = () => this.setTool('dig');
+    $('#b-photo').onclick = () => this.snap();
     $('#tb-cost').textContent = window.SodasCore.DIG_COST;
     $('#toolbar').addEventListener('click', e => { const b = e.target.closest('[data-tool]'); if (b) this.setTool(this.g.world.tool === b.dataset.tool ? null : b.dataset.tool); }); // aktyvų dar kartą – išjungia
     $('#tb-done').onclick = () => this.endTool();
@@ -47,11 +48,16 @@
     $('#n-badge').textContent = badge; $('#n-badge').classList.toggle('hidden', !badge);
     const now = performance.now();
     if (this.cur && now - this.last > 1000 && ['pastatas', 'gyvunai'].includes(this.cur.name)) this.render();
-    if (this.g.world.place) { const p = this.g.world.place; $('#pb-text').textContent = p.ok ? 'Tempk pirštu kur nori ir spausk „Padėti“' : '🚫 Čia užimta – tempk kitur'; }
+    if (this.cur && this.cur.name === 'lysve') { const o = this.cur.opts.bed, b = s.beds[o.x + ',' + o.y]; if (!b || !b.plant || c.progress(b) >= 1) this.close(); } // užaugo – kortelė užsidaro (ne perpiešiama: mygtukai po pirštu nesikeičia)
+    if (this.g.world.place) { const p = this.g.world.place; $('#pb-text').textContent = !p.ok ? '🚫 ' + (p.why || 'Čia užimta – tempk kitur') : p.join ? '🔗 Čia susijungs su kita lysve' : 'Tempk pirštu kur nori ir spausk „Padėti“'; }
     if (!this.g.world.painting) { this.noCoins = 0; if (this.saveSoon) { this.saveSoon = 0; this.g.save(); } } // sodo darbai: išsaugoma pakėlus pirštą, ne už kiekvieną langelį
   };
 
   // ---------- Sheets ----------
+  UI.prototype.peek = function (x, y) { // atidaryta kortelė neuždengia paliesto augalo: kamera pakyla
+    const w = this.g.world, p = window.SodasWorld.iso(x + .5, y + .5), s = w.worldToScreen(p.x, p.y), top = $('#sheet').getBoundingClientRect().top - w.cv.getBoundingClientRect().top;
+    if (s.y > top - 25) { w.cam.y += (s.y - (top - 40)) / w.cam.z; w.clamp(); w.dirty = true; }
+  };
   UI.prototype.open = function (name, opts) {
     if (name === 'sodas') { this.close(); return; }
     if (this.g.world.place) this.endPlace();
@@ -82,28 +88,41 @@
   };
   const row = (ico, title, sub, right, dim) => `<div class="row${dim ? ' dim' : ''}"><div class="ico">${ico}</div><div class="txt"><b>${title}</b><small>${sub}</small></div>${right || ''}</div>`;
   const btn = (act, label, data, cls, dis) => `<button class="btn ${cls || ''}" data-act="${act}" ${Object.entries(data || {}).map(([k, v]) => `data-${k}="${esc(v)}"`).join(' ')} ${dis ? 'disabled' : ''}>${label}</button>`;
+  const cats = list => window.SodasCore.CATS.map(([id, t]) => [t, list.filter(p => window.SodasCore.catOf(p) === id)]).filter(g => g[1].length); // [[antraštė, augalai], …] be tuščių grupių
 
   UI.prototype.v_augalai = function (o) {
     const c = this.c, s = c.s;
     if (o.bed) {
       const Core = window.SodasCore, b = s.beds[o.bed.x + ',' + o.bed.y], d = c.bedDef(o.bed.x, o.bed.y), free = this.plotFree(o.bed.x, o.bed.y).length;
-      const list = c.D.plants.filter(p => p.zone === d.zone || (d.zone === 'greenhouse' && p.type !== 'tree'));
-      return { title: 'Ką sodinsime? 🌱', html: `<p class="note">${esc(c.Z[d.zone].name)} · laistymas sutrumpina augimą</p>` + list.map(p => {
+      const G = cats(c.D.plants.filter(p => p.zone === d.zone || (d.zone === 'greenhouse' && p.type !== 'tree'))), shut = g => g[1].every(p => c.canPlant(p.id, d.zone));
+      G.sort((a, q) => shut(a) - shut(q) || c.D.plants.indexOf(a[1][0]) - c.D.plants.indexOf(q[1][0])); // grupė, kurioje dar viskas užrakinta, – gale; kitos – kaip zonos sąraše (Gėlių sode pirma gėlės)
+      return { title: 'Ką sodinsime? 🌱', html: `<p class="note">${esc(c.Z[d.zone].name)} · laistymas sutrumpina augimą</p>` + G.map(([t, list]) => (G.length > 1 ? `<h3>${t}</h3>` : '') + list.map(p => {
         const why = c.canPlant(p.id, d.zone), seeds = s.inv['seed:' + p.id] || 0, poor = !seeds && s.coins < p.seedCost;
         const one = btn('plant', seeds ? `Sodinti (sėkla ×${seeds})` : `🪙 ${p.seedCost}`, { id: p.id }, '', poor);
         return row(ic(`plants/${p.id}/icon`, p.emoji), `${esc(p.name)} <small style="display:inline">· ${RAR[p.rarity]}</small>`,
           `⏱ ${fmtT(p.growthTime / c.speed(d.zone))} · derlius ×${p.harvestYield} · 🪙 ${p.harvestValue}/vnt. · 💧×${p.water}`,
           why ? `<span class="btn gray small">🔒 ${why}</span>` : free > 1 ? `<span class="two">${one}${btn('plantall', `Visame plote (${free})`, { id: p.id }, 'alt', poor)}</span>` : one, !!why);
-      }).join('') + `<h3>Ši lysvė</h3><p>${btn('bedmove', '✋ Perkelti lysvę', {}, 'alt small')} ${!Core.SLOT_ZONES[d.zone] ? (b.plant ? '' : btn('bedgrass', '🌿 Užsėti žole', {}, 'small'))
+      }).join('')).join('') + `<h3>Ši lysvė</h3><p>${btn('bedmove', '✋ Perkelti lysvę', {}, 'alt small')} ${!Core.SLOT_ZONES[d.zone] ? (b.plant ? '' : btn('bedgrass', '🌿 Užsėti žole', {}, 'small'))
         : s.level >= Core.BED_SELL_LV ? btn('bedsell', '🪙 Parduoti lysvę', {}, 'gray small') : `<span class="btn gray small">🔒 Parduoti nuo ${Core.BED_SELL_LV} lyg.</span>`}</p>` };
     }
     let html = '<p class="note">Augalų atlasas: visi augalai ir kur jie auga. Sodinti – bakstelk laisvą lysvę sode.</p>';
-    for (const z of c.D.zones.zones) {
-      const ps = c.D.plants.filter(p => p.zone === z.id); if (!ps.length) continue;
-      html += `<h3>${z.num}. ${esc(z.name)} ${s.zones[z.id] ? '' : '🔒'}</h3>` + ps.map(p => row(ic(`plants/${p.id}/icon`, p.emoji), esc(p.name) + (s.col.flower_atlas[p.id] ? ' ✔' : ''),
-        `Lv. ${p.unlockLevel} · ⏱ ${fmtT(p.growthTime)} · ×${p.harvestYield} · 🪙 ${p.harvestValue} · ${RAR[p.rarity]}${p.regrowTime ? ' · derlius kartojasi' : ''}`, '', s.level < p.unlockLevel || !s.zones[z.id])).join('');
+    for (const [t, ps] of cats(c.D.zones.zones.flatMap(z => c.D.plants.filter(p => p.zone === z.id)))) { // grupėje – teritorijų tvarka, kaip anksčiau
+      html += `<h3>${t} · ${ps.length}</h3>` + ps.map(p => row(ic(`plants/${p.id}/icon`, p.emoji), esc(p.name) + (s.col.flower_atlas[p.id] ? ' ✔' : ''),
+        `${esc(c.Z[p.zone].name)}${s.zones[p.zone] ? '' : ' 🔒'} · Lv. ${p.unlockLevel} · ⏱ ${fmtT(p.growthTime)} · ×${p.harvestYield} · 🪙 ${p.harvestValue} · ${RAR[p.rarity]}${p.regrowTime ? ' · derlius kartojasi' : ''}`, '', s.level < p.unlockLevel || !s.zones[p.zone])).join('');
     }
     return { title: 'Augalai', html };
+  };
+  UI.prototype.v_lysve = function (o) { // augantis augalas: laistyti, tręšti, iškasti – šį ar visą sujungtą lysvę
+    const c = this.c, s = c.s, { x, y } = o.bed, b = s.beds[x + ',' + y];
+    if (!b || !b.plant || c.progress(b) >= 1) { this.close(); return { title: '', html: '' }; } // iškasta ar jau užaugo
+    const p = c.P[b.plant], L = c.bedTiles(x, y), B = L.map(([a, q]) => s.beds[a + ',' + q]), n = B.filter(e => e.plant).length, wk = B.filter(e => c.needsWater(e)).length;
+    const F = c.fertPlan(x, y), fc = c.fertCost(p), free = L.filter(([a, q]) => !s.beds[a + ',' + q].plant), near = free.sort((a, q) => Math.hypot(a[0] - x, a[1] - y) - Math.hypot(q[0] - x, q[1] - y))[0]; // visos sujungtos lysvės laisvos vietos – ir kitoje teritorijoje (rinkiklis rodo tos vietos augalus)
+    const two = (act, one, all, d1, d2) => n > 1 ? `<span class="two">${btn(act, one, {}, '', d1)}${btn(act, all, { all: 1 }, 'alt', d2)}</span>` : btn(act, one, {}, '', d1);
+    return { title: `${p.emoji} ${p.name}`, html: `<div class="lysve"><p class="note">Liko ${fmtT(c.remaining(b))}${p.water ? b.water < p.water ? ' · 💧 reikia vandens' : ' · 💧 palaistyta' : ''}${b.fert ? ' · 🧪 patręšta' : ''}</p>` +
+      (p.water ? row('<span class="emo">💧</span>', 'Palaistyti', 'Augalas užaugs greičiau', two('lwater', 'Šį', `Visą lysvę (${wk})`, !c.needsWater(b), !wk)) : '') +
+      row('<span class="emo">🧪</span>', 'Patręšti', 'Likęs augimo laikas sutrumpėja perpus', two('lfert', `Šį · 🪙 ${fc}`, `Visą lysvę (${F.T.length})${F.T.length ? ' · 🪙 ' + F.cost : ''}`, !c.canFert(b) || s.coins < fc, !F.T.length || s.coins < F.cost)) +
+      `<p>${near ? btn('lplant', `🌱 Sodinti laisvose vietose (${free.length})`, { x: near[0], y: near[1] }) + ' ' : ''}${btn('bedmove', '✋ Perkelti lysvę', {}, 'alt')}</p>` + // virš retojo iškasimo: telefone matosi neslenkant
+      row('<span class="emo">⛏️</span>', 'Iškasti', 'Sėkla grįš į sandėlį', two('ldig', 'Šį', `Visus (${n})`)) + '</div>' };
   };
 
   UI.prototype.v_parduotuve = function (o, tab) {
@@ -276,7 +295,8 @@
   UI.prototype.v_nustatymai = function () {
     const st = this.c.s.settings;
     const t = (k, label, emo = '⚙️') => row(`<span class="emo">${emo}</span>`, label, st[k] ? 'Įjungta' : 'Išjungta', btn('set', st[k] ? 'Išjungti' : 'Įjungti', { k }, 'small'));
-    const AU = window.SodasAudio, snd = !AU ? '' : AU.homeOff() ? row('<span class="emo">🔊</span>', 'Garsai', 'Išjungti Mamos namuose (Nustatymai → Garsai)') : t('sound', 'Garsai', '🔊') + t('birds', 'Paukščių čiulbėjimas', '🐦');
+    const AU = window.SodasAudio, off = (emo, label, txt) => row(`<span class="emo">${emo}</span>`, label, txt + ' Mamos namuose (Nustatymai → ' + label + ')'),
+      snd = !AU ? '' : (AU.homeOff() ? off('🔊', 'Garsai', 'Išjungti') : t('sound', 'Garsai', '🔊') + t('birds', 'Paukščių čiulbėjimas', '🐦')) + (AU.homeOff('music') ? off('🎵', 'Rami muzika', 'Išjungta') : t('music', 'Rami muzika', '🎵'));
     return { title: 'Nustatymai', html: snd + t('anim', 'Animacijos') + t('fps30', 'Taupus režimas (30 FPS)') +
       row('<span class="emo">🏷️</span>', 'Rodyti trūkstamų grafikų ID', 'Kūrėjui: ant laikinų vaizdų rodomas failo pavadinimas', btn('ids', A.showIds ? 'Išjungti' : 'Įjungti', {}, 'small')) +
       row('<span class="emo">🖼️</span>', 'Grafikų peržiūra', 'Kurios grafikos yra, kurių trūksta', '<a class="btn small" href="tools/vorschau.html" target="_blank">Atidaryti</a>') +
@@ -304,7 +324,14 @@
       case 'decobuy': if (c.buyDeco(d.id)) { g.save(); this.startPlace({ kind: 'deco', id: d.id }); } else this.render(); return;
       case 'decoplace': return this.startPlace({ kind: 'deco', id: d.id });
       case 'bedbuy': return this.startPlace({ kind: 'bed', zone: d.zone });
-      case 'bedmove': { const o = this.cur.opts.bed, key = o.x + ',' + o.y; return this.startPlace({ kind: 'bed', zone: c.bedDef(o.x, o.y).zone, key, uid: 'bed:' + key, x: o.x, y: o.y }); }
+      case 'bedmove': { const o = this.cur.opts.bed; return this.pickUp({ t: 'bed', x: o.x, y: o.y }); }
+      case 'lplant': return this.open('augalai', { bed: { x: +d.x, y: +d.y } });
+      case 'lwater': { const o = this.cur.opts.bed, n = d.all ? c.waterPlot(o.x, o.y) : +c.water(o.x, o.y); if (n) { g.save(); this.toast(`Palaistyta: ${n} 💧`); } return this.render(); } // vienas pranešimas už paspaudimą, ne už langelį
+      case 'lfert': { const o = this.cur.opts.bed, m = c.s.coins, n = d.all ? c.fertilizePlot(o.x, o.y) : +c.fertilize(o.x, o.y); if (n) { g.save(); this.toast(`Patręšta: ${n} 🧪 · −🪙 ${m - c.s.coins}`); } return this.render(); }
+      case 'ldig': { const o = this.cur.opts.bed, p = c.P[c.s.beds[o.x + ',' + o.y].plant], T = d.all ? c.bedTiles(o.x, o.y) : [[o.x, o.y]], B = T.map(([a, q]) => c.s.beds[a + ',' + q]).filter(b => b.plant), r = B.filter(b => c.progress(b) >= 1).length;
+        return this.modal(`<h2>${d.all ? `Iškasti visus augalus šioje lysvėje (${B.length})?` : 'Iškasti šį augalą?'}</h2><p>${d.all ? 'Sėklos grįš' : `${p.emoji} ${esc(p.name)} · sėkla grįš`} į sandėlį.${r ? ` Užaugusių (${r}) derlius bus nuimtas.` : ''}</p>`,
+          [['Taip, iškasti', 'gray', () => { let h = 0; for (const [a, q] of T) if (c.progress(c.s.beds[a + ',' + q]) >= 1) { if (!c.harvest(a, q)) break; h++; } // užaugę – pirma derlius (core užaugusio neiškasa); sandėlis pilnas – lieka
+            const k = d.all ? c.digUpPlot(o.x, o.y) : +c.digUp(o.x, o.y); g.save(); const m = [h && `Nuimta: ${h}`, k && `Iškasta: ${k} · ${k > 1 ? 'sėklos grįžo' : 'sėkla grįžo'} į sandėlį`].filter(Boolean).join(' · '); if (m) this.toast(m); this.render(); }], ['Ne', '', null]]); }
       case 'bedsell': { const o = this.cur.opts.bed, b = c.s.beds[o.x + ',' + o.y];
         return this.modal(`<h2>Parduoti lysvę?</h2><p>Gausi 🪙 ${Math.floor((b.paid || 0) / 2)}.${b.plant ? ' Augalas joje dings.' : ''} Vėliau galėsi pasistatyti naują kitoje vietoje.</p>`,
           [['Parduoti', 'gray', () => { if (c.sellBed(o.x, o.y)) { g.save(); this.close(); } }], ['Ne', '', null]]); }
@@ -354,11 +381,10 @@
     if (!def) { const z = c.zoneAt(x, y); if (z && !s.zones[z]) this.zoneModal(z); return; }
     if (!s.zones[def.zone]) return this.zoneModal(def.zone);
     const b = s.beds[key];
-    if (!b.plant) return this.open('augalai', { bed: { x, y } });
+    if (!b.plant) { this.open('augalai', { bed: { x, y } }); return this.peek(x, y); }
     if (c.progress(b) >= 1) { c.harvest(x, y); g.save(); return; }
-    const p = c.P[b.plant];
-    if (b.water < p.water) { c.water(x, y); g.save(); return; }
-    this.toast(`${p.emoji} ${p.name}: liko ${fmtT(c.remaining(b))}`);
+    if (g.world.tool) return this.toast(`${c.P[b.plant].emoji} ${c.P[b.plant].name}: liko ${fmtT(c.remaining(b))}`); // kasant (lapai dengia gretimą žolę) – kortelė neatsidaro, įrankis lieka
+    this.open('lysve', { bed: { x, y } }); this.peek(x, y); // mama renkasi: šį augalą ar visą lysvę
   };
   UI.prototype.zoneModal = function (id) {
     const c = this.c, z = c.Z[id], s = c.s, can = s.level >= z.unlockLevel;
@@ -370,7 +396,10 @@
   UI.prototype.pickUp = function (h) { // daiktas paimamas perkelti: perkėlimo režime arba ilgai palaikius pirštą
     const c = this.c, s = c.s;
     if (!h) return false;
-    if ((h.t === 'bed' || h.t === 'tile') && s.beds[h.x + ',' + h.y]) { const key = h.x + ',' + h.y; this.startPlace({ kind: 'bed', zone: c.bedDef(h.x, h.y).zone, key, uid: 'bed:' + key, x: h.x, y: h.y }); return true; }
+    if ((h.t === 'bed' || h.t === 'tile') && s.beds[h.x + ',' + h.y]) { // žemėje – visas sujungtas plotas (plot[0] – paimtas langelis); tvenkinyje ir šiltnamyje – viena lysvė
+      const key = h.x + ',' + h.y, z = c.bedDef(h.x, h.y).zone;
+      this.startPlace({ kind: 'bed', zone: z, key, uid: 'bed:' + key, x: h.x, y: h.y, plot: !window.SodasCore.SLOT_ZONES[z] && c.plot(h.x, h.y) }); return true;
+    }
     if (h.t === 'building' && s.buildings[h.id]) { const b = s.buildings[h.id]; this.startPlace({ kind: 'building', id: h.id, uid: 'b:' + h.id, x: b.x, y: b.y, flip: b.flip }); return true; }
     const d = h.t === 'deco' && s.decos.find(d => d.uid === h.uid);
     if (d) { this.startPlace({ kind: 'deco', id: d.id, uid: d.uid, x: d.x, y: d.y, flip: d.flip }); return true; }
@@ -397,6 +426,7 @@
   };
   UI.prototype.confirmPlace = function () {
     const c = this.c, p = this.g.world.place;
+    if (p.plot) { if (c.movePlot(p.plot[0][0], p.plot[0][1], p.x, p.y)) { this.g.save(); this.endPlace(); } return; } // nepavyko – priežastį parodo core („fail“)
     const off = { ox: p.ox, oy: p.oy }, ok = p.kind === 'bed' && !p.uid ? c.buyBed(p.zone, p.x, p.y, off) : p.uid ? c.moveObj(p.uid, p.x, p.y, p.flip, off) : c.placeDeco(p.id, p.x, p.y, p.flip, off);
     if (!ok) return this.toast(p.kind === 'bed' ? (c.s.zones[p.zone] ? 'Lysvę statyk ant žolės savo teritorijoje' : 'Čia negalima') : 'Čia padėti negalima');
     if (p.uid && window.SodasAudio) window.SodasAudio.play('place'); // perkeltas daiktas; naujas skamba per core įvykį
@@ -442,6 +472,37 @@
     setTimeout(() => t.remove(), 2600);
     while ($('#toast').children.length > 3) $('#toast').firstChild.remove();
   };
+  // 📷 Sodo nuotrauka – kaip kambario nuotrauka Mamos namuose: į tą patį albumą (IndexedDB „bruno_murze“), skiltį „Mano nuotraukos“
+  UI.prototype.snap = async function () {
+    if (this.snapBusy) return; this.snapBusy = true; // dvigubas palietimas – viena nuotrauka; atleidžiama, kai nuotrauka baigta
+    const w = this.g.world, src = w.cv, W = Math.min(1080, src.width), H = Math.round(W * src.height / src.width), now = Date.now();
+    let data;
+    try {
+      const sky = await new Promise(r => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = 'assets/garden/world/sky_bg.webp'; });
+      w.photo = true; w.render(0); w.photo = false; w.dirty = true; // vienas kadras be užrašų virš lysvių
+      const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
+      const gr = x.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#8fd0f0'); gr.addColorStop(.55, '#c6ebf7'); gr.addColorStop(1, '#eaf7e2'); x.fillStyle = gr; x.fillRect(0, 0, W, H);
+      if (sky) { const k = Math.max(W / sky.width, H / sky.height); x.drawImage(sky, (W - sky.width * k) / 2, (H - sky.height * k) / 2, sky.width * k, sky.height * k); } // dangus – kaip #sky (cover)
+      x.drawImage(src, 0, 0, W, H);
+      data = cv.toDataURL('image/jpeg', .88);
+    } catch (e) { w.photo = false; this.snapBusy = false; return this.toast('Šį kartą nufotografuoti nepavyko. Pabandyk dar kartą.'); }
+    if (this.c.s.settings.anim) { const fl = document.createElement('div'); fl.className = 'snapfl'; document.body.appendChild(fl); setTimeout(() => fl.remove(), 700); }
+    let saved = true;
+    try {
+      const db = await new Promise((res, rej) => { const q = indexedDB.open('bruno_murze', 1); q.onupgradeneeded = () => q.result.createObjectStore('photos', { keyPath: 'id' }); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
+      await new Promise((res, rej) => { const tx = db.transaction('photos', 'readwrite'); tx.objectStore('photos').put({ id: 's' + now, name: 'Sodas', cat: 'albumas', data, created: now }); tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
+      db.close();
+    } catch (e) { saved = false; }
+    const share = () => { // tik pačiai paspaudus „Siųsti“: telefono „Bendrinti“ meniu, kitaip – į atsisiuntimus
+      const bin = atob(data.split(',')[1]), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+      const f = new File([u], `sodas-${new Date(now).toISOString().slice(0, 10)}.jpg`, { type: 'image/jpeg' });
+      if (navigator.canShare && navigator.canShare({ files: [f] })) return navigator.share({ files: [f], title: 'Bruno ir Murzės sodas' }).catch(() => { });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      this.toast('Nuotrauka išsaugota į atsisiuntimų aplanką');
+    };
+    this.modal(`<h2>📸 ${saved ? 'Nuotrauka išsaugota!' : 'Nuotrauka'}</h2><img class="snapimg" src="${data}" alt="Sodo nuotrauka"><p>${saved ? 'Ją rasi Mamos namų albume, skiltyje „Mano nuotraukos“.' : 'Į albumą išsaugoti nepavyko, bet ją gali nusiųsti.'}</p>`, [['📤 Siųsti', 'alt', share], ['Puiku!', '', null]]);
+    this.snapBusy = false;
+  };
   UI.prototype.modal = function (html, buttons) {
     this.endTool();
     const box = $('#md-box'); box.innerHTML = html + '<div class="acts"></div>';
@@ -476,6 +537,8 @@
       case 'harvest': w.floatText(e.x, e.y, `+${e.n} ${c.P[e.id].emoji}`); w.burst(e.x, e.y, 'particles/leaf', 5); break;
       case 'plant': w.burst(e.x, e.y, 'particles/blossom', 4); break;
       case 'water': w.floatText(e.x, e.y, '💧💧'); break;
+      case 'fert': w.burst(e.x, e.y, 'particles/blossom', 3); coin('🧪'); break;
+      case 'digUp': dust('dig'); break;
       case 'sell': this.toast(`+${num(c.price(e.id) * e.n)} 🪙`); break;
       case 'order': this.toast(`Užsakymas įvykdytas! +${num(e.coins)} 🪙`); break;
       case 'collect': this.toast(`+${e.n} ${c.itemInfo(e.id).emoji} ${c.itemInfo(e.id).name}`); break;
@@ -484,6 +547,7 @@
       case 'bed': w.dirty = true; if (e.dug) { dust('dig'); coin(`-${window.SodasCore.DIG_COST} 🪙`); } else this.toast('Nauja lysvė! 🌱'); break;
       case 'grass': w.dirty = true; dust('grass'); if (e.coins) coin(`+${e.coins} 🪙`); break;
       case 'path': w.dirty = true; dust('path'); break;
+      case 'bedMove': w.dirty = true; break;
       case 'bedSold': w.dirty = true; this.toast(`Lysvė parduota · +${num(e.coins)} 🪙`); break;
       case 'zone': w.dirty = true; w.fitZone(e.id); this.toast(`Atkurta: ${c.Z[e.id].name}! 🎉`); break;
       case 'claim': this.toast('Apdovanojimas gautas! 🎁'); break;

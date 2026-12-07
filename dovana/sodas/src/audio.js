@@ -25,9 +25,10 @@
   let AC = null, loaded = false, home = null, nextBird = 0, prevBird = '', stroke = {};
   const set = () => { const G = window.SodasGame; return G && G.core && G.core.s ? G.core.s.settings : {}; };
   const level = ch => { if (!home) return 1; if (home.sound === false) return 0; const v = (home.vol || {})[ch]; return typeof v === 'number' ? v || .35 : 1; }; // kaip Mamos namų volLv
+  const musLevel = () => { const st = set(); if (st.music === false) return 0; if (!home) return 1; if (home.music === false) return 0; const v = (home.vol || {}).music; return typeof v === 'number' ? v || .35 : 1; };
   function readHome() { try { const m = window.SodasGame.wallet.read(); home = m && m.settings || null; } catch (e) { home = null; } }
   function unlock() {
-    if (document.hidden || set().sound === false) return;
+    if (document.hidden || set().sound === false && set().music === false) return;
     if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; } readHome(); }
     if (AC.state !== 'running' && AC.state !== 'closed') AC.resume().catch(() => { });
     if (loaded) return; loaded = true;
@@ -63,6 +64,33 @@
     if (play(k) && STROKE[k]) stroke[k] = 1;
     if (t === 'zone' || t === 'island' || t === 'finale') later('bird', 1500);
   }
+  // Rami muzika – ta pati originali valso melodija kaip Mamos namuose (Fa mažoras, 3/4, 16 taktų, švelnus pianino tembras), kad sode skambėtų tai, ką mama jau pažįsta
+  const MUS_MEL = [[69, 2], [72, 1], [67, 2], [64, 1], [65, 1], [69, 1], [74, 1], [74, 2], [72, 1], [69, 2], [65, 1], [67, 1], [65, 1], [62, 1], [64, 2], [67, 1], [72, 3],
+    [72, 2], [69, 1], [76, 2], [72, 1], [74, 1], [72, 1], [70, 1], [69, 2], [65, 1], [67, 1], [70, 1], [74, 1], [72, 2], [64, 1], [65, 3], [0, 3]];
+  const MUS_BARS = [[53, 57, 60], [48, 55, 64], [50, 57, 62], [46, 53, 62], [53, 57, 60], [46, 53, 62], [48, 55, 64], [48, 55, 64], [53, 57, 60], [45, 52, 60], [46, 53, 62], [53, 57, 60], [43, 50, 58], [48, 55, 64], [53, 57, 60], [53, 57, 60]];
+  const MUS_BEAT = .62, midiF = m => 440 * 2 ** ((m - 69) / 12);
+  let musOut = null, musBus = null, musNext = 0, musBeat = 0, musMel = 0, musMelAt = 0;
+  function pnote(m, t, dur, vol) {
+    if (!musOut) { musBus = AC.createGain(); musBus.connect(AC.destination); musOut = AC.createBiquadFilter(); musOut.type = 'lowpass'; musOut.frequency.value = 2400; musOut.connect(musBus); }
+    [[1, 'triangle', 1], [2, 'sine', .3], [3, 'sine', .1]].forEach(([k, ty, g0]) => {
+      const o = AC.createOscillator(), g = AC.createGain(); o.type = ty; o.frequency.value = midiF(m) * k;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol * g0, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(musOut); o.start(t); o.stop(t + dur + .05);
+    });
+  }
+  setInterval(() => {
+    const L = AC ? musLevel() : 0;
+    if (musBus) musBus.gain.value = L; // išjungus – nutyla iškart, net skambančios natos
+    if (!L || document.hidden || AC.state !== 'running') { musNext = 0; return; }
+    if (musNext < AC.currentTime) musNext = AC.currentTime + .1;
+    while (musNext < AC.currentTime + .7) {
+      const pos = musBeat % 48, bar = Math.floor(pos / 3), b = pos % 3, ch = MUS_BARS[bar], up = Math.floor(musBeat / 48) % 2;
+      if (b === 0) pnote(ch[0] - 12, musNext, 2.6, .045); else { pnote(ch[1], musNext, 1.1, .013); pnote(ch[2], musNext, 1.1, .011); }
+      if (pos === 0) { musMel = 0; musMelAt = 0; }
+      if (pos === musMelAt && musMel < MUS_MEL.length) { const [m, d] = MUS_MEL[musMel]; if (m) pnote(m + 12 * up, musNext, d * MUS_BEAT + .9, up ? .026 : .036); musMelAt += d; musMel++; }
+      musNext += MUS_BEAT; musBeat++;
+    }
+  }, 200);
   // Gamta: dieną (6–21 val.) paukščio giesmelė kas 30–70 s; tik matomame sode, tik kai ką tik niekas neskambėjo; tas pats įrašas iš eilės nekartojamas
   setInterval(() => {
     const now = performance.now(), h = new Date().getHours();
@@ -77,13 +105,13 @@
   document.addEventListener('visibilitychange', () => {
     if (!AC) return;
     if (document.hidden) AC.suspend().catch(() => { });
-    else { readHome(); nextBird = 0; if (set().sound !== false) AC.resume().catch(() => { }); }
+    else { readHome(); nextBird = 0; if (set().sound !== false || set().music !== false) AC.resume().catch(() => { }); }
   });
   addEventListener('pageshow', () => AC && readHome()); // grįžus „Atgal“ iš Mamos namų – jų nustatymai galėjo pasikeisti
   // Nustatymai (k – ką mama ką tik perjungė; paleidžiant k nėra): išjungus – nutyla iškart, net jau skambantys; įjungus – trumpas garsas, kad girdėtųsi, jog veikia
   function apply(k) {
     if (!AC) return k && unlock(); // paleidžiant – jokio variklio iki palietimo
-    if (set().sound === false) return AC.suspend().catch(() => { });
+    if (set().sound === false && set().music === false) return AC.suspend().catch(() => { }); // garsai ir muzika atskirai – kaip Mamos namuose
     AC.resume().then(() => { if (k === 'sound' || k === 'birds' && set().birds) play(k === 'birds' ? 'bird' : 'bell'); }).catch(() => { });
   }
   function seen(x, y) { // gyvūnas ekrane ir mama nekasa – tik tada jo „savi“ garsai
@@ -91,6 +119,6 @@
     const p = window.SodasWorld.iso(x, y), q = w.worldToScreen(p.x, p.y);
     return q.x > 0 && q.x < w.W && q.y > 0 && q.y < w.H;
   }
-  const homeOff = () => { readHome(); return !!home && home.sound === false; }; // Mamos namuose „Garsai“ išjungti – sodo jungiklis nieko nekeistų
+  const homeOff = k => { readHome(); return !!home && home[k || 'sound'] === false; }; // Mamos namuose „Garsai“ (ar „Rami muzika“) išjungti – sodo jungiklis nieko nekeistų
   window.SodasAudio = { play, ev, apply, seen, unlock, homeOff };
 })();

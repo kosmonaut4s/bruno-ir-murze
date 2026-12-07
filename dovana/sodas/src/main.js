@@ -119,5 +119,5 @@
   if (report && !report.seen) ui.report(report);
   else if (state === 'new') ui.modal(`${window.SodasAssets.has('ui/nav_animals') ? `<img class="hero" src="${window.SodasAssets.url('ui/nav_animals')}" alt="">` : ''}<h2>Bruno ir Murzės sodas</h2>
     <p>Bruno ir Murzė rado seną, apleistą sodą ant debesų salos. Padėk jį atkurti!</p>
-    <div class="lines"><div>🌱 Bakstelk lysvę ir pasodink ramunę</div><div>💧 Bakstelk augantį augalą – palaistysi</div><div>🧺 Subrendusį – nuimsi derlių</div><div>⛏️ „Kasti“ – iškask tiek lysvių, kiek nori</div><div>🐶🐱 Bakstelk Bruno ar Murzę</div></div>`, [['Pradėti', '', null]]);
+    <div class="lines"><div>🌱 Bakstelk lysvę ir pasodink ramunę</div><div>💧 Bakstelk augantį augalą – palaistysi ar patręši</div><div>🧺 Subrendusį – nuimsi derlių</div><div>⛏️ „Kasti“ – iškask tiek lysvių, kiek nori</div><div>🐶🐱 Bakstelk Bruno ar Murzę</div></div>`, [['Pradėti', '', null]]);
 })();

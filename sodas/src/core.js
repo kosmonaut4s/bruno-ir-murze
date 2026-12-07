@@ -28,7 +28,7 @@
       pets: { bruno: { hearts: 0, cd: {}, rew: 1 }, murze: { hearts: 0, cd: {}, rew: 1 } },
       q: { si: 0, base: {}, day: '', daily: [], dclaimed: {}, week: '', wclaimed: {} },
       cnt: {}, col: { flower_atlas: {}, murze_treasures: {}, claimed: {} },
-      tiles: {}, treasures: { day: '', spots: [] }, orders: [], report: null, settings: { anim: true, fps30: false, sound: true, birds: true }
+      tiles: {}, treasures: { day: '', spots: [] }, orders: [], report: null, settings: { anim: true, fps30: false, sound: true, birds: true, music: true }
     };
     for (const b of this.D.buildings) s.buildings[b.id] = { lv: b.startLevel, x: b.tile[0], y: b.tile[1] };
     for (const z of this.D.zones.zones) if (s.zones[z.id]) for (const b of z.beds) if (b[2] === 0 && !b[3]) s.beds[k(b[0], b[1])] = { bought: true, z: z.id, paid: 0 };
@@ -285,6 +285,10 @@
     if (this.s.level < p.unlockLevel) return 'Lv. ' + p.unlockLevel;
     return '';
   };
+  // Augalų grupės lysvės kortelėje ir atlase (šia tvarka)
+  Core.CATS = [['vaisiai', '🍎 Vaisiai ir uogos'], ['geles', '🌸 Gėlės'], ['darzoves', '🥕 Daržovės'], ['miskas', '🍄 Miško gėrybės'], ['zoleles', '🌿 Žolelės'], ['grudai', '🌾 Grūdai'], ['kita', '🌱 Kiti augalai']];
+  const CAT_ID = { berry_blueberry: 'miskas', forest_mushroom: 'miskas', veg_watermelon: 'vaisiai' }, CAT_TYPE = { vegetable: 'darzoves', flower: 'geles', tree: 'vaisiai', berry: 'vaisiai', herb: 'zoleles', mushroom: 'miskas', grain: 'grudai' };
+  Core.catOf = p => CAT_ID[p.id] || CAT_TYPE[p.type] || 'kita';
   Core.prototype.buyBed = function (zone, x, y, off) {
     const d = this.Z[zone] && this.nextBed(zone);
     if (!this.Z[zone] || !this.s.zones[zone]) return this.fail('Teritorija dar neatrakinta');
@@ -305,7 +309,7 @@
     if (this.s.inv[seed] > 0) this.add(seed, -1);
     else if (this.s.coins >= p.seedCost) this.s.coins -= p.seedCost;
     else return this.fail('Trūksta monetų sėklai');
-    Object.assign(b, { plant: id, t0: this.s.gt, dur: p.growthTime / this.speed(d.zone), boost: 0, water: 0, regrow: false });
+    Object.assign(b, { plant: id, t0: this.s.gt, dur: p.growthTime / this.speed(d.zone), boost: 0, water: 0, regrow: false, fert: 0 });
     this.count('plant', id);
     this.emit('plant', { x, y, id });
     return true;
@@ -328,6 +332,45 @@
     this.emit('water', { x, y });
     return true;
   };
+  Core.prototype.bedTiles = function (x, y) { const b = this.s.beds[k(x, y)]; return !b ? [] : Core.SLOT_ZONES[b.z] ? [[x, y]] : this.plot(x, y); }; // „visa lysvė“: sujungtas plotas; tvenkinyje ir šiltnamyje – tik ši
+  Core.prototype.needsWater = function (b) { return !!b.plant && this.progress(b) < 1 && b.water < this.P[b.plant].water; };
+  Core.prototype.waterPlot = function (x, y) { // visas sujungtas plotas vienu kartu; kam vandens nereikia – praleidžiama be pranešimų
+    let n = 0;
+    for (const [a, q] of this.bedTiles(x, y)) if (this.needsWater(this.s.beds[k(a, q)]) && this.water(a, q)) n++;
+    return n;
+  };
+  // Klaidingai pasodintas augalas iškasamas: lysvė lieka tuščia, sėkla grįžta į sandėlį (sėklos sandėlio vietos neužima), užaugimas prarandamas
+  Core.prototype.digUp = function (x, y) {
+    const b = this.s.beds[k(x, y)], id = b && b.plant;
+    if (!id || this.progress(b) >= 1) return false; // užaugęs – nuimamas derlius, ne iškasamas (kitaip derlius dingtų)
+    this.add('seed:' + id, 1); unplant(b);
+    this.emit('digUp', { x, y, id });
+    return true;
+  };
+  Core.prototype.digUpPlot = function (x, y) { let n = 0; for (const [a, q] of this.bedTiles(x, y)) if (this.digUp(a, q)) n++; return n; }; // „Iškasti visus“: visi augalai visoje lysvėje
+  // Trąšos už monetas: likęs augimo laikas – perpus, kartą per augimą (po derliaus ar pasodinus – vėl galima)
+  Core.prototype.fertCost = function (p) { return Math.max(1, Math.ceil(p.seedCost / 2)); };
+  Core.prototype.canFert = function (b) { return !!b.plant && !b.fert && this.progress(b) < 1; };
+  Core.prototype.fertilize = function (x, y) {
+    const b = this.s.beds[k(x, y)];
+    if (!b || !b.plant || this.progress(b) >= 1) return false;
+    if (b.fert) return this.fail('Jau patręšta');
+    const p = this.P[b.plant], cost = this.fertCost(p);
+    if (this.s.coins < cost) return this.fail('Trūksta monetų');
+    this.s.coins -= cost; b.boost += this.remaining(b) * 0.5; b.fert = 1;
+    this.count('fert', p.id); this.emit('fert', { x, y, id: p.id });
+    return true;
+  };
+  Core.prototype.fertPlan = function (x, y) { // ką ir už kiek patręštų „Visą lysvę“
+    const T = this.bedTiles(x, y).filter(([a, q]) => this.canFert(this.s.beds[k(a, q)]));
+    return { T, cost: T.reduce((n, [a, q]) => n + this.fertCost(this.P[this.s.beds[k(a, q)].plant]), 0) };
+  };
+  Core.prototype.fertilizePlot = function (x, y) { // viskas arba nieko: pritrūkus monetų nepatręšiamas nė vienas
+    const { T, cost } = this.fertPlan(x, y);
+    if (T.length && this.s.coins < cost) { this.fail('Trūksta monetų: reikia 🪙 ' + cost); return 0; }
+    for (const [a, q] of T) this.fertilize(a, q);
+    return T.length;
+  };
   Core.prototype.harvest = function (x, y) {
     const b = this.s.beds[k(x, y)];
     if (!b || !b.plant || this.progress(b) < 1) return false;
@@ -338,10 +381,11 @@
     this.gainXp(p.xp);
     if (p.zone === 'flower_garden') this.s.col.flower_atlas[p.id] = true;
     this.emit('harvest', { x, y, id: p.id, n: p.harvestYield });
-    if (p.regrowTime) Object.assign(b, { t0: this.s.gt, dur: p.regrowTime / this.speed(this.bedDef(x, y).zone), boost: 0, water: 0, regrow: true });
-    else { delete b.plant; delete b.t0; delete b.dur; delete b.boost; delete b.water; delete b.regrow; }
+    if (p.regrowTime) Object.assign(b, { t0: this.s.gt, dur: p.regrowTime / this.speed(this.bedDef(x, y).zone), boost: 0, water: 0, regrow: true, fert: 0 });
+    else unplant(b);
     return true;
   };
+  const unplant = b => { for (const f of ['plant', 't0', 'dur', 'boost', 'water', 'regrow', 'fert']) delete b[f]; };
   Core.prototype.readyBeds = function () {
     const r = [];
     for (const key in this.s.beds) { const b = this.s.beds[key]; if (b.plant && this.progress(b) >= 1) r.push(key.split(',').map(Number)); }
@@ -503,6 +547,30 @@
     if (!this.canPlace(x, y, uid)) return false;
     if (uid.startsWith('b:')) { const b = this.s.buildings[uid.slice(2)]; b.x = x; b.y = y; b.flip = !!flip; nudge(b, off); }
     else { const d = this.s.decos.find(d => d.uid === uid); if (!d) return false; d.x = x; d.y = y; d.flip = !!flip; nudge(d, off); }
+    return true;
+  };
+  // Visas sujungtas plotas keliauja kartu su augalais, kaip pastatas – ir į kitą teritoriją (x,y – paimtas langelis, nx,ny – kur jis atsiduria)
+  const WHERE = { flower_garden: 'Gėlių sode', bruno_playground: 'Bruno žaidimų sode', murze_corner: 'Murzės paslapčių kampelyje', orchard: 'Vaismedžių sode', pond: 'Tvenkinio sode', greenhouse: 'Didžiajame šiltnamyje', enchanted_forest: 'Stebuklingoje giraitėje', fairy_garden: 'Pasakų sode', sky_garden: 'Dangaus sode' }; // vietininkas pranešimui
+  Core.prototype.canMovePlot = function (x, y, nx, ny) {
+    const s = this.s, b0 = s.beds[k(x, y)];
+    if (!b0 || Core.SLOT_ZONES[b0.z]) return 'Šios lysvės taip perkelti negalima';
+    const P = this.plot(x, y), own = new Set(P.map(([a, b]) => k(a, b)));
+    for (const [a, b] of P) {
+      const tx = a + nx - x, ty = b + ny - y, z = this.zoneAt(tx, ty), kind = this.tileKind(tx, ty), bd = s.beds[k(a, b)], p = bd.plant && this.P[bd.plant];
+      if (z && !s.zones[z]) return 'Teritorija dar neatrakinta';
+      if (!this.canEdit(tx, ty) || kind !== 'grass' && kind !== 'path') return 'Čia lysvės dėti negalima';
+      if (this.occupied(tx, ty, own.has(k(tx, ty)) ? 'bed:' + k(tx, ty) : undefined)) return 'Čia užimta – tempk kitur';
+      if (p && z !== bd.z && p.zone !== z) return `${p.emoji} ${p.name} auga tik ${WHERE[p.zone] || this.Z[p.zone].name} – pirma ${p.regrowTime ? 'iškask' : 'nuimk derlių arba iškask'}`; // savo teritorijoje – visada (seni išsaugojimai su „svetimu“ augalu); medis po derliaus lieka
+    }
+    return '';
+  };
+  Core.prototype.movePlot = function (x, y, nx, ny) {
+    const why = this.canMovePlot(x, y, nx, ny); if (why) return this.fail(why);
+    const s = this.s, T = this.plot(x, y).map(([a, b]) => [a + nx - x, b + ny - y, k(a, b), s.beds[k(a, b)]]);
+    for (const t of T) delete s.beds[t[2]]; // pirma visi seni raktai – plotas gali užeiti ant savęs
+    for (const [a, b, , bd] of T) { bd.z = this.zoneAt(a, b); delete bd.ox; delete bd.oy; s.beds[k(a, b)] = bd; }
+    for (const [a, b] of T) if (s.treasures.spots.some(t => t.x === a && t.y === b)) this.findTreasure(a, b); // kaip kasant: lysvė ant blizgučio jį iškasa
+    this.emit('bedMove', { x: nx, y: ny, n: T.length });
     return true;
   };
   Core.prototype.storeDeco = function (uid) {

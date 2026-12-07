@@ -226,7 +226,9 @@
     if (!this.terrain || !old || this.terrainSig() !== this.sig || !A.img('world/terrain/island')) return this.buildTerrain(); // retai: atrakinta teritorija ar įkeltas paveikslas
     const ch = []; for (let i = 0; i < st.length; i++) if (st[i] !== old[i]) ch.push(i);
     if (ch.length > 40 && !this.painting) return this.buildTerrain();
-    for (const i of ch) { const x = i % this.N, y = (i - x) / this.N; this.buildTerrain([(x - y - 3) * HW, (x + y - 2) * HH, 6 * HW, 6 * HH]); } // 3×3 langeliai aplink
+    let u0 = 1e9, u1 = -1e9, v0 = 1e9, v1 = -1e9; // vienas stačiakampis visiems pakitusiems (keliant visą lysvę keičiasi 20–40 langelių iš karto – po vieną buvo lėta)
+    for (const i of ch) { const x = i % this.N, y = (i - x) / this.N; u0 = Math.min(u0, x - y); u1 = Math.max(u1, x - y); v0 = Math.min(v0, x + y); v1 = Math.max(v1, x + y); }
+    if (ch.length) this.buildTerrain([(u0 - 3) * HW, (v0 - 2) * HH, (u1 - u0 + 6) * HW, (v1 - v0 + 6) * HH]); // 3×3 langeliai aplink
     this.st = st; this.dirty = false;
   };
   World.prototype.terrainSig = function () { // kas keičia visą reljefą: atrakintos teritorijos ir įkelti pasaulio paveikslai
@@ -242,9 +244,10 @@
     for (let y = 0; y < this.N; y++) for (let x = 0; x < this.N; x++) { const k = x + ',' + y; out.push((c.tileKind(x, y) || '-')[0] + (soil.has(k) ? 's' : busy.has(k) ? 'b' : '')); }
     return out;
   };
-  World.prototype.soilSet = function () { // žemės lysvės (ne vandens), be šiuo metu perkeliamos
-    const c = this.c, out = new Set(), pu = this.place && this.place.uid;
-    for (const key in c.s.beds) if (pu !== 'bed:' + key) { const [x, y] = key.split(',').map(Number); if (c.tileKind(x, y) !== 'water') out.add(key); }
+  World.prototype.moving = function () { const pl = this.place; return new Set(!pl ? [] : pl.plot ? pl.plot.map(t => t[0] + ',' + t[1]) : pl.key ? [pl.key] : []); }; // perkeliamos lysvės: visas plotas arba viena (tvenkinys, šiltnamis)
+  World.prototype.soilSet = function () { // žemės lysvės (ne vandens), be šiuo metu perkeliamų
+    const c = this.c, out = new Set(), mv = this.moving();
+    for (const key in c.s.beds) if (!mv.has(key)) { const [x, y] = key.split(',').map(Number); if (c.tileKind(x, y) !== 'water') out.add(key); }
     return out;
   };
   // Mamos takai ant salos paveikslo: margas smėlis paveikslo takų spalvos, akmenukai, žolės kuokšteliai pakraščiuose; jungiasi su gretimais takais, į nupieštus įsilieja
@@ -375,11 +378,11 @@
 
     // Lysvės (Bodenebene) + Pflanzen (Objekte)
     { // lysvės stovi ten, kur jas pasistatė žaidėja (s.beds raktas „x,y“)
-      const soil = this.soilSet(); // 2026-12-07: žemės lysvės – iškasta dirva (nupiešta reljefo podėlyje); gretimos susilieja į vieną plotą su mediniu rėmu
+      const soil = this.soilSet(), mv = this.moving(); // 2026-12-07: žemės lysvės – iškasta dirva (nupiešta reljefo podėlyje); gretimos susilieja į vieną plotą su mediniu rėmu
       const emptySoil = (x, y) => soil.has(x + ',' + y) && !s.beds[x + ',' + y].plant;
       const tag = b => b.plant + (c.progress(b) >= 1 ? 1 : b.water < c.P[b.plant].water ? 2 : 3), same = (x, y, g) => soil.has(x + ',' + y) && !!s.beds[x + ',' + y].plant && tag(s.beds[x + ',' + y]) === g; // tas pats augalas ir būsena
       for (const key in s.beds) {
-        const [x, y] = key.split(',').map(Number); if (!vis(x, y) || (this.place && this.place.uid === 'bed:' + key)) continue;
+        const [x, y] = key.split(',').map(Number); if (!vis(x, y) || mv.has(key)) continue;
         const b = s.beds[key], water = !soil.has(key), p = water ? at(b, x, y) : iso(x + .5, y + .5), dd = water ? dep(b, x, y) + 1 : x + y + 1;
         if (water) this.drawBed(ctx, x + (b.ox || 0), y + (b.oy || 0), water, false);
         if (b.plant) push(dd, () => {
@@ -427,7 +430,20 @@
       push(cz.x + cz.y + 50, () => { const r = this.lockSign(ctx, z, p.x, p.y); if (r) hits.push({ t: 'zone', id: z.id, r, d: 999 }); });
     }
     // Platzier-Vorschau
-    if (this.place) {
+    if (this.place && this.place.plot) { // visas plotas: langeliai žali/raudoni, dirva vienu gabalu, augalai – naujose vietose
+      const pl = this.place, [fx, fy] = pl.plot[0], T = pl.plot.map(([x, y]) => [x + pl.x - fx, y + pl.y - fy, s.beds[x + ',' + y]]);
+      pl.why = c.canMovePlot(fx, fy, pl.x, pl.y); pl.ok = !pl.why;
+      const D = T.map(t => t[0] + t[1]), top = Math.max(...D) + 1.01, own = this.moving(), set = new Set(T.map(t => t[0] + ',' + t[1])), E = new Path2D();
+      pl.join = pl.ok && T.some(([x, y]) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => { const n = (x + dx) + ',' + (y + dy); return s.beds[n] && !own.has(n) && !c.constructor.SLOT_ZONES[s.beds[n].z]; })); // padėta šalia kitos lysvės – susijungs (rodoma juostoje)
+      for (const [x, y] of T) for (const [dx, dy, a, b] of [[0, -1, [0, 0], [1, 0]], [1, 0, [1, 0], [1, 1]], [0, 1, [0, 1], [1, 1]], [-1, 0, [0, 0], [0, 1]]]) if (!set.has((x + dx) + ',' + (y + dy))) { const p = iso(x + a[0], y + a[1]), q = iso(x + b[0], y + b[1]); E.moveTo(p.x, p.y - 3); E.lineTo(q.x, q.y - 3); }
+      push(top + .1, () => { ctx.save(); ctx.lineCap = 'round'; ctx.lineWidth = 3.5 / cam.z; ctx.strokeStyle = pl.ok ? '#45b52c' : '#e0462f'; ctx.stroke(E); ctx.restore(); }); // kontūras virš augalų: ir pilnai apsodintos spalva matosi
+      push(pl.ok ? Math.min(...D) + 1.01 : top, () => { // spalva – ant dirvos (po ja nesimato); netinkama vieta – virš pastato, kad raudona matytųsi
+        ctx.save(); ctx.globalAlpha = pl.ok ? .85 : .55; this.drawSoil(ctx, set); ctx.globalAlpha = 1; ctx.beginPath();
+        for (const [x, y] of T) { const a = iso(x, y), b = iso(x + 1, y), cc = iso(x + 1, y + 1), dd = iso(x, y + 1); ctx.moveTo(a.x, a.y - 3); ctx.lineTo(b.x, b.y - 3); ctx.lineTo(cc.x, cc.y - 3); ctx.lineTo(dd.x, dd.y - 3); ctx.closePath(); }
+        ctx.fillStyle = pl.ok ? 'rgba(120,220,90,.45)' : 'rgba(240,90,70,.5)'; ctx.fill(); ctx.restore();
+      });
+      for (const [x, y, b] of T) if (b && b.plant) push(pl.ok ? x + y + 1.02 : top + .01 + (x + y) / 1000, () => { const q = iso(x + .5, y + .5); ctx.save(); ctx.globalAlpha = .85; this.drawPlant(ctx, b, q.x, q.y + 2); ctx.restore(); }); // raudona dirva – virš visko, tad augalai virš jos (kitaip „nugrimzta“)
+    } else if (this.place) {
       const pl = this.place, p = at(pl), land = pl.kind === 'bed' && c.tileKind(pl.x, pl.y) !== 'water', qx = pl.x + (land ? 0 : pl.ox || 0), qy = pl.y + (land ? 0 : pl.oy || 0); // q – tikra (laisva) vieta, pl.x/pl.y – langelis logikai; žemės lysvė – visada langelyje
       pl.ok = pl.kind === 'bed' ? c.canPlaceBed(pl.zone, pl.x, pl.y, pl.key) : c.canPlace(pl.x, pl.y, pl.uid);
       push(dep(pl) + 1.01, () => {
@@ -679,7 +695,7 @@
     return [x - w / 2 * k, y - h * k, x + w / 2 * k, y];
   };
   World.prototype.bubble = function (ctx, x, y, txt, cls, frac) {
-    if (this.cam.z < .45) return null;
+    if (this.cam.z < .45 || this.photo) return null; // nuotraukoje – be užrašų
     ctx.save(); ctx.font = '800 8px Baloo, "Segoe UI Emoji", sans-serif'; ctx.textAlign = 'center';
     const w = ctx.measureText(txt).width + (frac != null ? 30 : 10), h = 13, x0 = x - w / 2, y0 = y - h - 4;
     ctx.fillStyle = cls === 'go' ? '#5fb236' : cls === 'ok' ? '#f0ffe4' : cls === 'buy' ? 'rgba(255,248,230,.92)' : '#fff';
@@ -791,8 +807,9 @@
   };
   World.prototype.grabAt = function (st, sx, sy) { // pirštas ant perkeliamo daikto? – įsimenam poslinkį ir tempsim jį
     const pl = this.place; if (!pl) return;
-    const w = this.screenToWorld(sx, sy), p = at(pl);
-    if (Math.abs(w.x - p.x) < 64 && w.y > p.y - 130 && w.y < p.y + 40) st.grab = { ox: w.x - p.x, oy: w.y - p.y };
+    const w = this.screenToWorld(sx, sy), p = at(pl), t = this.toTile(w.x, w.y);
+    const on = pl.plot && pl.plot.some(([x, y]) => x + pl.x - pl.plot[0][0] === Math.floor(t.x) && y + pl.y - pl.plot[0][1] === Math.floor(t.y)); // didelį plotą galima paimti už bet kurio langelio
+    if (on || Math.abs(w.x - p.x) < 64 && w.y > p.y - 130 && w.y < p.y + 40) st.grab = { ox: w.x - p.x, oy: w.y - p.y };
   };
   World.prototype.moveTo = function (t) { // daiktas laisvai, be langelių žingsnio: langelis (x, y) – zonai ir užimtumui, poslinkis (ox, oy) – akiai
     const pl = this.place, cx = Math.max(0, Math.min(this.N - .01, t.x)), cy = Math.max(0, Math.min(this.N - .01, t.y)), x = Math.floor(cx), y = Math.floor(cy);
@@ -809,7 +826,7 @@
     const w = this.screenToWorld(sx, sy);
     if (this.place) return this.moveTo(this.toTile(w.x, w.y));
     const h = this.pick(sx, sy);
-    if (this.tool && this.onTool) { // įrankis – langeliui po pirštu; augalas ar užrašas – savo lysvei. Kasant bakstelėta lysvė atsidaro kaip visada (sodinti, laistyti)
+    if (this.tool && this.onTool) { // įrankis – langeliui po pirštu; augalas ar užrašas – savo lysvei. Kasant bakstelėta tuščia lysvė atsidaro kaip visada (sodinti), užaugęs – nuimamas
       const t = this.toTile(w.x, w.y), on = (h.t === 'bed' || h.t === 'tile') && !!this.c.s.beds[h.x + ',' + h.y];
       return on && this.tool === 'dig' ? this.onTap(h) : this.onTool(on ? h.x : Math.floor(t.x), on ? h.y : Math.floor(t.y), false);
     }
@@ -834,6 +851,7 @@
     }
     const b = S[bx + ',' + by], onBed = best < 1;
     if (hit && hit.t === 'bub') hit = { t: 'tile', x: hit.x, y: hit.y }; // užrašas virš lysvės (🪙 600, + Sodinti) priklauso savo lysvei, ne tai, ant kurios nupieštas
+    else if (hit && hit.t === 'bed' && onBed && (!b.plant || this.c.progress(b) >= 1) && (hit.x !== bx || hit.y !== by) && this.c.tileKind(bx, by) !== 'water') hit = null; // tuščia lysvė ar užaugęs augalas po pirštu laimi prieš kaimyno lapus (užaugusį nuimame, ne atidarome kaimyno kortelę): tankiame plote užaugę augalai užstoja laisvus langelius
     else if (hit && onBed && hit.t !== 'zone' && hit.t !== 'bed') hit = b && b.plant ? { t: 'bed', x: bx, y: by } : null;
     return hit || { t: 'tile', x: bx, y: by };
   };
