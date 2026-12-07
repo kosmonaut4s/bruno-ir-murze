@@ -28,7 +28,7 @@
       pets: { bruno: { hearts: 0, cd: {}, rew: 1 }, murze: { hearts: 0, cd: {}, rew: 1 } },
       q: { si: 0, base: {}, day: '', daily: [], dclaimed: {}, week: '', wclaimed: {} },
       cnt: {}, col: { flower_atlas: {}, murze_treasures: {}, claimed: {} },
-      treasures: { day: '', spots: [] }, orders: [], report: null, settings: { anim: true, fps30: false }
+      tiles: {}, treasures: { day: '', spots: [] }, orders: [], report: null, settings: { anim: true, fps30: false }
     };
     for (const b of this.D.buildings) s.buildings[b.id] = { lv: b.startLevel, x: b.tile[0], y: b.tile[1] };
     for (const z of this.D.zones.zones) if (s.zones[z.id]) for (const b of z.beds) if (b[2] === 0 && !b[3]) s.beds[k(b[0], b[1])] = { bought: true, z: z.id, paid: 0 };
@@ -169,7 +169,12 @@
     const n = c >= '1' && c <= '9' ? +c : c.charCodeAt(0) - 96;
     return this.D.zones.zones[n - 1].id;
   };
-  Core.prototype.tileKind = function (x, y) { const c = (this.map[y] || '')[x]; return !c || c === '.' ? null : c === '~' || c === 'r' ? 'water' : c === '=' || c >= 'a' && c <= 'i' ? 'path' : 'grass'; };
+  Core.prototype.tileKind = function (x, y) {
+    const o = this.s && this.s.tiles && this.s.tiles[k(x, y)]; // mamos takai / užsėta žolė (setTile)
+    if (o) return o === 'p' ? 'path' : 'grass';
+    return this.baseKind(x, y);
+  };
+  Core.prototype.baseKind = function (x, y) { const c = (this.map[y] || '')[x]; return !c || c === '.' ? null : c === '~' || c === 'r' ? 'water' : c === '=' || c >= 'a' && c <= 'i' ? 'path' : 'grass'; };
   Core.prototype.isBridge = function (x, y) { return (this.map[y] || '')[x] === '='; };
   Core.prototype.emit = function (type, data) { this.events.push(Object.assign({ type }, data)); };
   Core.prototype.count = function (t, id, n) {
@@ -209,6 +214,56 @@
     delete this.s.beds[key]; this.s.coins += back;
     this.emit('bedSold', { x, y, coins: back });
     return true;
+  };
+  // 2026-12-07 laisvas sodas: mama pati kasa lysves bet kurioje žolėje (pigiai, be ribos), vėl užsėja žole, tiesia ir ardo takus.
+  // Tvenkinys (lelijos) ir šiltnamis (priklauso nuo šiltnamio lygio) lieka su senais lysvių sąrašais.
+  Core.DIG_COST = 5;
+  Core.SLOT_ZONES = { pond: 1, greenhouse: 1 };
+  Core.prototype.canEdit = function (x, y) { const z = this.zoneAt(x, y); return !!z && !!this.s.zones[z] && !Core.SLOT_ZONES[z] && !this.isBridge(x, y); };
+  Core.prototype.dig = function (x, y) {
+    if (!this.canEdit(x, y)) return this.fail(Core.SLOT_ZONES[this.zoneAt(x, y)] ? 'Čia lysvės statomos per „Statyti“' : 'Čia kasti negalima');
+    const kind = this.tileKind(x, y);
+    if (kind === 'path') return this.fail('Čia takas – pirma jį užsėk žole');
+    if (kind !== 'grass' || this.occupied(x, y)) return this.fail('Čia kasti negalima');
+    if (this.s.coins < Core.DIG_COST) return this.fail('Trūksta monetų');
+    const z = this.zoneAt(x, y);
+    this.s.coins -= Core.DIG_COST; this.s.beds[k(x, y)] = { bought: true, z, paid: Core.DIG_COST, dug: 1 };
+    this.count('dig'); this.emit('bed', { x, y, dug: true });
+    return true;
+  };
+  Core.prototype.grassOver = function (x, y) { // tuščia lysvė arba takas → vėl žolė
+    const key = k(x, y), b = this.s.beds[key];
+    if (b) {
+      if (b.plant) return this.fail('Pirma nuimk derlių');
+      if (Core.SLOT_ZONES[b.z]) return this.fail('Šią lysvę galima tik perkelti');
+      const back = Math.floor((b.paid || 0) / 2);
+      delete this.s.beds[key]; this.s.coins += back;
+      this.emit('grass', { x, y, coins: back });
+      return true;
+    }
+    if (!this.canEdit(x, y) || this.tileKind(x, y) !== 'path') return false;
+    this.setTile(x, y, 'g'); this.emit('grass', { x, y });
+    return true;
+  };
+  Core.prototype.layPath = function (x, y) {
+    if (!this.canEdit(x, y)) return this.fail('Čia tako tiesti negalima');
+    const kind = this.tileKind(x, y);
+    if (kind === 'path') return false;
+    if (kind !== 'grass') return this.fail('Čia tako tiesti negalima');
+    if (this.s.beds[k(x, y)]) return this.fail('Čia lysvė – pirma ją užsėk žole');
+    for (const id in this.s.buildings) { const b = this.s.buildings[id]; if (b.x === x && b.y === y) return this.fail('Čia pastatas'); }
+    this.setTile(x, y, 'p'); this.count('path'); this.emit('path', { x, y });
+    return true;
+  };
+  Core.prototype.setTile = function (x, y, v) { // v: 'p' takas, 'g' žolė; jei sutampa su piešta sala – įrašas nereikalingas
+    const t = this.s.tiles || (this.s.tiles = {}), key = k(x, y); delete t[key];
+    if (this.tileKind(x, y) !== (v === 'p' ? 'path' : 'grass')) t[key] = v;
+  };
+  // Vienas plotas: visos gretimos (be įstrižų) lysvės aplink x,y – „sodinti visame plote“
+  Core.prototype.plot = function (x, y) {
+    const out = [], seen = new Set([k(x, y)]), q = [[x, y]];
+    while (q.length) { const [a, b] = q.pop(); out.push([a, b]); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const n = k(a + dx, b + dy); if (!seen.has(n) && this.s.beds[n] && !Core.SLOT_ZONES[this.s.beds[n].z]) { seen.add(n); q.push([a + dx, b + dy]); } } }
+    return out;
   };
   Core.prototype.speed = function (zone) {
     let m = 1 + 0.02 * (this.friend('bruno') - 1);

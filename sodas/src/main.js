@@ -80,7 +80,8 @@
   const ui = G.ui = new window.SodasUI(G);
   world.onTap = h => ui.tap(h);
   world.onPress = h => { if (ui.moveMode) ui.pickUp(h); }; // perkėlimo režime: prisilietus prie daikto jis iškart tempiamas
-  world.onHold = h => ui.pickUp(h); // ilgas paspaudimas – bet kurį daiktą galima paimti ir tempti (ir tuos, kurių bakstelėjimas atidaro meniu)
+  world.onHold = h => !world.tool && ui.pickUp(h); // ilgas paspaudimas – bet kurį daiktą galima paimti ir tempti (ir tuos, kurių bakstelėjimas atidaro meniu); sodo darbų metu pirštas – įrankis
+  world.onTool = (x, y, drag) => ui.toolAt(x, y, drag); // kasti / takas / žolė: bakstelint (drag false) ar vedant pirštu
   window.SodasAssets.onLoad = id => { if (id.startsWith('world/')) world.dirty = true; };
   G.applySettings();
   // Wichtige Grafiken vorladen (Rest bei Bedarf)
@@ -100,7 +101,7 @@
     last = now;
     core.tick(step, Date.now());
     pets.update(step);
-    for (const e of core.events.splice(0)) { if (e.type === 'pet') G.save(); ui.event(e); } // draugystė iškart į Mamos namus
+    for (const e of core.events.splice(0)) { if (e.type === 'pet') G.save(); ui.event(e); pets.event && pets.event(e); } // draugystė iškart į Mamos namus; Bruno ir Murzė reaguoja į viską
     world.render(step);
     if ((uiT += step) > .25) { uiT = 0; ui.update(); }
     if ((saveT += step) > 15) { saveT = 0; G.save(); }
@@ -118,5 +119,5 @@
   if (report && !report.seen) ui.report(report);
   else if (state === 'new') ui.modal(`${window.SodasAssets.has('ui/nav_animals') ? `<img class="hero" src="${window.SodasAssets.url('ui/nav_animals')}" alt="">` : ''}<h2>Bruno ir Murzės sodas</h2>
     <p>Bruno ir Murzė rado seną, apleistą sodą ant debesų salos. Padėk jį atkurti!</p>
-    <div class="lines"><div>🌱 Bakstelk lysvę ir pasodink ramunę</div><div>💧 Bakstelk augantį augalą – palaistysi</div><div>🧺 Subrendusį – nuimsi derlių</div><div>🐶🐱 Bakstelk Bruno ar Murzę</div></div>`, [['Pradėti', '', null]]);
+    <div class="lines"><div>🌱 Bakstelk lysvę ir pasodink ramunę</div><div>💧 Bakstelk augantį augalą – palaistysi</div><div>🧺 Subrendusį – nuimsi derlių</div><div>⛏️ „Kasti“ – iškask tiek lysvių, kiek nori</div><div>🐶🐱 Bakstelk Bruno ar Murzę</div></div>`, [['Pradėti', '', null]]);
 })();

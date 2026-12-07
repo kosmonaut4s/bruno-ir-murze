@@ -167,3 +167,16 @@ input[type=search]{width:100%;min-height:44px;border-radius:12px;border:2px soli
 #nav button img{width:58px;height:58px;margin-top:-2px}
 #sheet,#placebar{bottom:calc(110px + var(--safe-b))}
 #side{bottom:calc(112px + var(--safe-b))}
+/* 2026-12-07 sodo darbai: įrankių juosta (kaip #placebar), aktyvus įrankis žalias, „Baigti“ auksinis */
+#toolbar{position:fixed;left:6px;right:6px;bottom:calc(110px + var(--safe-b));max-width:640px;margin:0 auto;z-index:6;display:grid;grid-template-columns:1.35fr 1fr 1fr 1fr;gap:6px;padding:12px 14px;border:3px solid transparent;border-image:url(../assets/garden/ui/kit/panel.webp) 220 240 220 200/48px 53px 48px 44px/8px;background:linear-gradient(#fdeab8,#fdeab8) center/calc(100% - 24px) calc(100% - 24px) no-repeat}
+#tb-hint{grid-column:1/-1;text-align:center;font-weight:800;font-size:15px;line-height:1.2}
+#tb-hint small{display:block;font-size:13px;color:#8a6a48}
+#toolbar button{min-height:62px;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:14px;background:linear-gradient(#fffdf5,#fcf0d6);border:2px solid #e3c28a;box-shadow:0 2px 0 #d1a865;font-weight:800;font-size:15px;line-height:1.1;white-space:nowrap;color:#4a2a10}
+#toolbar button b{font-size:24px;line-height:28px;font-weight:400}
+#toolbar button i{font-style:normal}
+#toolbar button:active{transform:translateY(2px)}
+#toolbar button.on,#toolbar #tb-done{border:3px solid transparent;border-image:url(../assets/garden/ui/kit/btn_green.webp) 94 101 94 55 fill/18px 20px 18px 11px;border-radius:0;background:none;box-shadow:none;color:#fff;text-shadow:0 1px 1px #1f4a0c,0 0 3px #1f4a0c}
+#toolbar #tb-done{border-image:url(../assets/garden/ui/kit/btn_gold.webp) 63 60 63 85 fill/50% 30px 50% 42px;text-shadow:0 1px 1px #7a4a08,0 0 3px #7a4a08} /* btn_gold be vidurio juostos: viršus+apačia dengia visą aukštį */
+#tb-done{padding-left:12px}
+#tb-done b{font-weight:800}
+.row .two{display:flex;flex-direction:column;gap:6px}

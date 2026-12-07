@@ -1,10 +1,11 @@
-// Bruno und Murzė: eigenständiges Verhalten (laufen, ruhen, schnüffeln, sich begrüßen) und Reaktionen auf den Spieler.
+// Bruno und Murzė: eigenständiges Verhalten (laufen, ruhen, schnüffeln, sich begrüßen), Reaktionen auf den Spieler und auf das, was im Garten neu entsteht.
 (function () {
   'use strict';
   const A = window.SodasAssets, iso = window.SodasWorld.iso;
+  const D4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 
   function Pets(core) {
-    this.c = core; this.anim = true;
+    this.c = core; this.anim = true; this.clock = 0;
     const C = core.D.characters.pets;
     this.list = ['bruno', 'murze'].map(who => {
       const home = core.s.buildings[C[who].home], start = this.freeNear(home.x, home.y + 1) || [16, 16];
@@ -18,16 +19,37 @@
   };
   const DUR = { idle: [3, 6], sit: [5, 9], sleep: [20, 40], sniff: [3, 5], groom: [4, 7], watch: [3, 5], happy: [2, 3], play: [3, 5], eat: [4, 5], dig: [3, 4], jump: [1.5, 2], chase_ball: [3, 4], interact: [3, 4], stalk: [3, 5] };
   const NEEDS_FRIEND = { dig: 2, jump: 2 };
+  // Garten-Reaktionen (event): Animation am Ziel, danach optional eine zweite. Erst nach CALM s Ruhe – malt die Spielerin 30 Felder, zählt nur das letzte.
+  const REACT = { path: ['sniff', 'happy'], soil: ['watch', 'sit'], plant: ['sniff'], harvest: ['happy'], nap: ['sit', 'sleep'] };
+  const CALM = 1.5, TROT = 1.6;
 
   Pets.prototype.freeNear = function (x, y) {
     for (let r = 0; r < 5; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) if (this.c.walkable(x + dx, y + dy)) return [x + dx, y + dy];
     return null;
   };
+  // Kern-Ereignisse (main.js reicht jedes durch): Bruno läuft zum neuen Weg, Murzė setzt sich an frisch umgegrabene Erde
+  Pets.prototype.event = function (e) {
+    const [b, m] = this.list, t = this.clock;
+    if (e.type === 'path') {
+      if (!(b.love > t)) b.fresh = [];
+      b.fresh.push([e.x, e.y]); if (b.fresh.length > 40) b.fresh.shift();
+      b.love = t + 90; b.want = { k: 'path', x: e.x, y: e.y, t };
+    } else if (e.type === 'bed' && e.dug) { m.fav = [e.x, e.y]; m.want = { k: 'soil', x: e.x, y: e.y, t }; }
+    else if (e.type === 'harvest' || e.type === 'plant' && Math.random() < .5) b.want = { k: e.type, x: e.x, y: e.y, t };
+  };
   Pets.prototype.update = function (dt) {
-    const [b, m] = this.list;
+    const [b, m] = this.list, G = window.SodasGame, painting = G && G.world && G.world.painting;
+    this.clock += dt;
     for (const p of this.list) {
-      p.t += dt * 1000;
-      if (!this.c.walkable(Math.floor(p.x), Math.floor(p.y)) && p.state !== 'walk') { const f = this.freeNear(Math.floor(p.x), Math.floor(p.y)); if (f) { p.x = f[0] + .5; p.y = f[1] + .5; } }
+      p.t += dt * 1000 * (p.fast || 1);
+      // Garten-Reaktion: nie im Schlaf, bei der Begrüßung, während einer eigenen Reaktion oder Spielerin-Aktion
+      const w = p.want;
+      if (w && this.clock - w.t > 60) p.want = null;
+      else if (w && this.clock - w.t > CALM && !painting && !p.busy && !p.greet && !p.hidden && p.state !== 'sleep') { p.want = null; this.go(p, w); }
+      if (!this.c.walkable(Math.floor(p.x), Math.floor(p.y)) && p.state !== 'walk') { // z. B. Erde unter den Pfoten umgegraben – herunterlaufen, Angefangenes bleibt liegen
+        const f = this.freeNear(Math.floor(p.x), Math.floor(p.y)); p.next = null; p.busy = false;
+        if (f && !this.walkTo(p, f[0], f[1])) { p.x = f[0] + .5; p.y = f[1] + .5; }
+      }
       if (p.state === 'walk') this.step(p, dt);
       else if ((p.left -= dt) <= 0) this.decide(p);
     }
@@ -40,11 +62,13 @@
     if (m.greet && m.state !== 'interact') { m.greet = false; b.hidden = false; this.set(b, 'happy'); }
   };
   Pets.prototype.set = function (p, st, secs) {
-    p.state = st; p.anim = st; p.t = 0;
+    p.state = st; p.anim = st; p.t = 0; p.fast = 0;
     const d = DUR[st] || [2, 4];
     p.left = secs || d[0] + Math.random() * (d[1] - d[0]);
   };
   Pets.prototype.decide = function (p) {
+    if (p.next) { const n = p.next; p.next = null; return this.set(p, n); } // zweiter Teil der Garten-Reaktion
+    p.busy = false;
     const c = this.c, hr = new Date().getHours(), night = hr >= 21 || hr < 6;
     if (night && Math.random() < .85) {
       const home = c.s.buildings[p.cfg.home], h = this.freeNear(home.x, home.y + 1);
@@ -55,15 +79,20 @@
     for (const k in NEEDS_FRIEND) if (w[k] && c.friend(p.who) < NEEDS_FRIEND[k]) delete w[k];
     let r = Math.random() * Object.values(w).reduce((a, b) => a + b, 0), pick = 'idle';
     for (const k in w) { r -= w[k]; if (r <= 0) { pick = k; break; } }
+    if (p.fav && (pick === 'sleep' || pick === 'sit') && Math.random() < .5) { // Murzė döst gern am Rand ihrer frisch umgegrabenen Erde
+      if (!c.s.beds[p.fav.join()]) p.fav = null;
+      else if (this.go(p, { k: 'nap', x: p.fav[0], y: p.fav[1] })) return;
+    }
     if (pick === 'walk' || pick === 'stalk') {
       const tgt = pick === 'stalk' && c.s.treasures.spots[0] ? [c.s.treasures.spots[0].x, c.s.treasures.spots[0].y] : this.randomTile(p);
-      if (tgt && this.walkTo(p, tgt[0], tgt[1], pick === 'stalk')) return;
+      if (tgt && this.walkTo(p, tgt[0], tgt[1], pick === 'stalk' ? 'watch' : null)) return;
       pick = 'idle';
     }
     this.set(p, pick);
   };
   Pets.prototype.randomTile = function (p) {
-    const c = this.c, home = c.s.buildings[p.cfg.home];
+    const c = this.c, home = c.s.buildings[p.cfg.home], fav = this.liked(p);
+    if (fav) return fav;
     for (let i = 0; i < 20; i++) {
       const near = Math.random() < .6, x = near ? Math.floor(p.x) + Math.round((Math.random() - .5) * 8) : home.x + Math.round((Math.random() - .5) * 10);
       const y = near ? Math.floor(p.y) + Math.round((Math.random() - .5) * 8) : home.y + Math.round((Math.random() - .5) * 10);
@@ -71,29 +100,66 @@
     }
     return null;
   };
-  // Breitensuche auf dem Kachelraster (21×21 – billig)
-  Pets.prototype.walkTo = function (p, tx, ty, stalk) {
-    const c = this.c, sx = Math.floor(p.x), sy = Math.floor(p.y), N = c.map.length, prev = new Map(), q = [[sx, sy]];
-    prev.set(sx + ',' + sy, null);
-    while (q.length) {
-      const [x, y] = q.shift();
-      if (x === tx && y === ty) break;
-      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+  // Lieblingsplätze: Bruno läuft gern Wege entlang (nach einem neuen Weg eine Weile auf ihm hin und her),
+  // Murzė mag ruhige Plätze – neben Beeten und Blumen, bei Deko, auf warmen Wegsteinen
+  Pets.prototype.liked = function (p) {
+    const c = this.c, x0 = Math.floor(p.x), y0 = Math.floor(p.y), ok = (x, y) => c.tileKind(x, y) === 'path' && c.walkable(x, y);
+    if (p.love > this.clock) { // zum anderen Ende des neuen Weges
+      let best = null, bd = 1;
+      for (const [x, y] of p.fresh) { const d = Math.hypot(x - x0, y - y0); if (d > bd && ok(x, y)) { bd = d; best = [x, y]; } }
+      if (best) return best;
+    }
+    if (Math.random() > .6) return null;
+    const out = [];
+    for (let y = y0 - 6; y <= y0 + 6; y++) for (let x = x0 - 6; x <= x0 + 6; x++)
+      if (ok(x, y) || p.who === 'murze' && c.walkable(x, y) && D4.some(([dx, dy]) => /bed|deco/.test(c.occupied(x + dx, y + dy)))) out.push([x, y]);
+    return out.length ? out[Math.floor(Math.random() * out.length)] : null;
+  };
+  // Garten-Reaktion: hintraben (Beete sind nicht begehbar – an den Rand daneben, Blick zur Erde), dort schnuppern, freuen, zuschauen …
+  Pets.prototype.go = function (p, w) {
+    const c = this.c, R = REACT[w.k].map(s => A.has(`characters/${p.who}/${s}`) ? s : 'sit');
+    const e = c.walkable(w.x, w.y) ? [w.x, w.y, w.x, w.y] : this.edge(w.x, w.y);
+    if (!e || !this.walkTo(p, e[0], e[1], R[0], w.k === 'nap' ? 1 : TROT)) return false;
+    if (e[2] !== e[0] || e[3] !== e[1]) p.path.push([e[0] + .5 + (e[2] - e[0]) * .35, e[1] + .5 + (e[3] - e[1]) * .35]);
+    if (w.k !== 'nap') p.fast = Math.min(3, Math.max(TROT, p.path.length / (5 * p.cfg.speed))); // iš toli – greičiau: atbėga per ~5 s, kol mama dar žiūri
+    p.next = R[1] || null; p.busy = true;
+    return true;
+  };
+  // nächster begehbarer Platz am Rand des Feldes (zusammenhängende Beete) um x,y – samt Beet daneben.
+  // Lieber dahinter (−x/−y): davor verdeckt das Tier die Erde und „+ Sodinti“.
+  Pets.prototype.edge = function (x, y) {
+    const c = this.c; let best = null, bd = 1e9;
+    for (const [a, b] of c.plot(x, y)) for (const [dx, dy] of D4) {
+      const d = Math.hypot(a + dx - x, b + dy - y) + (dx + dy > 0 ? .6 : 0);
+      if (d < bd && c.walkable(a + dx, b + dy)) { bd = d; best = [a + dx, b + dy, a, b]; }
+    }
+    return best;
+  };
+  // Wegsuche auf dem Kachelraster (Dijkstra mit Eimern, 27×27 – billig). Bruno geht lieber über Wege (Schritt 2 statt 3).
+  // fast: Garten-Reaktion – ganzer Weg (sonst höchstens 14 Schritte), Tempo ×fast, auch „schon da“ gilt
+  Pets.prototype.walkTo = function (p, tx, ty, after, fast) {
+    const c = this.c, sx = Math.floor(p.x), sy = Math.floor(p.y), N = c.map.length, s0 = sx + ',' + sy, prev = new Map([[s0, null]]), dist = new Map([[s0, 0]]), Q = [[[sx, sy]]];
+    search: for (let d = 0; d < Q.length; d++) for (const [x, y] of Q[d] || []) {
+      if (x === tx && y === ty) break search;
+      if (dist.get(x + ',' + y) < d) continue; // veralteter Eintrag
+      for (const [dx, dy] of D4) {
         const nx = x + dx, ny = y + dy, key = nx + ',' + ny;
-        if (nx < 0 || ny < 0 || nx >= N || ny >= N || prev.has(key) || !c.walkable(nx, ny)) continue;
-        prev.set(key, [x, y]); q.push([nx, ny]);
+        if (nx < 0 || ny < 0 || nx >= N || ny >= N || !c.walkable(nx, ny)) continue;
+        const nd = d + (p.who === 'bruno' && c.tileKind(nx, ny) === 'path' ? 2 : 3);
+        if (dist.has(key) && dist.get(key) <= nd) continue;
+        dist.set(key, nd); prev.set(key, [x, y]); (Q[nd] = Q[nd] || []).push([nx, ny]);
       }
     }
-    if (!prev.has(tx + ',' + ty) || (tx === sx && ty === sy)) return false;
+    if (!prev.has(tx + ',' + ty) || (tx === sx && ty === sy && !fast)) return false;
     const path = []; let cur = [tx, ty];
     while (cur) { path.unshift([cur[0] + .5, cur[1] + .5]); cur = prev.get(cur[0] + ',' + cur[1]); }
-    p.path = path.slice(1).slice(0, 14); p.state = 'walk'; p.after = stalk ? 'watch' : null;
+    p.path = path.slice(1, fast ? undefined : 15); p.state = 'walk'; p.after = after || null; p.fast = fast || 0;
     return true;
   };
   Pets.prototype.step = function (p, dt) {
     const tgt = p.path[0];
     if (!tgt) { this.set(p, p.after || 'idle'); return; }
-    const dx = tgt[0] - p.x, dy = tgt[1] - p.y, d = Math.hypot(dx, dy), v = p.cfg.speed * dt;
+    const dx = tgt[0] - p.x, dy = tgt[1] - p.y, d = Math.hypot(dx, dy), v = p.cfg.speed * (p.fast || 1) * dt;
     // Blickrichtung aus der Bildschirmbewegung
     const sx = dx - dy, sy = (dx + dy) / 2;
     let anim = 'walk';
@@ -104,12 +170,12 @@
     p.anim = anim; p.left_ = sx < 0;
     if (d <= v) { p.x = tgt[0]; p.y = tgt[1]; p.path.shift(); } else { p.x += dx / d * v; p.y += dy / d * v; }
   };
-  // Spieler-Aktion -> passende Animation
+  // Spieler-Aktion -> passende Animation (Garten-Reaktionen warten, bis sie vorbei ist)
   Pets.prototype.react = function (who, kind) {
     const p = this.list.find(p => p.who === who); if (!p) return;
     if (p.greet) { p.greet = false; this.list[0].hidden = false; }
     const map = { bruno: { pet: 'happy', play: 'chase_ball', feed: 'eat' }, murze: { pet: 'sit', play: 'play', feed: 'eat' } }[who];
-    const st = map[kind]; p.path = [];
+    const st = map[kind]; p.path = []; p.next = null; p.busy = true;
     this.set(p, st, Math.max(DUR[st] ? DUR[st][0] : 3, A.animLength(`characters/${who}/${st}`) / 1000 + .3));
   };
   Pets.prototype.draw = function (ctx, p, now) {

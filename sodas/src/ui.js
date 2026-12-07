@@ -20,6 +20,10 @@
     $('#pb-ok').onclick = () => this.confirmPlace();
     $('#pb-store').onclick = () => { const p = this.g.world.place; if (p.uid && !p.uid.startsWith('b:')) { this.c.storeDeco(p.uid); this.toast('Padėta į sandėlį'); } this.endPlace(); };
     $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') this.closeModal(); });
+    $('#b-dig').onclick = () => this.setTool('dig');
+    $('#tb-cost').textContent = window.SodasCore.DIG_COST;
+    $('#toolbar').addEventListener('click', e => { const b = e.target.closest('[data-tool]'); if (b) this.setTool(this.g.world.tool === b.dataset.tool ? null : b.dataset.tool); }); // aktyvų dar kartą – išjungia
+    $('#tb-done').onclick = () => this.endTool();
   }
 
   // ---------- Kopfzeile, laufend ----------
@@ -44,12 +48,14 @@
     const now = performance.now();
     if (this.cur && now - this.last > 1000 && ['pastatas', 'gyvunai'].includes(this.cur.name)) this.render();
     if (this.g.world.place) { const p = this.g.world.place; $('#pb-text').textContent = p.ok ? 'Tempk pirštu kur nori ir spausk „Padėti“' : '🚫 Čia užimta – tempk kitur'; }
+    if (!this.g.world.painting) { this.noCoins = 0; if (this.saveSoon) { this.saveSoon = 0; this.g.save(); } } // sodo darbai: išsaugoma pakėlus pirštą, ne už kiekvieną langelį
   };
 
   // ---------- Sheets ----------
   UI.prototype.open = function (name, opts) {
     if (name === 'sodas') { this.close(); return; }
     if (this.g.world.place) this.endPlace();
+    this.endTool();
     this.cur = { name, opts: opts || {}, tab: (opts && opts.tab) || null };
     document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.open === name));
     $('#sheet').classList.remove('hidden');
@@ -80,13 +86,16 @@
   UI.prototype.v_augalai = function (o) {
     const c = this.c, s = c.s;
     if (o.bed) {
-      const d = c.bedDef(o.bed.x, o.bed.y), list = c.D.plants.filter(p => p.zone === d.zone || (d.zone === 'greenhouse' && p.type !== 'tree'));
+      const Core = window.SodasCore, b = s.beds[o.bed.x + ',' + o.bed.y], d = c.bedDef(o.bed.x, o.bed.y), free = this.plotFree(o.bed.x, o.bed.y).length;
+      const list = c.D.plants.filter(p => p.zone === d.zone || (d.zone === 'greenhouse' && p.type !== 'tree'));
       return { title: 'Ką sodinsime? 🌱', html: `<p class="note">${esc(c.Z[d.zone].name)} · laistymas sutrumpina augimą</p>` + list.map(p => {
-        const why = c.canPlant(p.id, d.zone), seeds = s.inv['seed:' + p.id] || 0;
+        const why = c.canPlant(p.id, d.zone), seeds = s.inv['seed:' + p.id] || 0, poor = !seeds && s.coins < p.seedCost;
+        const one = btn('plant', seeds ? `Sodinti (sėkla ×${seeds})` : `🪙 ${p.seedCost}`, { id: p.id }, '', poor);
         return row(ic(`plants/${p.id}/icon`, p.emoji), `${esc(p.name)} <small style="display:inline">· ${RAR[p.rarity]}</small>`,
           `⏱ ${fmtT(p.growthTime / c.speed(d.zone))} · derlius ×${p.harvestYield} · 🪙 ${p.harvestValue}/vnt. · 💧×${p.water}`,
-          why ? `<span class="btn gray small">🔒 ${why}</span>` : btn('plant', seeds ? `Sodinti (sėkla ×${seeds})` : `🪙 ${p.seedCost}`, { id: p.id }, '', !seeds && s.coins < p.seedCost), !!why);
-      }).join('') + `<h3>Ši lysvė</h3><p>${btn('bedmove', '✋ Perkelti lysvę', {}, 'alt small')} ${s.level >= window.SodasCore.BED_SELL_LV ? btn('bedsell', '🪙 Parduoti lysvę', {}, 'gray small') : `<span class="btn gray small">🔒 Parduoti nuo ${window.SodasCore.BED_SELL_LV} lyg.</span>`}</p>` };
+          why ? `<span class="btn gray small">🔒 ${why}</span>` : free > 1 ? `<span class="two">${one}${btn('plantall', `Visame plote (${free})`, { id: p.id }, 'alt', poor)}</span>` : one, !!why);
+      }).join('') + `<h3>Ši lysvė</h3><p>${btn('bedmove', '✋ Perkelti lysvę', {}, 'alt small')} ${!Core.SLOT_ZONES[d.zone] ? (b.plant ? '' : btn('bedgrass', '🌿 Užsėti žole', {}, 'small'))
+        : s.level >= Core.BED_SELL_LV ? btn('bedsell', '🪙 Parduoti lysvę', {}, 'gray small') : `<span class="btn gray small">🔒 Parduoti nuo ${Core.BED_SELL_LV} lyg.</span>`}</p>` };
     }
     let html = '<p class="note">Augalų atlasas: visi augalai ir kur jie auga. Sodinti – bakstelk laisvą lysvę sode.</p>';
     for (const z of c.D.zones.zones) {
@@ -175,17 +184,23 @@
   };
 
   UI.prototype.v_statyti = function (o, tab) {
-    const c = this.c, s = c.s, T = [['lysves', 'Lysvės'], ['pastatai', 'Pastatai'], ['dekoracijos', 'Mano dekoracijos']];
+    const c = this.c, s = c.s, Core = window.SodasCore, T = [['darbai', 'Sodo darbai'], ['lysves', 'Lysvės'], ['pastatai', 'Pastatai'], ['dekoracijos', 'Mano dekoracijos']];
     if (!tab) return { title: 'Statyti ir tobulinti', tabs: T };
     let html = '';
-    if (tab === 'lysves') {
-      html = `<p class="note">Pati pasirink, kur kiekvienoje teritorijoje bus lysvės. Lysvę bet kada gali perkelti: bakstelk tuščią lysvę → „Perkelti“. Nuo ${window.SodasCore.BED_SELL_LV} lygio lysvę galima parduoti (grąžinama pusė kainos).</p>` +
-        c.D.zones.zones.filter(z => s.zones[z.id]).map(z => {
+    const job = (t, emo, title, sub) => `<div data-act="tool" data-t="${t}">${row(`<span class="emo">${emo}</span>`, title, sub, '<span class="btn">Pradėti</span>')}</div>`; // visa eilutė – didelis mygtukas
+    if (tab === 'darbai') {
+      html = '<p class="note">Sodas – tavo! Kask lysves, tiesk takus ir vėl sėk žolę, kur tik nori. Gretimos lysvės susijungia į vieną didelį daržą.</p>' +
+        job('dig', '⛏️', 'Kasti lysves', `Bakstelk ar vesk pirštu per žolę · 🪙 ${Core.DIG_COST} už langelį`) +
+        job('path', '🧱', 'Tiesti takus', 'Vesk pirštu per žolę · nemokamai') +
+        job('grass', '🌿', 'Užsėti žole', 'Tuščia lysvė ar takas vėl taps žole · už lysvę grąžinama pusė kainos');
+    } else if (tab === 'lysves') {
+      html = `<p class="note">Kitur lysves kasi pati: „Sodo darbai“ → „Kasti“. Čia – tvenkinio lelijos ir šiltnamio lysvės, jų skaičius ribotas. Nuo ${Core.BED_SELL_LV} lygio jas galima parduoti (grąžinama pusė kainos).</p><p>${btn('tool', '⛏️ Kasti lysves', { t: 'dig' }, 'alt')}</p>` +
+        (c.D.zones.zones.filter(z => s.zones[z.id] && Core.SLOT_ZONES[z.id]).map(z => {
           const n = c.bedCount(z.id), max = z.beds.length, nx = c.nextBed(z.id), gh = nx && nx.needGh && c.lv('siltnamis') < nx.needGh;
           return row(`<b style="font-size:22px">${String(z.num).padStart(2, '0')}</b>`, esc(z.name), `${z.id === 'pond' ? 'Vandens lelijos' : 'Lysvės'}: ${n} / ${max}`,
             !nx ? '<span class="btn gray small">Visos pastatytos</span>' : gh ? `<span class="btn gray small">🔒 Šiltnamis ${nx.needGh} lyg.</span>`
               : btn('bedbuy', `🌱 Statyti · ${nx.cost ? '🪙 ' + nx.cost : 'nemokamai'}`, { zone: z.id }, 'small', s.coins < nx.cost));
-        }).join('');
+        }).join('') || '<p class="note">Tvenkinys ir šiltnamis dar neatkurti.</p>');
     } else if (tab === 'pastatai') {
       html = c.D.buildings.map(b => {
         const L = c.lv(b.id), cost = c.upgradeCost(b.id), lock = !s.zones[b.zone] ? '🔒 ' + c.Z[b.zone].name : s.level < b.unlockLevel ? `🔒 Lv. ${b.unlockLevel}` : '';
@@ -277,6 +292,11 @@
     const act_bmove = id => { const b = c.s.buildings[id]; g.world.focus(b.x + .5, b.y + .5, Math.max(g.world.cam.z, 1)); return this.startPlace({ kind: 'building', id, uid: 'b:' + id, x: b.x, y: b.y, flip: b.flip }); };
     switch (a) {
       case 'plant': if (c.plant(this.cur.opts.bed.x, this.cur.opts.bed.y, d.id)) { g.save(); this.close(); } else this.render(); return;
+      case 'plantall': { const o = this.cur.opts.bed; let n = 0; // pirma sėklos, tada monetos; pritrūkus – sustojama
+        for (const [x, y] of this.plotFree(o.x, o.y)) { if (!c.plant(x, y, d.id)) break; n++; }
+        if (!n) return this.render(); g.save(); this.close(); this.toast(`Pasodinta: ${n} 🌱`); return; }
+      case 'bedgrass': { const o = this.cur.opts.bed; if (c.grassOver(o.x, o.y)) { g.save(); this.close(); } else this.render(); return; }
+      case 'tool': return this.setTool(d.t);
       case 'sell': return done(c.sell(d.id, +d.n));
       case 'order': return done(c.fulfill(+d.id));
       case 'seed': return done(c.buySeed(d.id));
@@ -357,7 +377,7 @@
   };
   UI.prototype.startPlace = function (p) {
     const c = this.c, w = this.g.world;
-    this.close();
+    this.close(); this.endTool();
     if (p.x == null) {
       const ctr = w.screenToWorld(w.W / 2, w.H / 2), t = w.toTile(ctr.x, ctr.y);
       let best = null, bd = 1e9;
@@ -383,6 +403,37 @@
   };
   UI.prototype.endPlace = function () { this.g.world.place = null; $('#placebar').classList.add('hidden'); };
 
+  // ---------- Sodo darbai: kasti, tiesti takus, užsėti žole (vienu pirštu – bakstelint ar vedant) ----------
+  const HINT = { dig: `Bakstelk ar vesk pirštu per žolę – iškasi lysvę (🪙\u00a0${window.SodasCore.DIG_COST}\u00a0už\u00a0langelį)`, path: 'Vesk pirštu per žolę – nutiesi taką', grass: 'Bakstelk tuščią lysvę ar taką – vėl užaugs žolė', '': 'Pasirink darbą. Sodą slink pirštu.' };
+  UI.prototype.setTool = function (t) { // t null – juosta lieka, įrankis išjungtas
+    this.close(); if (this.g.world.place) this.endPlace(); this.moveMode = false;
+    const w = this.g.world; w.tool = t || null;
+    if (t && w.cam.z < .9) w.zoomAt(w.W / 2, w.H * .45, .9); // iš toli langelis tik 29×14 px – pirštas užkabintų kelis (ir kasimas kainuoja)
+    $('#toolbar').classList.remove('hidden'); $('#side').classList.add('hidden');
+    document.querySelectorAll('#toolbar [data-tool]').forEach(b => b.classList.toggle('on', b.dataset.tool === t));
+    $('#tb-hint').innerHTML = HINT[t || ''] + (t ? '<small>Dviem pirštais – slinkti ir didinti</small>' : '');
+  };
+  UI.prototype.endTool = function () { this.g.world.tool = null; $('#toolbar').classList.add('hidden'); $('#side').classList.remove('hidden'); };
+  UI.prototype.toolAt = function (x, y, drag) {
+    const c = this.c, w = this.g.world, t = w.tool, Core = window.SodasCore, b = c.s.beds[x + ',' + y], kind = c.tileKind(x, y), occ = c.occupied(x, y);
+    if (drag) { // vedant pirštu – tik ten, kur pavyks: be pranešimų lavinos
+      const ok = t === 'dig' ? c.canEdit(x, y) && kind === 'grass' && !occ : t === 'path' ? c.canEdit(x, y) && kind === 'grass' && (!occ || occ === 'deco')
+        : t === 'grass' && (b ? !b.plant && !Core.SLOT_ZONES[c.bedDef(x, y).zone] : c.canEdit(x, y) && kind === 'path');
+      if (!ok) return false;
+      if (t === 'dig' && c.s.coins < Core.DIG_COST) { if (!this.noCoins) { this.noCoins = 1; this.toast('Trūksta monetų'); } return false; } // vienas pranešimas per brūkšnį
+    }
+    const n = c.events.length, r = t === 'dig' ? c.dig(x, y) : t === 'path' ? c.layPath(x, y) : t === 'grass' && c.grassOver(x, y);
+    if (r) {
+      w.dirty = true; this.saveSoon = 1;
+      if (t === 'dig' && c.s.treasures.spots.some(o => o.x === x && o.y === y)) c.findTreasure(x, y); // ant tuščios lysvės blizgutis nebepaspaudžiamas – iškasamas
+    } else if (!drag && c.events.length === n) this.toast(t === 'path' ? 'Čia jau takas' : kind === 'grass' ? 'Čia jau auga žolė 🌿' : 'Čia negalima'); // core neatsakė – vis tiek paaiškinam
+    return r;
+  };
+  UI.prototype.plotFree = function (x, y) { // „Visame plote“: tuščios to paties ploto ir tos pačios teritorijos lysvės (pirma – bakstelėtoji)
+    const c = this.c, z = c.bedDef(x, y).zone;
+    return window.SodasCore.SLOT_ZONES[z] ? [] : c.plot(x, y).filter(([a, b]) => !c.s.beds[a + ',' + b].plant && c.bedDef(a, b).zone === z);
+  };
+
   // ---------- Rückmeldungen ----------
   UI.prototype.toast = function (msg) {
     const t = document.createElement('div'); t.textContent = msg; $('#toast').appendChild(t);
@@ -390,6 +441,7 @@
     while ($('#toast').children.length > 3) $('#toast').firstChild.remove();
   };
   UI.prototype.modal = function (html, buttons) {
+    this.endTool();
     const box = $('#md-box'); box.innerHTML = html + '<div class="acts"></div>';
     for (const [label, cls, fn] of buttons) { const b = document.createElement('button'); b.className = 'btn ' + cls; b.textContent = label; b.onclick = () => { this.closeModal(); fn && fn(); }; box.querySelector('.acts').appendChild(b); }
     $('#modal').classList.remove('hidden');
@@ -413,7 +465,9 @@
       [['🧺 Surinkti viską', '', () => { const n = this.c.collectAll(); if (n) this.toast('Surinkta! 🧺'); this.g.save(); }], ['Vėliau', 'gray', null]]);
   };
   UI.prototype.event = function (e) {
-    const c = this.c, w = this.g.world;
+    const c = this.c, w = this.g.world, now = performance.now();
+    const dust = k => typeof w.dust === 'function' && w.dust(e.x, e.y, k);
+    const coin = txt => { if (now - (this.coinT || 0) > 400) { this.coinT = now; w.floatText(e.x, e.y, txt); } }; // vedant pirštu – ne virš kiekvieno langelio
     switch (e.type) {
       case 'fail': this.toast(e.msg); break;
       case 'harvest': w.floatText(e.x, e.y, `+${e.n} ${c.P[e.id].emoji}`); w.burst(e.x, e.y, 'particles/leaf', 5); break;
@@ -424,7 +478,9 @@
       case 'collect': this.toast(`+${e.n} ${c.itemInfo(e.id).emoji} ${c.itemInfo(e.id).name}`); break;
       case 'craftStart': this.toast('Gamyba pradėta 🛠️'); break;
       case 'upgrade': this.toast(`${c.B[e.id].name}: ${e.lv} lygis! 🎉`); break;
-      case 'bed': w.dirty = true; this.toast('Nauja lysvė! 🌱'); break;
+      case 'bed': w.dirty = true; if (e.dug) { dust('dig'); coin(`-${window.SodasCore.DIG_COST} 🪙`); } else this.toast('Nauja lysvė! 🌱'); break;
+      case 'grass': w.dirty = true; dust('grass'); if (e.coins) coin(`+${e.coins} 🪙`); break;
+      case 'path': w.dirty = true; dust('path'); break;
       case 'bedSold': w.dirty = true; this.toast(`Lysvė parduota · +${num(e.coins)} 🪙`); break;
       case 'zone': w.dirty = true; w.fitZone(e.id); this.toast(`Atkurta: ${c.Z[e.id].name}! 🎉`); break;
       case 'claim': this.toast('Apdovanojimas gautas! 🎁'); break;
