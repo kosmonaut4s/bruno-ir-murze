@@ -275,8 +275,9 @@
 
   UI.prototype.v_nustatymai = function () {
     const st = this.c.s.settings;
-    const t = (k, label) => row('<span class="emo">⚙️</span>', label, st[k] ? 'Įjungta' : 'Išjungta', btn('set', st[k] ? 'Išjungti' : 'Įjungti', { k }, 'small'));
-    return { title: 'Nustatymai', html: t('anim', 'Animacijos') + t('fps30', 'Taupus režimas (30 FPS)') +
+    const t = (k, label, emo = '⚙️') => row(`<span class="emo">${emo}</span>`, label, st[k] ? 'Įjungta' : 'Išjungta', btn('set', st[k] ? 'Išjungti' : 'Įjungti', { k }, 'small'));
+    const AU = window.SodasAudio, snd = !AU ? '' : AU.homeOff() ? row('<span class="emo">🔊</span>', 'Garsai', 'Išjungti Mamos namuose (Nustatymai → Garsai)') : t('sound', 'Garsai', '🔊') + t('birds', 'Paukščių čiulbėjimas', '🐦');
+    return { title: 'Nustatymai', html: snd + t('anim', 'Animacijos') + t('fps30', 'Taupus režimas (30 FPS)') +
       row('<span class="emo">🏷️</span>', 'Rodyti trūkstamų grafikų ID', 'Kūrėjui: ant laikinų vaizdų rodomas failo pavadinimas', btn('ids', A.showIds ? 'Išjungti' : 'Įjungti', {}, 'small')) +
       row('<span class="emo">🖼️</span>', 'Grafikų peržiūra', 'Kurios grafikos yra, kurių trūksta', '<a class="btn small" href="tools/vorschau.html" target="_blank">Atidaryti</a>') +
       row('<span class="emo">💾</span>', 'Išsaugoti į failą', 'Atsarginė kopija', btn('export', 'Atsisiųsti', {}, 'small')) +
@@ -322,7 +323,7 @@
       case 'movemode': this.moveMode = !this.moveMode; if (this.moveMode) { this.close(); this.toast('Uždėk pirštą ant daikto ir tempk ✋'); } else this.render(); return;
       case 'goto': return this.open(d.to);
       case 'sort': this.invSort = this.invSort === 'n' ? 'name' : 'n'; return this.render();
-      case 'set': c.s.settings[d.k] = !c.s.settings[d.k]; g.applySettings(); return done(true);
+      case 'set': c.s.settings[d.k] = !c.s.settings[d.k]; g.applySettings(); if (window.SodasAudio) window.SodasAudio.apply(d.k); return done(true);
       case 'ids': A.showIds = !A.showIds; return this.render();
       case 'export': { const blob = new Blob([c.serialize()], { type: 'application/json' }), u = URL.createObjectURL(blob), l = document.createElement('a'); l.href = u; l.download = 'sodas-' + new Date().toISOString().slice(0, 10) + '.json'; l.click(); setTimeout(() => URL.revokeObjectURL(u), 2000); return; }
       case 'reset': return this.modal('<h2>Ištrinti visą sodą?</h2><p>Šio veiksmo atšaukti negalima.</p>', [['Taip, ištrinti', 'gray', () => g.reset()], ['Ne', '', null]]);
@@ -398,6 +399,7 @@
     const c = this.c, p = this.g.world.place;
     const off = { ox: p.ox, oy: p.oy }, ok = p.kind === 'bed' && !p.uid ? c.buyBed(p.zone, p.x, p.y, off) : p.uid ? c.moveObj(p.uid, p.x, p.y, p.flip, off) : c.placeDeco(p.id, p.x, p.y, p.flip, off);
     if (!ok) return this.toast(p.kind === 'bed' ? (c.s.zones[p.zone] ? 'Lysvę statyk ant žolės savo teritorijoje' : 'Čia negalima') : 'Čia padėti negalima');
+    if (p.uid && window.SodasAudio) window.SodasAudio.play('place'); // perkeltas daiktas; naujas skamba per core įvykį
     if (p.kind === 'bed') this.g.world.dirty = true; // žolės kuokštai po lysve perpiešiami
     this.g.save(); this.endPlace();
   };
@@ -465,6 +467,7 @@
       [['🧺 Surinkti viską', '', () => { const n = this.c.collectAll(); if (n) this.toast('Surinkta! 🧺'); this.g.save(); }], ['Vėliau', 'gray', null]]);
   };
   UI.prototype.event = function (e) {
+    if (window.SodasAudio) window.SodasAudio.ev(e); // garsas pagal įvykį (src/audio.js)
     const c = this.c, w = this.g.world, now = performance.now();
     const dust = k => typeof w.dust === 'function' && w.dust(e.x, e.y, k);
     const coin = txt => { if (now - (this.coinT || 0) > 400) { this.coinT = now; w.floatText(e.x, e.y, txt); } }; // vedant pirštu – ne virš kiekvieno langelio

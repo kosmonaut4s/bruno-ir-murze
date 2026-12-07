@@ -63,6 +63,8 @@
   };
   Pets.prototype.set = function (p, st, secs) {
     p.state = st; p.anim = st; p.t = 0; p.fast = 0;
+    const AU = window.SodasAudio; // retkarčiais savaime: Bruno pauosto, Murzė pasisveikina – tik kai matosi ekrane
+    if (AU && (st === 'sniff' && p.who === 'bruno' && Math.random() < .3 || st === 'interact' && p.who === 'murze') && AU.seen(p.x, p.y)) AU.play(st === 'sniff' ? 'sniffIdle' : 'meowIdle');
     const d = DUR[st] || [2, 4];
     p.left = secs || d[0] + Math.random() * (d[1] - d[0]);
   };
