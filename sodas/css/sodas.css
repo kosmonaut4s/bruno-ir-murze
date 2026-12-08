@@ -226,3 +226,15 @@ input[type=search]{width:100%;min-height:44px;border-radius:12px;border:2px soli
 #nav button img[src]+span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 #nav em{top:2px;right:4%}
 @media (min-width:700px){#side .round{left:auto}#b-build{left:calc(50% - 350px)}#b-dig{right:calc(50% - 350px)}}
+
+/* 2026-12-08 v4: užduotis/sandėlis/surinkti – kompaktiški žetonai */
+#hud .hrow{gap:5px}
+#hud #quest,#hud #p-store,#hud #p-collect{height:38px;border:2px solid #c98f4f;border-image:none;border-radius:19px;background:linear-gradient(#fffaf0,#f3e3c3);box-shadow:0 2px 0 #a3713a,0 3px 6px rgba(0,0,0,.2)}
+#hud #quest{padding:3px 14px;gap:3px;justify-content:center}
+#hud #quest .qn,#hud #quest .qt{font-size:14px;line-height:1.1}
+#hud #quest .qb{height:8px;border-width:1px}
+#hud #quest .qc{font-size:13px}
+#hud #p-store{min-width:0;padding:0 12px;font-size:16px}
+#hud #p-store,#hud #p-store *{white-space:nowrap}
+#hud #quest.done,#hud #p-collect{background:linear-gradient(#8fdc5a,#4c9e2a);border-color:#3f8a1f;box-shadow:0 2px 0 #2f6b17,0 3px 6px rgba(0,0,0,.25);color:#fff;text-shadow:0 1px 1px #1f4a0c}
+#hud #p-collect{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--navh,96px) + 22px + var(--safe-b,0px));padding:0 16px;font-size:16px;z-index:1}
