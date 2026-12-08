@@ -145,6 +145,7 @@
         const lp = g.createPattern(lawn, 'repeat'), s = 4 / lawn.width; lp.setTransform(new DOMMatrix([HW * s, HH * s, -HW * s, HH * s, 0, 0])); // 1 kartojimas = 4×4 langeliai, guli ant žemės
         this.blob(g, L, [[.42, lp, .2]]);
       } else for (const [x, y] of sown) this.grassPatch(g, x, y, isl);
+      { const a = iso(0, 0), b = iso(N, 0), q = iso(N, N), d = iso(0, N); g.save(); g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.lineTo(q.x, q.y); g.lineTo(d.x, d.y); g.closePath(); g.clip(); } // ištrypta žemė ir takai – tik salos viršuje (prie krašto išlįsdavo už jo ir nebuvo kuo ištrinti)
       const dirt = A.img('world/terrain/island_dirt'); // ištrypta žemė aplink pastatus – žolė „žino“, kad čia stovi namas
       if (dirt) {
         const k = this.N / 21, sc = dirt.width / (1640 * k), dp = g.createPattern(dirt, 'no-repeat'); dp.setTransform(new DOMMatrix([1 / sc, 0, 0, 1 / sc, -820 * k, -80 * k]));
@@ -155,6 +156,7 @@
         }
       }
       this.ownPaths(g, paths.filter(([x, y]) => c.baseKind(x, y) !== 'path'));
+      g.restore();
     }
     { // žolės kuokštai, gėlytės, akmenukai – pseudoatsitiktinai pagal langelį, ne ant lysvių/pastatų/takų
       const busy = new Set(Object.keys(c.s.beds));
