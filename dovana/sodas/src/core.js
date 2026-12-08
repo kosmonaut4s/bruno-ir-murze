@@ -368,15 +368,13 @@
   Core.prototype.canPlant = function (id, zone) {
     const p = this.P[id];
     if (!p) return 'nėra';
-    if (!this.allows(p, zone)) return 'kita teritorija';
+    if (!this.allows(p, zone)) return p.zone === 'pond' ? 'tik vandenyje' : 'ne vandenyje';
+    if (!this.s.zones[p.zone]) return (this.Z[p.zone] || {}).name ? 'atrakink: ' + this.Z[p.zone].name : 'užrakinta'; // augalas atsiranda atrakinus jo teritoriją ar salą
     if (this.s.level < p.unlockLevel) return 'Lv. ' + p.unlockLevel;
     return '';
   };
-  // kur augalas auga: savo teritorijoje; šiltnamyje – viskas, kas ne medis; saloje – pagal salos tipus. Salos augalai – tik savo saloje.
-  Core.prototype.allows = function (p, zone) {
-    const Z = this.Z[zone];
-    return p.zone === zone || !(this.Z[p.zone] || {}).island && (zone === 'greenhouse' && p.type !== 'tree' || !!Z && !!Z.island && Z.allow.types.includes(p.type));
-  };
+  // 2026-12-08 mama: sodinti viską visur; vandens augalai – tik vandenyje (tvenkinio lysvėse), kiti – ne vandenyje
+  Core.prototype.allows = function (p, zone) { return (p.zone === 'pond') === (zone === 'pond'); };
   // Augalų grupės lysvės kortelėje ir atlase (šia tvarka)
   Core.CATS = [['vaisiai', '🍎 Vaisiai ir uogos'], ['geles', '🌸 Gėlės'], ['darzoves', '🥕 Daržovės'], ['miskas', '🍄 Miško gėrybės'], ['zoleles', '🌿 Žolelės'], ['grudai', '🌾 Grūdai'], ['kita', '🌱 Kiti augalai']];
   const CAT_ID = { berry_blueberry: 'miskas', forest_mushroom: 'miskas', veg_watermelon: 'vaisiai' }, CAT_TYPE = { vegetable: 'darzoves', flower: 'geles', tree: 'vaisiai', berry: 'vaisiai', herb: 'zoleles', mushroom: 'miskas', grain: 'grudai' };
