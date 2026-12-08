@@ -147,13 +147,17 @@
       for (const id in c.s.buildings) { const b = c.s.buildings[id]; busy.add(b.x + ',' + b.y); }
       for (const d of c.s.decos) busy.add(d.x + ',' + d.y);
       const SC = [['tuft1', 22], ['tuft2', 22], ['tuft3', 20], ['tuft4', 20], ['tuft1', 18], ['tuft3', 18], ['daisy', 20], ['buttercup', 20], ['bell', 19], ['stones', 18], ['fern', 26]];
+      const fogNear = (x, y) => { for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) if (locked(x + i, y + j)) return true; return false; }; // prie rūko – lieka podėlyje: gyvas kuokštas būtų nupieštas ant debesų
+      const tl = this.tufts = []; // siūbuojantys kuokštai – ne podėlyje, o kas kadrą (drawTufts); sąrašas visada visas, net perpiešiant tik dalį
       for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-        const kind = c.tileKind(x, y); if (!kind || !near(x, y) || kind === 'water' || kind === 'path' || c.isBridge(x, y) || busy.has(x + ',' + y) || x === N - 1 || y === N - 1) continue; // ne ant salos krašto lapų
+        const kind = c.tileKind(x, y), z = c.Z[c.zoneAt(x, y)] || {}; if (!kind || kind === 'water' || kind === 'path' || c.isBridge(x, y) || busy.has(x + ',' + y) || x === N - 1 || y === N - 1) continue; // ne ant salos krašto lapų
         let h = (x * 92837111 ^ y * 689287499) >>> 0; const rnd = () => (h = (h * 1103515245 + 12345) >>> 0) / 4294967296;
         if (rnd() > .42) continue;
         const [nm, w] = SC[Math.floor(rnd() * SC.length)], id = 'world/deco/' + nm, im = A.img(id); if (!im) continue;
-        const p = iso(x + .25 + rnd() * .5, y + .25 + rnd() * .5), r = A.reg[id], ww = w * (.9 + rnd() * .25), hh = ww * r.h / r.w;
-        g.save(); if (rnd() < .5) { g.translate(p.x, 0); g.scale(-1, 1); g.translate(-p.x, 0); }
+        const p = iso(x + .25 + rnd() * .5, y + .25 + rnd() * .5), r = A.reg[id], ww = w * (.9 + rnd() * .25), hh = ww * r.h / r.w, fl = rnd() < .5; // rnd() tvarka – ta pati, kitaip visi kuokštai persikeltų
+        if (this.anim && nm !== 'stones' && !fogNear(x, y) && !(z.tint && parseInt(z.tint.slice(7) || '0', 16) > 0x22)) { tl.push([p.x, p.y, id, ww, hh, fl ? -1 : 1, nm === 'daisy' || nm === 'buttercup' || nm === 'bell']); if (!this.lod) continue; } // ryškiai nudažytose teritorijose – po atspalviu, podėlyje; nutolinus (lod) – podėlyje, bet sąraše lieka (gėlytės – bitėms)
+        if (!near(x, y)) continue;
+        g.save(); if (fl) { g.translate(p.x, 0); g.scale(-1, 1); g.translate(-p.x, 0); }
         g.drawImage(im, p.x - ww * r.a[0], p.y - hh * r.a[1], ww, hh); g.restore();
       }
     }
@@ -256,7 +260,7 @@
     this.st = st; this.dirty = false;
   };
   World.prototype.terrainSig = function () { // kas keičia visą reljefą: atrakintos teritorijos ir įkelti pasaulio paveikslai
-    const s = this.c.s; let k = '';
+    const s = this.c.s; let k = this.anim ? (this.lod ? 'l' : 'a') : ''; // animacijos: siūbuojantys kuokštai – ne podėlyje (nutolinus – podėlyje, bet sąraše: gėlytės – bitėms)
     for (const z in s.zones) if (s.zones[z]) k += z + ',';
     for (const id in A.reg) if (id.startsWith('world/')) k += A.img(id) ? 1 : 0;
     return k;
@@ -365,13 +369,14 @@
   // ---------- Zeichnen ----------
   World.prototype.render = function (dt) {
     this.t += dt;
-    const ctx = this.ctx, c = this.c, s = c.s, cam = this.cam, now = this.t * 1000;
+    const ctx = this.ctx, c = this.c, s = c.s, cam = this.cam, now = this.anim ? this.t * 1000 : 0; // be animacijų – ir žvaigždutės nemirga
     const pu = this.place && this.place.uid, mv = this.moving(), AK = this.ak || (this.ak = {}), ar = k => AK[k] || (AK[k] = c.area(...k.split(',').map(Number)) || '-');
     let gk = pu + '|'; const ik = {}; // lysvės ir takai – podėlyje: pasikeitus perpiešiama ir be dirty. Namų parašas – tik namų (kasant saloje didelis namų podėlis neperpiešiamas), salų – atskirai (ik)
     for (const k in s.beds) { const a = ar(k); if (a === 'home') gk += k + ';'; else ik[a] = (ik[a] || '') + k + (mv.has(k) ? '*;' : ';'); } // perkeliamas visas plotas – salos podėlis be jo
     for (const k in s.tiles) { const a = ar(k); if (a === 'home') gk += k + s.tiles[k]; else ik[a] = (ik[a] || '') + k + s.tiles[k]; }
     for (const z in s.zones) if (s.zones[z]) gk += '|' + z; // atverta sala ar teritorija – rūkas ir tvorelė perpiešiami ir be ui (w.dirty)
     if (gk !== this.gk) { this.gk = gk; this.dirty = true; }
+    if (this.anim && (this.lod ? cam.z > .32 : cam.z < .28)) { this.lod = !this.lod; this.dirty = true; } // nutolinus (lod): kuokštai – į podėlį, vandens smulkmenų mažiau (80 kuokštų ir ~100 vandens piešinių kadrui – per brangu telefonui); 0,28/0,32 – suspaudžiant pirštais podėlis neperstatinėjamas pakaitomis
     if (this.dirty || !this.terrain) this.refresh();
     if (this.drag && this.place) { // tempiant prie ekrano krašto vaizdas slenka kartu – galima nunešti bet kur
       const d = this.drag, r = this.cv.getBoundingClientRect(), v = 420 * dt / cam.z;
@@ -395,6 +400,7 @@
     if (ui) ctx.drawImage(ui, this.under.x, this.under.y, this.under.w, this.under.w * ui.height / ui.width);
     const isl = A.img('world/terrain/island');
     if (isl) { const k = this.N / 21; ctx.drawImage(isl, -820 * k, -80 * k, 1640 * k, 1560 * k); } // paveikslas 21 mastelio // tools: scratchpad island.py – drobė x -820..820, y -80..1480
+    if (isl && this.anim) this.drawWater(ctx, isl, dt); // vanduo – tarp salos paveikslo ir reljefo podėlio: rūko debesys, kranto kuokštai ir lelijos lieka viršuje
     ctx.drawImage(this.terrain, -this.tW / 2, -TM, this.tW, this.tH);
     const wf = A.img('world/terrain/waterfall');
     if (wf) for (const f of this.falls || []) { // viršus – virš upės krašto, vanduo ištempiamas žemyn, puta – natūralaus dydžio
@@ -402,6 +408,7 @@
       ctx.drawImage(wf, 0, 0, wf.width, wf.height * cut, f.m.x - w / 2, top, w, hTop);
       ctx.drawImage(wf, 0, wf.height * cut, wf.width, wf.height * (1 - cut), f.m.x - w / 2, top + hTop - 2, w, hFoam);
     }
+    if (this.tufts && !this.lod) this.layer(ctx, 'tufts', this.tufts, g => this.drawTufts(g, k)); // ant žemės, po salų tiltais ir daiktais – kaip podėlio kuokštai
     const fenceDraw = f => { const im = A.img('world/terrain/fence_' + f.type); if (!im) return; const w = 42, h = w * im.height / im.width * .8; ctx.drawImage(im, f.x - w * (f.type === 'a' ? .515 : .485), f.y - h * .68, w, h); };
     for (const I of IS) if (s.zones[I.id]) { // atvertų salų žemė (dirva, takai) ir tiltai – po namų, prieš daiktus (gyvūnai eina per tiltą viršum jo)
       this.drawGround(ctx, I, ik[I.id], off);
@@ -424,8 +431,8 @@
       const tag = b => b.plant + (c.progress(b) >= 1 ? 1 : b.water < c.P[b.plant].water ? 2 : 3), same = (x, y, g) => soil.has(x + ',' + y) && !!s.beds[x + ',' + y].plant && tag(s.beds[x + ',' + y]) === g; // tas pats augalas ir būsena
       for (const key in s.beds) {
         const [x, y] = key.split(',').map(Number); if (!vis(x, y) || mv.has(key)) continue;
-        const b = s.beds[key], water = !soil.has(key), p = water ? at(b, x, y) : iso(x + .5, y + .5), dd = water ? dep(b, x, y) + 1 : x + y + 1;
-        if (water) this.drawBed(ctx, x + (b.ox || 0), y + (b.oy || 0), water, false);
+        const b = s.beds[key], water = !soil.has(key), bob = water && this.anim ? Math.sin(this.t * 1.2 + x * 1.7 + y * 2.3) * .025 : 0, p = water ? at(b, x + bob, y + bob) : iso(x + .5, y + .5), dd = water ? dep(b, x, y) + 1 : x + y + 1; // lelijos lapas supasi vandenyje (±0,8 px)
+        if (water) this.drawBed(ctx, x + (b.ox || 0) + bob, y + (b.oy || 0) + bob, water, false);
         if (b.plant) push(dd, () => {
           const r = this.drawPlant(ctx, b, p.x, p.y + (water ? 6 : 2)), m = r && r.id && this.mask(r.id); // dirvoje – per vidurį pakeltos žemės
           if (r) hits.push({ t: 'bed', x, y, r, d: dd });
@@ -452,7 +459,7 @@
     for (const d of s.decos) {
       if (!vis(d.x, d.y) || (this.place && this.place.uid === d.uid)) continue;
       const p = at(d);
-      push(dep(d) + 1, () => { const r = this.drawDeco(ctx, d.id, p.x, p.y + 6, d.flip, 1); hits.push({ t: 'deco', uid: d.uid, r, d: dep(d) + 1 }); });
+      push(dep(d) + 1, () => { const r = this.drawDeco(ctx, d.id, p.x, p.y + 6, d.flip, 1); hits.push({ t: 'deco', uid: d.uid, r, d: dep(d) + 1 }); if (d.id === 'fountain' && this.anim && A.img('decorations/fountain/world')) this.drawJets(ctx, p.x, p.y + 6); });
     }
     // Murzės Schätze (glitzern)
     for (const t of s.treasures.spots) {
@@ -502,9 +509,11 @@
         else this.drawDeco(ctx, pl.id, p.x, p.y + 6, pl.flip, .8);
       });
     }
+    const life = this.anim && this.lifeStep(dt); // gyvūnėliai: tupintis paukštis – rūšiuojamas kartu su daiktu, skrendantys – virš visko
+    if (life) for (const b of life.birds) if (b.st === 'sit') push(b.d, () => this.drawBird(ctx, b));
     list.sort((a, b) => a.d - b.d);
     for (const e of list) e.fn();
-    this.drawButterflies(ctx);
+    if (life) this.drawLife(ctx, life);
     // Effekte (schwebende Texte, Partikel)
     this.fx = this.fx.filter(f => (f.t += dt) < f.life);
     for (const f of this.fx) {
@@ -529,7 +538,7 @@
     const ca = ghost ? al * 2 : mine ? 1 - ease((t - .4) / 1.6) : 0; if (ca <= 0) return;
     const m = iso(I.o[0] + I.w / 2, I.o[1] + I.h / 2), n = this.c.ISL.indexOf(I);
     CL.forEach(([u, v, cw], j) => {
-      const p = iso(I.o[0] + u, I.o[1] + v), dx = Math.sin(this.t * Math.PI / 4 + j * 1.7 + n) * 30 + (mine ? Math.sign(p.x - m.x) * 60 * (1 - ca) : 0); // ±30 per 8 s; išsiskirdami – į šonus
+      const p = iso(I.o[0] + u, I.o[1] + v), dx = Math.sin((this.anim ? this.t : 0) * Math.PI / 4 + j * 1.7 + n) * 30 + (mine ? Math.sign(p.x - m.x) * 60 * (1 - ca) : 0); // ±30 per 8 s; išsiskirdami – į šonus
       A.draw(ctx, 'world/terrain/cloud_' + (1 + (n * 3 + j) % 8), p.x + dx, p.y, cw, j % 2 === 1, ca);
     });
   };
@@ -662,16 +671,378 @@
     gr.addColorStop(0, `rgba(67,80,43,${a || .28})`); gr.addColorStop(1, 'rgba(67,80,43,0)');
     ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill(); ctx.restore();
   }
-  World.prototype.drawButterflies = function (ctx) {
-    const c = this.c, t = this.t, L = c.D.zones.zones.filter(z => c.s.zones[z.id]).slice(0, 3).map((z, i) => ['obw'[i % 3], z.id]);
-    for (const I of c.ISL) if (c.s.zones[I.id]) { if (I.id === 'sala_siltnamis') L.push(['g', I.id], ['g', I.id]); else L.push(['obw'[L.length % 3], I.id]); } // atvertose salose – po drugelį, Šiltnamio – du auksiniai
-    L.forEach(([col, zid], i) => {
-      const id = 'world/fx/butterfly_' + col, im = A.img(id); if (!im) return;
-      const cz = this.zoneCenter(zid), c0 = iso(cz.x, cz.y), k = .13 + i % 3 * .04, ph = i * 2.1;
-      const x = c0.x + Math.sin(t * k * 2 + ph) * 90 + Math.sin(t * k * 5.3) * 18, y = c0.y - 30 + Math.sin(t * k * 3 + ph) * 40 + Math.sin(t * 2.2 + ph) * 4;
-      const r = A.reg[id], w = 18, h = w * r.h / r.w, f = .35 + .65 * Math.abs(Math.sin(t * 11 + ph)); // sparnų plasnojimas
-      ctx.save(); ctx.translate(x, y); ctx.scale(f * (Math.cos(t * k * 2 + ph) < 0 ? -1 : 1), 1); ctx.drawImage(im, -w / 2, -h / 2, w, h); ctx.restore();
+  // ---------- Gyvybė (2026-12-08): vėjas, siūbuojanti žolė, paukščiai, bitės, drugeliai, laumžirgiai, krentantys lapai ----------
+  // Laikas – this.t (paslėptame puslapyje rAF stoja, tad stoja ir viskas); be animacijų (this.anim) nieko nejuda ir nepiešiama. Tik atmintyje – neišsaugoma.
+  const SMALL = {}; // vieną kartą sumažinti paveikslai: kas kadrą mažinti 290 px paveikslą iki 20 px – brangu
+  function small(id, tint) { // tint – žvirblis skrendant: mėlyno paukščio kadrai nudažomi rudai (šviesumas lieka)
+    const key = tint ? id + tint : id; if (SMALL[key]) return SMALL[key];
+    const im = A.img(id); if (!im) return null;
+    const cv = document.createElement('canvas'); cv.width = Math.min(128, im.width); cv.height = Math.round(cv.width * im.height / im.width);
+    const g = cv.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, cv.width, cv.height);
+    if (tint) { g.globalCompositeOperation = 'color'; g.fillStyle = tint; g.fillRect(0, 0, cv.width, cv.height); g.globalCompositeOperation = 'destination-in'; g.drawImage(im, 0, 0, cv.width, cv.height); }
+    return SMALL[key] = cv;
+  }
+  function spr(ctx, id, x, y, w, flip, rot, tint) { // paveikslas žiūri į kairę (flip – į dešinę); inkaras – kaip registre
+    const im = small(id, tint); if (!im) return false;
+    const r = A.reg[id], h = w * r.h / r.w;
+    ctx.save(); ctx.translate(x, y); if (flip) ctx.scale(-1, 1); if (rot) ctx.rotate(rot); ctx.drawImage(im, -w * r.a[0], -h * r.a[1], w, h); ctx.restore();
+    return true;
+  }
+  World.prototype.front = function () { const t = this.t, n = Math.floor(t / 20); return (t - n * 20 - n * 7 % 5) * 380 - 1500; }; // vėjo gūsio frontas (world x): kas ~20 s perbėga per salas iš kairės į dešinę
+  World.prototype.wind = function (x, y) { // ~-0.85..0.85 švelnus siūbavimas + gūsis (iki +2) – augalai pasilenkia vienas po kito, kaip banga
+    if (!this.anim) return 0;
+    const t = this.t, g = this.front() - x;
+    return Math.sin(t * 1.4 + x * .011 + y * .017) * .6 + Math.sin(t * 2.3 + x * .027 - y * .01) * .25 + (g > -450 && g < 450 ? Math.cos(g / 450 * 1.5708) ** 2 * 1.2 : 0);
+  };
+  World.prototype.layer = function (ctx, key, src, fn) { // gyvybės sluoksnis (vanduo, kuokštai): perpiešiamas ≤30 k/s, pasikeitus vaizdui ar turiniui (src); kitais kadrais – vienas drawImage. Lėti, smulkūs judesiai – 30 k/s nesimato, o piešinių kadrui ~perpus
+    const L = (this.lay || (this.lay = {}))[key] || (this.lay[key] = { cv: document.createElement('canvas') }), cv = L.cv, m = ctx.getTransform(), W = this.cv.width, H = this.cv.height;
+    const sig = m.a + ',' + m.b + ',' + m.c + ',' + m.d + ',' + m.e + ',' + m.f;
+    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; L.sig = null; }
+    if (sig !== L.sig || src !== L.src || !(this.t - L.t < .03)) { // .03: 60 Hz – kas antrą kadrą, taupus 30 k/s – kiekvieną
+      const g = L.g || (L.g = cv.getContext('2d'));
+      g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.clearRect(0, 0, W, H); g.setTransform(m); g.imageSmoothingQuality = ctx.imageSmoothingQuality;
+      fn(g); L.sig = sig; L.src = src; L.t = this.t;
+    }
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(cv, 0, 0); ctx.setTransform(m);
+  };
+  World.prototype.drawTufts = function (ctx, k) { // žolės kuokštai ir gėlytės lenkiasi nuo pagrindo (skew); viena setTransform kuokštui, be save/restore
+    const m = ctx.getTransform(), amp = .1 * Math.max(1, .7 / this.cam.z), a = this.screenToWorld(0, 0), b = this.screenToWorld(this.W, this.H); // nutolinus – stipriau, kad ir mažame ekrane matytųsi
+    for (const [x, y, id, w, h, fl] of this.tufts) {
+      if (x < a.x - 32 || x > b.x + 32 || y < a.y - 6 || y > b.y + 30) continue; // tik ekrane (± kuokštas su palinkimu): su bendra 80–120 px parašte ~40 % piešta už krašto
+      const im = small(id); if (!im) continue;
+      const r = A.reg[id], s = this.wind(x, y) * amp;
+      ctx.setTransform(k * fl, 0, -k * s, k, k * x + m.e, k * y + m.f);
+      ctx.drawImage(im, -w * r.a[0], -h * r.a[1], w, h);
+    }
+    ctx.setTransform(m);
+  };
+  const PERCH_NO = { shovel: 1, bone: 1, ball: 1, snail: 1, watering_can: 1, pots_stack: 1 }; // per maži nutūpti
+  World.prototype.perches = function (ok) { // kur gali nutūpti paukštis: dekoracijų, pastatų, medžių viršūnės (pirmas nepermatomas taškas ties viduriu) ir takai
+    const c = this.c, s = c.s, L = this.life, out = [];
+    const top = (id, x, y, w, d, flip, keep) => { // keep – ar vieta dar ta pati (tupintis paukštis tikrina kas kadrą: padėjus į sandėlį, iškasus, pakeitus lygį – išskrenda, nekabo ore)
+      const r = A.reg[id], m = r && this.mask(id); if (!m) return;
+      const h = w * r.h / r.w, x0 = x - w * r.a[0], y0 = y - h * r.a[1];
+      for (let j = 0; j < m.h; j++) for (const i of [16, 15, 17, 14, 18]) if (m.a[j * m.w + i]) {
+        const px = x0 + ((flip ? m.w - 1 - i : i) + .5) / m.w * w, py = y0 + (j + .6) / m.h * h;
+        if (ok(px, py)) out.push({ x: px, y: py, gy: y, d, keep }); return;
+      }
+    };
+    for (const d of s.decos) if (!PERCH_NO[d.id]) { const p = at(d), id = `decorations/${d.id}/world`; top(id, p.x, p.y + 6, A.reg[id] && A.reg[id].wu || 48, dep(d) + 1.001, d.flip, () => this.c.s.decos.includes(d)); } // perkeliant – išgąsdina place
+    for (const bd of c.D.buildings) {
+      const st = s.buildings[bd.id], lv = st.lv; if (!lv || !s.zones[bd.zone] || this.buildingNote(bd.id)) continue; // ant užrašo netupia
+      let id = null; for (const v of bd.levelArt) if (v <= lv && A.has(`buildings/${bd.id}/lv${v}`)) id = `buildings/${bd.id}/lv${v}`;
+      if (id && A.reg[id].wu) { const p = at(st); top(id, p.x, p.y + 8, A.reg[id].wu * (1 + .03 * (lv - 1)), dep(st) + 1.001, st.flip, () => this.c.s.buildings[bd.id] === st && st.lv === lv && !this.buildingNote(bd.id)); }
+    }
+    if (this.cam.z <= .7) for (const key in s.beds) { // priartinus virš medžių – laikmačio užrašai, o virš užaugusio – visada
+      const b = s.beds[key]; if (!b.plant || c.P[b.plant].type !== 'tree' || c.stage(b) < 2 || c.progress(b) >= 1) continue;
+      const [x, y] = key.split(',').map(Number), p = iso(x + .5, y + .5), g = c.stage(b), id = `plants/${b.plant}/stage${g + 1}`;
+      top(id, p.x, p.y - 5, (A.reg[id] && A.reg[id].wu || 64) * .8, x + y + 1.001, false, () => this.cam.z <= .7 && this.c.s.beds[key] === b && c.stage(b) === g && c.progress(b) < 1);
+    }
+    for (let n = 0; n < 8; n++) { // takas matomoje dalyje – lesa ant žemės
+      const wx = L.lo.x + Math.random() * (L.hi.x - L.lo.x), wy = L.lo.y + Math.random() * (L.hi.y - L.lo.y), q = this.toTile(wx, wy), x = Math.floor(q.x), y = Math.floor(q.y);
+      if (c.tileKind(x, y) === 'path' && c.walkable(x, y) && ok(wx, wy)) out.push({ x: wx, y: wy, gy: wy, d: x + y + .9, ground: 1 });
+    }
+    return out;
+  };
+  World.prototype.sky = function (x0, y0, x1, y1) { // skrydžio lankas (kaip lifeStep) ekrane – ne virš rūko; ±9 – paukščio dydis ir praskrendančiojo bangavimas
+    const L = this.life, cx = (x0 + x1) / 2, cy = Math.min(y0, y1) - 40 * L.sz, n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 12);
+    for (let i = 0; i <= n; i++) {
+      const u = i / n, x = (1 - u) * (1 - u) * x0 + 2 * u * (1 - u) * cx + u * u * x1, y = (1 - u) * (1 - u) * y0 + 2 * u * (1 - u) * cy + u * u * y1;
+      for (const e of [0, -9, 9]) { const yy = y + e * L.sz; if (x > L.s0.x && x < L.s1.x && yy > L.s0.y && yy < L.s1.y && L.fog(x, yy)) return false; }
+    }
+    return true;
+  };
+  World.prototype.spawnBird = function () {
+    const L = this.life, sz = L.sz, lo = L.lo, hi = L.hi, P = this.perches((x, y) => x > lo.x + 20 * sz && x < hi.x - 20 * sz && y > lo.y + 30 * sz && y < hi.y && !L.fog(x, y));
+    for (let k = 0; k < 8; k++) { // keli bandymai: iš kurios pusės ir kokiame aukštyje atskristi, kad kelias nebūtų virš rūko
+      const p = P.length && Math.random() < .85 ? P[Math.floor(Math.random() * P.length)] : null, dir = Math.random() < .5 ? 1 : -1;
+      const sx = dir > 0 ? lo.x - 40 * sz : hi.x + 40 * sz, sy = lo.y + (hi.y - lo.y) * Math.random();
+      const px = p ? p.x : dir > 0 ? hi.x + 40 * sz : lo.x - 40 * sz, py = p ? p.y : sy + (Math.random() - .5) * 100 * sz;
+      if (!this.sky(sx, sy, px, py)) continue;
+      const b = { st: p ? 'in' : 'by', u: 0, dir, ph: Math.random() * 6, sx, sy, px, py, x: sx, y: sy, sing: 0, peck: 0, hop: 0, alt: 150 * sz, sp: Math.random() < .3 }; // sp – žvirblis
+      Object.assign(b, p ? { gy: p.gy, d: p.d, ground: p.ground, keep: p.keep, dur: Math.max(1.8, Math.hypot(px - sx, py - sy) / (170 * sz)) } : { gy: 0, dur: (hi.x - lo.x) / (140 * sz) });
+      L.birds.push(b); return b;
+    }
+    return null;
+  };
+  World.prototype.birdSong = function (sec) { // SodasAudio: pasigirdo giesmė – gieda matomas paukštis (♪), o jei tokio nėra – atskrenda giedodamas
+    const L = this.anim && this.life; if (!L) return;
+    const b = L.birds.find(b => b.st !== 'out' && b.x > L.lo.x && b.x < L.hi.x && b.y > L.lo.y && b.y < L.hi.y) || L.birds.length < 3 && this.spawnBird();
+    if (b) b.sing = this.t + sec;
+  };
+  World.prototype.lifeStep = function (dt) {
+    const L = this.life || (this.life = { birds: [], bugs: [], leaves: [], dfl: [], nb: this.t + 3 + Math.random() * 5, nl: 0, gn: -1 }), t = this.t, c = this.c, s = c.s;
+    const sz = L.sz = 1 / Math.sqrt(Math.min(1, this.cam.z)); // nutolinus gyvūnėliai mažėja lėčiau už sodą (kitaip 8 px drugelis nesimato)
+    const lo = L.lo = this.screenToWorld(0, this.H * .2), hi = L.hi = this.screenToWorld(this.W, this.H * .88); // matoma sodo dalis tarp viršutinės juostos ir meniu
+    L.s0 = this.screenToWorld(0, 0); L.s1 = this.screenToWorld(this.W, this.H);
+    const inV = (x, y, m = 0) => x > lo.x - m && x < hi.x + m && y > lo.y - m && y < hi.y + m, any = a => a[Math.floor(Math.random() * a.length)];
+    const T = (x, y) => { const q = this.toTile(x, y); return [Math.floor(q.x), Math.floor(q.y)]; }, rv = this.rv && this.rv.I.id;
+    const shut = (u, v) => { const z = c.zoneAt(u, v); return !!z && (!s.zones[z] || z === rv); }; // neatverta teritorija ar sala (ir ką tik atveriama)
+    const fog = L.fog = (x, y) => shut(...T(x, y)); // paukščiams: dangus ir upė – ne rūkas
+    const land = L.land = (x, y, m = 0) => { const [u, v] = T(x, y); for (let j = -m; j <= m; j++) for (let i = -m; i <= m; i++) if (!c.tileKind(u + i, v + j) || shut(u + i, v + j)) return false; return true; }; // atverta žemė ar upė; m – paraštė langeliais
+    const path = (x0, y0, x1, y1) => { const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 24); for (let i = 1; i <= n; i++) if (!land(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, 1)) return false; return true; }; // vabzdžiams: ne per rūką ir ne virš dangaus
+    if (!(t < L.flT)) { L.flT = t + 3; L.fl = []; L.trees = []; // gėlės (bitėms, drugeliams) ir medžiai (lapams) – kas 3 s, ne kas kadrą
+      for (const key in s.beds) {
+        const b = s.beds[key], p = b.plant && c.P[b.plant]; if (!p || c.stage(b) < 2) continue;
+        const [x, y] = key.split(',').map(Number), q = iso(x + .5, y + .5);
+        if (p.type === 'flower') L.fl.push([q.x, q.y - 20, c.area(x, y)]); else if (p.type === 'tree') L.trees.push([q.x, q.y, p.id]);
+      }
+      for (const q of this.tufts || []) if (q[6]) L.fl.push([q[0], q[1] - q[4] * .6, 'home']);
+      L.fl = L.fl.filter(f => land(f[0], f[1], 1));
+    }
+    const fl = L.fl.filter(f => inV(f[0], f[1])), hb = c.B.avilys, hv = s.buildings.avilys, hp = hv && hv.lv && s.zones[hb.zone] && at(hv), hive = hp && [hp.x, hp.y - 14]; // bitės kartais grįžta į avilį
+    const pick = (g, jump) => { // kur skristi: matoma gėlė (bitė kartais – į avilį) ar atverta žemė; jump – atsiranda iškart
+      const F = g.area ? fl.filter(f => f[2] === g.area) : fl;
+      for (let i = 0; i < 6; i++) {
+        const fw = i < 3 && F.length, f = fw ? (g.bee && hive && !i && Math.random() < .25 ? hive : any(F)) : [lo.x + Math.random() * (hi.x - lo.x), lo.y + Math.random() * (hi.y - lo.y)];
+        if (land(f[0], f[1], fw ? 1 : 2) && (!g.area || c.area(...T(f[0], f[1])) === g.area) && (jump || path(g.x, g.y, f[0], f[1]))) return f; // ne prie gėlės – 2 langeliai nuo rūko: debesų paveikslai išlenda virš upės iki 2 langelių
+      }
+      return null;
+    };
+    // paukščiai
+    for (const b of L.birds) {
+      if (b.st !== 'sit') {
+        b.u = Math.min(1, b.u + dt / b.dur); const u = b.st === 'in' ? Math.sin(b.u * 1.5708) : b.st === 'out' ? 1 - Math.cos(b.u * 1.5708) : b.u; // nutupia lėtėdamas, pakyla greitėdamas
+        const cx = (b.sx + b.px) / 2, cy = Math.min(b.sy, b.py) - 40 * sz, nx = (1 - u) * (1 - u) * b.sx + 2 * u * (1 - u) * cx + u * u * b.px;
+        b.y = (1 - u) * (1 - u) * b.sy + 2 * u * (1 - u) * cy + u * u * b.py + (b.st === 'by' ? Math.sin(t * 2 + b.ph) * 6 * sz : 0);
+        if (Math.abs(nx - b.x) > .05) b.dir = nx > b.x ? 1 : -1; b.x = nx;
+        b.alt = b.st === 'in' ? (1 - u) * 150 * sz + u * (b.gy - b.py) : b.st === 'out' ? (b.gy - b.sy) + u * 150 * sz : 150 * sz;
+        if (b.u >= 1) { if (b.st === 'in') { b.st = 'sit'; b.left = 7 + Math.random() * 10; } else b.gone = 1; }
+      } else { // sėdi: lesa, kartais apsisuka; ant tako – pastrikinėja
+        b.left -= dt;
+        if (t > b.peck + .6 && Math.random() < dt * (b.ground ? 1.4 : .6)) b.peck = t + .22;
+        if (Math.random() < dt * .12) b.dir = -b.dir;
+        if (b.ground && t > b.hop + .6 && Math.random() < dt * .35 && !fog(b.x + b.dir * 3 * sz, b.y)) { b.hop = t + .3; b.x += b.dir * 3 * sz; }
+        const scared = this.place || this.painting || b.keep && !b.keep() || this.pets && this.pets.list.some(p => { const q = iso(p.x, p.y); return !p.hidden && Math.hypot(q.x - b.x, q.y - b.gy) < 45; }); // mama tempia daiktą ar kasa, vietos nebeliko (sandėlis, iškasta, kitas lygis), prieina Bruno ar Murzė
+        if (scared) b.left = 0;
+        if (b.left <= 0) { // išskrenda ten, kur kelias ne virš rūko (pirma – aukštyn į artimesnį šoną); išgąsdintas – ir be tokio kelio
+          const nr = b.x < (lo.x + hi.x) / 2 ? -1 : 1, E = [[nr, -1], [-nr, -1], [nr, .4], [-nr, .4], [nr, .9], [-nr, .9]].map(([sd, k]) => [sd > 0 ? hi.x + 40 * sz : lo.x - 40 * sz, k < 0 ? lo.y - 60 * sz : lo.y + (hi.y - lo.y) * k]);
+          const e = E.find(e => this.sky(b.x, b.y, e[0], e[1])) || scared && E[0];
+          if (e) Object.assign(b, { st: 'out', u: 0, sx: b.x, sy: b.y, px: e[0], py: e[1], dur: 2.6 }); else b.left = 2;
+        }
+      }
+      if (t < b.sing && !(t < b.note)) { b.note = t + .55; this.fx.push({ x: b.x + b.dir * 6 * sz, y: b.y - 12 * sz, txt: Math.random() < .5 ? '♪' : '♫', size: 13 * sz, t: 0, life: 1.5 }); }
+    }
+    L.birds = L.birds.filter(b => !b.gone);
+    if (t > L.nb) { L.nb = t + 25 + Math.random() * 35; const h = new Date().getHours(); if (L.birds.length < 2 && h >= 6 && h < 21) this.spawnBird(); } // tylūs svečiai dieną (kaip giesmės audio.js); giesmės – birdSong
+    // bitės ir drugeliai: skraido nuo gėlės prie gėlės; nuslinkus vaizdui – atsiranda prie matomų gėlių. Šiltnamio saloje – du auksiniai (tik joje)
+    if (!L.bugs.length) L.bugs = ['bee', 'bee', 'bee', 'butterfly_o', 'butterfly_b', 'butterfly_w'].map((k, i) => ({ id: 'world/fx/' + k, bee: k === 'bee', x: 0, y: 0, st: 1, left: 0, ph: i * 1.7, vx: 1, off: 9, a0: 0 }));
+    if (s.zones.sala_siltnamis && !L.gold) { L.gold = 1; for (const ph of [1, 4]) L.bugs.push({ id: 'world/fx/butterfly_g', area: 'sala_siltnamis', x: 0, y: 0, st: 1, left: 0, ph, vx: 1, off: 9, a0: 0 }); }
+    for (const g of L.bugs) {
+      g.off = inV(g.x, g.y, 60) && !fog(g.x, g.y) ? 0 : g.off + dt;
+      if (g.off > 1.5) { const f = pick(g, true); if (f) Object.assign(g, { x: f[0], y: f[1], st: 1, left: Math.random() * 3, off: 0, a0: t }); else g.off = 1; } // už ekrano – atsiranda prie gėlės; nėra kur (upė tarp rūko) – lieka paslėptas, bando po 0,5 s
+      if (g.st) { if ((g.left -= dt) <= 0) { const f = pick(g); if (f) { g.tx = f[0] + (Math.random() - .5) * 8; g.ty = f[1]; g.st = 0; } else g.left = 1; } }
+      else {
+        const dx = g.tx - g.x, dy = g.ty - g.y, d = Math.hypot(dx, dy), v = (g.bee ? 65 : 42) * sz * dt;
+        if (d <= v * 2) { g.x = g.tx; g.y = g.ty; g.st = 1; g.left = g.bee ? .8 + Math.random() * 1.6 : 2 + Math.random() * 4; }
+        else { const wob = Math.sin(t * (g.bee ? 8 : 4.5) + g.ph) * (g.bee ? .9 : 1.3); g.x += (dx - dy * wob) / d * v; g.y += (dy + dx * wob) / d * v; if (Math.abs(dx) > 3) g.vx = dx; }
+      }
+    }
+    // laumžirgiai: virš atverto tvenkinio vandens 1–2, kybo ir šauna
+    const vk = lo.x + ',' + lo.y + ',' + hi.x + ',' + hi.y; // matomi tvenkinio taškai – tik pajudėjus vaizdui (kas kadrą – ~40 langelių su kaimynais)
+    const pw = !s.zones.pond ? [] : L.vk === vk ? L.pw : (L.vk = vk, L.pw = (L.pond || (L.pond = c.HC.filter(([x, y]) => c.zoneAt(x, y) === 'pond' && c.tileKind(x, y) === 'water').map(([x, y]) => iso(x + .5, y + .5)))).filter(p => inV(p.x, p.y) && land(p.x, p.y, 1)));
+    if (!L.dfl.length) L.dfl = [{ ph: 0, off: 1 }, { ph: 3, off: 1 }];
+    L.dfl.forEach((d, i) => {
+      if (pw.length <= i * 8) { d.off = 1; return; } // antras – tik kai matosi didesnis tvenkinys
+      if (d.off || !inV(d.x, d.y, 40)) { const p = any(pw); Object.assign(d, { x: p.x, y: p.y - 8, tx: null, left: Math.random() * 2, a: Math.random() * 6, off: 0, a0: t }); }
+      if (d.tx == null) { if ((d.left -= dt) <= 0) { const p = any(pw), tx = p.x + (Math.random() - .5) * 30, ty = p.y - 8 + (Math.random() - .5) * 12; if (path(d.x, d.y, tx, ty)) Object.assign(d, { tx, ty, a: Math.atan2(tx - d.x, d.y - ty) }); else d.left = .3; } } // galva – skrydžio kryptimi
+      else { const dx = d.tx - d.x, dy = d.ty - d.y, l = Math.hypot(dx, dy), v = 200 * sz * dt; if (l <= v) { d.x = d.tx; d.y = d.ty; d.tx = null; d.left = 1 + Math.random() * 2; } else { d.x += dx / l * v; d.y += dy / l * v; } }
     });
+    // lapai nuo matomų medžių; vėjo gūsis neša žiedlapius per sodą (virš rūko – dingsta)
+    if (t > L.nl) { L.nl = t + 2.5 + Math.random() * 3; const TR = L.trees.filter(q => inV(q[0], q[1])); if (TR.length) { const [x, y, id] = any(TR); L.leaves.push({ x: x + (Math.random() - .5) * 27, y: y - 45 - Math.random() * 25, gy: y, id: id === 'tree_cherry' ? 'particles/blossom' : 'particles/leaf', ph: Math.random() * 6, t: 0, fall: 1 }); } }
+    const gn = Math.floor(t / 20), fx = this.front();
+    if (gn !== L.gn && fx > lo.x - 60) { L.gn = gn; for (let i = 0; i < 4; i++) { const x = fx - Math.random() * 60, y = lo.y + (hi.y - lo.y) * (.2 + Math.random() * .7); if (!fog(x, y)) L.leaves.push({ x, y, id: i % 2 ? 'particles/blossom' : 'particles/leaf', ph: Math.random() * 6, t: 0, vx: 330 + Math.random() * 80 }); } }
+    for (const f of L.leaves) {
+      f.t += dt;
+      if (f.fall) { f.y += 15 * dt; f.x += Math.sin(f.t * 1.8 + f.ph) * 16 * dt; if (f.y > f.gy + 6 || f.t > 8) f.gone = 1; }
+      else { f.x += f.vx * dt; f.y += Math.sin(f.t * 5 + f.ph) * 22 * dt; if (f.x > hi.x + 40 || f.t > 7) f.gone = 1; }
+      if (fog(f.x, f.y)) f.gone = 1; // ir nuo medžio prie rūko: vainikas ekrane dengia rūką už jo
+    }
+    L.leaves = L.leaves.filter(f => !f.gone);
+    return L;
+  };
+  World.prototype.drawBird = function (ctx, b) {
+    const L = this.life, sz = L.sz, t = this.t, F = 'world/fx/', K = .1 * sz; // naujieji kadrai – vieno lapo ir vieno mastelio: paveikslo taškas = 0,1 pasaulio
+    if (b.st === 'sit') { // dairosi ir gieda (bird_sing), lesa (bird_peck); žvirblis – vienas kadras, lesdamas pasilenkia
+      const hop = t < b.hop ? Math.sin((b.hop - t) / .3 * Math.PI) * 3 * sz : 0, pk = t < b.peck, id = F + (b.sp ? 'sparrow' : pk ? 'bird_peck' : 'bird_sing');
+      if (!A.reg[id] || !spr(ctx, id, b.x, b.y - hop, A.reg[id].w * K, b.dir > 0, b.sp && pk ? -.5 : 0)) spr(ctx, F + 'bird', b.x, b.y - hop, 19 * sz, b.dir > 0);
+      return;
+    }
+    const gx = b.x + b.alt * .12, gy = b.y + b.alt;
+    if (b.alt > 6 && L.land(gx, gy)) { ctx.save(); ctx.globalAlpha = Math.max(0, .16 - b.alt / 2500); ctx.fillStyle = '#2d3a1a'; ctx.beginPath(); ctx.ellipse(gx, gy, 7 * sz, 2.6 * sz, 0, 0, 7); ctx.fill(); ctx.restore(); } // šešėlis – tik ant žemės
+    const id = F + (b.st === 'in' && b.u > .8 ? 'bird_glide' : 'bird_fly/f' + [1, 2, 3, 2][Math.floor(t * 11 + b.ph) & 3]); // leisdamasis – išskėstais sparnais
+    if (A.reg[id]) spr(ctx, id, b.x, b.y, A.reg[id].w * K, b.dir > 0, 0, b.sp && '#8c5a30');
+  };
+  World.prototype.drawLife = function (ctx, L) {
+    const t = this.t, sz = L.sz;
+    for (const b of L.birds) if (b.st !== 'sit' && !L.fog(b.x, b.y)) this.drawBird(ctx, b); // virš rūko (išgąsdintas be švaraus kelio, nuslinkus vaizdui) – paslėptas debesyje
+    for (const g of L.bugs) {
+      const im = !g.off && small(g.id); if (!im) continue; // ne savo vietoje (už ekrano) – nepiešiamas
+      const r = A.reg[g.id], w = (g.bee ? 13 : 18) * sz, h = w * r.h / r.w;
+      let sx = g.bee ? (g.vx > 0 ? -1 : 1) : 1, k = 1, y = g.y; // bitė paveiksle žiūri į kairę; drugelis – iš viršaus, plasnoja (siaurėja)
+      if (g.bee) y += g.st ? Math.sin(t * 6 + g.ph) * 1.2 - 3 : Math.sin(t * 11 + g.ph) * 1.5;
+      else { k = g.st ? .2 + .8 * Math.abs(Math.cos(t * 1.7 + g.ph)) : .35 + .65 * Math.abs(Math.sin(t * 13 + g.ph)); if (!g.st) y += Math.sin(t * 3 + g.ph) * 2; }
+      ctx.save(); ctx.globalAlpha = Math.min(1, (t - g.a0) * 2); ctx.translate(g.x, y); ctx.scale(sx * k, 1); ctx.rotate(g.bee ? 0 : Math.max(-.35, Math.min(.35, g.vx / 300))); ctx.drawImage(im, -w / 2, -h / 2, w, h); ctx.restore();
+    }
+    for (const d of L.dfl) if (!d.off) { ctx.globalAlpha = Math.min(1, (t - d.a0) * 2); spr(ctx, 'world/fx/dragonfly/f' + (1 + (Math.floor(t * 20 + d.ph) & 1)), d.x, d.y + (d.tx == null ? Math.sin(t * 9 + d.ph) * 1.2 : 0), 22 * sz, false, d.a); ctx.globalAlpha = 1; } // iš viršaus, galva aukštyn – sukamas
+    for (const f of L.leaves) {
+      const im = small(f.id), a = Math.min(1, (f.fall ? 8 : 7) - f.t, f.t * 3); if (!im || a <= 0) continue;
+      const w = 9 * sz;
+      ctx.save(); ctx.globalAlpha = a; ctx.translate(f.x, f.y); ctx.rotate(f.fall ? Math.sin(f.t * 2.4 + f.ph) * .9 : f.t * 7 + f.ph); ctx.drawImage(im, -w / 2, -w / 2, w, w); ctx.restore();
+    }
+  };
+  // ---------- Vanduo (2026-12-08): upė teka į krioklį, krioklys krenta, tvenkinyje ratilai ir blizgesys, plaukioja karpiai; upėje žuvelės stovi prieš srovę ----------
+  // Piešiama tarp salos paveikslo ir reljefo podėlio: rūko debesys, kranto kuokštai ir lelijos lieka viršuje. Kaukė – iš nupieštų vandens spalvų (tiksliai pagal krantą ir akmenis; langelių rombai užlįstų ant akmenų).
+  const FLOW = [-.894, .447], FALL = [-690, 610, 370, 1100]; // upė teka išilgai +y langelių (ekrane žemyn į kairę); krioklio sritis paveiksle (world x, y, w, h) nuo slenksčio žemyn – aukščiau ta pati spalva jau upė (flood fill – tik pats krioklys)
+  World.prototype.waterBuild = function (isl) { // vieną kartą ir atvėrus teritoriją: CPU×4 pirmą kartą ~40 ms, vėliau ~15 ms (kaukė 0,5 px vienetui, krioklys 0,25)
+    const c = this.c, s = c.s, N = this.N, K = N / 21, SC = isl.width / (1640 * K), MS = .5, t0 = performance.now(), G2 = N + 2;
+    const kind = new Uint8Array(G2 * G2), gate = new Uint8Array(G2 * G2), shut = (x, y) => { const z = c.zoneAt(x, y); return !!z && !s.zones[z]; };
+    let bx0 = 1e9, by0 = 1e9, bx1 = -1e9, by1 = -1e9;
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const ch = c.map[y][x]; if (ch !== 'r' && !(ch === '~' && s.zones.pond)) continue; // upė – visada, tvenkinys – atvertas
+      kind[(y + 1) * G2 + x + 1] = ch === '~' ? 1 : 2; const p = iso(x + .5, y + .5);
+      bx0 = Math.min(bx0, p.x - 48); bx1 = Math.max(bx1, p.x + 48); by0 = Math.min(by0, p.y - 32); by1 = Math.max(by1, p.y + 32);
+      for (let j = 0; j <= 2; j++) for (let i = 0; i <= 2; i++) gate[(y + j) * G2 + x + i] = 1; // ±1 langelis: nupieštas krantas išeina už rombų
+    }
+    if (bx0 > bx1) return null;
+    for (let o = 0; o < G2 * G2; o++) if (gate[o]) { const x = o % G2 - 1, y = (o - x - 1) / G2 - 1; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (shut(x + i, y + j)) gate[o] = 0; } // po rūko debesimis ir šalia – nieko: nesimato ir nebakstelima
+    const MW = Math.ceil((bx1 - bx0) * MS), MH = Math.ceil((by1 - by0) * MS), wm = new Uint8Array(MW * MH), deep = new Uint8Array(MW * MH), h = new Uint8Array(MW * MH), RX = 6, RY = 4;
+    const pix = (x, y, w, hh, W, H) => { const e = document.createElement('canvas'); e.width = W; e.height = H; const g = e.getContext('2d'); g.drawImage(isl, (x + 820 * K) * SC, (y + 80 * K) * SC, w * SC, hh * SC, 0, 0, W, H); return g.getImageData(0, 0, W, H).data; }; // be willReadFrequently: GPU kelyje skaitoma iš jau įkelto paveikslo (~12 ms), kitaip visa sala iškoduojama CPU (~0,5 s)
+    let d; try { d = pix(bx0, by0, bx1 - bx0, by1 - by0, MW, MH); } catch (e) { return null; } // file:// – paveikslo taškai neprieinami: vanduo lieka tik nupieštas
+    for (let j = 0; j < MH; j++) for (let i = 0; i < MW; i++) {
+      const wx = i / MS + bx0, wy = j / MS + by0, u = Math.floor((wx / HW + wy / HH) / 2), v = Math.floor((wy / HH - wx / HW) / 2), o = (j * MW + i) * 4, r = d[o], g = d[o + 1], b = d[o + 2];
+      wm[j * MW + i] = u >= -1 && v >= -1 && u <= N && v <= N && gate[(v + 1) * G2 + u + 1] && (b > 150 && b > r + 60 && b > g - 10 && g > 90 || r > 200 && g > 225 && b > 235 && b >= r) ? 1 : 0; // mėlynas vanduo ar balta puta
+    }
+    for (let j = 0; j < MH; j++) for (let i = -RX, n = 0; i < MW + RX; i++) { if (i + RX < MW) n += wm[j * MW + i + RX]; if (i - RX - 1 >= 0) n -= wm[j * MW + i - RX - 1]; if (i >= 0 && i < MW) h[j * MW + i] = n === 2 * RX + 1 ? 1 : 0; } // gilu: ≥12×8 px nuo kranto – žuvims, ratilams
+    for (let i = 0; i < MW; i++) for (let j = -RY, n = 0; j < MH + RY; j++) { if (j + RY < MH) n += h[(j + RY) * MW + i]; if (j - RY - 1 >= 0) n -= h[(j - RY - 1) * MW + i]; if (j >= 0 && j < MH) deep[j * MW + i] = n === 2 * RY + 1 ? 1 : 0; }
+    const on = (m, x, y) => { const i = Math.round((x - bx0) * MS), j = Math.round((y - by0) * MS); return i >= 0 && j >= 0 && i < MW && j < MH && m[j * MW + i] === 1; };
+    const kd = (x, y) => { const u = Math.floor((x / HW + y / HH) / 2), v = Math.floor((y / HH - x / HW) / 2); return u >= 0 && v >= 0 && u < N && v < N ? kind[(v + 1) * G2 + u + 1] : 0; }; // 1 – tvenkinys, 2 – upė
+    const pond = [], river = [], rdeep = [];
+    for (let j = 0; j < MH; j += 3) for (let i = 0; i < MW; i += 3) if (deep[j * MW + i]) { const x = i / MS + bx0, y = j / MS + by0, k = kd(x, y); (k === 1 ? pond : river).push([x, y]); if (k === 2) rdeep.push([x, y]); }
+    let FM = null; const FW = Math.ceil(FALL[2] * .25), FH = Math.ceil(FALL[3] * .25);
+    const rows = (() => { // krioklys: tos pačios spalvos ir mėlyni kristalai šalia, todėl užpildoma nuo taško pačiame krioklyje; eilutės [x0, x1] kas 4 px
+      const FS = .25, fw = Math.ceil(FALL[2] * FS), fh = Math.ceil(FALL[3] * FS), fm = new Uint8Array(fw * fh), st = [], out = [];
+      let F; try { F = pix(FALL[0], FALL[1], FALL[2], FALL[3], fw, fh); } catch (e) { return out; }
+      const isF = o => { const r = F[o * 4], g = F[o * 4 + 1], b = F[o * 4 + 2]; return F[o * 4 + 3] > 200 && (b > 190 && b > r + 25 && g > 150 || r > 205 && g > 225 && b > 235); }; FM = fm;
+      for (let j = Math.floor(fh * .3); j < fh * .7 && !st.length; j++) for (let i = 0; i < fw; i++) if (isF(j * fw + i)) { st.push(j * fw + Math.min(fw - 1, i + 3)); break; }
+      while (st.length) { const o = st.pop(); if (fm[o] || !isF(o)) continue; fm[o] = 1; const i = o % fw; if (i > 0) st.push(o - 1); if (i < fw - 1) st.push(o + 1); if (o >= fw) st.push(o - fw); if (o < fw * (fh - 1)) st.push(o + fw); }
+      for (let j = 0; j < fh; j++) { let a = -1, b = -1; for (let i = 0; i < fw; i++) if (fm[j * fw + i]) { if (a < 0) a = i; b = i; } out.push(a < 0 ? null : [FALL[0] + a / FS, FALL[0] + (b + 1) / FS]); }
+      return out;
+    })();
+    const cv = (w, hh) => { const e = document.createElement('canvas'); e.width = w * 2; e.height = hh * 2; const g = e.getContext('2d'); g.scale(2, 2); return [e, g]; }; // 2× – ryšku ir priartinus
+    const dash = (L, H, cu) => { // minkštas baltas potėpis tėkmei
+      const [e, g] = cv(L + 8, H + 8); g.filter = 'blur(2.4px)'; g.lineCap = 'round'; g.strokeStyle = '#fff';
+      for (let i = 0; i < 3; i++) { g.lineWidth = H * (1 - i * .3); g.globalAlpha = .35 + i * .3; g.beginPath(); g.moveTo(4 + L * (.08 + i * .05), 4 + H / 2 + cu); g.quadraticCurveTo(4 + L / 2, 4 + H / 2 - cu, 4 + L * (.92 - i * .05), 4 + H / 2 + cu); g.stroke(); }
+      return e;
+    };
+    const [S, sg] = cv(10, 70), gr = sg.createLinearGradient(0, 0, 0, 70); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.5, 'rgba(255,255,255,.9)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    sg.filter = 'blur(2px)'; sg.fillStyle = gr; sg.fillRect(3, 0, 4, 70);
+    const R = Math.random, any = a => a[Math.floor(R() * a.length)], fish = [], t = this.t, rot = a => [Math.cos(a), Math.sin(a), -Math.sin(a) * .7, Math.cos(a) * .7]; // potėpio posūkis ir suplojimas – setTransform be save/restore
+    if (pond.length) for (let i = 1; i <= 4; i++) { const p = any(pond); fish.push({ id: 'world/fx/koi_' + i, x: p[0], y: p[1], a: R() * 6.28, v: 6, tv: 6, L: 26 + R() * 6, ph: R() * 6, al: .62, rest: 0, flee: 0, surf: 0, tset: 0 }); }
+    if (rdeep.length) for (let i = 1; i <= 2; i++) { const p = any(rdeep); fish.push({ id: 'world/fx/fish_' + i, river: 1, x: p[0], y: p[1], bx: p[0], by: p[1], hx: p[0], hy: p[1], L: 13 + R() * 3, ph: R() * 6, al: .7, next: t + 2 + R() * 4, flee: 0, a: 0 }); }
+    return { pond: !!s.zones.pond, buildMs: +(performance.now() - t0).toFixed(1), pondPts: pond, riverPts: river, all: pond.concat(river), riverDeep: rdeep, rows, fish, rings: [], glints: [], flows: [], streaks: [], next: { r: t + 1, g: t, s: t + 6, f: t, d: t, k: t },
+      isWater: (x, y) => on(wm, x, y), koiOk: (x, y) => on(deep, x, y) && kd(x, y) === 1, fishOk: (x, y) => on(deep, x, y) && kd(x, y) === 2,
+      dash: [dash(44, 3.6, 1.5), dash(32, 3, 1), dash(56, 4, 2)], streak: S, inFall: (x, y) => { const i = Math.floor((x - FALL[0]) * .25), j = Math.floor((y - FALL[1]) * .25); return !!FM && i >= 0 && j >= 0 && i < FW && j < FH && FM[j * FW + i] === 1; }, mf: rot(Math.atan2(FLOW[1], FLOW[0])), md: rot(.25) };
+  };
+  World.prototype.waterStep = function (dt) {
+    const W = this.water, t = this.t, c = this.c, R = Math.random, any = a => a[Math.floor(R() * a.length)], N = W.next;
+    const ring = (x, y, r, a) => { W.rings.push({ x, y, t: 0, life: 2.2, r, a }); if (W.rings.length > 12) W.rings.shift(); };
+    if (t > N.r && W.all.length) { N.r = t + 1.6 + R() * 2.4; // ratilas – dažnai prie lelijos lapo krašto
+      const L = []; for (const k in c.s.beds) { const [x, y] = k.split(',').map(Number); if (c.tileKind(x, y) === 'water') L.push(at(c.s.beds[k], x, y)); }
+      const a = R() * 6.28, p = L.length && R() < .45 ? any(L) : null, q = p ? [p.x + Math.cos(a) * 22, p.y + Math.sin(a) * 11] : any(W.all);
+      if (W.isWater(q[0], q[1])) ring(q[0], q[1], 14, .6);
+    }
+    if (t > N.g && W.all.length) { N.g = t + .25 + R() * .5; const p = any(W.all); W.glints.push({ x: p[0], y: p[1], t: 0, life: .7 + R() * .5, s: 2 + R() * 2 }); if (W.glints.length > 10) W.glints.shift(); }
+    if (t > N.f && W.riverPts.length) { N.f = t + (this.lod ? .16 : .08); const p = any(W.riverPts); W.flows.push({ x: p[0], y: p[1], t: 0, life: 1.8 + R() * 1.4, v: 16 + R() * 8, d: FLOW, m: W.mf, im: any(W.dash), k: .75 + R() * .25 }); } // nutolinus – perpus mažiau tėkmių (ir krioklio srovių)
+    if (t > N.d && W.pondPts.length) { N.d = t + .45; const p = any(W.pondPts); W.flows.push({ x: p[0], y: p[1], t: 0, life: 2.5 + R() * 2, v: 2.5, d: [.969, .247], m: W.md, im: any(W.dash), k: .45 + R() * .25 }); } // tvenkinyje – vos dreifuoja
+    if (W.flows.length > 60) W.flows.shift();
+    if (t > N.k) { N.k = t + (this.lod ? .08 : .04); for (let n = 0; n < 4; n++) { const j = Math.floor(R() * W.rows.length * .85), r = W.rows[j]; if (r && r[1] - r[0] > 12) { W.streaks.push({ x: r[0] + 6 + R() * (r[1] - r[0] - 12), y: FALL[1] + j * 4, t: 0, life: .9 + R() * .6, v: 120 + R() * 60, h: 30 + R() * 40 }); break; } } if (W.streaks.length > 50) W.streaks.shift(); }
+    for (const r of W.rings) r.t += dt; for (const g of W.glints) g.t += dt;
+    for (const f of W.flows) { f.t += dt; f.x += f.d[0] * f.v * dt; f.y += f.d[1] * f.v * dt; if (!W.isWater(f.x, f.y)) f.t = Math.max(f.t, f.life - .3); } // užplaukęs ant kranto – greit išblunka
+    for (const s of W.streaks) { s.t += dt; s.y += s.v * dt; }
+    for (const a of [W.rings, W.glints, W.flows, W.streaks]) for (let i = a.length - 1; i >= 0; i--) if (a[i].t > a[i].life) a.splice(i, 1);
+    if (t > N.s) { N.s = t + 7 + R() * 9; const f = any(W.fish.filter(f => !f.river)); if (f) f.surf = 1.4; } // karpis kartais iškyla
+    for (const f of W.fish) {
+      if (f.flee > 0) f.flee -= dt;
+      if (f.river) { // upės žuvelė stovi prieš srovę ir pasiūbuoja pasroviui; kas 4–9 s (išgąsdinta – iškart) šauna į kitą vietą netoliese
+        if (t > f.next) { f.next = t + 4 + R() * 5; const P = W.riverDeep.filter(p => Math.hypot(p[0] - f.bx, p[1] - f.by) < 60); if (P.length) [f.hx, f.hy] = any(P); }
+        const dx = f.hx - f.bx, dy = f.hy - f.by, d = Math.hypot(dx, dy), v = Math.min(d, (f.flee > 0 ? 60 : 40) * dt);
+        if (d > .5) { const nx = f.bx + dx / d * v, ny = f.by + dy / d * v; if (W.fishOk(nx, ny)) { f.bx = nx; f.by = ny; } else { f.hx = f.bx; f.hy = f.by; } }
+        f.a = d > 2 && dx < -1 ? Math.PI : 0; // galva prieš srovę (aukštyn upe – į dešinę); tik šaudama pasroviui – į kairę
+        const sw = Math.sin(t * .7 + f.ph) * 5, x = f.bx + FLOW[0] * sw, y = f.by + FLOW[1] * sw;
+        if (W.fishOk(x, y)) { f.x = x; f.y = y; } else { f.x = f.bx; f.y = f.by; }
+        continue;
+      }
+      if (f.rest > 0) { f.rest -= dt; f.tv = .6; }
+      else if (!f.tset || Math.hypot(f.tx - f.x, f.ty - f.y) < 10) { const p = any(W.pondPts); f.tx = p[0]; f.ty = p[1]; f.tset = 1; if (R() < .35) f.rest = 1 + R() * 2.5; f.tv = 5 + R() * 5; } // plaukia į atsitiktinę gilią vietą, kartais pastovi
+      let da = (Math.atan2((f.ty - f.y) * 2, f.tx - f.x) - f.a) % 6.2832; if (da > 3.1416) da -= 6.2832; else if (da < -3.1416) da += 6.2832; // kryptis žemės plokštumoje (y ×2)
+      f.a += Math.max(-1.2 * dt, Math.min(1.2 * dt, da));
+      f.v += ((f.flee > 0 ? 34 : f.tv) - f.v) * Math.min(1, dt * (f.flee > 0 ? 6 : 1.5));
+      const nx = f.x + Math.cos(f.a) * f.v * dt, ny = f.y + Math.sin(f.a) * f.v * dt * .5;
+      if (W.koiOk(nx + Math.cos(f.a) * 8, ny + Math.sin(f.a) * 4)) { f.x = nx; f.y = ny; } else { f.a += 2.2 * dt * (f.ph > 3 ? 1 : -1); f.tset = 0; } // priekyje krantas – suka ir renkasi kitą tikslą (200 s modeliavime – 0 išplaukimų)
+      if (f.surf > 0) { const was = f.surf; f.surf -= dt; if (was > .7 && f.surf <= .7) ring(f.x + Math.cos(f.a) * f.L * .4, f.y + Math.sin(f.a) * f.L * .2, 14, .6); }
+      f.al = .62 + .36 * Math.max(0, Math.sin(Math.max(0, f.surf) / 1.4 * Math.PI)); // po vandeniu pusiau permatomas, iškilęs – beveik ne
+    }
+  };
+  World.prototype.drawWater = function (ctx, isl, dt) {
+    let n = 0; for (const z in this.c.s.zones) if (this.c.s.zones[z] && !(this.c.Z[z] || {}).island) n++; // salos kaukės nekeičia: jų atvėrimas vandens neperstato (žuvys neperšoka per salos atidengimą)
+    if (this.wk !== n && (this.wf = (this.wf || 0) + 1) > 1) { this.wk = n; this.wf = 0; this.water = this.waterBuild(isl); } // atverta teritorija – kaukė iš naujo (vanduo po rūku į ją neįeina); antrame kadre: sala jau nupiešta pagrindinėje drobėje – skaitymas jos neiškoduoja antrą kartą (anksčiau – po 20 kadrų: lėtame telefone kelias sekundes nebuvo nei žuvų, nei bakstelėjimo)
+    const W = this.water; if (!W) return;
+    if (dt > 0) this.waterStep(dt); // nuotraukos kadras (dt 0) – du vienodi
+    this.layer(ctx, 'water', W, g => this.paintWater(g, W));
+  };
+  World.prototype.paintWater = function (ctx, W) {
+    const t = this.t, m = ctx.getTransform(), k = m.a, a = this.screenToWorld(0, 0), b = this.screenToWorld(this.W, this.H), inV = (x, y, e) => x > a.x - e && x < b.x + e && y > a.y - e && y < b.y + e; // tik ekrane ± piešinio pusė (e): su bendra 80–120 px parašte daug piešta už krašto
+    ctx.save();
+    if (!this.lod) for (const f of W.fish) if (inV(f.x, f.y, 20)) this.drawFish(ctx, f, t); // nutolinus žuvys – vos keli taškai, o kainuoja kaip 15 piešinių: nepiešiamos
+    for (const f of W.flows) { if (!inV(f.x, f.y, 36)) continue; const q = f.m, im = f.im; ctx.globalAlpha = f.k * Math.sin(Math.min(1, f.t / f.life) * Math.PI); ctx.setTransform(k * q[0], k * q[1], k * q[2], k * q[3], k * f.x + m.e, k * f.y + m.f); ctx.drawImage(im, -im.width / 4, -im.height / 4, im.width / 2, im.height / 2); }
+    ctx.setTransform(m); ctx.fillStyle = '#fff';
+    for (const r of W.rings) {
+      if (r.t < 0 || !inV(r.x, r.y, 30)) continue; const q = r.t / r.life, rr = 2 + (r.r - 2) * (1 - (1 - q) * (1 - q));
+      ctx.globalAlpha = r.a * (1 - q) * (1 - q * .3); ctx.beginPath(); ctx.ellipse(r.x, r.y, rr, rr * .5, 0, 0, 7);
+      ctx.lineWidth = 2.6; ctx.strokeStyle = 'rgba(255,255,255,.28)'; ctx.stroke(); ctx.lineWidth = 1; ctx.strokeStyle = '#fff'; ctx.stroke();
+    }
+    for (const g of W.glints) { // saulės blyksnis – keturkampė žvaigždutė
+      if (!inV(g.x, g.y, 10)) continue; const q = Math.sin(g.t / g.life * Math.PI), s = g.s * q, x = g.x, y = g.y; ctx.globalAlpha = .9 * q; ctx.beginPath();
+      ctx.moveTo(x - s, y); ctx.lineTo(x, y - s * .28); ctx.lineTo(x + s, y); ctx.lineTo(x, y + s * .28); ctx.closePath(); ctx.moveTo(x - s * .2, y); ctx.lineTo(x, y - s * .9); ctx.lineTo(x + s * .2, y); ctx.lineTo(x, y + s * .9); ctx.closePath(); ctx.fill();
+    }
+    for (const s of W.streaks) if (inV(s.x, s.y, 80)) { // nukerpama ties krioklio apačia (salos kraštu) – žemiau dangus; ≤8 px tarpai kaukėje (akmenukai krioklyje) – ne kraštas
+      let e = s.y; const y0 = s.y - s.h / 2, y1 = s.y + s.h / 2; if (W.inFall(s.x, e)) while (e < y1 && (W.inFall(s.x, e + 4) || W.inFall(s.x, e + 8) || W.inFall(s.x, e + 12))) e += 4; else while (e > y0 && !W.inFall(s.x, e)) e -= 4;
+      const q = Math.min(1, (e + 4 - y0) / s.h); if (e <= y0 || q <= 0) continue; const S = W.streak;
+      ctx.globalAlpha = .85 * Math.sin(s.t / s.life * Math.PI); ctx.drawImage(S, 0, 0, S.width, S.height * q, s.x - 4, y0, 8, s.h * q);
+    }
+    ctx.restore();
+  };
+  World.prototype.drawFish = function (ctx, f, t) { // karpis – iš viršaus, guli vandens plokštumoje (sukamas, uodega mojuoja: 2 dalys); upės žuvelė – iš šono, tik apverčiama
+    const im = small(f.id); if (!im) return;
+    const L = f.L, H = L * im.height / im.width;
+    ctx.save(); ctx.translate(f.x, f.y); ctx.globalAlpha = f.al;
+    if (f.river) { ctx.scale(f.a ? -1 : 1, 1); ctx.rotate(Math.sin(t * 2.6 + f.ph) * .06); ctx.drawImage(im, -L / 2, -H / 2, L, H); ctx.restore(); return; }
+    const sx = im.width * .45, wig = Math.sin(t * (4 + f.v * .5) + f.ph) * (.16 + Math.min(.2, f.v * .015));
+    ctx.scale(1, .5); ctx.rotate(f.a + wig * .3);
+    ctx.save(); ctx.translate(-L * .05, 0); ctx.rotate(wig * 1.3); ctx.drawImage(im, 0, 0, sx, im.height, -L * .45, -H / 2, L * .45 + .5, H); ctx.restore(); // uodega lenkiasi, galva tiesi
+    ctx.drawImage(im, sx, 0, im.width - sx, im.height, -L * .05, -H / 2, L * .55, H);
+    ctx.restore();
+  };
+  World.prototype.waterTap = function (x, y) { // bakstelėtas atviras vanduo: dvigubas ratilas, žuvys išsibaido, pliūkštelėjimas
+    const W = this.water, t = this.t;
+    W.rings.push({ x, y, t: 0, life: 1.6, r: 26, a: .9 }, { x, y, t: -.25, life: 1.6, r: 18, a: .7 }); if (W.rings.length > 12) W.rings.splice(0, W.rings.length - 12);
+    for (const f of W.fish) {
+      const dx = f.x - x, dy = (f.y - y) * 2; if (Math.hypot(dx, dy) > 90) continue;
+      if (!f.river) { f.a = Math.atan2(dy, dx); f.flee = 1.1; f.tset = 0; continue; }
+      let b = null, bd = -1; for (const p of W.riverDeep) { const e = Math.hypot(p[0] - x, p[1] - y); if (e > bd && Math.hypot(p[0] - f.bx, p[1] - f.by) < 80) { bd = e; b = p; } } // kuo toliau nuo piršto, bet netoli
+      if (b) { f.hx = b[0]; f.hy = b[1]; f.flee = .8; f.next = t + 3 + Math.random() * 4; }
+    }
+    if (window.SodasAudio) window.SodasAudio.play('water', { vol: .5 });
+  };
+  World.prototype.drawJets = function (ctx, x, y) { // fontano lašai (paveikslas wu 48, inkaras .5/.9): lankais iš čiaupo į viršutinį dubenį, nupieštomis kraštinėmis srovėmis – į apatinį; apatiniame – ratilas
+    const t = this.t; ctx.save(); ctx.fillStyle = '#f4fbff';
+    for (let i = 0; i < 8; i++) {
+      const s = i & 1 ? 1 : -1, q = (t / .9 + i * .29) % 1, up = i < 6; ctx.globalAlpha = .9 * Math.sin(q * Math.PI);
+      ctx.beginPath(); ctx.arc(up ? x + s * (2 + 10 * q) : x + s * 9.4, up ? y - 55 + 15 * q - 16 * q * (1 - q) : y - 38.5 + 7.5 * q * q, .7, 0, 7); ctx.fill();
+    }
+    const q = t / 1.5 % 1; ctx.globalAlpha = .55 * (1 - q); ctx.strokeStyle = '#fff'; ctx.lineWidth = .5; ctx.beginPath(); ctx.ellipse(x + 7, y - 31, 1 + 4 * q, .5 + 2 * q, 0, 0, 7); ctx.stroke();
+    ctx.restore();
   };
   World.prototype.drawBed = function (ctx, x, y, water, locked) {
     const p = iso(x + .5, y + .5);
@@ -741,10 +1112,10 @@
   World.prototype.drawPlant = function (ctx, b, x, y) {
     const c = this.c, p = c.P[b.plant], st = c.stage(b), n = p.growthStages.length, id = `plants/${p.id}/stage${st + 1}`;
     const tree = p.type === 'tree'; // medžio šaknų kauburys platesnis už lysvę – mažiau ir aukščiau, kad augtų lysvės viduje
-    const yy = tree ? y - 7 : y, sw = Math.sin(this.t * (tree ? 1.1 : 1.6) + x * .37 + y * .21) * (tree ? .02 : .035);
-    ctx.save(); ctx.translate(x, yy); ctx.rotate(sw); ctx.translate(-x, -yy);
+    const yy = tree ? y - 7 : y, sw = this.wind(x, yy) * (tree ? .025 : .045); // vėjyje lenkiasi nuo pagrindo (šaknys vietoje), ne sukasi; be animacijų – stovi
+    ctx.transform(1, 0, -sw, 1, sw * yy, 0); // šlytis ir tiksliai atvirkštinė – be save/restore (48 augalai kadrui)
     const r = A.draw(ctx, id, x, yy, (A.reg[id] && A.reg[id].wu || 64) * (tree ? .8 : 1));
-    ctx.restore();
+    ctx.transform(1, 0, sw, 1, -sw * yy, 0);
     if (r) { r.id = id; return r; } // id – matomai daliai (mask)
     if (st === 0) { // Saat: drei Erdhäufchen
       ctx.fillStyle = '#4a2d17'; for (const dx of [-9, 0, 9]) { ctx.beginPath(); ctx.ellipse(x + dx, y - 6 + Math.abs(dx) / 3, 3, 1.6, 0, 0, 7); ctx.fill(); }
@@ -992,6 +1363,7 @@
       const t = this.toTile(w.x, w.y), on = (h.t === 'bed' || h.t === 'tile') && !!this.c.s.beds[h.x + ',' + h.y];
       return on && this.tool === 'dig' ? this.onTap(h) : this.onTool(on ? h.x : Math.floor(t.x), on ? h.y : Math.floor(t.y), false);
     }
+    if (this.anim && this.water && h.t === 'tile' && !this.c.s.beds[h.x + ',' + h.y] && this.water.isWater(w.x, w.y)) this.waterTap(w.x, w.y); // atviras vanduo; lelijos lysvė – kaip anksčiau
     this.onTap(h);
   };
   World.prototype.pick = function (sx, sy, movable) { // kas po pirštu: daiktas, lysvė ar langelis (movable – tik pastatai/dekoracijos/lysvės)

@@ -70,6 +70,7 @@
   G.applySettings = function () {
     const st = core.s.settings;
     document.body.classList.toggle('noanim', !st.anim);
+    if (G.world.anim !== st.anim) G.world.dirty = true; // siūbuojantys kuokštai – į reljefo podėlį arba iš jo
     G.world.anim = G.pets.anim = st.anim;
   };
 
@@ -85,7 +86,7 @@
   window.SodasAssets.onLoad = id => { if (id.startsWith('world/')) world.dirty = true; };
   G.applySettings();
   // Wichtige Grafiken vorladen (Rest bei Bedarf)
-  window.SodasAssets.preload(Object.keys(window.SODAS_ASSETS).filter(id => /^(world|characters\/\w+\/(idle|walk))/.test(id)));
+  window.SodasAssets.preload(Object.keys(window.SODAS_ASSETS).filter(id => /^(world|particles|characters\/\w+\/(idle|walk))/.test(id))); // particles – kad pirmas derlius nebūtų be dalelių
 
   const report = core.resume(Date.now());
   wallet.pull();

@@ -612,7 +612,7 @@
       case 'fail': this.toast(e.msg); break;
       case 'harvest': w.floatText(e.x, e.y, `+${e.n} ${c.P[e.id].emoji}`); w.burst(e.x, e.y, 'particles/leaf', 5); break;
       case 'plant': w.burst(e.x, e.y, 'particles/blossom', 4); break;
-      case 'water': w.floatText(e.x, e.y, '💧💧'); break;
+      case 'water': w.floatText(e.x, e.y, '💧💧'); w.burst(e.x, e.y, 'particles/water', 4, .7); break; // purslai (be animacijų – ne)
       case 'fert': w.burst(e.x, e.y, 'particles/blossom', 3); coin('🧪'); break;
       case 'digUp': dust('dig'); break;
       case 'sell': this.toast(`+${num(c.price(e.id) * e.n)} 🪙`); break;

@@ -45,6 +45,7 @@
     const s = AC.createBufferSource(), g = AC.createGain();
     s.buffer = buf[f]; s.playbackRate.value = o.rate || .95 + Math.random() * .1; g.gain.value = v; // nedidelis skirtumas – kartojamas garsas neerzina
     s.connect(g); g.connect(AC.destination); s.start();
+    if (k === 'bird') { const W = window.SodasGame && window.SodasGame.world; W && W.birdSong && W.birdSong(buf[f].duration / s.playbackRate.value); } // matomas paukštis gieda kartu (♪)
     last[k] = now; if (b) { b[0] = now; b[1] = d[4]; }
     return f;
   }
