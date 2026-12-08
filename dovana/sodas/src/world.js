@@ -308,8 +308,16 @@
     const F = new Set(), add = (x, y) => F.add(x + ',' + y); // lauko langeliai: patys takai + kaimynai iki 2 (dalinis perpiešimas – kraštas toks pat kaip pilname)
     for (const [x, y] of list) for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) if (pt(x + dx, y + dy) || c.isBridge(x + dx, y + dy)) add(x + dx, y + dy);
     g.save();
-    this.blob(g, [...F].map(k => k.split(',').map(Number)), [[.40, tone([.78, .62, .45], 1)], [.60, dp || tone([.985, .94, .86], 1)]]);
+    const all = [...F].map(k => k.split(',').map(Number)), by = {};
+    for (const [x, y] of all) { const v = c.isBridge(x, y) ? 'p' : c.pathOf(x, y) || 'p'; (by[v] = by[v] || []).push([x, y]); }
+    this.blob(g, all, [[.40, tone([.78, .62, .45], 1)]]); // bendras žemės kraštas visiems takams
+    for (const v in by) { // kiekviena rūšis – savo užpildas; akmenukai/žvyras/plokštės/drožlės – kartojama tekstūra (~2 langeliai)
+      let f = dp || tone([.985, .94, .86], 1);
+      if (v !== 'p') { const im = A.img('world/terrain/path_' + v); if (im) { f = g.createPattern(im, 'repeat'); const s = 2 / im.width; f.setTransform(new DOMMatrix([HW * s, HH * s, -HW * s, HH * s, 0, 0])); } }
+      this.blob(g, by[v], [[.60, f]]);
+    }
     for (const [x, y] of list) { // smėlio taškeliai ir akmenukai (pagal langelį – kiekvieną kartą tie patys)
+      if (c.pathOf(x, y) && c.pathOf(x, y) !== 'p') continue; // kitos rūšys – tekstūroje jau yra
       let h = (x * 73856093 ^ y * 83492791) >>> 0; const rnd = () => (h = (h * 1103515245 + 12345) >>> 0) / 4294967296;
       for (let i = 0; i < 8; i++) { const q = iso(x + .5 + (rnd() - .5) * .45, y + .5 + (rnd() - .5) * .45); g.fillStyle = i % 2 ? tone([.7, .5, .35], .5) : tone([1.5, 1.5, 1.45], .7); g.beginPath(); g.ellipse(q.x, q.y, .6 + rnd() * .5, .4 + rnd() * .25, 0, 0, 7); g.fill(); }
       for (let i = rnd() < .7 ? 1 + (rnd() < .4) : 0; i > 0; i--) {
@@ -567,7 +575,7 @@
     const G = this.gc || (this.gc = {}), TG = 1.5, M = 40, c = this.c, g = G[I.id] || (G[I.id] = { cv: document.createElement('canvas'), w: 0 });
     if (g.sig !== sig || g.base !== this.sig) { // podėlis – tik turinio rėmo dydžio: visos salos dydžio drobė kas kadrą kainavo ~40 ms (CPU×4); this.sig – įkelti pasaulio paveikslai (dirva, kuokštai)
       const soil = this.soilSet(I.id), paths = I.cells.filter(([u, v]) => c.tileKind(u, v) === 'path'), st = new Map(), old = g.base === this.sig && g.w && g.st;
-      for (const k of soil) st.set(k, c.s.beds[k] && c.s.beds[k].fence ? 'f' : 's'); for (const [u, v] of paths) st.set(u + ',' + v, 'p');
+      for (const k of soil) st.set(k, c.s.beds[k] && c.s.beds[k].fence ? 'f' : 's'); for (const [u, v] of paths) st.set(u + ',' + v, c.pathOf(u, v) || 'p');
       let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
       for (const k of st.keys()) { const [u, v] = k.split(',').map(Number); x0 = Math.min(x0, iso(u, v + 1).x); x1 = Math.max(x1, iso(u + 1, v).x); y0 = Math.min(y0, iso(u, v).y); y1 = Math.max(y1, iso(u + 1, v + 1).y); }
       const ch = old ? [...new Set([...st.keys(), ...old.keys()])].filter(k => st.get(k) !== old.get(k)) : [];
@@ -663,7 +671,7 @@
       ctx.drawImage(im, px - ww * r.a[0], py - hh * r.a[1], ww, hh);
     }
   }
-  function tufts(ctx, x, y, w, seed, alpha) { // žolės kuokšteliai priekyje prie pastato pagrindo – „įaugęs“ į žolę
+  function bldTufts(ctx, x, y, w, seed, alpha) { // žolės kuokšteliai priekyje prie pastato pagrindo – „įaugęs“ į žolę
     let h = (seed * 2654435761) >>> 0; const rnd = () => (h = (h * 1103515245 + 12345) >>> 0) / 4294967296;
     ctx.save(); ctx.globalAlpha = alpha == null ? 1 : alpha;
     for (let i = 0; i < 5; i++) {
@@ -1347,7 +1355,7 @@
     if (id) {
       const ww = A.reg[id].wu || w; shadow(ctx, x, y - 2, ww * .85, .42); // be pamato plokštės – pastatas stovi tiesiai ant žolės
       const r = A.draw(ctx, id, x, y, A.reg[id].wu ? A.reg[id].wu * (1 + .03 * (L - 1)) : w, st.flip, alpha);
-      if (r) { tufts(ctx, x, y, ww, bd.id.length * 7 + bd.id.charCodeAt(0), alpha); return r; }
+      if (r) { bldTufts(ctx, x, y, ww, bd.id.length * 7 + bd.id.charCodeAt(0), alpha); return r; }
     }
     return A.placeholder(ctx, x, y, w * .8, w * .8, { icon: `buildings/${bd.id}/icon`, emoji: bd.emoji, id: `buildings/${bd.id}/lv1`, iconScale: .75 });
   };

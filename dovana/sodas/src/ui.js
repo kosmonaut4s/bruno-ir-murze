@@ -528,24 +528,26 @@
 
   // ---------- Sodo darbai: kasti, tiesti takus, užsėti žole (vienu pirštu – bakstelint ar vedant) ----------
   const HINT = { dig: `Bakstelk ar vesk pirštu per žolę – iškasi lysvę (🪙\u00a0${window.SodasCore.DIG_COST}\u00a0už\u00a0langelį)`, path: 'Vesk pirštu per žolę – nutiesi taką', grass: 'Bakstelk tuščią lysvę ar taką – vėl užaugs žolė', '': 'Pasirink darbą. Sodą slink pirštu.' };
+  const PK = [['p', 'Žemė'], ['pc', 'Akmenukai'], ['pg', 'Žvyras'], ['ps', 'Plokštės'], ['pw', 'Drožlės']]; // takų rūšys (Core.PATHS)
   UI.prototype.setTool = function (t) { // t null – juosta lieka, įrankis išjungtas
     this.close(); if (this.g.world.place) this.endPlace(); this.moveMode = false;
     const w = this.g.world; w.tool = t || null;
     if (t && w.cam.z < .9) w.zoomAt(w.W / 2, w.H * .45, .9); // iš toli langelis tik 29×14 px – pirštas užkabintų kelis (ir kasimas kainuoja)
     $('#toolbar').classList.remove('hidden'); $('#side').classList.add('hidden');
     document.querySelectorAll('#toolbar [data-tool]').forEach(b => b.classList.toggle('on', b.dataset.tool === t));
-    $('#tb-hint').innerHTML = HINT[t || ''] + (t ? '<small>Vienu pirštu – slinkti · palaikyk ir vesk – daug langelių</small>' : '');
+    $('#tb-hint').innerHTML = HINT[t || ''] + (t ? '<small>Vienu pirštu – slinkti · palaikyk ir vesk – daug langelių</small>' : '') + (t === 'path' ? '<span class="pk">' + PK.map(([v, n]) => `<button data-pk="${v}" class="${(this.pathKind || 'p') === v ? 'on' : ''}">${n}</button>`).join('') + '</span>' : '');
+    if (!this.pkBound) { this.pkBound = 1; $('#tb-hint').addEventListener('click', e => { const b = e.target.closest('[data-pk]'); if (b) { this.pathKind = b.dataset.pk; this.setTool('path'); } }); }
   };
   UI.prototype.endTool = function () { this.g.world.tool = null; $('#toolbar').classList.add('hidden'); $('#side').classList.remove('hidden'); };
   UI.prototype.toolAt = function (x, y, drag) {
     const c = this.c, w = this.g.world, t = w.tool, Core = window.SodasCore, b = c.s.beds[x + ',' + y], kind = c.tileKind(x, y), occ = c.occupied(x, y);
     if (drag) { // vedant pirštu – tik ten, kur pavyks: be pranešimų lavinos
-      const ok = t === 'dig' ? c.canEdit(x, y) && kind === 'grass' && !occ : t === 'path' ? c.canEdit(x, y) && kind === 'grass' && (!occ || occ === 'deco')
+      const ok = t === 'dig' ? c.canEdit(x, y) && kind === 'grass' && !occ : t === 'path' ? c.canEdit(x, y) && (kind === 'grass' && (!occ || occ === 'deco') || kind === 'path' && c.pathOf(x, y) !== (this.pathKind || 'p'))
         : t === 'grass' && (b ? !b.plant && !Core.SLOT_ZONES[c.bedDef(x, y).zone] : c.canEdit(x, y) && kind === 'path');
       if (!ok) return false;
       if (t === 'dig' && c.s.coins < Core.DIG_COST) { if (!this.noCoins) { this.noCoins = 1; this.toast('Trūksta monetų'); } return false; } // vienas pranešimas per brūkšnį
     }
-    const n = c.events.length, r = t === 'dig' ? c.dig(x, y) : t === 'path' ? c.layPath(x, y) : t === 'grass' && c.grassOver(x, y);
+    const n = c.events.length, r = t === 'dig' ? c.dig(x, y) : t === 'path' ? c.layPath(x, y, this.pathKind || 'p') : t === 'grass' && c.grassOver(x, y);
     if (r) {
       w.dirty = true; this.saveSoon = 1;
       const I = c.islandOf(x, y); if (I) c.visit(I.id); // dirba saloje – vadinasi, joje apsilankė

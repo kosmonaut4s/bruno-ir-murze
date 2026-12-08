@@ -232,7 +232,7 @@
   };
   Core.prototype.tileKind = function (x, y) {
     const o = this.s && this.s.tiles && this.s.tiles[k(x, y)]; // mamos takai / užsėta žolė (setTile)
-    if (o) return o === 'p' ? 'path' : 'grass';
+    if (o) return o[0] === 'p' ? 'path' : 'grass'; // p, pc, pg, ps, pw – takų rūšys
     return this.baseKind(x, y);
   };
   Core.prototype.baseKind = function (x, y) {
@@ -330,19 +330,22 @@
     this.setTile(x, y, 'g'); this.emit('grass', { x, y });
     return true;
   };
-  Core.prototype.layPath = function (x, y) {
+  Core.PATHS = ['p', 'pc', 'pg', 'ps', 'pw'];
+  Core.prototype.pathOf = function (x, y) { return this.tileKind(x, y) === 'path' ? (this.s.tiles || {})[k(x, y)] || 'p' : null; };
+  Core.prototype.layPath = function (x, y, v) {
+    v = Core.PATHS.includes(v) ? v : 'p';
     if (!this.canEdit(x, y)) return this.fail('Čia tako tiesti negalima');
     const kind = this.tileKind(x, y);
-    if (kind === 'path') return false;
+    if (kind === 'path') { if (this.pathOf(x, y) === v || this.baseKind(x, y) === 'path') return false; this.setTile(x, y, v); this.emit('path', { x, y }); return true; } // kita rūšis – perklojama nemokamai
     if (kind !== 'grass') return this.fail('Čia tako tiesti negalima');
     if (this.s.beds[k(x, y)]) return this.fail('Čia lysvė – pirma ją užsėk žole');
     for (const id in this.s.buildings) { const b = this.s.buildings[id]; if (b.x === x && b.y === y) return this.fail('Čia pastatas'); }
-    this.setTile(x, y, 'p'); this.count('path'); this.countAt('path', this.zoneAt(x, y)); this.emit('path', { x, y });
+    this.setTile(x, y, v); this.count('path'); this.countAt('path', this.zoneAt(x, y)); this.emit('path', { x, y });
     return true;
   };
   Core.prototype.setTile = function (x, y, v) { // v: 'p' takas, 'g' žolė; jei sutampa su piešta sala – įrašas nereikalingas
     const t = this.s.tiles || (this.s.tiles = {}), key = k(x, y); delete t[key];
-    if (this.tileKind(x, y) !== (v === 'p' ? 'path' : 'grass')) t[key] = v;
+    if (this.tileKind(x, y) !== (v[0] === 'p' ? 'path' : 'grass') || v.length > 1) t[key] = v;
   };
   // Vienas plotas: visos gretimos (be įstrižų) lysvės aplink x,y – „sodinti visame plote“
   Core.prototype.plot = function (x, y) {
