@@ -139,7 +139,7 @@
       g.strokeStyle = 'rgba(255,236,190,.22)'; g.lineWidth = 8; g.stroke(T);   // šviesesnis vidurys – išmintas takas
       g.restore();
     } else { // ant salos paveikslo: užsėta žolė ir mamos takai (nupiešti takai jau paveiksle)
-      const lawn = A.img('world/terrain/lawn'); // vientisa žolė be nupieštų gėlių – tas pats laukas kaip takų: kraštai lygūs, į salos paveikslą įsilieja
+      const lawn = null; // 2026-12-08: mamai vientisa žolė nedera prie salos paveikslo – išjungta (tekstūra world/terrain/lawn lieka) // vientisa žolė be nupieštų gėlių – tas pats laukas kaip takų: kraštai lygūs, į salos paveikslą įsilieja
       if (lawn) {
         const L = []; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const kd = c.tileKind(x, y); if (kd && kd !== 'water' && !c.isBridge(x, y) && near(x, y, 200)) L.push([x, y]); }
         const lp = g.createPattern(lawn, 'repeat'), s = 4 / lawn.width; lp.setTransform(new DOMMatrix([HW * s, HH * s, -HW * s, HH * s, 0, 0])); // 1 kartojimas = 4×4 langeliai, guli ant žemės
