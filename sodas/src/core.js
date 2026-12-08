@@ -330,7 +330,7 @@
     this.setTile(x, y, 'g'); this.emit('grass', { x, y });
     return true;
   };
-  Core.PATHS = ['p', 'pc', 'pg', 'ps', 'pw'];
+  Core.PATHS = ['p', 'pc', 'pg', 'ps', 'pw', 'pa'];
   Core.prototype.pathOf = function (x, y) { return this.tileKind(x, y) === 'path' ? (this.s.tiles || {})[k(x, y)] || 'p' : null; };
   Core.prototype.layPath = function (x, y, v) {
     v = Core.PATHS.includes(v) ? v : 'p';

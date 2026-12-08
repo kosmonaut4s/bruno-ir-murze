@@ -530,7 +530,7 @@
 
   // ---------- Sodo darbai: kasti, tiesti takus, užsėti žole (vienu pirštu – bakstelint ar vedant) ----------
   const HINT = { dig: `Bakstelk ar vesk pirštu per žolę – iškasi lysvę (🪙\u00a0${window.SodasCore.DIG_COST}\u00a0už\u00a0langelį)`, path: 'Vesk pirštu per žolę – nutiesi taką', grass: 'Bakstelk tuščią lysvę ar taką – vėl užaugs žolė', '': 'Pasirink darbą. Sodą slink pirštu.' };
-  const PK = [['p', 'Žemė'], ['pc', 'Akmenukai'], ['pg', 'Žvyras'], ['ps', 'Plokštės'], ['pw', 'Drožlės']]; // takų rūšys (Core.PATHS)
+  const PK = [['p', 'Žemė'], ['pa', 'Smėlis'], ['pc', 'Akmenukai'], ['pg', 'Žvyras'], ['ps', 'Akmenys'], ['pw', 'Drožlės']]; // takų rūšys (Core.PATHS)
   UI.prototype.setTool = function (t) { // t null – juosta lieka, įrankis išjungtas
     this.close(); if (this.g.world.place) this.endPlace(); this.moveMode = false;
     const w = this.g.world; w.tool = t || null;

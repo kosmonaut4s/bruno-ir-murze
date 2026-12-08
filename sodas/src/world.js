@@ -84,7 +84,7 @@
     const near = (x, y, m = 64) => { if (!box) return true; const p = iso(x + .5, y + .5); return p.x > box[0] - m && p.x < box[0] + box[2] + m && p.y > box[1] - m && p.y < box[1] + box[3] + m; }; // kas gali užkliūti už stačiakampio
     const grass = A.img('world/terrain/grass'), pat = grass && g.createPattern(grass, 'repeat');
     if (pat && pat.setTransform) pat.setTransform(new DOMMatrix().scale(128 / grass.width));
-    const isl = A.img('world/terrain/island'); // vienas paveikslas: žolė + kraštai + uolos + krioklys
+    const isl = this.islImg(); // salos kūnas + žaidimo nupieštas vanduo (žr. islImg)
     const und = A.img('world/terrain/underside');
     let rock = null; if (und && !isl) { // sienelėms – tik uolos juosta be krioklio (kitaip kartojosi krioklio gabaliukai)
       const sx = und.width * .4, sw = und.width * .32, sh = und.height * .3; rock = document.createElement('canvas'); rock.width = sw; rock.height = sh;
@@ -120,7 +120,7 @@
       else {
         if (!isl) { g.fillStyle = pat || '#7cbf4a'; g.fill(); }
         if (z.tint && z.tint.length === 9 && z.tint.slice(7) !== '00' && kind !== 'path' && !c.isBridge(x, y)) addVeil(z.tint, x, y); // takų nedažom (jie jau nupiešti)
-        if (c.isBridge(x, y)) { if (isl) continue; diamond(g, x, y, 0); g.fillStyle = pats.water || '#5fb9e3'; g.fill(); bridges.push([x, y]); }
+        if (c.isBridge(x, y)) { if (isl) { bridges.push([x, y]); continue; } diamond(g, x, y, 0); g.fillStyle = pats.water || '#5fb9e3'; g.fill(); bridges.push([x, y]); }
         else if (kind === 'path') paths.push([x, y]);
       }
     }
@@ -294,12 +294,12 @@
   };
   // Mamos takai ant salos paveikslo: margas smėlis paveikslo takų spalvos, akmenukai, žolės kuokšteliai pakraščiuose; jungiasi su gretimais takais, į nupieštus įsilieja
   // Lygus laukas: kiekvienas langelis – gauso dėmė (σ ≈ .45 langelio, izometrijoje), suma kerpama ties lygiais → minkšti banguoti kraštai; kiekvienam lygiui – savo užpildas
-  World.prototype.blob = function (g, cells, layers) {
+  World.prototype.blob = function (g, cells, layers, S = 1) { // S – taškų tankis vienetui (salos paveikslui – jo mastelis)
     if (!cells.length) return;
     let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
     for (const [x, y] of cells) { const a = iso(x, y + 1), b = iso(x + 1, y), q = iso(x, y), d = iso(x + 1, y + 1); x0 = Math.min(x0, a.x); x1 = Math.max(x1, b.x); y0 = Math.min(y0, q.y); y1 = Math.max(y1, d.y); }
     x0 -= 24; y0 -= 12; x1 += 24; y1 += 12;
-    const S = 1, W = Math.ceil((x1 - x0) * S), H = Math.ceil((y1 - y0) * S); if (W < 2 || H < 2 || W * H > 6e6) return; // shortcut: drobė ~1 px/iso vnt.; per didelė – nepiešiama
+    const W = Math.ceil((x1 - x0) * S), H = Math.ceil((y1 - y0) * S); if (W < 2 || H < 2 || W * H > 6e6) return; // shortcut: drobė ~1 px/iso vnt.; per didelė – nepiešiama
     const m = document.createElement('canvas'); m.width = W; m.height = H; const mx = m.getContext('2d', { willReadFrequently: true });
     mx.setTransform(S * HW, S * HH, -S * HW, S * HH, -x0 * S, -y0 * S); mx.globalCompositeOperation = 'lighter';
     const gr = mx.createRadialGradient(0, 0, 0, 0, 0, 1.35); // exp(-r²/0.405)
@@ -313,6 +313,19 @@
       ox.putImageData(im, 0, 0); ox.globalCompositeOperation = 'source-in'; ox.setTransform(S, 0, 0, S, -x0 * S, -y0 * S); ox.fillStyle = fill; ox.fillRect(x0, y0, x1 - x0, y1 - y0);
       g.drawImage(o, x0, y0, x1 - x0, y1 - y0);
     }
+  };
+  World.prototype.islImg = function () { // 2.0.320: salos paveikslas – tik kūnas su tuščia veja; upę ir tvenkinį čia nupiešia žaidimas tomis pačiomis dangomis
+    const im = A.img('world/terrain/island'), wt = A.img('world/terrain/water_top'); if (!im) return null;
+    if (this.ic && this.ic.im === im && this.ic.wt === wt) return this.ic.cv;
+    if (!wt) return im; // vandens tekstūra dar nepakrauta – kitame kadre
+    const c = this.c, N = this.N, k = N / 21, sc = im.width / (1640 * k), cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height;
+    const g = cv.getContext('2d'); g.drawImage(im, 0, 0); g.setTransform(sc, 0, 0, sc, 820 * k * sc, 80 * k * sc);
+    const W = []; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (c.baseKind(x, y) === 'water' || c.isBridge(x, y)) { W.push([x, y]); if (y === N - 1) W.push([x, y + 1], [x, y + 2]); if (x === N - 1) W.push([x + 1, y], [x + 2, y]); } // upė išteka per kraštą – į nupieštą krioklį
+    const hs = (x, y, i) => { const v = Math.sin(x * 127.1 + y * 311.7 + i * 74.7) * 43758.5453; return v - Math.floor(v) - .5; }; for (const [x, y] of W.slice()) W.push([x + hs(x, y, 1) * .8, y + hs(x, y, 2) * .8]); // antras taškas su poslinkiu – krantas banguotas, ne laiptuotas
+    const e = .25, a = iso(-e, -e), b = iso(N + e, -e), q = iso(N + e, N + e), d = iso(-e, N + e); g.save(); g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.lineTo(q.x, q.y); g.lineTo(d.x, d.y); g.closePath(); g.clip(); // tik salos viršus
+    const wp = g.createPattern(wt, 'repeat'), s = 3 / wt.width; wp.setTransform(new DOMMatrix([HW * s, HH * s, -HW * s, HH * s, 0, 0])); // 1 kartojimas = 3×3 langeliai, guli ant žemės
+    this.blob(g, W, [[.26, 'rgba(58,96,30,.45)', .1], [.36, '#cdb27a', .03], [.42, '#a8875a', .02], [.46, wp, .025]], sc); // drėgna žolė, smėlio krantas, tamsesnė briauna, vanduo
+    g.restore(); this.ic = { im, wt, cv }; this.terrain = null; this.wk = null; return cv; // reljefas ir vandens kaukė – iš naujo
   };
   World.prototype.ownPaths = function (g, list) {
     if (!list.length) return;
@@ -350,7 +363,7 @@
     g.restore();
   };
   World.prototype.sandCol = function () { // takų smėlio spalva – iš salos paveikslo (vidurinių nupieštų takų langelių mediana)
-    const isl = A.img('world/terrain/island'), c = this.c, N = this.N;
+    const isl = this.islImg(), c = this.c, N = this.N;
     if (this.sand && this.sand.im === isl) return this.sand;
     let rgb = [246, 205, 68]; // senų nupieštų takų mediana
     try {
@@ -364,6 +377,7 @@
         rgb = [0, 1, 2].map(j => Math.round(av.map(o => o[j]).sort((a, b) => a - b)[av.length >> 1])); // mediana – ne akmuo, ne žolės kuokštas
       }
     } catch (e) { } // file:// – paveikslo taškai neprieinami: lieka numatytoji
+    if (rgb[1] > rgb[0]) rgb = [246, 205, 68]; // naujoje saloje takai nenupiešti – mediana būtų žolė
     const tone = (m, a) => `rgba(${rgb.map((v, j) => Math.round(m[j] < 1 ? v * m[j] : v + (255 - v) * (m[j] - 1)))},${a})`; // m < 1 – tamsiau, m > 1 – šviesiau
     return this.sand = { im: isl, rgb, tone };
   };
@@ -421,7 +435,7 @@
     for (const I of [...IS].sort((a, b) => bk(a) - bk(b))) this.drawIsle(ctx, I, I.id === nx, off); // pusiau permatomos (kita, atveriama) – pirmos: atvertos dengia jas, ne matosi kiaurai
     const ui = this.under && A.img('world/terrain/underside');
     if (ui) ctx.drawImage(ui, this.under.x, this.under.y, this.under.w, this.under.w * ui.height / ui.width);
-    const isl = A.img('world/terrain/island');
+    const isl = this.islImg();
     if (isl) { const k = this.N / 21; ctx.drawImage(isl, -820 * k, -80 * k, 1640 * k, 1560 * k); } // paveikslas 21 mastelio // tools: scratchpad island.py – drobė x -820..820, y -80..1480
     // if (isl) this.drawFall(ctx); // 2026-12-08: mama prašė grąžinti nupieštą krioklį (island.webp su kriokliu)
     if (isl && this.anim) this.drawWater(ctx, isl, dt); // vanduo – tarp salos paveikslo ir reljefo podėlio: rūko debesys, kranto kuokštai ir lelijos lieka viršuje
