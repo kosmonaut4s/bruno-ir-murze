@@ -601,7 +601,7 @@
     if (r.capped) L.push(`🕰️ Sodas dirbo ${cr} val. (daugiau leidžia didesnis sandėlis).`);
     if (r.grown) L.push(`🌱 Užaugo augalų: ${r.grown} (iš viso paruošta ${r.readyNow})`);
     if (r.honey) L.push(`🍯 Bitės pagamino medaus: ${r.honey}`);
-    for (const i in r.made || {}) L.push(`${c.itemInfo(i).emoji} Ūkyje laukia: ${c.itemInfo(i).name.toLowerCase()} ×${r.made[i]}`);
+    for (const i in r.made || {}) { const it = this.c.itemInfo(i); L.push(`${it.emoji} Ūkyje laukia: ${it.name.toLowerCase()} ×${r.made[i]}`); }
     if (r.crafted) L.push('🛠️ Dirbtuvėse produktas paruoštas');
     if (r.value) L.push(`🪙 Laukia derliaus už ≈ ${num(r.value)} monetų`);
     if (r.treasures) L.push(`🐱 Murzė paslėpė ${r.treasures} daiktus – ieškok blizgučių sode`);

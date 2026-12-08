@@ -369,6 +369,7 @@
   // ---------- Zeichnen ----------
   World.prototype.render = function (dt) {
     this.t += dt;
+    this.skyStep(dt);
     const ctx = this.ctx, c = this.c, s = c.s, cam = this.cam, now = this.anim ? this.t * 1000 : 0; // be animacijų – ir žvaigždutės nemirga
     const pu = this.place && this.place.uid, mv = this.moving(), AK = this.ak || (this.ak = {}), ar = k => AK[k] || (AK[k] = c.area(...k.split(',').map(Number)) || '-');
     let gk = pu + '|'; const ik = {}; // lysvės ir takai – podėlyje: pasikeitus perpiešiama ir be dirty. Namų parašas – tik namų (kasant saloje didelis namų podėlis neperpiešiamas), salų – atskirai (ik)
@@ -901,6 +902,36 @@
     const hop = walk ? Math.abs(Math.sin(t * (a.kd === 'cow' ? 5 : 11) + a.ph)) * (a.kd === 'cow' ? 1 : 2.2) : 0, w = FW[a.kd];
     ctx.save(); ctx.globalAlpha = .22; ctx.fillStyle = '#2d3a1a'; ctx.beginPath(); ctx.ellipse(a.x, a.y, w * .42, w * .14, 0, 0, 7); ctx.fill(); ctx.restore();
     spr(ctx, A.reg[id] ? id : F + a.kd, a.x, a.y - hop, w, a.dir > 0, walk ? Math.sin(t * 9 + a.ph) * .05 : 0);
+  };
+  // Skrydis (2026-12-08): sala lėtai sklando – visa sodo drobė pakyla ir nusileidžia keliais taškais (CSS poslinkis: podėliai nepersipiešia, bakstelėjimai skaičiuojami nuo drobės vietos);
+  // danguje pro šalį plaukia tolimos salos ir debesys – lyg sala skristų. Atskira drobė #sky viduje, 30 k/s, vienas sluoksnis (telefone daug sluoksnių mirga)
+  const SKY = [ // [paveikslai, kiek, greitis px/s nuo–iki, plotis nuo–iki, aukštis ekrano dalimis nuo–iki, ryškumas, paralaksas]
+    ['world/far/isl_', 10, 4, 7, 11, 60, 130, .1, .5, .72, .015],
+    ['world/terrain/cloud_', 8, 5, 12, 18, 90, 170, .04, .55, .5, .03],
+    ['world/terrain/cloud_', 8, 3, 26, 36, 190, 300, .6, .97, .78, .07]];
+  World.prototype.skyStep = function (dt) {
+    const cv = this.cv;
+    if (!this.anim) { if (this.bob) { cv.style.transform = ''; this.bob = 0; } return; }
+    const t = this.t; this.bob = Math.sin(t * .55) * 3.2 + Math.sin(t * .21 + 1) * 2.2;
+    cv.style.transform = `translate3d(0,${this.bob.toFixed(1)}px,0)`;
+    const F = this.fly || (this.fly = { acc: 1, L: null });
+    if (!F.cv) { const host = document.getElementById('sky'); if (!host) return; F.cv = document.createElement('canvas'); F.cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none'; host.appendChild(F.cv); }
+    F.acc += dt; if (F.acc < 1 / 30) return;
+    const ft = Math.min(F.acc, .5), W = this.W, H = this.H, d = 1, SP = W + 520; // d = 1: tolimi, minkšti – 4× mažiau taškų telefonui F.acc = 0;
+    const R = Math.random, pick = (o, S) => { o.id = S[0] + (1 + Math.floor(R() * S[1])); o.w = S[5] + R() * (S[6] - S[5]); o.y = S[7] + R() * (S[8] - S[7]); o.v = S[3] + R() * (S[4] - S[3]); o.f = R() < .5; };
+    if (!F.L) F.L = SKY.map(S => Array.from({ length: S[2] }, (_, i) => { const o = { x: (i + R() * .7) * SP / S[2] }; pick(o, S); return o; }));
+    if (F.cv.width !== Math.round(W * d) || F.cv.height !== Math.round(H * d)) { F.cv.width = Math.round(W * d); F.cv.height = Math.round(H * d); }
+    const g = F.cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H); g.imageSmoothingQuality = 'high';
+    SKY.forEach((S, li) => {
+      const par = this.cam.x * this.cam.z * S[10]; g.globalAlpha = S[9];
+      for (const o of F.L[li]) {
+        o.x -= o.v * ft; if (o.x < 0) { o.x += SP; pick(o, S); } // išplaukė kairėje – iš dešinės atplaukia kitas
+        const im = A.img(o.id); if (!im) continue;
+        const x = ((o.x - par) % SP + SP) % SP - 260, h = o.w * im.height / im.width, y = o.y * H - h / 2 + Math.sin(t * .4 + o.x * .01) * 3;
+        if (o.f) { g.save(); g.translate(x + o.w / 2, 0); g.scale(-1, 1); g.drawImage(im, -o.w / 2, y, o.w, h); g.restore(); } else g.drawImage(im, x, y, o.w, h);
+      }
+    });
+    g.globalAlpha = 1;
   };
   World.prototype.drawLife = function (ctx, L) {
     const t = this.t, sz = L.sz;
