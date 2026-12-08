@@ -199,9 +199,9 @@ input[type=search]{width:100%;min-height:44px;border-radius:12px;border:2px soli
 /* 2026-12-08: nauja viršutinė juosta (ui/topbar.png 2091×286 – skaičiai ant jos, vietos procentais), 6 apatiniai mygtukai, Statyti kairėje, Kasti dešinėje */
 #topbar{display:flex;align-items:center;gap:4px;width:100%;height:72px;pointer-events:auto;color:#4a2a10;font-weight:800;line-height:1}
 #topbar button{border:0;padding:0;font:inherit;color:inherit;cursor:pointer;background-color:transparent}
-.tb-lvl{position:relative;flex:none;height:100%;aspect-ratio:305/286;background:url(../assets/garden/ui/tb_lvl.png) center/100% 100% no-repeat}
-.tb-lvl span{position:absolute;left:31.8%;width:57.7%;top:18%;height:62%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:28px;text-shadow:0 2px 0 #2f6b17,0 0 4px #1f4a0c}
-.tb-home{flex:none;height:62px;aspect-ratio:321/286;background:url(../assets/garden/ui/tb_home.png) center/100% 100% no-repeat!important;font-size:0!important;border-radius:50%}
+.tb-lvl{position:relative;flex:none;height:100%;aspect-ratio:360/286;background:url(../assets/garden/ui/tb_lvl.png) center/100% 100% no-repeat}
+.tb-lvl span{position:absolute;left:26.9%;width:48.9%;top:18%;height:62%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:28px;text-shadow:0 2px 0 #2f6b17,0 0 4px #1f4a0c}
+.tb-home{flex:none;height:62px;aspect-ratio:390/286;margin:0 -6px 0 -10px;background:url(../assets/garden/ui/tb_home.png) center/100% 100% no-repeat!important;font-size:0!important;border-radius:50%}
 .tb-mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
 .tb-xpbox{position:relative;height:24px;border-radius:12px;background:linear-gradient(#5a2e0c,#7a4318);border:2px solid #c98f4f;box-shadow:0 2px 0 #a3713a,inset 0 2px 3px rgba(0,0,0,.4);overflow:hidden}
 .tb-xp{position:absolute;inset:0}
