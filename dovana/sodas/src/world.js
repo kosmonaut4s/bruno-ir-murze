@@ -322,13 +322,14 @@
     if (!wt) return im; // vandens tekstūra dar nepakrauta – kitame kadre
     const c = this.c, N = this.N, k = N / 21, sc = im.width / (1640 * k), cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height;
     const g = cv.getContext('2d'); g.drawImage(im, 0, 0); g.setTransform(sc, 0, 0, sc, 820 * k * sc, 80 * k * sc);
-    const W = []; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (c.baseKind(x, y) === 'water' || c.isBridge(x, y)) { W.push([x, y]); if (y === N - 1) W.push([x, y + 1], [x, y + 2]); if (x === N - 1) W.push([x + 1, y], [x + 2, y]); } // upė išteka per kraštą – į nupieštą krioklį
+    const W = []; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (c.tileKind(x, y) === 'water' || c.isBridge(x, y)) { W.push([x, y]); if (y === N - 1) W.push([x, y + 1], [x, y + 2]); if (x === N - 1) W.push([x + 1, y], [x + 2, y]); } // upė išteka per kraštą – į nupieštą krioklį
     const hs = (x, y, i) => { const v = Math.sin(x * 127.1 + y * 311.7 + i * 74.7) * 43758.5453; return v - Math.floor(v) - .5; }; for (const [x, y] of W.slice()) W.push([x + hs(x, y, 1) * .8, y + hs(x, y, 2) * .8]); // antras taškas su poslinkiu – krantas banguotas, ne laiptuotas
     const e = .25, a = iso(-e, -e), b = iso(N + e, -e), q = iso(N + e, N + e), d = iso(-e, N + e); g.save(); g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.lineTo(q.x, q.y); g.lineTo(d.x, d.y); g.closePath(); g.clip(); // tik salos viršus
     const wp = g.createPattern(wt, 'repeat'), s = 3 / wt.width; wp.setTransform(new DOMMatrix([HW * s, HH * s, -HW * s, HH * s, 0, 0])); // 1 kartojimas = 3×3 langeliai, guli ant žemės
     this.blob(g, W, [[.26, 'rgba(58,96,30,.45)', .1], [.36, '#cdb27a', .03], [.42, '#a8875a', .02], [.46, wp, .025]], sc); // drėgna žolė, smėlio krantas, tamsesnė briauna, vanduo
     g.restore(); this.ic = { im, wt, cv }; this.terrain = null; this.wk = null; return cv; // reljefas ir vandens kaukė – iš naujo
   };
+  World.prototype.reWater = function () { clearTimeout(this.rwT); this.rwT = setTimeout(() => { this.ic = null; this.dirty = true; }, 300); }; // mama kasė vandenį – salos paveikslą perpiešiam, kai nustoja vesti pirštu
   World.prototype.ownPaths = function (g, list) {
     if (!list.length) return;
     const c = this.c, tone = this.sandCol().tone, pt = (x, y) => c.tileKind(x, y) === 'path' && !c.isBridge(x, y);
