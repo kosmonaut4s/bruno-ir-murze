@@ -13,11 +13,12 @@
 <canvas id="world" aria-label="Sodas"></canvas>
 
 <header id="hud">
-  <div class="hrow">
-    <button class="lvl" data-open="gyvunai" aria-label="Lygis"><b><small>lygis</small><span id="h-lvl">1</span></b><span class="xp"><i id="h-xp"></i></span></button>
-    <div class="pill"><img data-asset="ui/coin" alt="" class="ic"><b id="h-coins">0</b></div>
-    <div class="pill"><span class="ic emo">⭐</span><b id="h-stars">0</b></div>
-    <button class="pill emo" id="h-wx" aria-label="Oras">☀️</button>
+  <div id="topbar">
+    <button class="tb-lvl" data-open="gyvunai" aria-label="Lygis"><span id="h-lvl">1</span></button>
+    <span class="tb-xp"><i id="h-xp"></i></span><b class="tb-xpt" id="h-xpt">0 / 20 XP</b>
+    <b class="tb-coins" id="h-coins">0</b><b class="tb-stars" id="h-stars">0</b>
+    <button class="tb-wx" id="h-wx" aria-label="Oras"><img id="h-wxi" alt=""><b id="h-wxt">20°</b></button>
+    <button class="tb-home" onclick="location.href='../'" aria-label="Atgal į Mamos namus">Namai</button>
   </div>
   <div class="hrow">
     <button id="quest" class="pill" data-open="uzduotys" aria-label="Užduotis"><span class="qt" id="q-title"></span><span class="qn" id="q-name"></span><span class="qp"><span class="qb"><i id="q-bar"></i></span><span class="qc" id="q-count"></span></span></button>
@@ -26,20 +27,17 @@
   <button class="pill go hidden" id="p-collect">🧺 Surinkti viską</button>
 </header>
 <div id="side">
-  <button class="round" onclick="location.href='../'" aria-label="Atgal į Mamos namus"><span class="emo">🏠</span><small>Namai</small></button>
-  <button class="round" data-open="zemelapis"><img data-asset="ui/btn_map" alt=""><span class="emo fb">🗺️</span><small>Žemėlapis</small></button>
-  <button class="round" data-open="statyti"><img data-asset="ui/btn_build" alt=""><small>Statyti</small></button>
+  <button class="round" id="b-build" data-open="statyti"><img data-asset="ui/btn_build" alt=""><small>Statyti</small></button>
   <button class="round" id="b-dig"><img data-asset="ui/btn_dig" alt=""><span class="emo fb">⛏️</span><small>Kasti</small></button>
-  <button class="round" id="b-photo" aria-label="Nufotografuoti sodą"><span class="emo">📷</span><small>Nuotrauka</small></button>
-  <button class="round" data-open="nustatymai"><img data-asset="ui/btn_settings" alt=""><small>Daugiau</small></button>
 </div>
 
 <nav id="nav">
-  <button data-open="sodas" class="on"><img data-asset="ui/nav_garden" alt=""><span>Sodas</span></button>
-  <button data-open="augalai"><img data-asset="ui/nav_plants" alt=""><span>Augalai</span></button>
-  <button data-open="parduotuve"><img data-asset="ui/nav_shop" alt=""><span>Parduotuvė</span></button>
-  <button data-open="gyvunai"><img data-asset="ui/nav_animals" alt=""><span>Gyvūnai</span></button>
-  <button data-open="uzduotys"><img data-asset="ui/nav_gifts" alt=""><span>Dovanos</span><em id="n-badge" class="hidden">0</em></button>
+  <button data-open="sodas" class="on"><img data-asset="ui/nav2_garden" alt=""><span>Sodas</span></button>
+  <button data-open="augalai"><img data-asset="ui/nav2_plants" alt=""><span>Augalai</span></button>
+  <button data-open="parduotuve"><img data-asset="ui/nav2_shop" alt=""><span>Parduotuvė</span></button>
+  <button data-open="gyvunai"><img data-asset="ui/nav2_animals" alt=""><span>Gyvūnai</span></button>
+  <button data-open="uzduotys"><img data-asset="ui/nav2_gifts" alt=""><span>Dovanos</span><em id="n-badge" class="hidden">0</em></button>
+  <button data-open="nustatymai"><img data-asset="ui/nav2_more" alt=""><span>Daugiau</span></button>
 </nav>
 
 <section id="sheet" class="hidden" role="dialog" aria-modal="false">
@@ -67,7 +65,7 @@
 <script src="src/ui.js"></script>
 <script src="src/audio.js"></script>
 <script src="src/main.js"></script>
-<script>(function(){var V='2.0.300',n=function(v){return String(v||0).split('.').reduce(function(a,x){return a*1000+(+x||0)},0)},busy=0,ready=0,sw=navigator.serviceWorker;
+<script>(function(){var V='2.0.301',n=function(v){return String(v||0).split('.').reduce(function(a,x){return a*1000+(+x||0)},0)},busy=0,ready=0,sw=navigator.serviceWorker;
 function go(){try{window.SodasGame&&SodasGame.save()}catch(e){}location.reload()}
 function show(){if(ready)return;ready=1;var b=document.createElement('button');b.id='bm-upd';b.textContent='✨ Nauja versija – 🔄 Atnaujinti';b.onclick=go;
 b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 118px);z-index:40;height:48px;padding:0 18px;border:3px solid #c98f4f;border-radius:24px;background:linear-gradient(#8fdc5a,#4c9e2a);color:#fff;font:800 18px Baloo,sans-serif;text-shadow:0 1px 0 #2f6b17;box-shadow:0 3px 0 #a3713a,0 4px 10px rgba(0,0,0,.3);white-space:nowrap';document.body.appendChild(b)}

@@ -181,10 +181,10 @@
   // Oras (2026-12-08): keičiasi kas 40 min pagal laikrodį (išsaugoti nereikia). Kiekvienas kai kuriems augalams padeda (auga 1,5× greičiau, derlius +1), kitiems trukdo (0,8×).
   // Veikia, kol sode žaidžiama (tick); nesant – augama kaip visada
   const WX = Core.WX = {
-    saule: { e: '☀️', n: 'Saulėta', fast: ['flower', 'tree'], slow: ['vegetable', 'herb'], tip: 'gėlės ir vaismedžiai auga greičiau ir duoda daugiau, daržovės ir žolelės – lėčiau' },
-    lietus: { e: '🌧️', n: 'Lietus', fast: ['vegetable', 'herb'], slow: ['flower'], rain: 1, tip: 'lysvės palaistomos pačios, daržovės ir žolelės auga greičiau ir duoda daugiau, gėlės – lėčiau' },
-    debesuota: { e: '⛅', n: 'Debesuota', fast: ['berry', 'mushroom'], slow: ['tree'], tip: 'uogos ir grybai auga greičiau ir duoda daugiau, vaismedžiai – lėčiau' },
-    vejas: { e: '🌬️', n: 'Vėjuota', fast: ['tree', 'grain'], slow: ['berry'], tip: 'vaismedžiai ir grūdai auga greičiau ir duoda daugiau, uogos – lėčiau' }
+    saule: { e: '☀️', ic: 'wx_sun', deg: 24, n: 'Saulėta', fast: ['flower', 'tree'], slow: ['vegetable', 'herb'], tip: 'gėlės ir vaismedžiai auga greičiau ir duoda daugiau, daržovės ir žolelės – lėčiau' },
+    lietus: { e: '🌧️', ic: 'wx_rain', deg: 14, n: 'Lietus', fast: ['vegetable', 'herb'], slow: ['flower'], rain: 1, tip: 'lysvės palaistomos pačios, daržovės ir žolelės auga greičiau ir duoda daugiau, gėlės – lėčiau' },
+    debesuota: { e: '⛅', ic: 'wx_cloud', deg: 17, n: 'Debesuota', fast: ['berry', 'mushroom'], slow: ['tree'], tip: 'uogos ir grybai auga greičiau ir duoda daugiau, vaismedžiai – lėčiau' },
+    vejas: { e: '🌬️', ic: 'wx_wind', deg: 19, n: 'Vėjuota', fast: ['tree', 'grain'], slow: ['berry'], tip: 'vaismedžiai ir grūdai auga greičiau ir duoda daugiau, uogos – lėčiau' }
   }, WXK = Object.keys(WX), WX_MS = 40 * 60000;
   Core.prototype.weather = function (wall) {
     const n = Math.floor((wall || this.s.lastWall || Date.now()) / WX_MS), h = Math.imul(n ^ (n >>> 7), 2654435761) >>> 0;
@@ -770,6 +770,7 @@
   };
   Core.prototype.questOpen = function () {
     const s = this.s, r = [], st = this.story(), is = this.islandStep();
+    if (st && !STATE_GOALS[st.goal.t] && s.q.base[st.id] == null) this.questBase(st); // nauja istorijos dalis po visų atliktų: skaičiuojama nuo dabar
     if (st) r.push({ q: st, kind: 'story' });
     if (is) r.push({ q: is, kind: 'island' });
     for (const id of s.q.daily) r.push({ q: this.quest(id), kind: 'daily', claimed: !!s.q.dclaimed[id] });

@@ -25,7 +25,6 @@
     $('#pb-store').onclick = () => { const p = this.g.world.place; if (p.uid && !p.uid.startsWith('b:')) { this.c.storeDeco(p.uid); this.toast('Padėta į sandėlį'); } this.endPlace(); };
     $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') this.closeModal(); });
     $('#b-dig').onclick = () => this.setTool('dig');
-    $('#b-photo').onclick = () => this.snap();
     $('#h-wx').onclick = () => { const W = window.SodasCore.WX, w = this.c.weather(), m = Math.max(1, Math.round((w.next - Date.now()) / 60000));
       this.modal(`<h2>${w.e} Oras: ${w.n}</h2><p>Oras keičiasi kas 40 min. (dabartinis dar ~${m} min.). Sodink tai, kam oras palankus: auga 1,5 karto greičiau ir derlius +1.</p>` + Object.values(W).map(x => `<p>${x.e} <b>${x.n}</b> – ${x.tip}.</p>`).join(''), [['Supratau', '', null]]); };
     $('#tb-cost').textContent = window.SodasCore.DIG_COST;
@@ -37,9 +36,9 @@
   UI.prototype.update = function () {
     const c = this.c, s = c.s;
     $('#h-lvl').textContent = s.level;
-    $('#h-xp').style.setProperty('--p', Math.min(1, s.xp / c.need(s.level))); // plotis – CSS (ChatGPT juosta su gėlyte kairėje)
+    $('#h-xp').style.setProperty('--p', Math.min(1, s.xp / c.need(s.level))); $('#h-xpt').textContent = `${num(s.xp)} / ${num(c.need(s.level))} XP`;
     $('#h-coins').textContent = num(s.coins); $('#h-stars').textContent = num(s.stars);
-    const wx = c.weather(); if (this.wxId !== wx.id) { if (this.wxId) this.note(`${wx.e} ${wx.n}: ${wx.tip}.`); this.wxId = wx.id; $('#h-wx').textContent = wx.e; }
+    const wx = c.weather(); if (this.wxId !== wx.id) { if (this.wxId) this.note(`${wx.e} ${wx.n}: ${wx.tip}.`); this.wxId = wx.id; $('#h-wxi').src = A.url('ui/' + wx.ic) || ''; $('#h-wxt').textContent = wx.deg + '°'; }
     const st = c.stored(), cap = c.capacity();
     $('#p-store').textContent = `📦 ${st} / ${cap}`; $('#p-store').style.color = st >= cap ? '#c0301e' : '';
     const ready = c.readyBeds().length + (c.honey() >= 1 ? 1 : 0) + c.makers().filter(id => c.stock(id) >= 1).length + (s.craft && s.gt >= s.craft.t0 + s.craft.dur ? 1 : 0);
@@ -50,7 +49,7 @@
       $('#q-title').textContent = q.p[0] >= q.p[1] ? '✔ Atsiimk apdovanojimą!' : { story: 'Pagrindinė užduotis', island: 'Salų užduotis', daily: 'Dienos užduotis', weekly: 'Savaitės užduotis' }[q.kind];
       $('#q-name').textContent = q.q.title; $('#q-bar').style.width = (100 * q.p[0] / q.p[1]) + '%'; $('#q-count').textContent = q.p[0] + '/' + q.p[1];
       $('#quest').classList.toggle('done', q.p[0] >= q.p[1]);
-    }
+    } else { $('#q-title').textContent = 'Visos užduotys atliktos ✔'; $('#q-name').textContent = 'Naujos – rytoj'; $('#q-bar').style.width = '100%'; $('#q-count').textContent = ''; $('#quest').classList.remove('done'); } // visos atsiimtos – ne senas „Atsiimk“
     const badge = c.questsDone().length + c.collections().filter(e => e.done && !e.claimed).length;
     $('#n-badge').textContent = badge; $('#n-badge').classList.toggle('hidden', !badge);
     const now = performance.now();
@@ -106,7 +105,12 @@
       const G = cats(L), shut = g => g[1].every(p => c.canPlant(p.id, d.zone));
       G.sort((a, q) => shut(a) - shut(q) || L.indexOf(a[1][0]) - L.indexOf(q[1][0])); // grupė, kurioje dar viskas užrakinta, – gale; kitos – kaip zonos sąraše (Gėlių sode pirma gėlės, saloje – jos daržovės)
       const wx = c.weather(), wm = p => { const m = c.wxMult(p, wx); return m > 1 ? ` · <b>${wx.e} dabar auga greičiau, derlius +1</b>` : m < 1 ? ` · ${wx.e} dabar lėčiau` : ''; };
-      return { title: 'Ką sodinsime? 🌱', html: `<p class="note">${esc(c.Z[d.zone].name)} · laistymas sutrumpina augimą</p><p class="note">${wx.e} ${wx.n}: ${wx.tip}</p>` + G.map(([t, list]) => (G.length > 1 ? `<h3>${t}</h3>` : '') + list.map(p => {
+      const f = this.pf || 'visi', okP = p => !c.canPlant(p.id, d.zone) && ((s.inv['seed:' + p.id] || 0) > 0 || s.coins >= p.seedCost); // filtras (this.pf) – kaip dirbtuvėse
+      const has = k => G.some(g => g[1].some(p => Core.catOf(p) === k)), CH = [['visi', 'Visi'], ['galiu', '✅ Galiu sodinti'], ['palanku', wx.e + ' Palanku dabar']].concat(Core.CATS.filter(([k]) => has(k)));
+      const G2 = G.map(([h, l]) => [h, l.filter(p => f === 'visi' || (f === 'galiu' ? okP(p) : f === 'palanku' ? c.wxMult(p, wx) > 1 : Core.catOf(p) === f))]).filter(g => g[1].length);
+      return { title: 'Ką sodinsime? 🌱', html: `<p class="note">${esc(c.Z[d.zone].name)} · laistymas sutrumpina augimą</p><p class="note">${wx.e} ${wx.n}: ${wx.tip}</p>`
+        + '<div class="rchips">' + CH.map(([k, n]) => btn('pfilter', n, { f: k }, 'small' + (k === f ? ' on' : ''))).join('') + '</div>'
+        + (G2.length ? '' : '<p class="note">Čia tokių augalų nėra – pasirink kitą filtrą 🌱</p>') + G2.map(([t, list]) => (G2.length > 1 ? `<h3>${t}</h3>` : '') + list.map(p => {
         const why = c.canPlant(p.id, d.zone), seeds = s.inv['seed:' + p.id] || 0, poor = !seeds && s.coins < p.seedCost;
         const one = btn('plant', seeds ? `Sodinti (sėkla ×${seeds})` : `🪙 ${p.seedCost}`, { id: p.id }, '', poor);
         return row(ic(`plants/${p.id}/icon`, p.emoji), `${esc(p.name)} <small style="display:inline">· ${RAR[p.rarity]}</small>`,
@@ -183,6 +187,7 @@
     let html = '';
     if (tab === 'uzduotys') {
       const K = { story: '📖 Istorija', island: '🌴 Salos', daily: '☀️ Šiandien', weekly: '📅 Savaitė' };
+      html += `<p class="note">⭐ Žvaigždutes gauni už užduotis: istorijos, kasdienes (3 per dieną) ir savaitės. Už jas atrakinamos naujos sodo teritorijos (žemėlapyje). Dabar turi: ⭐ ${c.s.stars}</p>`;
       let last = '';
       for (const e of c.questOpen()) {
         if (e.kind !== last) { html += `<h3>${K[e.kind]}</h3>`; last = e.kind; }
@@ -319,7 +324,8 @@
     const t = (k, label, emo = '⚙️') => row(`<span class="emo">${emo}</span>`, label, st[k] ? 'Įjungta' : 'Išjungta', btn('set', st[k] ? 'Išjungti' : 'Įjungti', { k }, 'small'));
     const AU = window.SodasAudio, off = (emo, label, txt) => row(`<span class="emo">${emo}</span>`, label, txt + ' Mamos namuose (Nustatymai → ' + label + ')'),
       snd = !AU ? '' : (AU.homeOff() ? off('🔊', 'Garsai', 'Išjungti') : t('sound', 'Garsai', '🔊') + t('birds', 'Paukščių čiulbėjimas', '🐦')) + (AU.homeOff('music') ? off('🎵', 'Rami muzika', 'Išjungta') : t('music', 'Rami muzika', '🎵'));
-    return { title: 'Nustatymai', html: snd + t('anim', 'Animacijos') + t('fps30', 'Taupus režimas (30 FPS)') +
+    return { title: 'Daugiau', html: row(ic('ui/btn_map', '🗺️'), 'Žemėlapis', 'Visos salos ir teritorijos', btn('goto', 'Atidaryti', { to: 'zemelapis' }, 'small'))
+      + row('<span class="emo">📷</span>', 'Nuotrauka', 'Nufotografuok savo sodą', btn('photo', 'Fotografuoti', {}, 'small')) + '<h3>Nustatymai</h3>' + snd + t('anim', 'Animacijos') + t('fps30', 'Taupus režimas (30 FPS)') +
       row('<span class="emo">🏷️</span>', 'Rodyti trūkstamų grafikų ID', 'Kūrėjui: ant laikinų vaizdų rodomas failo pavadinimas', btn('ids', A.showIds ? 'Išjungti' : 'Įjungti', {}, 'small')) +
       row('<span class="emo">🖼️</span>', 'Grafikų peržiūra', 'Kurios grafikos yra, kurių trūksta', '<a class="btn small" href="tools/vorschau.html" target="_blank">Atidaryti</a>') +
       row('<span class="emo">💾</span>', 'Išsaugoti į failą', 'Atsarginė kopija', btn('export', 'Atsisiųsti', {}, 'small')) +
@@ -364,6 +370,7 @@
       case 'stock': return done(c.collectStock(d.id));
       case 'craft': return done(c.craft(d.id));
       case 'rfilter': this.rf = d.f; return this.render();
+      case 'pfilter': this.pf = d.f; return this.render();
       case 'craftget': return done(c.collectCraft());
       case 'pet': if (c.interact(d.who, d.kind)) g.pets.react(d.who, d.kind); return done(true);
       case 'petgo': { const p = g.pets.list.find(p => p.who === d.who); g.world.focus(p.x, p.y, Math.max(g.world.cam.z, 1.4)); this.close(); return; }
@@ -375,6 +382,7 @@
       case 'islmodal': return this.islandModal(d.id);
       case 'movemode': this.moveMode = !this.moveMode; if (this.moveMode) { this.close(); this.toast('Uždėk pirštą ant daikto ir tempk ✋'); } else this.render(); return;
       case 'goto': return this.open(d.to);
+      case 'photo': this.close(); return this.snap();
       case 'sort': this.invSort = this.invSort === 'n' ? 'name' : 'n'; return this.render();
       case 'set': c.s.settings[d.k] = !c.s.settings[d.k]; g.applySettings(); if (window.SodasAudio) window.SodasAudio.apply(d.k); return done(true);
       case 'ids': A.showIds = !A.showIds; return this.render();
