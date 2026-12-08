@@ -24,8 +24,8 @@
 @media (prefers-color-scheme:dark){:root{color-scheme:light dark}} /* žaidimas pats valdo savo tamsią temą (Nustatymai) – naršyklė jo netamsina */
 :root{--sb:env(safe-area-inset-bottom,0px)}
 /* Visame ekrane apatinis telefono kraštas (užapvalinti kampai, gestų juosta) uždengia meniu – paliekame vietos */
-:root:fullscreen{--sb:max(22px,env(safe-area-inset-bottom,0px))}
-@media (display-mode:fullscreen){:root{--sb:max(22px,env(safe-area-inset-bottom,0px))}}
+:root:fullscreen{--sb:max(10px,env(safe-area-inset-bottom,0px))}
+@media (display-mode:fullscreen){:root{--sb:max(10px,env(safe-area-inset-bottom,0px))}}
 html{font-size:var(--fs);touch-action:manipulation;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 /* Teksto, emoji ir paveikslėlių nebegalima pažymėti ar ištempti pele (kompiuteryje trukdė); įvesties laukuose žymėti galima */
 input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:text}img,svg{-webkit-user-drag:none}
@@ -1084,7 +1084,7 @@ body.noanim .duo-pose{animation:none}
 /* ===== Pagrindinis meniu iš originalių PNG (assets/meniu) ===== */
 /* visi ekranai (numatytoji tema) – ta pati šviesaus medžio siena kaip pagrindiniame meniu */
 body:has(.uihome),:root[data-theme] body:has(.uihome),:root[data-theme="dark"] body{background:radial-gradient(120% 70% at 50% 12%,rgba(230,180,110,.12),transparent 60%) fixed,repeating-linear-gradient(90deg,transparent 0 70px,rgba(40,20,5,.28) 70px 72px,transparent 72px 140px) fixed,var(--noise),linear-gradient(180deg,#7a4e2c,#6a4226 55%,#583620) fixed}
-.uihome{max-width:640px;margin:0 auto;padding-bottom:calc(8px + var(--sb))}
+.uihome{max-width:640px;margin:0 auto}
 .uihome img{display:block;width:100%;height:auto;pointer-events:none;user-select:none;-webkit-user-drag:none}
 .uihead{padding:8px 10px 2px;display:flex;flex-direction:column;align-items:center;gap:2px}
 .uilogo{width:min(300px,78vw);animation:signSway 6s ease-in-out infinite;transform-origin:50% 10%;filter:drop-shadow(0 4px 4px rgba(60,30,10,.3))}
@@ -1113,7 +1113,7 @@ body:has(.uihome),:root[data-theme] body:has(.uihome),:root[data-theme="dark"] b
 .uihome .hs{font-size:min(.74rem,3vw)}
 body.noanim .uilogo{animation:none}
 /* ===== Pagrindinis meniu telpa į vieną ekraną (be slinkimo) ===== */
-.uihome{height:100vh;height:100dvh;max-width:640px;margin:0 auto;display:flex;flex-direction:column;overflow:hidden;padding-bottom:calc(4px + var(--sb))}
+.uihome{height:100vh;height:100dvh;max-width:640px;margin:0 auto;display:flex;flex-direction:column;overflow:hidden}
 .uihead{display:grid;grid-template-columns:1fr 1.3fr 1fr;align-items:center;gap:4px;padding:6px 6px 0;flex:none}
 .uihead .uilvl{grid-column:1;grid-row:1}.uihead .uicnt{grid-column:3;grid-row:1}
 .uihead .uilogo{grid-column:2;grid-row:1;width:100%}
@@ -1182,9 +1182,9 @@ body.noanim .rlive *{animation:none!important}
 .uimsg span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .uiday{flex:none;width:100%;height:auto;min-height:48px;justify-content:flex-start!important;text-align:left}.uiday .ct{flex:1}.uiday b{white-space:normal}
 .uichips .xmaschip{flex-grow:1.15} /* šalia dviejų mygtukų „kalendorius“ nebeužlipa ant rėmelio */
-.uihome>.nav{flex:none;margin-top:auto;margin-bottom:4px;position:relative;bottom:auto}.nav button>span{display:grid;place-items:center;height:32px;line-height:1}.nav button .calico{font-size:1.15rem}
+.uihome>.nav{flex:none;margin-top:auto;margin-bottom:0 !important;padding-bottom:calc(4px + var(--sb));position:relative;bottom:auto}.nav button>span{display:grid;place-items:center;height:32px;line-height:1}.nav button .calico{font-size:1.15rem}
 /* žemas arba gulsčias ekranas: nieko nenukerpame – kambarys fiksuoto aukščio, puslapis slenka */
-@media (max-height:599px){.uihome{height:auto;min-height:100dvh;overflow:visible}.uiroom,.uiroom:has(.scene[data-room="photo"]){flex:none;height:max(200px,62vh);max-height:none}.uihome>.nav{position:sticky;bottom:calc(4px + var(--sb))}}
+@media (max-height:599px){.uihome{height:auto;min-height:100dvh;overflow:visible}.uiroom,.uiroom:has(.scene[data-room="photo"]){flex:none;height:max(200px,62vh);max-height:none}.uihome>.nav{position:sticky;bottom:0}}
 .shopnav{max-height:calc(100dvh - 172px - var(--sb))} /* parduotuvės šoninis sąrašas nelenda po apatine juosta */
 /* Žaidimų centras ir „Daugiau“ */
 .gcard{display:flex;flex-direction:column;gap:8px}.gctop{display:flex;align-items:center;gap:10px}
@@ -10936,7 +10936,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.294';
+const APP_VERSION = '2.0.295';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
