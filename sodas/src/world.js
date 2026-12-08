@@ -475,7 +475,14 @@
         const b = s.beds[key], water = !soil.has(key), bob = water && this.anim ? Math.sin(this.t * 1.2 + x * 1.7 + y * 2.3) * .025 : 0, p = water ? at(b, x + bob, y + bob) : iso(x + .5, y + .5), dd = water ? dep(b, x, y) + 1 : x + y + 1; // lelijos lapas supasi vandenyje (±0,8 px)
         if (water) this.drawBed(ctx, x + (b.ox || 0) + bob, y + (b.oy || 0) + bob, water, false);
         if (b.plant) push(dd, () => {
+          const fb = !water && b.fence; if (fb) { // tvorelės lysvė: augalo žemė – už priekinio rėmo (neišlenda per lentas)
+            const F = (u, v) => { const o = s.beds[u + ',' + v]; return soil.has(u + ',' + v) && o && o.fence; }, dS = F(x, y + 1) ? 400 : -5.5, dE = F(x + 1, y) ? 400 : -5.5;
+            const D0 = iso(x, y + 1), C0 = iso(x + 1, y + 1), B0 = iso(x + 1, y), top = D0.y - 1e4, Q = new Path2D();
+            Q.moveTo(D0.x - 300, top); Q.lineTo(D0.x - 300, D0.y + dS); Q.lineTo(D0.x, D0.y + dS); Q.lineTo(C0.x, C0.y + dS); Q.lineTo(C0.x, C0.y + dE); Q.lineTo(B0.x, B0.y + dE); Q.lineTo(B0.x + 300, B0.y + dE); Q.lineTo(B0.x + 300, top); Q.closePath();
+            ctx.save(); ctx.clip(Q);
+          }
           const r = this.drawPlant(ctx, b, p.x, p.y + (water ? 6 : 2)), m = r && r.id && this.mask(r.id); // dirvoje – per vidurį pakeltos žemės
+          if (fb) ctx.restore();
           if (r) hits.push({ t: 'bed', x, y, r, d: dd });
           const g = tag(b); // plote – vienas užrašas priekiniame kampe (kitaip 14 vienodų laikmačių kalnas), virš matomo augalo, ne kadro
           if (water || !same(x + 1, y, g) && !same(x, y + 1, g)) bub(this.bedBubble(ctx, b, p.x, (r ? r[1] + (m ? m.top * (r[3] - r[1]) : 0) : p.y - 20) - 2), x, y);
