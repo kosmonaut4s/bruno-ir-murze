@@ -48,6 +48,7 @@
     for (const b of this.D.buildings) s.buildings[b.id] = { lv: b.startLevel, x: b.tile[0], y: b.tile[1] };
     for (const z of this.D.zones.zones) if (s.zones[z.id]) for (const b of z.beds) if (b[2] === 0 && !b[3]) s.beds[k(b[0], b[1])] = { bought: true, z: z.id, paid: 0 };
     this.s = s;
+    this.dressZones();
     this.questBase(this.story());
     return s;
   };
@@ -118,7 +119,7 @@
       for (const L of this.ISL) if (s.zones[L.id]) this.stash(L.id); const PZ = {}; for (const pl of this.D.plants) PZ[pl.id] = pl.zone;
       s.orders = s.orders.filter(o => Object.keys(o.items).every(i => !PZ[i] || s.zones[PZ[i]]));  this.refreshOrders(); // užsakymas su užrakintos salos augalu – neįvykdomas, vietoj jo naujas
     } else this.reopen();
-    this.freeB();
+    this.freeB(); this.dressZones(); // 2026-12-08: atrakintos teritorijos be papuošimų – gauna savo rinkinį vieną kartą
     for (const d of s.decos.slice()) if (this.HEAD[k(d.x, d.y)]) { s.decos = s.decos.filter(o => o !== d); this.add('deco:' + d.id, 1); this.emit('stored', { id: d.id }); } // ui praneša, kur ją rasti
     for (const id in s.buildings) { // pastatas nuo galvos: į savo vietą, o jei ji užimta – į artimiausią laisvą, iš kur paveikslas neuždengia tilto
       const st = s.buildings[id], b = this.B[id]; if (!b || !this.HEAD[k(st.x, st.y)]) continue;
@@ -610,12 +611,30 @@
     this.s.coins -= z.cost; this.s.stars -= z.stars; this.s.zones[id] = true;
     if (this.mainDone()) this.reopen(); // paskutinis sodas – anksčiau atvertos salos grįžta su savo turiniu
     for (const b of z.beds) if (b[2] === 0 && !b[3] && this.canPlaceBed(id, b[0], b[1])) this.s.beds[k(b[0], b[1])] = { bought: true, z: id, paid: 0 };
+    this.dressZones();
     this.gainXp(10 * z.num);
     this.emit('zone', { id });
     return true;
   };
 
   // ---------- Dekoracijos und Platzierung ----------
+  // Teritorijos papuošimas (zones.json „decos“): laisva žolė, ne lysvės vieta, ne šalia lysvės/pastato, išsibarsčiusios; žymė s.zdec – tik kartą
+  Core.prototype.dressZones = function () {
+    const s = this.s; s.zdec = s.zdec || {};
+    for (const z of this.D.zones.zones) {
+      if (!s.zones[z.id] || s.zdec[z.id] || !z.decos) continue; s.zdec[z.id] = 1;
+      const slot = new Set(z.beds.map(b => k(b[0], b[1]))), near = (x, y, r, f) => { for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) if (f(x + a, y + b)) return true; return false; };
+      const bld = new Set(Object.values(s.buildings).map(o => k(o.x, o.y)));
+      const C = [];
+      this.map.forEach((row, y) => { for (let x = 0; x < row.length; x++) if (this.zoneAt(x, y) === z.id && this.tileKind(x, y) === 'grass' && this.canPlace(x, y) && !slot.has(k(x, y)) && !near(x, y, 1, (a, q) => !this.zoneAt(a, q) || this.tileKind(a, q) === 'water')) { const h = (x * 73856093) ^ (y * 19349663); C.push([x, y, Math.imul(h ^ (h >>> 13), 0x5bd1e995) >>> 0]); } }); // ne salos pakraštyje
+      C.sort((a, b) => a[2] - b[2]);
+      const got = [];
+      for (const id of z.decos) {
+        const c = C.find(([x, y]) => this.canPlace(x, y) && !near(x, y, 1, (a, b) => s.beds[k(a, b)] || bld.has(k(a, b)) || slot.has(k(a, b))) && got.every(([a, b]) => Math.abs(a - x) + Math.abs(b - y) >= 3));
+        if (!c) continue; got.push(c); s.decos.push({ uid: 'd' + s.uid++, id, x: c[0], y: c[1], flip: c[2] % 2 === 1 });
+      }
+    }
+  };
   Core.prototype.occupied = function (x, y, ignoreUid) {
     const s = this.s;
     if (s.beds[k(x, y)] && ignoreUid !== 'bed:' + k(x, y)) return 'bed';
