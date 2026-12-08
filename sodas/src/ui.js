@@ -612,6 +612,13 @@
     if ($('#modal').classList.contains('hidden')) return;
     (this.mq = this.mq || []).unshift(this.cm); $('#modal').classList.add('hidden');
   };
+  UI.prototype.news = function (fresh) { // „Kas naujo“ – kartą po naujos versijos (eilėje po „Sveika sugrįžusi“)
+    const N = window.SODAS_DATA.news, K = 'sodas_news'; if (!N || !N.items || !N.items.length) return;
+    let seen = null; try { seen = localStorage.getItem(K); } catch (e) { }
+    const mark = () => { try { localStorage.setItem(K, N.v); } catch (e) { } };
+    if (seen === N.v) return; if (fresh) return mark(); // naujam sodui – tik įvadas
+    this.modal(`<h2>✨ Kas naujo sode</h2><div class="lines">${N.items.map(i => `<div>${esc(i)}</div>`).join('')}</div>`, [['Puiku!', '', null]], mark);
+  };
   UI.prototype.report = function (r) {
     if (!r || r.seen) return;
     const h = Math.floor(r.away / 3600), m = Math.floor(r.away % 3600 / 60), cr = Math.round(r.credit / 3600 * 10) / 10;

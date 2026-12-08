@@ -293,9 +293,11 @@
         else if (dx + dy > 0) { R.moveTo(a.x, a.y); R.lineTo(b.x, b.y); cells.push(m); }
       }
     }
+    const dirt = A.img('world/terrain/island_dirt'); let dp = null;
+    if (dirt) { const k = this.N / 21, sc = dirt.width / (1640 * k); dp = g.createPattern(dirt, 'no-repeat'); dp.setTransform(new DOMMatrix([1 / sc, 0, 0, 1 / sc, -820 * k, -80 * k])); } // tas pats salos vaizdas be žolės: takas atidengia žemę
     g.save(); g.lineJoin = 'round';
     for (const [m, al, w, far] of [[[.42, .62, .3], .2, 30, .5], [[.94, .82, .66], 1, 24.5, .5], [[.985, .94, .86], 1, 21.5, .85]]) { // žolės šešėlis, tamsesnis smėlio kraštas, smėlis
-      g.strokeStyle = tone(m, al); g.lineWidth = w; g.lineCap = 'round'; g.stroke(R);
+      g.strokeStyle = dp && w < 22 ? dp : tone(m, al); g.lineWidth = w; g.lineCap = 'round'; g.stroke(R);
       g.lineCap = far < .6 ? 'butt' : 'round';
       for (const [a, b] of fade) {
         const e = { x: a.x + (b.x - a.x) * far, y: a.y + (b.y - a.y) * far }, gr = g.createLinearGradient(a.x, a.y, e.x, e.y);
@@ -308,7 +310,7 @@
       let h = (sd * 2654435761) >>> 0; const rnd = () => (h = (h * 1103515245 + 12345) >>> 0) / 4294967296;
       for (let i = 0; i < 3; i++) { const P = i ? Dk : L, r = i ? 2.2 + rnd() * 2.2 : 5.5 + rnd() * 3, px = x + (rnd() - .5) * (i ? 12 : 5), py = y + (rnd() - .5) * (i ? 5 : 2); P.moveTo(px + r, py); P.ellipse(px, py, r, r * .55, 0, 0, 7); }
     }
-    g.fillStyle = tone([1.25, 1.28, 1.25], .32); g.fill(L); g.fillStyle = tone([.88, .7, .52], .22); g.fill(Dk);
+    if (!dp) { g.fillStyle = tone([1.25, 1.28, 1.25], .32); g.fill(L); g.fillStyle = tone([.88, .7, .52], .22); g.fill(Dk); } // žemės paveiksle margumas jau yra
     for (const [x, y] of list) { // smėlio taškeliai ir akmenukai (pagal langelį – kiekvieną kartą tie patys)
       let h = (x * 73856093 ^ y * 83492791) >>> 0; const rnd = () => (h = (h * 1103515245 + 12345) >>> 0) / 4294967296;
       for (let i = 0; i < 8; i++) { const q = iso(x + .5 + (rnd() - .5) * .45, y + .5 + (rnd() - .5) * .45); g.fillStyle = i % 2 ? tone([.7, .5, .35], .5) : tone([1.5, 1.5, 1.45], .7); g.beginPath(); g.ellipse(q.x, q.y, .6 + rnd() * .5, .4 + rnd() * .25, 0, 0, 7); g.fill(); }
@@ -330,7 +332,7 @@
   World.prototype.sandCol = function () { // takų smėlio spalva – iš salos paveikslo (vidurinių nupieštų takų langelių mediana)
     const isl = A.img('world/terrain/island'), c = this.c, N = this.N;
     if (this.sand && this.sand.im === isl) return this.sand;
-    let rgb = [246, 205, 68];
+    let rgb = [246, 205, 68]; // senų nupieštų takų mediana
     try {
       const pts = [], k = N / 21, sc = isl.width / (1640 * k), P = (x, y) => c.baseKind(x, y) === 'path' && !c.isBridge(x, y);
       for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (P(x, y) && P(x + 1, y) && P(x - 1, y) && P(x, y + 1) && P(x, y - 1)) pts.push(iso(x + .5, y + .5));

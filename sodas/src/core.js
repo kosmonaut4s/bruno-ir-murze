@@ -238,7 +238,7 @@
   Core.prototype.baseKind = function (x, y) {
     const c = (this.map[y] || '')[x];
     if (!c || c === '.') { const i = this.IC[k(x, y)]; return i ? (i.c === 'g' ? 'grass' : 'bridge') : null; } // salos: 'bridge' – nusileidimas ir denis (nieko nekasama ir nestatoma)
-    return c === '~' || c === 'r' ? 'water' : c === '=' || c >= 'a' && c <= 'i' ? 'path' : 'grass';
+    return c === '~' || c === 'r' ? 'water' : c === '=' ? 'path' : 'grass'; // a–i – buvę nupiešti takai: nuo 2026-12-08 sala be takų, visur žolė (takus tiesia mama)
   };
   Core.prototype.isBridge = function (x, y) { const i = this.IC[k(x, y)]; return (this.map[y] || '')[x] === '=' || !!i && i.c === 'b'; };
   // salos: kuriai sričiai priklauso langelis (podėliams ir parašams), sala, keliai, tilto galvos
