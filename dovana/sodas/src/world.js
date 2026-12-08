@@ -279,38 +279,36 @@
     return out;
   };
   // Mamos takai ant salos paveikslo: margas smėlis paveikslo takų spalvos, akmenukai, žolės kuokšteliai pakraščiuose; jungiasi su gretimais takais, į nupieštus įsilieja
+  // Lygus laukas: kiekvienas langelis – gauso dėmė (σ ≈ .45 langelio, izometrijoje), suma kerpama ties lygiais → minkšti banguoti kraštai; kiekvienam lygiui – savo užpildas
+  World.prototype.blob = function (g, cells, layers) {
+    if (!cells.length) return;
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    for (const [x, y] of cells) { const a = iso(x, y + 1), b = iso(x + 1, y), q = iso(x, y), d = iso(x + 1, y + 1); x0 = Math.min(x0, a.x); x1 = Math.max(x1, b.x); y0 = Math.min(y0, q.y); y1 = Math.max(y1, d.y); }
+    x0 -= 24; y0 -= 12; x1 += 24; y1 += 12;
+    const S = 1, W = Math.ceil((x1 - x0) * S), H = Math.ceil((y1 - y0) * S); if (W < 2 || H < 2 || W * H > 6e6) return; // shortcut: drobė ~1 px/iso vnt.; per didelė – nepiešiama
+    const m = document.createElement('canvas'); m.width = W; m.height = H; const mx = m.getContext('2d', { willReadFrequently: true });
+    mx.setTransform(S * HW, S * HH, -S * HW, S * HH, -x0 * S, -y0 * S); mx.globalCompositeOperation = 'lighter';
+    const gr = mx.createRadialGradient(0, 0, 0, 0, 0, 1.35); // exp(-r²/0.405)
+    for (const [r, v] of [[0, 1], [.2, .906], [.4, .674], [.6, .411], [.8, .206], [1, .085], [1.2, .029], [1.35, 0]]) gr.addColorStop(r / 1.35, `rgba(255,255,255,${v})`);
+    mx.fillStyle = gr;
+    for (const [x, y] of cells) { mx.save(); mx.translate(x + .5, y + .5); mx.beginPath(); mx.arc(0, 0, 1.35, 0, 7); mx.fill(); mx.restore(); }
+    const src = mx.getImageData(0, 0, W, H).data;
+    for (const [T, fill] of layers) {
+      const o = document.createElement('canvas'); o.width = W; o.height = H; const ox = o.getContext('2d'), im = ox.createImageData(W, H), d = im.data;
+      for (let i = 3; i < d.length; i += 4) { const v = src[i] / 255, a = (v - T + .04) / .08; d[i] = a <= 0 ? 0 : a >= 1 ? 255 : 255 * a * a * (3 - 2 * a); } // smoothstep – kraštas be laiptelių
+      ox.putImageData(im, 0, 0); ox.globalCompositeOperation = 'source-in'; ox.setTransform(S, 0, 0, S, -x0 * S, -y0 * S); ox.fillStyle = fill; ox.fillRect(x0, y0, x1 - x0, y1 - y0);
+      g.drawImage(o, x0, y0, x1 - x0, y1 - y0);
+    }
+  };
   World.prototype.ownPaths = function (g, list) {
     if (!list.length) return;
-    const c = this.c, tone = this.sandCol().tone, mine = (x, y) => c.tileKind(x, y) === 'path' && c.baseKind(x, y) !== 'path', pt = (x, y) => c.tileKind(x, y) === 'path' && !c.isBridge(x, y);
-    const R = new Path2D(), fade = [], cells = [];
-    for (const [x, y] of list) {
-      const a = iso(x + .5, y + .5); R.moveTo(a.x, a.y); R.lineTo(a.x + .01, a.y); cells.push([a.x, a.y, x * 7 + y * 13]); // taškas – ir pavienis langelis apvalus
-      for (const [dx, dy] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) if (pt(x + dx, y) && pt(x, y + dy) && pt(x + dx, y + dy)) { const m = iso(x + .5 + dx / 2, y + .5 + dy / 2); R.moveTo(m.x, m.y); R.lineTo(m.x + .01, m.y); } // platus takas: 2×2 vidurys (kitaip žolės skylutė)
-      for (const [dx, dy] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) {
-        const nx = x + dx, ny = y + dy; if (c.tileKind(nx, ny) !== 'path') continue;
-        const b = iso(nx + .5, ny + .5), f = mine(nx, ny) ? .5 : .32, m = [a.x + (b.x - a.x) * f, a.y + (b.y - a.y) * f, x * 5 + y * 11 + dx * 3 + dy];
-        if (f < .5) { fade.push([a, b]); cells.push(m); } // į nupieštą taką: kraštai baigiasi ties riba, smėlis įsilieja ir išblunka
-        else if (dx + dy > 0) { R.moveTo(a.x, a.y); R.lineTo(b.x, b.y); cells.push(m); }
-      }
-    }
+    const c = this.c, tone = this.sandCol().tone, pt = (x, y) => c.tileKind(x, y) === 'path' && !c.isBridge(x, y);
     const dirt = A.img('world/terrain/island_dirt'); let dp = null;
     if (dirt) { const k = this.N / 21, sc = dirt.width / (1640 * k); dp = g.createPattern(dirt, 'no-repeat'); dp.setTransform(new DOMMatrix([1 / sc, 0, 0, 1 / sc, -820 * k, -80 * k])); } // tas pats salos vaizdas be žolės: takas atidengia žemę
-    g.save(); g.lineJoin = 'round';
-    for (const [m, al, w, far] of [[[.42, .62, .3], .2, 30, .5], [[.94, .82, .66], 1, 24.5, .5], [[.985, .94, .86], 1, 21.5, .85]]) { // žolės šešėlis, tamsesnis smėlio kraštas, smėlis
-      g.strokeStyle = dp && w < 22 ? dp : tone(m, al); g.lineWidth = w; g.lineCap = 'round'; g.stroke(R);
-      g.lineCap = far < .6 ? 'butt' : 'round';
-      for (const [a, b] of fade) {
-        const e = { x: a.x + (b.x - a.x) * far, y: a.y + (b.y - a.y) * far }, gr = g.createLinearGradient(a.x, a.y, e.x, e.y);
-        gr.addColorStop(0, tone(m, al)); gr.addColorStop(far < .6 ? .7 : .55, tone(m, al)); gr.addColorStop(1, tone(m, 0));
-        g.strokeStyle = gr; g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(e.x, e.y); g.stroke();
-      }
-    }
-    const L = new Path2D(), Dk = new Path2D(); // smėlio margumas: šviesesnės ir tamsesnės dėmės be kontūrų (kaip paveiksle, ne geometrinės plytelės)
-    for (const [x, y, sd] of cells) {
-      let h = (sd * 2654435761) >>> 0; const rnd = () => (h = (h * 1103515245 + 12345) >>> 0) / 4294967296;
-      for (let i = 0; i < 3; i++) { const P = i ? Dk : L, r = i ? 2.2 + rnd() * 2.2 : 5.5 + rnd() * 3, px = x + (rnd() - .5) * (i ? 12 : 5), py = y + (rnd() - .5) * (i ? 5 : 2); P.moveTo(px + r, py); P.ellipse(px, py, r, r * .55, 0, 0, 7); }
-    }
-    if (!dp) { g.fillStyle = tone([1.25, 1.28, 1.25], .32); g.fill(L); g.fillStyle = tone([.88, .7, .52], .22); g.fill(Dk); } // žemės paveiksle margumas jau yra
+    const F = new Set(), add = (x, y) => F.add(x + ',' + y); // lauko langeliai: patys takai + kaimynai iki 2 (dalinis perpiešimas – kraštas toks pat kaip pilname)
+    for (const [x, y] of list) for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) if (pt(x + dx, y + dy) || c.isBridge(x + dx, y + dy)) add(x + dx, y + dy);
+    g.save();
+    this.blob(g, [...F].map(k => k.split(',').map(Number)), [[.40, tone([.78, .62, .45], 1)], [.60, dp || tone([.985, .94, .86], 1)]]);
     for (const [x, y] of list) { // smėlio taškeliai ir akmenukai (pagal langelį – kiekvieną kartą tie patys)
       let h = (x * 73856093 ^ y * 83492791) >>> 0; const rnd = () => (h = (h * 1103515245 + 12345) >>> 0) / 4294967296;
       for (let i = 0; i < 8; i++) { const q = iso(x + .5 + (rnd() - .5) * .45, y + .5 + (rnd() - .5) * .45); g.fillStyle = i % 2 ? tone([.7, .5, .35], .5) : tone([1.5, 1.5, 1.45], .7); g.beginPath(); g.ellipse(q.x, q.y, .6 + rnd() * .5, .4 + rnd() * .25, 0, 0, 7); g.fill(); }
