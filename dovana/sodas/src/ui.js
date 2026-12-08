@@ -94,6 +94,7 @@
     this.last = performance.now();
   };
   const row = (ico, title, sub, right, dim) => `<div class="row${dim ? ' dim' : ''}"><div class="ico">${ico}</div><div class="txt"><b>${title}</b><small>${sub}</small></div>${right || ''}</div>`;
+  const RCAT = [['visi', 'Visi'], ['galiu', '✅ Galiu gaminti'], ['saldu', '🍯 Saldumynai'], ['kepiniai', '🥧 Kepiniai'], ['gerimai', '🧃 Gėrimai'], ['virtuve', '🥗 Virtuvė'], ['geles', '💐 Gėlės'], ['ukis', '🧀 Ūkis']]; // dirbtuvių filtrai
   const btn = (act, label, data, cls, dis) => `<button class="btn ${cls || ''}" data-act="${act}" ${Object.entries(data || {}).map(([k, v]) => `data-${k}="${esc(v)}"`).join(' ')} ${dis ? 'disabled' : ''}>${label}</button>`;
   const cats = list => window.SodasCore.CATS.map(([id, t]) => [t, list.filter(p => window.SodasCore.catOf(p) === id)]).filter(g => g[1].length); // [[antraštė, augalai], …] be tuščių grupių
 
@@ -272,11 +273,15 @@
     if (b.make && L) { const it = c.itemInfo(b.make.item), n = Math.floor(c.stock(o.id)); html += row(`<span class="emo">${it.emoji}</span>`, `${esc(it.name)}: ${n}`, `Gamina ${c.makeRate(o.id).toFixed(1)}/val., kaupia iki ${Math.round(c.offlineCap() / 3600)} val.`, btn('stock', 'Surinkti', { id: o.id }, 'small', n < 1)); }
     if (o.id === 'dirbtuves' && L) {
       if (s.craft) { const done = s.gt >= s.craft.t0 + s.craft.dur, r = c.REC[s.craft.r]; html += row(`<span class="emo">${c.itemInfo(r.out).emoji}</span>`, esc(r.name), done ? 'Paruošta!' : `Liko ${fmtT(s.craft.t0 + s.craft.dur - s.gt)}<div class="bar"><i style="width:${100 * (s.gt - s.craft.t0) / s.craft.dur}%"></i></div>`, btn('craftget', 'Paimti', {}, 'small', !done)); }
-      html += '<h3>Receptai</h3>' + c.D.recipes.recipes.map(r => {
+      // receptai pagal kategorijas; filtras viršuje (this.rf), pirma – kuriuos jau galima gaminti, užrakinti – gale
+      const has = r => Object.entries(r.in).every(([i, n]) => (s.inv[i] || 0) >= n), open = r => s.level >= r.unlockLevel && (!r.need || c.lv(r.need)), f = this.rf || 'visi';
+      const RL = c.D.recipes.recipes.filter(r => f === 'visi' || (f === 'galiu' ? open(r) && has(r) : r.cat === f)).sort((a, b) => (open(b) && has(b)) - (open(a) && has(a)) || open(b) - open(a) || a.unlockLevel - b.unlockLevel);
+      html += '<h3>Receptai</h3><div class="rchips">' + RCAT.map(([k, n]) => btn('rfilter', n, { f: k }, 'small' + (k === f ? ' on' : ''))).join('') + '</div>'
+        + (RL.length ? '' : '<p class="note">Kol kas nieko – užaugink ir surink ingredientų 🌱</p>') + RL.map(r => {
         const need = Object.entries(r.in).map(([i, n]) => { const it = c.itemInfo(i); return `${it.emoji} ${Math.min(s.inv[i] || 0, n)}/${n}`; }).join(' · ');
-        const ok = Object.entries(r.in).every(([i, n]) => (s.inv[i] || 0) >= n);
+        const ok = has(r);
         return row(ic(`production/${r.out}/icon`, c.itemInfo(r.out).emoji), `${esc(r.name)} · 🪙 ${c.itemInfo(r.out).value}`, `${need} · ⏱ ${fmtT(c.craftTime(r.id))}<br><small>${esc(r.chain)}</small>`,
-          s.level < r.unlockLevel ? `<span class="btn gray small">🔒 Lv. ${r.unlockLevel}</span>` : btn('craft', 'Gaminti', { id: r.id }, 'small', !ok || !!s.craft), s.level < r.unlockLevel);
+          s.level < r.unlockLevel ? `<span class="btn gray small">🔒 Lv. ${r.unlockLevel}</span>` : r.need && !c.lv(r.need) ? `<span class="btn gray small">🔒 ${esc(c.B[r.need].name)}</span>` : btn('craft', 'Gaminti', { id: r.id }, 'small', !ok || !!s.craft), s.level < r.unlockLevel);
       }).join('');
     }
     html += `<p>${btn('bmove', '✋ Perkelti kitur', { id: b.id }, 'alt small')}</p>`;
@@ -358,6 +363,7 @@
       case 'honey': return done(c.collectHoney());
       case 'stock': return done(c.collectStock(d.id));
       case 'craft': return done(c.craft(d.id));
+      case 'rfilter': this.rf = d.f; return this.render();
       case 'craftget': return done(c.collectCraft());
       case 'pet': if (c.interact(d.who, d.kind)) g.pets.react(d.who, d.kind); return done(true);
       case 'petgo': { const p = g.pets.list.find(p => p.who === d.who); g.world.focus(p.x, p.y, Math.max(g.world.cam.z, 1.4)); this.close(); return; }

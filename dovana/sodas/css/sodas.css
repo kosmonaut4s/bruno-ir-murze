@@ -193,3 +193,5 @@ input[type=search]{width:100%;min-height:44px;border-radius:12px;border:2px soli
 .snapfl{position:fixed;inset:0;background:#fff;pointer-events:none;z-index:60;animation:snapfl .6s ease-out forwards}
 @keyframes snapfl{from{opacity:.85}to{opacity:0}}
 .snapimg{display:block;width:100%;max-height:46vh;object-fit:contain;border-radius:12px;margin:6px 0 8px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+
+.rchips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}.rchips .btn{margin:0;opacity:.72}.rchips .btn.on{opacity:1;outline:3px solid #2f8a2f;outline-offset:1px}
