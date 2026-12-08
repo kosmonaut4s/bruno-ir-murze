@@ -401,7 +401,7 @@
     if (ui) ctx.drawImage(ui, this.under.x, this.under.y, this.under.w, this.under.w * ui.height / ui.width);
     const isl = A.img('world/terrain/island');
     if (isl) { const k = this.N / 21; ctx.drawImage(isl, -820 * k, -80 * k, 1640 * k, 1560 * k); } // paveikslas 21 mastelio // tools: scratchpad island.py – drobė x -820..820, y -80..1480
-    if (isl) this.drawFall(ctx);
+    // if (isl) this.drawFall(ctx); // 2026-12-08: mama prašė grąžinti nupieštą krioklį (island.webp su kriokliu)
     if (isl && this.anim) this.drawWater(ctx, isl, dt); // vanduo – tarp salos paveikslo ir reljefo podėlio: rūko debesys, kranto kuokštai ir lelijos lieka viršuje
     ctx.drawImage(this.terrain, -this.tW / 2, -TM, this.tW, this.tH);
     const wf = A.img('world/terrain/waterfall');
