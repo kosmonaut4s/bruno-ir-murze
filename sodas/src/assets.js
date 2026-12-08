@@ -10,12 +10,11 @@
     // Bild holen (lädt beim ersten Aufruf). Gibt null, solange nicht geladen oder nicht vorhanden.
     img(id) {
       const r = REG[id]; if (!r) return null;
-      let im = imgs[id];
-      if (!im) {
-        im = imgs[id] = new Image();
-        im.onload = () => { im.ok = true; imgs[id] = grade(id, im); A.onLoad && A.onLoad(id); };
-        im.onerror = () => { im.bad = true; console.warn('Asset nicht ladbar:', r.f); };
-        im.src = r.f;
+      if (!imgs[id]) {
+        if (/^islands\//.test(id) && window.createImageBitmap) { // salos (~5,6 MB iššifravus): iššifruojama ne pagrindinėje gijoje – su Image pirmas piešimas stabdydavo kadrą 100–300 ms
+          imgs[id] = {};
+          fetch(r.f).then(q => q.blob()).then(b => createImageBitmap(b)).then(bm => { bm.ok = true; imgs[id] = bm; A.onLoad && A.onLoad(id); }, () => load(id, r)); // nepavyko (file://, sena naršyklė) – įprastas Image
+        } else load(id, r);
       }
       return imgs[id].ok ? imgs[id] : null;
     },
@@ -73,6 +72,12 @@
       return [x0, y0, x0 + w, y0 + h];
     }
   };
+  function load(id, r) {
+    const im = imgs[id] = new Image();
+    im.onload = () => { im.ok = true; imgs[id] = grade(id, im); A.onLoad && A.onLoad(id); };
+    im.onerror = () => { im.bad = true; console.warn('Asset nicht ladbar:', r.f); };
+    im.src = r.f;
+  }
   const GRADE = /^(buildings|decorations|plants)\/|^world\/terrain\/(bed|bridge|lilypad)/;
   function grade(id, im) { // pritaikymas prie ryškios salos; jei naršyklė nemoka filter – paliekam kaip yra
     if (!GRADE.test(id) || REG[id].fr) return im;

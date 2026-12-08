@@ -92,6 +92,9 @@
   world.resize(); world.fitZone('flower_garden');
   if (state === 'backup') ui.toast('Atkurta iš atsarginės kopijos');
   G.save();
+  const pend = core.ISL.find(I => core.s.zones[I.id] && !core.s.isl.r[I.id]); // atvėrimas nutrūko (uždaryta animacijos metu) – parodyti dar kartą
+  if (pend) core.emit('island', { id: pend.id });
+  core.startPopups(); // nutrūkęs lygio langas arba salų pristatymas jau ≥3 lygio žaidėjams – įvykiai pirmame kadre, po ataskaitos lango (eilėje)
 
   let last = performance.now(), saveT = 0, uiT = 0;
   function frame(now) {
@@ -101,7 +104,7 @@
     last = now;
     core.tick(step, Date.now());
     pets.update(step);
-    for (const e of core.events.splice(0)) { if (e.type === 'pet') G.save(); ui.event(e); pets.event && pets.event(e); } // draugystė iškart į Mamos namus; Bruno ir Murzė reaguoja į viską
+    for (const e of core.events.splice(0)) { if (e.type === 'pet' || e.type === 'island' || e.type === 'finale') G.save(); ui.event(e); pets.event && pets.event(e); } // draugystė iškart į Mamos namus; sala – išsaugota prieš animaciją; Bruno ir Murzė reaguoja į viską
     world.render(step);
     if ((uiT += step) > .25) { uiT = 0; ui.update(); }
     if ((saveT += step) > 15) { saveT = 0; G.save(); }

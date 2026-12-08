@@ -77,10 +77,10 @@ body:has(#sheet:not(.hidden)) #toast{top:20%} /* pranešimas virš kortelės, ne
 .row .txt{flex:1;min-width:0}
 .row .txt b{display:block;font-size:16px;line-height:1.15}
 .row .txt small{display:block;font-size:13.5px;color:#8a6a48;line-height:1.25}
-.btn{min-height:44px;min-width:44px;padding:4px 14px;border-radius:14px;background:linear-gradient(#8fdc5a,#4c9e2a);color:#fff;font-weight:800;font-size:15px;text-shadow:0 1px 0 #2f6b17;box-shadow:0 3px 0 #2f6b17;white-space:nowrap}
+.btn{min-height:48px;min-width:48px;padding:4px 14px;border-radius:14px;background:linear-gradient(#8fdc5a,#4c9e2a);color:#fff;font-weight:800;font-size:15px;text-shadow:0 1px 0 #2f6b17;box-shadow:0 3px 0 #2f6b17;white-space:nowrap}
 .btn.alt{background:linear-gradient(#ffd27a,#e2a23a);text-shadow:0 1px 0 #8a5a10;box-shadow:0 3px 0 #9a6a20}
 .btn.gray,.btn:disabled{background:#d8cbb4;box-shadow:0 3px 0 #b09a7a;text-shadow:none;color:#7a6650;cursor:default}
-.btn.small{min-height:38px;padding:2px 10px;font-size:14px}
+.btn.small{padding:2px 10px;font-size:14px}
 .bar{height:10px;border-radius:6px;background:#e9d2a8;overflow:hidden;margin-top:4px}
 .bar i{display:block;height:100%;background:linear-gradient(#a9ec6f,#5bb52e)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px}
@@ -126,9 +126,10 @@ input[type=search]{width:100%;min-height:44px;border-radius:12px;border:2px soli
 #sh-tabs{scrollbar-width:none}
 #sheet,#placebar{bottom:calc(94px + var(--safe-b))}
 .pill.go,#quest.done,#placebar .go,.btn{border:3px solid transparent;border-image:url(../assets/garden/ui/kit/btn_green.webp) 94 101 94 55 fill/24px 26px 24px 14px;border-radius:0;background:none;box-shadow:none;color:#fff;text-shadow:0 1px 1px #1f4a0c,0 0 3px #1f4a0c}
-.btn{display:inline-flex;align-items:center;justify-content:center;border-image-width:22px 24px 22px 13px;padding:2px 22px 4px 15px}
-.btn.alt{border-image:url(../assets/garden/ui/kit/btn_gold.webp) 63 60 63 85 fill/22px 21px 22px 30px;background:none;box-shadow:none;padding:2px 15px 4px 24px;text-shadow:0 1px 1px #7a4a08,0 0 3px #7a4a08}
-.btn.gray,.btn:disabled{border-image:url(../assets/garden/ui/kit/btn_gray.webp) 67 70 67 80 fill/22px 23px 22px 26px;background:none;box-shadow:none;color:#5d4a36;text-shadow:0 1px 0 rgba(255,255,255,.7);padding:2px 20px 4px 22px}
+/* viršus ir apačia po 50 %: 48 px (ar didesniu šriftu aukštesniame) mygtuke neištempiama vidurinė paveikslo juosta */
+.btn{display:inline-flex;align-items:center;justify-content:center;border-image-width:50% 24px 50% 13px;padding:2px 22px 4px 15px}
+.btn.alt{border-image:url(../assets/garden/ui/kit/btn_gold.webp) 63 60 63 85 fill/50% 21px 50% 30px;background:none;box-shadow:none;padding:2px 15px 4px 24px;text-shadow:0 1px 1px #7a4a08,0 0 3px #7a4a08}
+.btn.gray,.btn:disabled{border-image:url(../assets/garden/ui/kit/btn_gray.webp) 67 70 67 80 fill/50% 23px 50% 26px;background:none;box-shadow:none;color:#5d4a36;text-shadow:0 1px 0 rgba(255,255,255,.7);padding:2px 20px 4px 22px}
 .btn:active:not(:disabled){transform:translateY(2px)}
 .lvl>b{width:62px;height:58px;border:0;border-radius:0;background:url(../assets/garden/ui/kit/badge.webp) center/contain no-repeat;box-shadow:none}
 .lvl small{font-size:9px}
@@ -182,6 +183,10 @@ input[type=search]{width:100%;min-height:44px;border-radius:12px;border:2px soli
 #tb-done{padding-left:12px}
 #tb-done b{font-weight:800}
 .row .two{display:flex;flex-direction:column;gap:6px}
+/* 2026-12-07 salos: augintinio portretas – pirmas idle kadras (<img> apkirptas, ne CSS url()); jo žodžiai languose */
+.pt{display:inline-block;flex:none;overflow:hidden;vertical-align:middle}
+.pt img{display:block;max-width:none}
+#modal .lines .say{display:flex;align-items:center;gap:10px}
 /* lysvės lapas: „Šį“ ir „Visą lysvę (5) · 🪙 29“ – po tekstu, per visą eilutę (dešinėje stulpelyje tekstas suspaudžiamas) */
 .lysve .row{flex-wrap:wrap;row-gap:6px}.lysve .row>.two{flex-flow:row wrap;flex-basis:100%}.lysve .two .btn{flex:1;min-width:max-content}
 /* 📷 sodo nuotrauka: blykstė ir peržiūra */

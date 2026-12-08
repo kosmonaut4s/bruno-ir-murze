@@ -34,14 +34,26 @@
       if (!(b.love > t)) b.fresh = [];
       b.fresh.push([e.x, e.y]); if (b.fresh.length > 40) b.fresh.shift();
       b.love = t + 90; b.want = { k: 'path', x: e.x, y: e.y, t };
-    } else if (e.type === 'bed' && e.dug) { m.fav = [e.x, e.y]; m.want = { k: 'soil', x: e.x, y: e.y, t }; }
+    } else if (e.type === 'bed' && e.dug) { m.fav = [e.x, e.y]; m.want = { k: 'soil', x: e.x, y: e.y, t }; if (this.c.islandOf(e.x, e.y)) b.want = { k: 'plant', x: e.x, y: e.y, t }; } // saloje atbėga ir Bruno – pauostyti (§10)
     else if (e.type === 'harvest' || e.type === 'plant' && Math.random() < .5) b.want = { k: e.type, x: e.x, y: e.y, t };
+    else if (e.type === 'island') this.cross(e.id);
+  };
+  // Salos atvėrimas (§9–10): abu laukia prie tilto galvos, kol sudedamos lentos (~4 s); Bruno bėga pirmas, Murzė paskui – denio viduryje pažiūri, tada į salą.
+  // plan: eilė {at | wait, x, y, a, f} – vykdoma update(), be setTimeout
+  Pets.prototype.cross = function (id) {
+    const c = this.c, I = c.Z[id], [b, m] = this.list, t = this.clock + (this.anim ? 4 : 0), [hx, hy] = I.head, [lx, ly] = I.land, mid = I.deck[I.deck.length >> 1] || I.land;
+    const nb = D4.map(([dx, dy]) => [hx + dx, hy + dy]).find(([x, y]) => I.road.has(x + ',' + y) && c.walkable(x, y)) || I.head; // Murzė – kelio langelyje šalia galvos
+    for (const [p, [x, y]] of [[b, I.head], [m, nb]]) { p.x = x + .5; p.y = y + .5; p.path = []; p.want = null; p.next = null; p.busy = true; p.greet = false; p.hidden = false; this.set(p, 'sit', t - this.clock + 1); }
+    b.plan = [{ at: t, x: lx, y: ly, a: 'happy', f: 3 }];
+    m.plan = [{ at: t + .6, x: mid[0], y: mid[1], a: 'watch', f: 2 }, { wait: 2, x: lx, y: ly, a: A.has('characters/murze/sniff') ? 'sniff' : 'sit', f: 2 }];
   };
   Pets.prototype.update = function (dt) {
     const [b, m] = this.list, G = window.SodasGame, painting = G && G.world && G.world.painting;
     this.clock += dt;
     for (const p of this.list) {
-      p.t += dt * 1000 * (p.fast || 1);
+      p.t += dt * 1000 * Math.min(3, p.fast || 1); // kojos – ne greičiau nei ×3 (per tiltą lekia greičiau)
+      const o = p.plan && p.plan[0]; // salos choreografija: kitas žingsnis, kai ankstesnis baigtas ir atėjo laikas
+      if (o && p.state !== 'walk' && this.clock >= (o.at = o.at || this.clock + o.wait)) { p.plan.shift(); if (!p.plan.length) p.plan = null; p.busy = true; this.walkTo(p, o.x, o.y, o.a, o.f); }
       // Garten-Reaktion: nie im Schlaf, bei der Begrüßung, während einer eigenen Reaktion oder Spielerin-Aktion
       const w = p.want;
       if (w && this.clock - w.t > 60) p.want = null;
@@ -54,7 +66,7 @@
       else if ((p.left -= dt) <= 0) this.decide(p);
     }
     // Begegnung: stehen beide nah beieinander, begrüßen sie sich (gemeinsame Animation)
-    if (!m.greet && !b.hidden && b.state !== 'sleep' && m.state !== 'sleep' && b.state !== 'walk' && m.state !== 'walk' &&
+    if (!m.greet && !b.hidden && !b.plan && !m.plan && b.state !== 'sleep' && m.state !== 'sleep' && b.state !== 'walk' && m.state !== 'walk' &&
         Math.hypot(b.x - m.x, b.y - m.y) < 1.8 && Math.random() < dt * 0.15 && A.has('characters/murze/interact')) {
       m.greet = true; b.hidden = true; this.set(m, 'interact'); m.left = A.animLength('characters/murze/interact') * 2 / 1000;
       m.gx = (b.x + m.x) / 2; m.gy = (b.y + m.y) / 2;
@@ -123,7 +135,8 @@
     const e = c.walkable(w.x, w.y) ? [w.x, w.y, w.x, w.y] : this.edge(w.x, w.y);
     if (!e || !this.walkTo(p, e[0], e[1], R[0], w.k === 'nap' ? 1 : TROT)) return false;
     if (e[2] !== e[0] || e[3] !== e[1]) p.path.push([e[0] + .5 + (e[2] - e[0]) * .35, e[1] + .5 + (e[3] - e[1]) * .35]);
-    if (w.k !== 'nap') p.fast = Math.min(3, Math.max(TROT, p.path.length / (5 * p.cfg.speed))); // iš toli – greičiau: atbėga per ~5 s, kol mama dar žiūri
+    const far = c.area(w.x, w.y) !== c.area(Math.floor(p.x), Math.floor(p.y)); // per tiltą (į salą ar namo) – ir greičiau nei ×3, kitaip ~40 langelių užtruktų 30 s (§14: ≤ 8 s)
+    if (w.k !== 'nap') p.fast = Math.min(far ? 20 : 3, Math.max(TROT, p.path.length / (5 * p.cfg.speed))); // iš toli – greičiau: atbėga per ~5 s, kol mama dar žiūri
     p.next = R[1] || null; p.busy = true;
     return true;
   };
@@ -137,16 +150,16 @@
     }
     return best;
   };
-  // Wegsuche auf dem Kachelraster (Dijkstra mit Eimern, 27×27 – billig). Bruno geht lieber über Wege (Schritt 2 statt 3).
+  // Wegsuche auf dem Kachelraster (Dijkstra mit Eimern, Haus + offene Inseln – billig). Bruno geht lieber über Wege (Schritt 2 statt 3).
   // fast: Garten-Reaktion – ganzer Weg (sonst höchstens 14 Schritte), Tempo ×fast, auch „schon da“ gilt
   Pets.prototype.walkTo = function (p, tx, ty, after, fast) {
-    const c = this.c, sx = Math.floor(p.x), sy = Math.floor(p.y), N = c.map.length, s0 = sx + ',' + sy, prev = new Map([[s0, null]]), dist = new Map([[s0, 0]]), Q = [[[sx, sy]]];
+    const c = this.c, sx = Math.floor(p.x), sy = Math.floor(p.y), s0 = sx + ',' + sy, prev = new Map([[s0, null]]), dist = new Map([[s0, 0]]), Q = [[[sx, sy]]];
     search: for (let d = 0; d < Q.length; d++) for (const [x, y] of Q[d] || []) {
       if (x === tx && y === ty) break search;
       if (dist.get(x + ',' + y) < d) continue; // veralteter Eintrag
       for (const [dx, dy] of D4) {
         const nx = x + dx, ny = y + dy, key = nx + ',' + ny;
-        if (nx < 0 || ny < 0 || nx >= N || ny >= N || !c.walkable(nx, ny)) continue;
+        if (!c.walkable(nx, ny, true)) continue; // walkable atmeta ne langelius (ir salose – neigiamos koordinatės); true – atvertos salos kelias ir tiltas praeinami ir per daiktą (kitaip lieka saloje)
         const nd = d + (p.who === 'bruno' && c.tileKind(nx, ny) === 'path' ? 2 : 3);
         if (dist.has(key) && dist.get(key) <= nd) continue;
         dist.set(key, nd); prev.set(key, [x, y]); (Q[nd] = Q[nd] || []).push([nx, ny]);
