@@ -10935,7 +10935,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.291';
+const APP_VERSION = '2.0.292';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
@@ -10944,7 +10944,9 @@ async function reloadForUpdate() {
   save(); sessionStorage.setItem('bm_updated', '1');
   if (swReg && !swUpdated && latestVersion && verNum(latestVersion) > verNum(APP_VERSION)) {
     loading(true, 'Atnaujinama… Bruno ir Murzė tuoj grįš!');
+    const kick = setInterval(() => { if (swReg.waiting) swReg.waiting.postMessage('skipWaiting'); }, 500); // atsisiuntęs ir laukiantis SW įjungiamas dabar (žr. sw.js „message“)
     await new Promise(res => { const t = setTimeout(res, 8000); navigator.serviceWorker.addEventListener('controllerchange', () => { clearTimeout(t); res(); }, { once: true }); swReg.update().catch(() => { }); });
+    clearInterval(kick);
   }
   location.reload();
 }
