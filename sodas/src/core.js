@@ -305,7 +305,7 @@
     return true;
   };
   // Tvorelė aplink iškastą plotą: kaina už kiekvieną dar neaptvertą langelį; nuimti – nemokamai (be grąžinimo)
-  Core.prototype.fenceCells = function (x, y) { return this.plot(x, y).filter(([a, b]) => { const B = this.s.beds[k(a, b)]; return B && B.dug && !B.fence; }); };
+  Core.prototype.fenceCells = function (x, y) { return this.plot(x, y).filter(([a, b]) => { const B = this.s.beds[k(a, b)]; return B && !B.fence; }); };
   Core.prototype.fencePlot = function (x, y) {
     const L = this.fenceCells(x, y), cost = Core.FENCE_COST * L.length; if (!L.length) return false;
     if (this.s.coins < cost) return this.fail('Trūksta monetų');

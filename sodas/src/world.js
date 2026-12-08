@@ -1231,7 +1231,7 @@
   // Viskas surenkama į kelis Path2D ir piešiama keliais kvietimais; dažniausiai – į reljefo podėlį (buildTerrain), kas kadrą tik perkeliama lysvė.
   World.prototype.drawSoil = function (ctx, set, vis) {
     if (!set.size) return;
-    const BD = this.c.s.beds, nat = key => { const b = BD[key]; return !!b && !!b.dug && !b.fence; }; // iškasta be tvorelės – tikra dirva iš salos paveikslo, be rėmo
+    const BD = this.c.s.beds, nat = key => { const b = BD[key]; return !!b && !b.fence; }; // iškasta be tvorelės – tikra dirva iš salos paveikslo, be rėmo
     const RISE = 3, T = 5.5, has = (x, y) => set.has(x + ',' + y) && !nat(x + ',' + y), P = () => new Path2D();
     let nN = 0; const soilN = P(), edgeN = P(), rN = P(), gN = P(), kN = P(), kL = P(), tuftN = [], isN = (x, y) => set.has(x + ',' + y) && nat(x + ',' + y);
     const soil = P(), wS = P(), wE = P(), seam = P(), foot = P(), back = P(), rim = P(), ridge = P(), groove = P(), cD = P(), cB = P(), cL = P(), pL = P(), pR = P(), pC = P();
@@ -1272,10 +1272,9 @@
     if (sim) { const k = this.N / 21, sc = sim.width / (1640 * k); sp = ctx.createPattern(sim, 'no-repeat'); sp.setTransform(new DOMMatrix([1 / sc, 0, 0, 1 / sc, -820 * k, -80 * k])); }
     if (nN) {
       ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-      ctx.fillStyle = sp || (tex ? this.soilPat : '#6e4224'); ctx.fill(soilN);
+      ctx.fillStyle = tex ? this.soilPat : sp || '#6e4224'; ctx.fill(soilN); // salos dirva turi ilgas vagas – per kelias lysves atrodė kaip lentos
       ctx.save(); ctx.clip(soilN); // įdubusi dirva: tamsesni kraštai prie žolės
-      ctx.strokeStyle = 'rgba(120,78,44,.38)'; ctx.lineWidth = 4.2; ctx.stroke(rN); ctx.strokeStyle = 'rgba(25,10,2,.38)'; ctx.lineWidth = 1.5; ctx.stroke(gN);
-      ctx.fillStyle = 'rgba(40,18,5,.45)'; ctx.fill(kN); ctx.fillStyle = 'rgba(205,150,100,.45)'; ctx.fill(kL);
+            ctx.fillStyle = 'rgba(40,18,5,.45)'; ctx.fill(kN); ctx.fillStyle = 'rgba(205,150,100,.45)'; ctx.fill(kL);
       ctx.strokeStyle = 'rgba(30,14,4,.28)'; ctx.lineWidth = 16; ctx.stroke(edgeN);
       ctx.strokeStyle = 'rgba(30,14,4,.4)'; ctx.lineWidth = 6; ctx.stroke(edgeN); ctx.restore();
       ctx.strokeStyle = 'rgba(58,96,18,.55)'; ctx.lineWidth = 2.4; ctx.stroke(edgeN); // žolės kraštelis

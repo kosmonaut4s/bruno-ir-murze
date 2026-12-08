@@ -116,7 +116,7 @@
         return row(ic(`plants/${p.id}/icon`, p.emoji), `${esc(p.name)} <small style="display:inline">· ${RAR[p.rarity]}</small>`,
           `⏱ ${fmtT(p.growthTime / c.speed(d.zone))} · derlius ×${p.harvestYield} · 🪙 ${p.harvestValue}/vnt. · 💧×${p.water}${wm(p)}`,
           why ? `<span class="btn gray small">🔒 ${why}</span>` : free > 1 ? `<span class="two">${one}${btn('plantall', `Visame plote (${free})`, { id: p.id }, 'alt', poor)}</span>` : one, !!why);
-      }).join('')).join('') + `<h3>Ši lysvė</h3><p>${btn('bedmove', '✋ Perkelti lysvę', {}, 'alt small')} ${b.dug ? (c.fenceCells(o.bed.x, o.bed.y).length ? btn('bedfence', `🪵 Aptverti tvorele · 🪙 ${Core.FENCE_COST * c.fenceCells(o.bed.x, o.bed.y).length}`, {}, 'small', s.coins < Core.FENCE_COST * c.fenceCells(o.bed.x, o.bed.y).length) : btn('bedunfence', '🪵 Nuimti tvorelę', {}, 'gray small')) : ''} ${!Core.SLOT_ZONES[d.zone] ? (b.plant ? '' : btn('bedgrass', '🌿 Užsėti žole', {}, 'small'))
+      }).join('')).join('') + `<h3>Ši lysvė</h3><p>${btn('bedmove', '✋ Perkelti lysvę', {}, 'alt small')} ${(c.fenceCells(o.bed.x, o.bed.y).length ? btn('bedfence', `🪵 Aptverti tvorele · 🪙 ${Core.FENCE_COST * c.fenceCells(o.bed.x, o.bed.y).length}`, {}, 'small', s.coins < Core.FENCE_COST * c.fenceCells(o.bed.x, o.bed.y).length) : btn('bedunfence', '🪵 Nuimti tvorelę', {}, 'gray small'))} ${!Core.SLOT_ZONES[d.zone] ? (b.plant ? '' : btn('bedgrass', '🌿 Užsėti žole', {}, 'small'))
         : s.level >= Core.BED_SELL_LV ? btn('bedsell', '🪙 Parduoti lysvę', {}, 'gray small') : `<span class="btn gray small">🔒 Parduoti nuo ${Core.BED_SELL_LV} lyg.</span>`}</p>` };
     }
     let html = '<p class="note">Augalų atlasas: visi augalai ir kur jie auga. Sodinti – bakstelk laisvą lysvę sode.</p>';
