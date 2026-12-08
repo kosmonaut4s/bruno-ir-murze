@@ -401,6 +401,7 @@
     if (ui) ctx.drawImage(ui, this.under.x, this.under.y, this.under.w, this.under.w * ui.height / ui.width);
     const isl = A.img('world/terrain/island');
     if (isl) { const k = this.N / 21; ctx.drawImage(isl, -820 * k, -80 * k, 1640 * k, 1560 * k); } // paveikslas 21 mastelio // tools: scratchpad island.py – drobė x -820..820, y -80..1480
+    if (isl) this.drawFall(ctx);
     if (isl && this.anim) this.drawWater(ctx, isl, dt); // vanduo – tarp salos paveikslo ir reljefo podėlio: rūko debesys, kranto kuokštai ir lelijos lieka viršuje
     ctx.drawImage(this.terrain, -this.tW / 2, -TM, this.tW, this.tH);
     const wf = A.img('world/terrain/waterfall');
@@ -920,7 +921,7 @@
     if (!F.cv) {
       const host = document.getElementById('sky'); if (!host) return;
       F.cv = document.createElement('canvas'); F.cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none'; host.appendChild(F.cv);
-      F.bg = new Image(); F.bg.src = 'assets/garden/world/sky_bg.webp';
+      F.bgs = {};
     }
     F.acc += dt; if (F.acc < 1 / 30) return;
     const ft = Math.min(F.acc, .5), W = this.W, H = this.H, d = this.dpr, vx = W / 2, vy = H * .42; F.acc = 0;
@@ -929,13 +930,19 @@
     if (!F.L) F.L = SKY.map(S => Array.from({ length: S[2] }, (_, i) => { const o = {}; spawn(o, S, ZN + (ZF - ZN) * (i + Rn() * .8) / S[2]); return o; }));
     if (F.cv.width !== Math.round(W * d) || F.cv.height !== Math.round(H * d)) { F.cv.width = Math.round(W * d); F.cv.height = Math.round(H * d); }
     const g = F.cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H); g.imageSmoothingQuality = 'high';
-    const bg = F.bg;
-    if (bg.complete && bg.naturalWidth) { // fonas artėja: du to paties paveikslo sluoksniai, pusę ciklo vienas nuo kito – kai vienas išauga, kitas jau perėmęs
-      const c0 = Math.max(W / bg.naturalWidth, H / bg.naturalHeight), q = t / BG_P % 1;
-      const lay = (ph, al) => { const s = c0 * (1 + .35 * ph), w = bg.naturalWidth * s, h = bg.naturalHeight * s; g.globalAlpha = al; g.drawImage(bg, vx - w / 2, vy - h * .42, w, h); };
-      const p2 = (q + .5) % 1, a1 = 1 - Math.abs(2 * q - 1), a2 = 1 - a1;
-      if (a1 >= a2) { lay(q, 1); lay(p2, a2); } else { lay(p2, 1); lay(q, a1); }
-    }
+    const img = id => { const B = F.bgs; if (!B[id]) { B[id] = new Image(); B[id].src = 'assets/garden/world/' + (id === 'saule' ? 'sky_bg' : 'sky_' + id) + '.webp'; B[id].onerror = () => { B[id] = B.saule || img('saule'); }; } return B[id]; };
+    const wid = this.c.weather().id; if (!F.wid) F.wid = wid;
+    if (wid !== F.wid && !F.from) { F.from = F.wid; F.wid = wid; F.mix = 0; } // oras pasikeitė – senas fonas lėtai užleidžia vietą
+    if (F.from) { F.mix += ft / 20; if (F.mix >= 1) F.from = null; }
+    const q = t / BG_P % 1, p2 = (q + .5) % 1, a1 = 1 - Math.abs(2 * q - 1), a2 = 1 - a1;
+    const sky = (bg, al) => { // fonas artėja: du to paties paveikslo sluoksniai, pusę ciklo vienas nuo kito – kai vienas išauga, kitas jau perėmęs
+      if (!bg.complete || !bg.naturalWidth) return false;
+      const c0 = Math.max(W / bg.naturalWidth, H / bg.naturalHeight);
+      const lay = (ph, a) => { const s = c0 * (1 + .35 * ph), w = bg.naturalWidth * s, h = bg.naturalHeight * s; g.globalAlpha = a; g.drawImage(bg, vx - w / 2, vy - h * .42, w, h); };
+      if (a1 >= a2) { lay(q, al); lay(p2, a2 * al); } else { lay(p2, al); lay(q, a1 * al); }
+      return true;
+    };
+    const old = F.from && sky(img(F.from), 1); sky(img(F.wid), old ? F.mix : 1);
     const all = [];
     SKY.forEach((S, li) => { for (const o of F.L[li]) { o.z -= SKY_V * ft * (1 + (ZF - o.z) * .04); if (o.z < ZN) spawn(o, S, ZF); all.push(o); } });
     all.sort((a, b) => b.z - a.z); // tolimiausi – pirmi
@@ -1050,15 +1057,7 @@
     const pond = [], river = [], rdeep = [];
     for (let j = 0; j < MH; j += 3) for (let i = 0; i < MW; i += 3) if (deep[j * MW + i]) { const x = i / MS + bx0, y = j / MS + by0, k = kd(x, y); (k === 1 ? pond : river).push([x, y]); if (k === 2) rdeep.push([x, y]); }
     let FM = null; const FW = Math.ceil(FALL[2] * .25), FH = Math.ceil(FALL[3] * .25);
-    const rows = (() => { // krioklys: tos pačios spalvos ir mėlyni kristalai šalia, todėl užpildoma nuo taško pačiame krioklyje; eilutės [x0, x1] kas 4 px
-      const FS = .25, fw = Math.ceil(FALL[2] * FS), fh = Math.ceil(FALL[3] * FS), fm = new Uint8Array(fw * fh), st = [], out = [];
-      let F; try { F = pix(FALL[0], FALL[1], FALL[2], FALL[3], fw, fh); } catch (e) { return out; }
-      const isF = o => { const r = F[o * 4], g = F[o * 4 + 1], b = F[o * 4 + 2]; return F[o * 4 + 3] > 200 && (b > 190 && b > r + 25 && g > 150 || r > 205 && g > 225 && b > 235); }; FM = fm;
-      for (let j = Math.floor(fh * .3); j < fh * .7 && !st.length; j++) for (let i = 0; i < fw; i++) if (isF(j * fw + i)) { st.push(j * fw + Math.min(fw - 1, i + 3)); break; }
-      while (st.length) { const o = st.pop(); if (fm[o] || !isF(o)) continue; fm[o] = 1; const i = o % fw; if (i > 0) st.push(o - 1); if (i < fw - 1) st.push(o + 1); if (o >= fw) st.push(o - fw); if (o < fw * (fh - 1)) st.push(o + fw); }
-      for (let j = 0; j < fh; j++) { let a = -1, b = -1; for (let i = 0; i < fw; i++) if (fm[j * fw + i]) { if (a < 0) a = i; b = i; } out.push(a < 0 ? null : [FALL[0] + a / FS, FALL[0] + (b + 1) / FS]); }
-      return out;
-    })();
+    const rows = []; // nupieštas krioklys ištrintas iš salos paveikslo – tekantį vandenį piešia drawFall
     const cv = (w, hh) => { const e = document.createElement('canvas'); e.width = w * 2; e.height = hh * 2; const g = e.getContext('2d'); g.scale(2, 2); return [e, g]; }; // 2× – ryšku ir priartinus
     const dash = (L, H, cu) => { // minkštas baltas potėpis tėkmei
       const [e, g] = cv(L + 8, H + 8); g.filter = 'blur(2.4px)'; g.lineCap = 'round'; g.strokeStyle = '#fff';
@@ -1120,6 +1119,41 @@
     const W = this.water; if (!W) return;
     if (dt > 0) this.waterStep(dt); // nuotraukos kadras (dt 0) – du vienodi
     this.layer(ctx, 'water', W, g => this.paintWater(g, W));
+  };
+  // Krioklys: vanduo nuo upės slenksčio krenta per salos kraštą – dvi slenkančios srovės juostos (pasvirusios kaip krioklys), balta lūpa viršuje, apačioje putos ir lašai
+  const FR = [[494.0, -525.0, -524.5], [500.0, -525.5, -512.5], [506.0, -525.5, -500.5], [512.0, -525.5, -488.5], [518.0, -525.0, -476.5], [524.0, -525.0, -464.5], [530.0, -525.0, -452.5], [536.0, -524.5, -440.5], [542.0, -524.0, -428.5], [548.0, -523.0, -425.0], [554.0, -522.0, -424.5], [560.0, -521.0, -423.5], [566.0, -520.0, -422.5], [572.0, -519.5, -421.5], [578.0, -518.5, -420.5], [584.0, -517.0, -419.0], [590.0, -516.0, -418.0], [596.0, -515.5, -416.5], [602.0, -514.5, -416.0], [608.0, -513.0, -414.5], [614.0, -512.5, -413.5], [620.0, -511.5, -412.0], [626.0, -510.5, -410.5], [632.0, -509.5, -409.0], [638.0, -508.0, -408.0], [644.0, -507.0, -407.0], [650.0, -506.5, -405.5], [656.0, -505.5, -404.0], [662.0, -504.5, -403.5], [668.0, -504.0, -402.0], [674.0, -502.5, -401.0], [680.0, -502.0, -399.5], [686.0, -501.0, -398.5], [692.0, -500.0, -397.0], [698.0, -499.0, -396.0], [704.0, -498.0, -395.0], [710.0, -497.0, -393.5], [716.0, -495.5, -392.5], [722.0, -495.0, -391.0], [728.0, -494.0, -390.0], [734.0, -493.0, -389.5], [740.0, -492.0, -388.0], [746.0, -491.0, -386.5], [752.0, -490.5, -385.5], [758.0, -489.0, -384.5], [764.0, -488.0, -383.5], [770.0, -487.5, -382.0], [776.0, -486.0, -381.0], [782.0, -485.5, -380.5], [788.0, -484.5, -379.5], [794.0, -483.5, -378.0], [800.0, -482.5, -376.5], [806.0, -481.5, -376.0], [812.0, -480.5, -374.0], [818.0, -480.0, -372.5], [824.0, -478.5, -371.5], [830.0, -477.5, -370.0], [836.0, -477.0, -369.0], [842.0, -476.0, -368.0], [848.0, -473.5, -367.0], [854.0, -472.0, -366.0], [860.0, -471.5, -365.0], [866.0, -470.0, -364.0], [872.0, -469.5, -362.5], [878.0, -468.5, -361.5], [884.0, -467.5, -360.5], [890.0, -467.0, -359.0], [896.0, -466.0, -359.5], [902.0, -465.5, -359.5], [908.0, -464.0, -358.0], [914.0, -464.0, -357.0], [920.0, -462.5, -356.5], [926.0, -462.0, -355.0], [932.0, -461.0, -353.5], [938.0, -459.5, -352.5], [944.0, -459.0, -352.0], [950.0, -458.0, -350.5], [956.0, -456.5, -349.0], [962.0, -456.0, -348.5], [968.0, -454.5, -347.5], [974.0, -453.0, -346.0], [980.0, -451.5, -345.5], [986.0, -451.5, -344.5], [992.0, -450.0, -343.0], [998.0, -449.0, -341.5], [1004.0, -448.0, -340.0], [1010.0, -447.0, -340.0], [1016.0, -447.0, -338.5], [1022.0, -445.5, -337.0], [1028.0, -444.0, -336.0], [1034.0, -443.0, -335.0], [1040.0, -442.5, -333.5], [1046.0, -441.0, -332.5], [1052.0, -439.5, -332.0], [1058.0, -438.5, -330.5], [1064.0, -438.0, -330.0], [1070.0, -436.5, -329.0], [1076.0, -436.0, -327.5], [1082.0, -435.0, -326.0], [1088.0, -433.0, -324.5], [1094.0, -433.0, -324.0], [1100.0, -431.5, -323.0], [1106.0, -431.5, -321.5], [1112.0, -445.5, -320.5], [1118.0, -448.5, -320.0], [1124.0, -450.0, -318.5], [1130.0, -449.5, -317.0], [1136.0, -447.5, -316.0], [1142.0, -447.5, -315.5], [1148.0, -456.0, -314.0], [1154.0, -459.0, -312.0], [1160.0, -459.5, -311.0], [1166.0, -458.0, -310.5], [1172.0, -456.0, -309.0], [1178.0, -453.0, -307.5], [1184.0, -450.0, -306.0], [1190.0, -445.0, -306.0], [1196.0, -436.0, -304.5], [1202.0, -412.0, -290.0], [1208.0, -408.5, -285.0], [1214.0, -409.0, -283.0], [1220.0, -410.0, -283.0], [1226.0, -410.5, -281.5], [1232.0, -409.0, -276.0], [1238.0, -406.5, -272.5], [1244.0, -403.5, -271.0], [1250.0, -399.5, -269.5], [1256.0, -394.0, -269.5], [1262.0, -359.0, -270.0], [1268.0, -357.0, -272.5], [1274.0, -354.5, -279.5], [1280.0, -350.5, -309.0], [1286.0, -344.5, -311.5], [1292.0, -338.0, -315.5]]; // [v, u0, u1] – 21 mastelio pasaulio vienetai (tools: scratchpad fall_shape.py iš seno paveikslo)
+  const FSL = (FR[FR.length - 1][1] + FR[FR.length - 1][2] - FR[8][1] - FR[8][2]) / 2 / (FR[FR.length - 1][0] - FR[8][0]); // krioklio nuolydis (dx/dy)
+  const fallTex = (w, h, n, light) => { // vertikalios srovės juostos; kartojasi aukštyn-žemyn be siūlės
+    const e = document.createElement('canvas'); e.width = w; e.height = h; const g = e.getContext('2d');
+    if (!light) { const gr = g.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, '#5cc4f0'); gr.addColorStop(.5, '#8fdcfb'); gr.addColorStop(1, '#4bb3e6'); g.fillStyle = gr; g.fillRect(0, 0, w, h); }
+    let s = 7; const R = () => (s = s * 16807 % 2147483647) / 2147483647;
+    for (let i = 0; i < n; i++) {
+      const x = R() * w, y = R() * h, L = h * (.25 + R() * .5), lw = 1.5 + R() * (light ? 3 : 5);
+      const col = light ? `rgba(255,255,255,${.35 + R() * .5})` : R() < .5 ? `rgba(255,255,255,${.25 + R() * .35})` : `rgba(40,140,200,${.2 + R() * .3})`;
+      for (const dy of [-h, 0, h]) { const gr = g.createLinearGradient(0, y + dy, 0, y + dy + L); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.5, col); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(x - lw / 2, y + dy, lw, L); }
+    }
+    return e;
+  };
+  World.prototype.drawFall = function (ctx) {
+    const K = this.N / 21, t = this.anim ? this.t : 0;
+    const F = this.fall && this.fall.K === K ? this.fall : (this.fall = (() => {
+      const p = new Path2D(); FR.forEach((r, i) => i ? p.lineTo(r[1] * K, r[0] * K) : p.moveTo(r[1] * K, r[0] * K)); for (let i = FR.length - 1; i >= 0; i--) p.lineTo(FR[i][2] * K, FR[i][0] * K); p.closePath();
+      const A1 = fallTex(96, 256, 46, 0), A2 = fallTex(96, 256, 22, 1), L = FR[FR.length - 1];
+      const foam = []; for (let i = 0; i < 12; i++) foam.push({ x: (L[1] - 12 + (L[2] - L[1] + 24) * (i / 11) + (i % 2 ? 10 : -10)) * K, y: (L[0] - 80 + (i * 37 % 75)) * K, r: (20 + i * 7 % 18) * K, ph: i * 1.7 });
+      return { K, p, foam, P1: ctx.createPattern(A1, 'repeat'), P2: ctx.createPattern(A2, 'repeat'), top: FR[0], bot: L };
+    })());
+    ctx.save();
+    ctx.clip(F.p);
+    const mv = (P, v, sc) => { P.setTransform && P.setTransform(new DOMMatrix([sc, 0, FSL * sc, sc, F.top[1] * K, F.top[0] * K + (t * v) % (256 * sc)])); ctx.fillStyle = P; ctx.fill(F.p); };
+    mv(F.P1, 150 * K, 1.1 * K); ctx.globalAlpha = .85; mv(F.P2, 260 * K, 1.1 * K); ctx.globalAlpha = 1;
+    const y0 = F.top[0] * K, lip = ctx.createLinearGradient(0, y0, 0, y0 + 70 * K); lip.addColorStop(0, 'rgba(255,255,255,.85)'); lip.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = lip; ctx.fillRect(F.top[1] * K - 40, y0, 400 * K, 70 * K); // lūpa – vanduo persilenkia per kraštą
+    ctx.restore();
+    ctx.save(); ctx.fillStyle = '#fff'; // putos – burbuliuoja; lašai – krenta ir išnyksta
+    for (const f of F.foam) { const s = 1 + Math.sin(t * 3 + f.ph) * .14; ctx.globalAlpha = .85; ctx.beginPath(); ctx.arc(f.x + Math.sin(t * 1.7 + f.ph) * 3 * K, f.y, f.r * s, 0, 7); ctx.fill(); }
+    ctx.fillStyle = '#c9efff';
+    for (let i = 0; i < 16; i++) { const q = (t * .7 + i / 16) % 1, h = (i * 97 % 100) / 100 - .5, x = ((F.bot[1] + F.bot[2]) / 2 + h * 90 + q * h * 60) * K, y = (F.bot[0] - 20 + q * 140 + q * q * 90) * K;
+      ctx.globalAlpha = (1 - q) * .9; ctx.beginPath(); ctx.ellipse(x, y, 3 * K, 4.5 * K, 0, 0, 7); ctx.fill(); }
+    ctx.restore();
   };
   World.prototype.paintWater = function (ctx, W) {
     const t = this.t, m = ctx.getTransform(), k = m.a, a = this.screenToWorld(0, 0), b = this.screenToWorld(this.W, this.H), inV = (x, y, e) => x > a.x - e && x < b.x + e && y > a.y - e && y < b.y + e; // tik ekrane ± piešinio pusė (e): su bendra 80–120 px parašte daug piešta už krašto
