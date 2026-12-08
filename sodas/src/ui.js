@@ -162,6 +162,7 @@
         row(ic(`decorations/${d.id}/icon`, d.emoji), esc(d.name), `${esc(d.cat)} · ${RAR[d.rarity]}${s.inv['deco:' + d.id] ? ' · sandėlyje ×' + s.inv['deco:' + d.id] : ''}`,
           s.level < d.unlockLevel ? `<span class="btn gray small">🔒 Lv. ${d.unlockLevel}</span>` : btn('decobuy', `🪙 ${d.cost}`, { id: d.id }, 'small', s.coins < d.cost), s.level < d.unlockLevel)).join('');
     }
+    if (o && o.bid) html += this.bsz(o.bid, '🏠 Pastato dydis');
     return { title: 'Parduotuvė', tabs: T, html };
   };
 
@@ -177,6 +178,7 @@
         <div class="acts">${acts}${btn('petgo', '📍 Rasti', { who }, 'alt small')}</div>
         <small class="note">Kitas lygis: ${esc(P.levels[L] || 'pasiektas aukščiausias')}</small></div></div>`;
     }
+    html += this.bsz('bruno_namelis', '🏠 Bruno namelio dydis') + this.bsz('murzes_namelis', '🏠 Murzės namelio dydis');
     return { title: 'Bruno ir Murzė', html };
   };
 
@@ -270,6 +272,11 @@
     return `<b style="display:inline;font-size:13px">Dabar:</b> ${f(L)}${L < c.B[id].maxLevel ? ` → <b style="display:inline;font-size:13px">${L + 1} lyg.:</b> ${f(L + 1)}` : ''}`;
   };
 
+  UI.prototype.bsz = function (id, label = 'Dydis') { // pastato dydžio eilutė (tik pastatytam)
+    const c = this.c; if (!c.lv(id)) return '';
+    const BS = window.SodasCore.BSIZE, sc = c.s.buildings[id].sc || 1;
+    return `<p>${label}: <b>${Math.round(sc * 100)} %</b> ${btn('bsize', '➖ Mažinti', { id, d: -1 }, 'alt small', sc <= BS[0] + 1e-9)} ${btn('bsize', '➕ Didinti', { id, d: 1 }, 'alt small', sc >= BS[1] - 1e-9)}</p>`;
+  };
   UI.prototype.v_pastatas = function (o) {
     const c = this.c, s = c.s, b = c.B[o.id], L = c.lv(o.id), cost = c.upgradeCost(o.id);
     let html = row(ic(`buildings/${b.id}/icon`, b.emoji), `${esc(b.name)} · ${L ? L + ' lygis' : 'nepastatyta'}`, `${esc(b.desc)}<br>${this.effect(b.id)}`,
@@ -290,7 +297,7 @@
       }).join('');
     }
     html += `<p>${btn('bmove', '✋ Perkelti kitur', { id: b.id }, 'alt small')}</p>`;
-    if (c.lv(b.id)) { const BS = window.SodasCore.BSIZE, sc = c.s.buildings[b.id].sc || 1; html += `<p>Dydis: <b>${Math.round(sc * 100)} %</b> ${btn('bsize', '➖ Mažinti', { id: b.id, d: -1 }, 'alt small', sc <= BS[0] + 1e-9)} ${btn('bsize', '➕ Didinti', { id: b.id, d: 1 }, 'alt small', sc >= BS[1] - 1e-9)}</p>`; }
+    html += this.bsz(b.id);
     if (o.id === 'turgelis') html += `<p>${btn('goto', '🧺 Atidaryti turgelį', { to: 'parduotuve' })}</p>`;
     if (o.id === 'sandelis') html += `<p>${btn('goto', '📦 Atidaryti inventorių', { to: 'inventorius' })}</p>`;
     return { title: b.name, html };
@@ -411,7 +418,7 @@
       if (h.id === 'avilys' && c.honey() >= 1) { c.collectHoney(); g.save(); return; }
       if (c.B[h.id].make && c.stock(h.id) >= 1) { c.collectStock(h.id); g.save(); return; }
       if (h.id === 'dirbtuves' && c.collectCraft()) { g.save(); return; }
-      if (h.id === 'turgelis' || h.id === 'prekystalis' && c.lv(h.id)) return this.open('parduotuve', { tab: s.orders.some(o => Object.entries(o.items).every(([i, n]) => (s.inv[i] || 0) >= n)) ? 'uzsakymai' : 'parduoti' });
+      if (h.id === 'turgelis' || h.id === 'prekystalis' && c.lv(h.id)) return this.open('parduotuve', { bid: h.id, tab: s.orders.some(o => Object.entries(o.items).every(([i, n]) => (s.inv[i] || 0) >= n)) ? 'uzsakymai' : 'parduoti' });
       return this.open('pastatas', { id: h.id });
     }
     if (h.t === 'deco') {
