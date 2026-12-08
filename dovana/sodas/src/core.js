@@ -48,7 +48,6 @@
     for (const b of this.D.buildings) s.buildings[b.id] = { lv: b.startLevel, x: b.tile[0], y: b.tile[1] };
     for (const z of this.D.zones.zones) if (s.zones[z.id]) for (const b of z.beds) if (b[2] === 0 && !b[3]) s.beds[k(b[0], b[1])] = { bought: true, z: z.id, paid: 0 };
     this.s = s;
-    this.dressZones();
     this.questBase(this.story());
     return s;
   };
@@ -119,7 +118,7 @@
       for (const L of this.ISL) if (s.zones[L.id]) this.stash(L.id); const PZ = {}; for (const pl of this.D.plants) PZ[pl.id] = pl.zone;
       s.orders = s.orders.filter(o => Object.keys(o.items).every(i => !PZ[i] || s.zones[PZ[i]]));  this.refreshOrders(); // užsakymas su užrakintos salos augalu – neįvykdomas, vietoj jo naujas
     } else this.reopen();
-    this.freeB(); this.dressZones(); // 2026-12-08: atrakintos teritorijos be papuošimų – gauna savo rinkinį vieną kartą
+    this.freeB(); this.undressZones();
     for (const d of s.decos.slice()) if (this.HEAD[k(d.x, d.y)]) { s.decos = s.decos.filter(o => o !== d); this.add('deco:' + d.id, 1); this.emit('stored', { id: d.id }); } // ui praneša, kur ją rasti
     for (const id in s.buildings) { // pastatas nuo galvos: į savo vietą, o jei ji užimta – į artimiausią laisvą, iš kur paveikslas neuždengia tilto
       const st = s.buildings[id], b = this.B[id]; if (!b || !this.HEAD[k(st.x, st.y)]) continue;
@@ -611,29 +610,30 @@
     this.s.coins -= z.cost; this.s.stars -= z.stars; this.s.zones[id] = true;
     if (this.mainDone()) this.reopen(); // paskutinis sodas – anksčiau atvertos salos grįžta su savo turiniu
     for (const b of z.beds) if (b[2] === 0 && !b[3] && this.canPlaceBed(id, b[0], b[1])) this.s.beds[k(b[0], b[1])] = { bought: true, z: id, paid: 0 };
-    this.dressZones();
     this.gainXp(10 * z.num);
     this.emit('zone', { id });
     return true;
   };
 
   // ---------- Dekoracijos und Platzierung ----------
-  // Teritorijos papuošimas (zones.json „decos“): laisva žolė, ne lysvės vieta, ne šalia lysvės/pastato, išsibarsčiusios; žymė s.zdec – tik kartą
-  Core.prototype.dressZones = function () {
-    const s = this.s; s.zdec = s.zdec || {};
-    for (const z of this.D.zones.zones) {
-      if (!s.zones[z.id] || s.zdec[z.id] || !z.decos) continue; s.zdec[z.id] = 1;
-      const slot = new Set(z.beds.map(b => k(b[0], b[1]))), near = (x, y, r, f) => { for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) if (f(x + a, y + b)) return true; return false; };
-      const bld = new Set(Object.values(s.buildings).map(o => k(o.x, o.y)));
-      const C = [];
-      this.map.forEach((row, y) => { for (let x = 0; x < row.length; x++) if (this.zoneAt(x, y) === z.id && this.tileKind(x, y) === 'grass' && this.canPlace(x, y) && !slot.has(k(x, y)) && !near(x, y, 1, (a, q) => !this.zoneAt(a, q) || this.tileKind(a, q) === 'water')) { const h = (x * 73856093) ^ (y * 19349663); C.push([x, y, Math.imul(h ^ (h >>> 13), 0x5bd1e995) >>> 0]); } }); // ne salos pakraštyje
-      C.sort((a, b) => a[2] - b[2]);
-      const got = [];
-      for (const id of z.decos) {
-        const c = C.find(([x, y]) => this.canPlace(x, y) && !near(x, y, 1, (a, b) => s.beds[k(a, b)] || bld.has(k(a, b)) || slot.has(k(a, b))) && got.every(([a, b]) => Math.abs(a - x) + Math.abs(b - y) >= 3));
-        if (!c) continue; got.push(c); s.decos.push({ uid: 'd' + s.uid++, id, x: c[0], y: c[1], flip: c[2] % 2 === 1 });
+  // 2.0.310 teritorijų papuošimai – vartotojas jų nenori (2026-12-08): s.zdec įraše – išimti tą bloką (iš eilės uid, rinkinio tvarka; mamos pirktos lieka)
+  const ZDEC = {"flower_garden": ["flower_pot", "terracotta_pot", "bench", "round_bush", "pots_stack", "watering_can"], "bruno_playground": ["bone", "ball", "bench", "round_bush", "hedge", "ball"], "murze_corner": ["scratching_post", "lantern", "flower_jar", "birdhouse", "garden_gnome"], "orchard": ["harvest_basket", "wheelbarrow", "pumpkin", "vegetable_box", "scarecrow"], "pond": ["snail", "round_bush", "bench", "lantern", "flower_pot"], "greenhouse": ["garden_cloche", "raised_bed", "watering_can", "shovel", "pots_stack"], "enchanted_forest": ["mushroom_patch", "mushroom_big", "lantern", "snail", "birdhouse"], "fairy_garden": ["flower_jar", "mushroom_patch", "garden_gnome", "lantern", "statue"], "sky_garden": ["statue", "fountain", "birdhouse", "flower_jar", "bench"]}; // teritorija -> 2.0.310 rinkinys (tvarka svarbi)
+  Core.prototype.undressZones = function () {
+    const s = this.s; if (!s.zdec) return; delete s.zdec;
+    const ZN = Object.keys(ZDEC), n = d => +String(d.uid).slice(1), drop = new Set(), D = s.decos.slice().sort((a, b) => n(a) - n(b));
+    const pos = d => { const z = this.zoneAt(d.x, d.y), L = ZDEC[z]; return L ? [ZN.indexOf(z), L] : null; }; // padėta savo teritorijoje
+    for (let i = 0; i < D.length;) {
+      const p0 = pos(D[i]); let q = p0 ? p0[1].indexOf(D[i].id) : -1; if (q < 0) { i++; continue; }
+      let zi = p0[0], j = i;
+      while (j + 1 < D.length && n(D[j + 1]) === n(D[j]) + 1) {
+        const p = pos(D[j + 1]); if (!p || p[0] < zi) break;
+        const q2 = p[1].indexOf(D[j + 1].id, p[0] === zi ? q + 1 : 0); if (q2 < 0) break;
+        zi = p[0]; q = q2; j++;
       }
+      if (j - i >= 2) for (let m = i; m <= j; m++) drop.add(D[m]);
+      i = j + 1;
     }
+    s.decos = s.decos.filter(d => !drop.has(d));
   };
   Core.prototype.occupied = function (x, y, ignoreUid) {
     const s = this.s;
