@@ -516,6 +516,7 @@
     list.sort((a, b) => a.d - b.d);
     for (const e of list) e.fn();
     if (life) this.drawLife(ctx, life);
+    if (this.anim) this.dangerStep(dt, ctx, hits);
     // Effekte (schwebende Texte, Partikel)
     this.fx = this.fx.filter(f => (f.t += dt) < f.life);
     for (const f of this.fx) {
@@ -526,6 +527,7 @@
       else if (f.txt) { const M = ctx.getTransform(), e = ftext(f.txt, f.size, M.a, zm), s = M.a / e.k; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(e.cv, Math.round(M.a * f.x + M.e) - e.x * s, Math.round(M.d * (f.y - 22 * q) + M.f) - e.y * s, e.cv.width * s, e.cv.height * s); } // iš podėlio, ekrano taškais 1:1 – ryšku (artinant – ištemptas, s ≠ 1); be txt – burst() dalelė, kurios paveikslas dar kraunasi: praleidžiama
       ctx.restore();
     }
+    if (this.anim) this.rainDraw(ctx);
     this.hits = hits; // naktinis patamsinimas pašalintas: vakare mamai buvo sunku įžiūrėti
   };
 
@@ -681,7 +683,7 @@
     const im = A.img(id); if (!im) return null;
     const cv = document.createElement('canvas'); cv.width = Math.min(128, im.width); cv.height = Math.round(cv.width * im.height / im.width);
     const g = cv.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, cv.width, cv.height);
-    if (tint) { g.globalCompositeOperation = 'color'; g.fillStyle = tint; g.fillRect(0, 0, cv.width, cv.height); g.globalCompositeOperation = 'destination-in'; g.drawImage(im, 0, 0, cv.width, cv.height); }
+    if (tint) { g.globalCompositeOperation = tint[0] === 'm' ? 'multiply' : 'color'; g.fillStyle = tint.replace('m', ''); g.fillRect(0, 0, cv.width, cv.height); g.globalCompositeOperation = 'destination-in'; g.drawImage(im, 0, 0, cv.width, cv.height); }
     return SMALL[key] = cv;
   }
   function spr(ctx, id, x, y, w, flip, rot, tint) { // paveikslas žiūri į kairę (flip – į dešinę); inkaras – kaip registre
@@ -694,7 +696,7 @@
   World.prototype.wind = function (x, y) { // ~-0.85..0.85 švelnus siūbavimas + gūsis (iki +2) – augalai pasilenkia vienas po kito, kaip banga
     if (!this.anim) return 0;
     const t = this.t, g = this.front() - x;
-    return Math.sin(t * 1.4 + x * .011 + y * .017) * .6 + Math.sin(t * 2.3 + x * .027 - y * .01) * .25 + (g > -450 && g < 450 ? Math.cos(g / 450 * 1.5708) ** 2 * 1.2 : 0);
+    return (this.c.weather().id === 'vejas' ? 1.7 : 1) * Math.sin(t * 1.4 + x * .011 + y * .017) * .6 + Math.sin(t * 2.3 + x * .027 - y * .01) * .25 + (g > -450 && g < 450 ? Math.cos(g / 450 * 1.5708) ** 2 * 1.2 : 0);
   };
   World.prototype.layer = function (ctx, key, src, fn) { // gyvybės sluoksnis (vanduo, kuokštai): perpiešiamas ≤30 k/s, pasikeitus vaizdui ar turiniui (src); kitais kadrais – vienas drawImage. Lėti, smulkūs judesiai – 30 k/s nesimato, o piešinių kadrui ~perpus
     const L = (this.lay || (this.lay = {}))[key] || (this.lay[key] = { cv: document.createElement('canvas') }), cv = L.cv, m = ctx.getTransform(), W = this.cv.width, H = this.cv.height;
@@ -905,33 +907,101 @@
   };
   // Skrydis (2026-12-08): sala lėtai sklando – visa sodo drobė pakyla ir nusileidžia keliais taškais (CSS poslinkis: podėliai nepersipiešia, bakstelėjimai skaičiuojami nuo drobės vietos);
   // danguje pro šalį plaukia tolimos salos ir debesys – lyg sala skristų. Atskira drobė #sky viduje, 30 k/s, vienas sluoksnis (telefone daug sluoksnių mirga)
-  const SKY = [ // [paveikslai, kiek, greitis px/s nuo–iki, plotis nuo–iki, aukštis ekrano dalimis nuo–iki, ryškumas, paralaksas]
-    ['world/far/isl_', 10, 4, 7, 11, 60, 130, .1, .5, .72, .015],
-    ['world/terrain/cloud_', 8, 5, 12, 18, 90, 170, .04, .55, .5, .03],
-    ['world/terrain/cloud_', 8, 3, 26, 36, 190, 300, .6, .97, .78, .07]];
+  // Skrydis (2026-12-08): sala sklando (CSS poslinkis drobei – podėliai nepersipiešia) ir skrenda į priekį: visas dangus artėja į mus iš horizonto ekrano viduryje.
+  // Atskira drobė #sky viduje, 30 k/s, vienas sluoksnis (telefone daug sluoksnių mirga)
+  const SKY = [['world/far/isl_', 10, 5, 260, .25, .9], ['world/terrain/cloud_', 8, 11, 420, -.9, .9]]; // [paveikslai, kiek rūšių, kiek vienu metu, plotis arti, aukštis nuo–iki (− virš horizonto)]
+  const ZF = 7, ZN = .55, SKY_V = .32, BG_P = 34; // tolimiausias ir artimiausias gylis; artėjimo greitis (gylio/s); fono ciklas, s
   World.prototype.skyStep = function (dt) {
     const cv = this.cv;
     if (!this.anim) { if (this.bob) { cv.style.transform = ''; this.bob = 0; } return; }
     const t = this.t; this.bob = Math.sin(t * .55) * 3.2 + Math.sin(t * .21 + 1) * 2.2;
     cv.style.transform = `translate3d(0,${this.bob.toFixed(1)}px,0)`;
     const F = this.fly || (this.fly = { acc: 1, L: null });
-    if (!F.cv) { const host = document.getElementById('sky'); if (!host) return; F.cv = document.createElement('canvas'); F.cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none'; host.appendChild(F.cv); }
+    if (!F.cv) {
+      const host = document.getElementById('sky'); if (!host) return;
+      F.cv = document.createElement('canvas'); F.cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none'; host.appendChild(F.cv);
+      F.bg = new Image(); F.bg.src = 'assets/garden/world/sky_bg.webp';
+    }
     F.acc += dt; if (F.acc < 1 / 30) return;
-    const ft = Math.min(F.acc, .5), W = this.W, H = this.H, d = 1, SP = W + 520; // d = 1: tolimi, minkšti – 4× mažiau taškų telefonui F.acc = 0;
-    const R = Math.random, pick = (o, S) => { o.id = S[0] + (1 + Math.floor(R() * S[1])); o.w = S[5] + R() * (S[6] - S[5]); o.y = S[7] + R() * (S[8] - S[7]); o.v = S[3] + R() * (S[4] - S[3]); o.f = R() < .5; };
-    if (!F.L) F.L = SKY.map(S => Array.from({ length: S[2] }, (_, i) => { const o = { x: (i + R() * .7) * SP / S[2] }; pick(o, S); return o; }));
+    const ft = Math.min(F.acc, .5), W = this.W, H = this.H, d = this.dpr, vx = W / 2, vy = H * .42; F.acc = 0;
+    const Rn = Math.random, spawn = (o, S, z) => { o.id = S[0] + (1 + Math.floor(Rn() * S[1])); o.z = z; o.w = S[3] * (.7 + Rn() * .6); o.f = Rn() < .5;
+      o.y = S[4] + Rn() * (S[5] - S[4]); o.x = (Rn() < .5 ? -1 : 1) * (.25 + Rn() * .95); }; // ne tiesiai prieš mus – pro šonus
+    if (!F.L) F.L = SKY.map(S => Array.from({ length: S[2] }, (_, i) => { const o = {}; spawn(o, S, ZN + (ZF - ZN) * (i + Rn() * .8) / S[2]); return o; }));
     if (F.cv.width !== Math.round(W * d) || F.cv.height !== Math.round(H * d)) { F.cv.width = Math.round(W * d); F.cv.height = Math.round(H * d); }
     const g = F.cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H); g.imageSmoothingQuality = 'high';
-    SKY.forEach((S, li) => {
-      const par = this.cam.x * this.cam.z * S[10]; g.globalAlpha = S[9];
-      for (const o of F.L[li]) {
-        o.x -= o.v * ft; if (o.x < 0) { o.x += SP; pick(o, S); } // išplaukė kairėje – iš dešinės atplaukia kitas
-        const im = A.img(o.id); if (!im) continue;
-        const x = ((o.x - par) % SP + SP) % SP - 260, h = o.w * im.height / im.width, y = o.y * H - h / 2 + Math.sin(t * .4 + o.x * .01) * 3;
-        if (o.f) { g.save(); g.translate(x + o.w / 2, 0); g.scale(-1, 1); g.drawImage(im, -o.w / 2, y, o.w, h); g.restore(); } else g.drawImage(im, x, y, o.w, h);
-      }
-    });
+    const bg = F.bg;
+    if (bg.complete && bg.naturalWidth) { // fonas artėja: du to paties paveikslo sluoksniai, pusę ciklo vienas nuo kito – kai vienas išauga, kitas jau perėmęs
+      const c0 = Math.max(W / bg.naturalWidth, H / bg.naturalHeight), q = t / BG_P % 1;
+      const lay = (ph, al) => { const s = c0 * (1 + .35 * ph), w = bg.naturalWidth * s, h = bg.naturalHeight * s; g.globalAlpha = al; g.drawImage(bg, vx - w / 2, vy - h * .42, w, h); };
+      const p2 = (q + .5) % 1, a1 = 1 - Math.abs(2 * q - 1), a2 = 1 - a1;
+      if (a1 >= a2) { lay(q, 1); lay(p2, a2); } else { lay(p2, 1); lay(q, a1); }
+    }
+    const all = [];
+    SKY.forEach((S, li) => { for (const o of F.L[li]) { o.z -= SKY_V * ft * (1 + (ZF - o.z) * .04); if (o.z < ZN) spawn(o, S, ZF); all.push(o); } });
+    all.sort((a, b) => b.z - a.z); // tolimiausi – pirmi
+    for (const o of all) {
+      const im = A.img(o.id); if (!im) continue;
+      const s = 1 / o.z, w = o.w * s, h = w * im.height / im.width, x = vx + o.x * W * .5 * s - w / 2, y = vy + o.y * H * .5 * s - h / 2;
+      if (x > W || x + w < 0 || y > H || y + h < 0) { o.z = Math.min(o.z, ZN + .01); continue; } // išskrido pro kraštą – greit atsinaujins
+      g.globalAlpha = Math.min(1, (ZF - o.z) / 1.5) * Math.min(1, (o.z - ZN) / .4) * (o.id.includes('far') ? .9 : .8); // iš toli išryškėja, prieš pat mus – ištirpsta
+      if (o.f) { g.save(); g.translate(x + w / 2, 0); g.scale(-1, 1); g.drawImage(im, -w / 2, y, w, h); g.restore(); } else g.drawImage(im, x, y, w, h);
+    }
     g.globalAlpha = 1;
+  };
+  World.prototype.rainDraw = function (ctx) { // lietus – įstrižos brūkšniai ekrane (be sluoksnių, vienas kelias)
+    const wx = this.c.weather(), D = this.dz, storm = D && D.kind === 'storm' && D.hp > 0;
+    if (!wx.rain && !storm) return;
+    const W = this.W, H = this.H, t = this.t, d = this.dpr;
+    ctx.save(); ctx.setTransform(d, 0, 0, d, 0, 0); ctx.strokeStyle = 'rgba(110,140,190,.45)'; ctx.lineWidth = 1.3; ctx.beginPath();
+    if (wx.rain) for (let i = 0; i < 70; i++) { const x = ((i * 97.3 - t * 90) % W + W) % W, y = (i * 53.7 + t * 620) % (H + 40) - 20; ctx.moveTo(x, y); ctx.lineTo(x - 4, y + 14); }
+    ctx.stroke(); ctx.restore();
+  };
+  // Pavojai (2026-12-08): retkarčiais atskrenda varnų pulkas (sukasi virš lysvių) ar audros debesis (lyja, žaibuoja). Mama bakstelėjimais juos nuveja ir gauna 🪙 ir patirties.
+  // Nepaisomi – po ~75 s patys pasitraukia ir nieko neatima (sode jokių baudų)
+  World.prototype.dangerStep = function (dt, ctx, hits) {
+    const c = this.c, t = this.t, z = this.cam.z, R = Math.random;
+    if (c.s.level < 3) return;
+    let D = this.dz;
+    if (!D) {
+      if (this.dzNext == null) this.dzNext = t + 120 + R() * 120;
+      if (t < this.dzNext || this.rv || this.place || this.tool) return;
+      const lo = this.screenToWorld(this.W * .3, this.H * .35), hi = this.screenToWorld(this.W * .7, this.H * .55), kind = R() < .5 ? 'crows' : 'storm';
+      D = this.dz = { kind, x: lo.x + R() * (hi.x - lo.x), y: lo.y + R() * (hi.y - lo.y), hp: kind === 'storm' ? 6 : 5, t0: t, hit: -9, end: 0 };
+      D.max = D.hp; c.emit('danger', { kind });
+    }
+    if (!D.end && t - D.t0 > 75) D.end = t; // nepaisytas – pasitraukia
+    const out = D.end ? (t - D.end) / 1.6 : 0;
+    if (out >= 1) { this.dz = null; this.dzNext = t + 420 + R() * 480; return; }
+    const a = Math.min(1, (t - D.t0) / 1.5) * (1 - out), sh = t - D.hit < .3 ? Math.sin((t - D.hit) * 60) * 6 / z : 0, k = 1 / Math.min(1, z), fly = out * 500 / z;
+    ctx.save(); ctx.globalAlpha = a;
+    if (D.kind === 'storm') {
+      const s = .6 + .4 * Math.max(0, D.hp) / D.max, w = 230 * k * s, x = D.x + sh + fly, y = D.y - 120 * k + Math.sin(t * .8) * 4;
+      const im = small('world/terrain/cloud_' + (2 + (D.t0 * 10 | 0) % 6), 'm#5a6076'); // tamsus debesis (be ctx.filter – telefone lėta)
+      if (D.hp > 0) { // lietus po debesiu ir žaibas kas ~3 s
+        ctx.strokeStyle = 'rgba(170,190,230,.7)'; ctx.lineWidth = 1.4 / z; ctx.beginPath();
+        for (let i = 0; i < 26; i++) { const rx = x - w * .35 + (i * 37 % 100) / 100 * w * .7, ry = y + 20 * k + (i * 29 + t * 260 * k) % (110 * k); ctx.moveTo(rx, ry); ctx.lineTo(rx - 3 * k, ry + 12 * k); }
+        ctx.stroke();
+        if ((t + D.t0) % 3.1 < .12) { ctx.strokeStyle = '#fff6b0'; ctx.lineWidth = 3 / z; ctx.beginPath(); ctx.moveTo(x, y + 15 * k); ctx.lineTo(x - 12 * k, y + 55 * k); ctx.lineTo(x + 6 * k, y + 60 * k); ctx.lineTo(x - 8 * k, y + 110 * k); ctx.stroke(); }
+      }
+      if (im) { const h = w * im.height / im.width; ctx.drawImage(im, x - w / 2, y - h / 2, w, h); }
+      if (!D.end) hits.push({ t: 'danger', r: [x - w / 2, y - w * .3, x + w / 2, y + 120 * k], d: 1e5 });
+    } else {
+      const n = 3 + (D.hp > 3), F = 'world/fx/bird_fly/f';
+      for (let i = 0; i < n; i++) {
+        const ang = t * 1.4 + i * 6.283 / n, x = D.x + Math.cos(ang) * 55 * k + sh + fly * (1 + i * .3), y = D.y - 40 * k + Math.sin(ang) * 22 * k - fly * .4;
+        spr(ctx, F + [1, 2, 3, 2][Math.floor(t * 9 + i) & 3], x, y, 30 * k, Math.sin(ang) < 0, 0, 'm#3a3a44');
+      }
+      if (!D.end) hits.push({ t: 'danger', r: [D.x - 90 * k, D.y - 85 * k, D.x + 90 * k, D.y + 5 * k], d: 1e5 });
+    }
+    ctx.restore();
+  };
+  World.prototype.hitDanger = function () {
+    const D = this.dz; if (!D || D.end) return;
+    D.hp--; D.hit = this.t;
+    this.fx.push({ x: D.x, y: D.y - 60, txt: D.kind === 'storm' ? '💨' : '👏', size: 16, t: 0, life: .9 });
+    if (D.hp > 0) return void this.c.emit('dangerHit', { kind: D.kind });
+    D.end = this.t; const coins = this.c.chase(D.kind);
+    this.fx.push({ x: D.x, y: D.y - 90, txt: `+${coins} 🪙`, size: 14, t: 0, life: 1.6 });
   };
   World.prototype.drawLife = function (ctx, L) {
     const t = this.t, sz = L.sz;

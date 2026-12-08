@@ -173,9 +173,38 @@
   };
   // Laufende Sitzung: dt aus performance.now (monoton). Große Sprünge (Tab schlief) übernimmt resume().
   Core.prototype.tick = function (dt, wall) {
-    const s = this.s;
-    s.gt += Math.min(Math.max(dt, 0), 5);
+    const s = this.s, d = Math.min(Math.max(dt, 0), 5);
+    s.gt += d;
     s.lastWall = wall; s.maxWall = Math.max(s.maxWall, wall);
+    if ((this.wxAcc = (this.wxAcc || 0) + d) >= 1) { this.wxGrow(this.wxAcc); this.wxAcc = 0; }
+  };
+  // Oras (2026-12-08): keičiasi kas 40 min pagal laikrodį (išsaugoti nereikia). Kiekvienas kai kuriems augalams padeda (auga 1,5× greičiau, derlius +1), kitiems trukdo (0,8×).
+  // Veikia, kol sode žaidžiama (tick); nesant – augama kaip visada
+  const WX = Core.WX = {
+    saule: { e: '☀️', n: 'Saulėta', fast: ['flower', 'tree'], slow: ['vegetable', 'herb'], tip: 'gėlės ir vaismedžiai auga greičiau ir duoda daugiau, daržovės ir žolelės – lėčiau' },
+    lietus: { e: '🌧️', n: 'Lietus', fast: ['vegetable', 'herb'], slow: ['flower'], rain: 1, tip: 'lysvės palaistomos pačios, daržovės ir žolelės auga greičiau ir duoda daugiau, gėlės – lėčiau' },
+    debesuota: { e: '⛅', n: 'Debesuota', fast: ['berry', 'mushroom'], slow: ['tree'], tip: 'uogos ir grybai auga greičiau ir duoda daugiau, vaismedžiai – lėčiau' },
+    vejas: { e: '🌬️', n: 'Vėjuota', fast: ['tree', 'grain'], slow: ['berry'], tip: 'vaismedžiai ir grūdai auga greičiau ir duoda daugiau, uogos – lėčiau' }
+  }, WXK = Object.keys(WX), WX_MS = 40 * 60000;
+  Core.prototype.weather = function (wall) {
+    const n = Math.floor((wall || this.s.lastWall || Date.now()) / WX_MS), h = Math.imul(n ^ (n >>> 7), 2654435761) >>> 0;
+    return Object.assign({ id: WXK[h % 4], next: (n + 1) * WX_MS }, WX[WXK[h % 4]]);
+  };
+  Core.prototype.wxMult = function (p, w) { w = w || this.weather(); return w.fast.includes(p.type) ? 1.5 : w.slow.includes(p.type) ? .8 : 1; };
+  Core.prototype.wxGrow = function (sec) {
+    const w = this.weather();
+    for (const key in this.s.beds) {
+      const b = this.s.beds[key]; if (!b.plant || this.progress(b) >= 1) continue;
+      b.boost += sec * (this.wxMult(this.P[b.plant], w) - 1);
+      if (w.rain && this.needsWater(b)) { b.boost += this.remaining(b) * this.waterFrac(); b.water++; } // lietus palaisto (be garso ir skaičiavimo)
+    }
+  };
+  // Pavojai (varnos, audros debesis): nuvijus – atlygis pagal lygį
+  Core.prototype.chase = function (kind) {
+    const coins = 15 + this.s.level * 3, xp = 5 + this.s.level;
+    this.s.coins += coins; this.gainXp(xp); this.count('chase', kind);
+    this.emit('chase', { kind, coins, xp });
+    return coins;
   };
 
   // ---------- Hilfen ----------
@@ -422,13 +451,13 @@
   Core.prototype.harvest = function (x, y) {
     const b = this.s.beds[k(x, y)];
     if (!b || !b.plant || this.progress(b) < 1) return false;
-    const p = this.P[b.plant];
-    if (this.space() < p.harvestYield) return this.fail('Sandėlis pilnas! Parduok ką nors turgelyje arba patobulink sandėlį.');
-    this.add(p.id, p.harvestYield);
-    this.count('harvest', p.id, p.harvestYield); this.countAt('harvest', this.bedDef(x, y).zone, p.harvestYield);
+    const p = this.P[b.plant], n = p.harvestYield + (this.wxMult(p) > 1 ? 1 : 0); // palankus oras – vienu daugiau
+    if (this.space() < n) return this.fail('Sandėlis pilnas! Parduok ką nors turgelyje arba patobulink sandėlį.');
+    this.add(p.id, n);
+    this.count('harvest', p.id, n); this.countAt('harvest', this.bedDef(x, y).zone, n);
     this.gainXp(p.xp);
     if (p.zone === 'flower_garden') this.s.col.flower_atlas[p.id] = true;
-    this.emit('harvest', { x, y, id: p.id, n: p.harvestYield });
+    this.emit('harvest', { x, y, id: p.id, n });
     if (p.regrowTime) Object.assign(b, { t0: this.s.gt, dur: p.regrowTime / this.speed(this.bedDef(x, y).zone), boost: 0, water: 0, regrow: true, fert: 0 });
     else unplant(b);
     return true;

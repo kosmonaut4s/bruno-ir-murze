@@ -26,6 +26,8 @@
     $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') this.closeModal(); });
     $('#b-dig').onclick = () => this.setTool('dig');
     $('#b-photo').onclick = () => this.snap();
+    $('#h-wx').onclick = () => { const W = window.SodasCore.WX, w = this.c.weather(), m = Math.max(1, Math.round((w.next - Date.now()) / 60000));
+      this.modal(`<h2>${w.e} Oras: ${w.n}</h2><p>Oras keičiasi kas 40 min. (dabartinis dar ~${m} min.). Sodink tai, kam oras palankus: auga 1,5 karto greičiau ir derlius +1.</p>` + Object.values(W).map(x => `<p>${x.e} <b>${x.n}</b> – ${x.tip}.</p>`).join(''), [['Supratau', '', null]]); };
     $('#tb-cost').textContent = window.SodasCore.DIG_COST;
     $('#toolbar').addEventListener('click', e => { const b = e.target.closest('[data-tool]'); if (b) this.setTool(this.g.world.tool === b.dataset.tool ? null : b.dataset.tool); }); // aktyvų dar kartą – išjungia
     $('#tb-done').onclick = () => this.endTool();
@@ -37,6 +39,7 @@
     $('#h-lvl').textContent = s.level;
     $('#h-xp').style.setProperty('--p', Math.min(1, s.xp / c.need(s.level))); // plotis – CSS (ChatGPT juosta su gėlyte kairėje)
     $('#h-coins').textContent = num(s.coins); $('#h-stars').textContent = num(s.stars);
+    const wx = c.weather(); if (this.wxId !== wx.id) { if (this.wxId) this.note(`${wx.e} ${wx.n}: ${wx.tip}.`); this.wxId = wx.id; $('#h-wx').textContent = wx.e; }
     const st = c.stored(), cap = c.capacity();
     $('#p-store').textContent = `📦 ${st} / ${cap}`; $('#p-store').style.color = st >= cap ? '#c0301e' : '';
     const ready = c.readyBeds().length + (c.honey() >= 1 ? 1 : 0) + c.makers().filter(id => c.stock(id) >= 1).length + (s.craft && s.gt >= s.craft.t0 + s.craft.dur ? 1 : 0);
@@ -101,11 +104,12 @@
       const L = c.D.plants.filter(p => c.allows(p, d.zone)).sort((a, b) => (b.zone === d.zone) - (a.zone === d.zone)); // pirma – šios vietos augalai (salos daržovės)
       const G = cats(L), shut = g => g[1].every(p => c.canPlant(p.id, d.zone));
       G.sort((a, q) => shut(a) - shut(q) || L.indexOf(a[1][0]) - L.indexOf(q[1][0])); // grupė, kurioje dar viskas užrakinta, – gale; kitos – kaip zonos sąraše (Gėlių sode pirma gėlės, saloje – jos daržovės)
-      return { title: 'Ką sodinsime? 🌱', html: `<p class="note">${esc(c.Z[d.zone].name)} · laistymas sutrumpina augimą</p>` + G.map(([t, list]) => (G.length > 1 ? `<h3>${t}</h3>` : '') + list.map(p => {
+      const wx = c.weather(), wm = p => { const m = c.wxMult(p, wx); return m > 1 ? ` · <b>${wx.e} dabar auga greičiau, derlius +1</b>` : m < 1 ? ` · ${wx.e} dabar lėčiau` : ''; };
+      return { title: 'Ką sodinsime? 🌱', html: `<p class="note">${esc(c.Z[d.zone].name)} · laistymas sutrumpina augimą</p><p class="note">${wx.e} ${wx.n}: ${wx.tip}</p>` + G.map(([t, list]) => (G.length > 1 ? `<h3>${t}</h3>` : '') + list.map(p => {
         const why = c.canPlant(p.id, d.zone), seeds = s.inv['seed:' + p.id] || 0, poor = !seeds && s.coins < p.seedCost;
         const one = btn('plant', seeds ? `Sodinti (sėkla ×${seeds})` : `🪙 ${p.seedCost}`, { id: p.id }, '', poor);
         return row(ic(`plants/${p.id}/icon`, p.emoji), `${esc(p.name)} <small style="display:inline">· ${RAR[p.rarity]}</small>`,
-          `⏱ ${fmtT(p.growthTime / c.speed(d.zone))} · derlius ×${p.harvestYield} · 🪙 ${p.harvestValue}/vnt. · 💧×${p.water}`,
+          `⏱ ${fmtT(p.growthTime / c.speed(d.zone))} · derlius ×${p.harvestYield} · 🪙 ${p.harvestValue}/vnt. · 💧×${p.water}${wm(p)}`,
           why ? `<span class="btn gray small">🔒 ${why}</span>` : free > 1 ? `<span class="two">${one}${btn('plantall', `Visame plote (${free})`, { id: p.id }, 'alt', poor)}</span>` : one, !!why);
       }).join('')).join('') + `<h3>Ši lysvė</h3><p>${btn('bedmove', '✋ Perkelti lysvę', {}, 'alt small')} ${!Core.SLOT_ZONES[d.zone] ? (b.plant ? '' : btn('bedgrass', '🌿 Užsėti žole', {}, 'small'))
         : s.level >= Core.BED_SELL_LV ? btn('bedsell', '🪙 Parduoti lysvę', {}, 'gray small') : `<span class="btn gray small">🔒 Parduoti nuo ${Core.BED_SELL_LV} lyg.</span>`}</p>` };
@@ -381,6 +385,7 @@
     if (this.moveMode && this.pickUp(h)) return;
     if (h.t === 'treasure') { c.findTreasure(h.x, h.y); g.save(); return; }
     if (h.t === 'pet') return this.open('gyvunai', { who: h.who });
+    if (h.t === 'danger') return g.world.hitDanger();
     if (h.t === 'zone') return this.zoneModal(h.id);
     if (h.t === 'island') return this.islandModal(h.id); // kitos salos ženklas
     if (h.t === 'building') {
@@ -635,6 +640,8 @@
       case 'bedSold': w.dirty = true; this.toast(`Lysvė parduota · +${num(e.coins)} 🪙`); break;
       case 'zone': w.dirty = true; w.fitZone(e.id); this.toast(`Atkurta: ${c.Z[e.id].name}! 🎉`); if (!c.s.isl.i) this.islandIntro(); break; // paskutinė teritorija – prasideda salos (jei ta pati akimirka kėlė lygį, pristatymas jau lygio lange)
       case 'claim': this.toast('Apdovanojimas gautas! 🎁'); break;
+      case 'danger': this.toast(e.kind === 'storm' ? 'Atslenka audros debesis! ⛈️ Bakstelėk jį kelis kartus – nupūsk' : 'Atskrido varnos! 🐦‍⬛ Bakstelėk jas kelis kartus – nuvyk', 5000); break;
+      case 'chase': this.toast(`${e.kind === 'storm' ? 'Debesis nupūstas, vėl šviečia saulė! ☀️' : 'Varnos nuvytos! 🎉'} +${num(e.coins)} 🪙`); break;
       case 'find': { const t = c.TREAS.find(t => t.id === e.item) || c.qItem(e.item); w.floatText(e.x, e.y, t.emoji, 16);
         if (e.quest) { const st = (c.D.quests.islands || []).find(q => q.goal.id === e.item && q.who && q.say); // užduoties radinys (butelis): paveikslai, tekstas ir kas rado
           this.modal(`${(QIMG[e.item] || []).map(hero).join('')}<h2>${esc(t.name)}</h2><p>${esc(t.text)}</p>${st ? `<div class="lines">${this.say(st.who, st.say)}</div>` : ''}`, [['Puiku!', '', null]]); }

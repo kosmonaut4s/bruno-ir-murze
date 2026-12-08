@@ -18,7 +18,7 @@
   };
   // žaidimo įvykis -> garsas (fail, craftStart ir kt. – tylūs)
   const EV = { bed: 'dig', digUp: 'dig', path: 'path', grass: 'grass', plant: 'plant', water: 'water', fert: 'fert', harvest: 'harvest',
-    sell: 'coins', bedSold: 'coins', upgrade: 'build', claim: 'bell', gift: 'bell', level: 'fanfare', find: 'meow',
+    sell: 'coins', bedSold: 'coins', upgrade: 'build', claim: 'bell', gift: 'bell', level: 'fanfare', find: 'meow', chase: 'fanfare', dangerHit: 'harvest',
     decorate: 'place', bedMove: 'place', zone: 'fanfare', island: 'fanfare', finale: 'fanfare' };
   const STROKE = { dig: 1, path: 1, grass: 1 }; // vedant pirštu per 10 langelių – vienas garsas, ne 10
   const buf = {}, last = {}, busy = { ui: [-1e9, 0], pet: [-1e9, 0] };
