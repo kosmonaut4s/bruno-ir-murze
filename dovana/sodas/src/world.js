@@ -145,6 +145,15 @@
         const lp = g.createPattern(lawn, 'repeat'), s = 4 / lawn.width; lp.setTransform(new DOMMatrix([HW * s, HH * s, -HW * s, HH * s, 0, 0])); // 1 kartojimas = 4×4 langeliai, guli ant žemės
         this.blob(g, L, [[.42, lp, .2]]);
       } else for (const [x, y] of sown) this.grassPatch(g, x, y, isl);
+      const dirt = A.img('world/terrain/island_dirt'); // ištrypta žemė aplink pastatus – žolė „žino“, kad čia stovi namas
+      if (dirt) {
+        const k = this.N / 21, sc = dirt.width / (1640 * k), dp = g.createPattern(dirt, 'no-repeat'); dp.setTransform(new DOMMatrix([1 / sc, 0, 0, 1 / sc, -820 * k, -80 * k]));
+        for (const id in c.s.buildings) {
+          const b = c.s.buildings[id], z = c.Z[c.zoneAt(b.x, b.y)]; if (!b.lv || !z || z.island || !near(b.x, b.y, 260)) continue;
+          const C = [[b.x, b.y], [b.x + 1, b.y], [b.x, b.y + 1]]; if ((b.sc || 1) > 1.15) C.push([b.x + 1, b.y + 1], [b.x - 1, b.y], [b.x, b.y - 1]); // priekis (durys) į žiūrovą
+          this.blob(g, C.filter(([u, v]) => c.tileKind(u, v) === 'grass' || c.tileKind(u, v) === 'path'), [[.58, dp, .1]]);
+        }
+      }
       this.ownPaths(g, paths.filter(([x, y]) => c.baseKind(x, y) !== 'path'));
     }
     { // žolės kuokštai, gėlytės, akmenukai – pseudoatsitiktinai pagal langelį, ne ant lysvių/pastatų/takų
@@ -272,9 +281,9 @@
   };
   World.prototype.tileState = function () { // langelio būsena podėliui: rūšis + dirva / užimta (kuokštams)
     const c = this.c, s = c.s, soil = this.soilSet(), busy = new Set(Object.keys(s.beds)), out = [];
-    for (const id in s.buildings) busy.add(s.buildings[id].x + ',' + s.buildings[id].y);
+    const bld = new Map(); for (const id in s.buildings) { const o = s.buildings[id]; if (o.lv) bld.set(o.x + ',' + o.y, 'B' + (o.sc || 1)); else busy.add(o.x + ',' + o.y); } // pastatas – ištrypta žemė (ir jos dydis) podėlyje
     for (const d of s.decos) busy.add(d.x + ',' + d.y);
-    for (let y = 0; y < this.N; y++) for (let x = 0; x < this.N; x++) { const k = x + ',' + y; out.push((c.tileKind(x, y) || '-')[0] + (soil.has(k) ? (s.beds[k] && s.beds[k].fence ? 'f' : 's') : busy.has(k) ? 'b' : '')); }
+    for (let y = 0; y < this.N; y++) for (let x = 0; x < this.N; x++) { const k = x + ',' + y; out.push((c.tileKind(x, y) || '-')[0] + (soil.has(k) ? (s.beds[k] && s.beds[k].fence ? 'f' : 's') : bld.get(k) || (busy.has(k) ? 'b' : ''))); }
     return out;
   };
   World.prototype.moving = function () { const pl = this.place; return new Set(!pl ? [] : pl.plot ? pl.plot.map(t => t[0] + ',' + t[1]) : pl.key ? [pl.key] : []); }; // perkeliamos lysvės: visas plotas arba viena (tvenkinys, šiltnamis)
