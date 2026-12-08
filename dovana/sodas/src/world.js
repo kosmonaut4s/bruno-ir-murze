@@ -1356,10 +1356,10 @@
     }
     let id = null;
     for (const lv of bd.levelArt) if (lv <= L && A.has(`buildings/${bd.id}/lv${lv}`)) id = `buildings/${bd.id}/lv${lv}`;
-    const w = 64 * bd.size[0] * 1.3 * (1 + .03 * (L - 1));
+    const SC = st.sc || 1, w = 64 * bd.size[0] * 1.3 * (1 + .03 * (L - 1)) * SC; // st.sc – mamos pasirinktas dydis
     if (id) {
-      const ww = A.reg[id].wu || w; shadow(ctx, x, y - 2, ww * .85, .42); // be pamato plokštės – pastatas stovi tiesiai ant žolės
-      const r = A.draw(ctx, id, x, y, A.reg[id].wu ? A.reg[id].wu * (1 + .03 * (L - 1)) : w, st.flip, alpha);
+      const ww = (A.reg[id].wu || w / SC) * SC; shadow(ctx, x, y - 2, ww * .85, .42); // be pamato plokštės – pastatas stovi tiesiai ant žolės
+      const r = A.draw(ctx, id, x, y, A.reg[id].wu ? A.reg[id].wu * (1 + .03 * (L - 1)) * SC : w, st.flip, alpha);
       if (r) { bldTufts(ctx, x, y, ww, bd.id.length * 7 + bd.id.charCodeAt(0), alpha); return r; }
     }
     return A.placeholder(ctx, x, y, w * .8, w * .8, { icon: `buildings/${bd.id}/icon`, emoji: bd.emoji, id: `buildings/${bd.id}/lv1`, iconScale: .75 });

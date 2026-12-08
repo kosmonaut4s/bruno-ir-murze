@@ -290,6 +290,7 @@
       }).join('');
     }
     html += `<p>${btn('bmove', '✋ Perkelti kitur', { id: b.id }, 'alt small')}</p>`;
+    if (c.lv(b.id)) { const BS = window.SodasCore.BSIZE, sc = c.s.buildings[b.id].sc || 1; html += `<p>Dydis: <b>${Math.round(sc * 100)} %</b> ${btn('bsize', '➖ Mažinti', { id: b.id, d: -1 }, 'alt small', sc <= BS[0] + 1e-9)} ${btn('bsize', '➕ Didinti', { id: b.id, d: 1 }, 'alt small', sc >= BS[1] - 1e-9)}</p>`; }
     if (o.id === 'turgelis') html += `<p>${btn('goto', '🧺 Atidaryti turgelį', { to: 'parduotuve' })}</p>`;
     if (o.id === 'sandelis') html += `<p>${btn('goto', '📦 Atidaryti inventorių', { to: 'inventorius' })}</p>`;
     return { title: b.name, html };
@@ -368,6 +369,7 @@
       case 'upgrade': { const first = !c.lv(d.id); if (!c.upgrade(d.id)) return this.render(); g.save();
         if (first) { this.toast('Pastatyta! Pasirink, kur jis stovės ✋'); return act_bmove(d.id); } return this.render(); }
       case 'bmove': return act_bmove(d.id);
+      case 'bsize': if (c.sizeBuilding(d.id, +d.d)) { g.world.dirty = true; g.save(); } return this.render();
       case 'honey': return done(c.collectHoney());
       case 'stock': return done(c.collectStock(d.id));
       case 'craft': return done(c.craft(d.id));

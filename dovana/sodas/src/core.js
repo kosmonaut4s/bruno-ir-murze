@@ -638,6 +638,12 @@
     }
     s.decos = s.decos.filter(d => !drop.has(d));
   };
+  Core.BSIZE = [.7, 1.4]; // pastato dydžio ribos
+  Core.prototype.sizeBuilding = function (id, d) { // d: +1 / -1 – po 10 %
+    const st = this.s.buildings[id]; if (!st || !st.lv) return false;
+    const v = Math.round(((st.sc || 1) + d * .1) * 10) / 10; if (v < Core.BSIZE[0] - 1e-9 || v > Core.BSIZE[1] + 1e-9) return false;
+    if (v === 1) delete st.sc; else st.sc = v; this.emit('bsize', { id, sc: v }); return true;
+  };
   Core.prototype.occupied = function (x, y, ignoreUid) {
     const s = this.s;
     if (s.beds[k(x, y)] && ignoreUid !== 'bed:' + k(x, y)) return 'bed';
