@@ -139,14 +139,19 @@
       g.strokeStyle = 'rgba(255,236,190,.22)'; g.lineWidth = 8; g.stroke(T);   // šviesesnis vidurys – išmintas takas
       g.restore();
     } else { // ant salos paveikslo: užsėta žolė ir mamos takai (nupiešti takai jau paveiksle)
-      for (const [x, y] of sown) this.grassPatch(g, x, y, isl);
+      const lawn = A.img('world/terrain/lawn'); // vientisa žolė be nupieštų gėlių – tas pats laukas kaip takų: kraštai lygūs, į salos paveikslą įsilieja
+      if (lawn) {
+        const L = []; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const kd = c.tileKind(x, y); if (kd && kd !== 'water' && !c.isBridge(x, y) && near(x, y, 200)) L.push([x, y]); }
+        const lp = g.createPattern(lawn, 'repeat'), s = 4 / lawn.width; lp.setTransform(new DOMMatrix([HW * s, HH * s, -HW * s, HH * s, 0, 0])); // 1 kartojimas = 4×4 langeliai, guli ant žemės
+        this.blob(g, L, [[.42, lp, .2]]);
+      } else for (const [x, y] of sown) this.grassPatch(g, x, y, isl);
       this.ownPaths(g, paths.filter(([x, y]) => c.baseKind(x, y) !== 'path'));
     }
     { // žolės kuokštai, gėlytės, akmenukai – pseudoatsitiktinai pagal langelį, ne ant lysvių/pastatų/takų
       const busy = new Set(Object.keys(c.s.beds));
       for (const id in c.s.buildings) { const b = c.s.buildings[id]; busy.add(b.x + ',' + b.y); }
       for (const d of c.s.decos) busy.add(d.x + ',' + d.y);
-      const SC = [['tuft1', 22], ['tuft2', 22], ['tuft3', 20], ['tuft4', 20], ['tuft1', 18], ['tuft3', 18], ['daisy', 20], ['buttercup', 20], ['bell', 19], ['stones', 18], ['fern', 26]];
+      const SC = [['tuft1', 22], ['tuft2', 22], ['tuft3', 20], ['tuft4', 20], ['tuft1', 18], ['tuft3', 18], ['tuft2', 20], ['tuft4', 18], ['stones', 18], ['fern', 26]]; // be gėlyčių – mamai atrodė nerealistiškai (2026-12-08);
       const fogNear = (x, y) => { for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) if (locked(x + i, y + j)) return true; return false; }; // prie rūko – lieka podėlyje: gyvas kuokštas būtų nupieštas ant debesų
       const tl = this.tufts = []; // siūbuojantys kuokštai – ne podėlyje, o kas kadrą (drawTufts); sąrašas visada visas, net perpiešiant tik dalį
       for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
@@ -293,9 +298,9 @@
     mx.fillStyle = gr;
     for (const [x, y] of cells) { mx.save(); mx.translate(x + .5, y + .5); mx.beginPath(); mx.arc(0, 0, 1.35, 0, 7); mx.fill(); mx.restore(); }
     const src = mx.getImageData(0, 0, W, H).data;
-    for (const [T, fill] of layers) {
+    for (const [T, fill, B = .04] of layers) { // B – kraštinės juostos plotis (žolei – platus, įsilieja į paveikslą)
       const o = document.createElement('canvas'); o.width = W; o.height = H; const ox = o.getContext('2d'), im = ox.createImageData(W, H), d = im.data;
-      for (let i = 3; i < d.length; i += 4) { const v = src[i] / 255, a = (v - T + .04) / .08; d[i] = a <= 0 ? 0 : a >= 1 ? 255 : 255 * a * a * (3 - 2 * a); } // smoothstep – kraštas be laiptelių
+      for (let i = 3; i < d.length; i += 4) { const v = src[i] / 255, a = (v - T + B) / (2 * B); d[i] = a <= 0 ? 0 : a >= 1 ? 255 : 255 * a * a * (3 - 2 * a); } // smoothstep – kraštas be laiptelių
       ox.putImageData(im, 0, 0); ox.globalCompositeOperation = 'source-in'; ox.setTransform(S, 0, 0, S, -x0 * S, -y0 * S); ox.fillStyle = fill; ox.fillRect(x0, y0, x1 - x0, y1 - y0);
       g.drawImage(o, x0, y0, x1 - x0, y1 - y0);
     }

@@ -621,7 +621,8 @@
     let seen = null; try { seen = localStorage.getItem(K); } catch (e) { }
     const mark = () => { try { localStorage.setItem(K, N.v); } catch (e) { } };
     if (seen === N.v) return; if (fresh) return mark(); // naujam sodui – tik įvadas
-    this.modal(`<h2>✨ Kas naujo sode</h2><div class="lines">${N.items.map(i => `<div>${esc(i)}</div>`).join('')}</div>`, [['Puiku!', '', null]], mark);
+    this.modal(`<h2>✨ Kas naujo sode</h2><div class="lines news">${N.items.slice().reverse().map(i => `<div>${esc(i)}</div>`).join('')}</div>`, [['Puiku!', '', null]], mark);
+    setTimeout(() => { for (let e = document.querySelector('.lines.news'); e; e = e.parentElement) e.scrollTop = e.scrollHeight; }, 50); // seniausios viršuje, naujausios apačioje – atsidaro prie „Puiku!“ (mamos prašymu)
   };
   UI.prototype.report = function (r) {
     if (!r || r.seen) return;
