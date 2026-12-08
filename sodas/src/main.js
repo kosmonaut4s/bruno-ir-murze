@@ -101,7 +101,7 @@
   function frame(now) {
     requestAnimationFrame(frame);
     const step = Math.min(.1, (now - last) / 1000);
-    if (core.s.settings.fps30 && step < 1 / 31) return; // Taupus režimas: jedes zweite Bild auslassen
+    if (step < (core.s.settings.fps30 ? 1 / 31 : 1 / 65)) return; // ne daugiau 60 FPS: 120 Hz telefonai (S25) kitaip piešia dvigubai ir kaista; Taupus režimas – 30
     last = now;
     core.tick(step, Date.now());
     pets.update(step);

@@ -15,6 +15,7 @@
     this.g = g; this.c = g.core; this.cur = null; this.moveMode = false; this.last = 0;
     document.querySelectorAll('img[data-asset]').forEach(im => { const u = A.url(im.dataset.asset); if (u) im.src = u; else im.remove(); });
     document.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => this.open(b.dataset.open)));
+    { let n = 0, t0 = 0; const L = document.querySelector('.tb-lvl'); if (L) L.addEventListener('click', () => { const t = Date.now(); n = t - t0 < 600 ? n + 1 : 1; t0 = t; if (n >= 5) { n = 0; setTimeout(() => this.open('admin'), 0); } }); } // admin: 5 greiti bakstelėjimai į lygio ženklelį
     $('#sh-close').onclick = () => this.close();
     $('#sh-body').addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && !b.disabled) this.act(b.dataset.act, b.dataset, b); });
     $('#sh-tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b && this.cur) { this.cur.tab = b.dataset.tab; this.render(); } });
@@ -211,6 +212,19 @@
     return { title: 'Dovanos ir užduotys', tabs: T, html };
   };
 
+  UI.prototype.v_admin = function () { // paslėpta: 5× greitai bakstelėti lygio ženklelį
+    const b = (k, label) => btn('adm', label, { k }, 'small');
+    const r = (emo, title, sub, ...B) => row(`<span class="emo">${emo}</span>`, title, sub, '<span style="display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end">' + B.join('') + '</span>');
+    return { title: '🔧 Admin', html: '<p class="note">Bandymams. Viskas iškart išsaugoma.</p>'
+      + r('🪙', 'Monetos', num(this.c.s.coins), b('c1', '+1 000'), b('c10', '+10 000'))
+      + r('⭐', 'Žvaigždutės', num(this.c.s.stars), b('s10', '+10'), b('s100', '+100'))
+      + r('🏅', 'Lygis', this.c.s.level + ' lygis', b('lv1', '+1'), b('lv5', '+5'))
+      + r('🌱', 'Augalai', 'Visi užauga ir palaistomi', b('grow', 'Užauginti'))
+      + r('⏩', 'Laikas', 'Gamyba baigta, avilys pilnas', b('time', 'Prasukti'))
+      + r('🧺', 'Sandėlis', 'Po 10 visko, kiek telpa', b('inv', '+10 visko'))
+      + r('🏡', 'Teritorijos', 'Atverti visus namų sodus', b('zones', 'Atverti'))
+      + r('🐶', 'Bruno ir Murzė', 'Be laukimo', b('pets', 'Nuimti laukimą')) };
+  };
   UI.prototype.v_statistika = function () { // paspaudus lygio ženklelį
     const c = this.c, s = c.s, n = t => num(s.cnt[t + ':any'] || 0), B = Object.values(s.beds);
     const r = (emo, label, v) => row(`<span class="emo">${emo}</span>`, label, '', `<b style="font-size:20px">${v}</b>`);
@@ -359,6 +373,16 @@
     const done = r => { if (r) g.save(); this.render(); return r; };
     const act_bmove = id => { const b = c.s.buildings[id]; g.world.focus(b.x + .5, b.y + .5, Math.max(g.world.cam.z, 1)); return this.startPlace({ kind: 'building', id, uid: 'b:' + id, x: b.x, y: b.y, flip: b.flip }); };
     switch (a) {
+      case 'adm': { const s = c.s, k = d.k;
+        if (k === 'c1' || k === 'c10') s.coins += k === 'c1' ? 1000 : 10000;
+        else if (k === 's10' || k === 's100') s.stars += k === 's10' ? 10 : 100;
+        else if (k === 'lv1' || k === 'lv5') for (let i = k === 'lv1' ? 1 : 5; i--;) c.gainXp(c.need(s.level) - s.xp);
+        else if (k === 'grow') for (const key in s.beds) { const B = s.beds[key]; if (B.plant) { B.boost = (B.boost || 0) + B.dur; B.water = c.P[B.plant].water; } }
+        else if (k === 'time') { if (s.craft) s.craft.t0 -= s.craft.dur; s.hive.t -= 24 * 3600; }
+        else if (k === 'inv') { const L = c.D.plants.map(p => p.id).concat(Object.keys(c.IT)); for (let i = 0; i < 10; i++) for (const id of L) if (c.space() > 0) c.add(id, 1); } // tik iki sandėlio talpos – kitaip derliaus nebenuimsi
+        else if (k === 'zones') { const L = s.level; for (const z of c.D.zones.zones) if (!z.island && !s.zones[z.id]) { s.level = Math.max(L, z.unlockLevel); s.coins += z.cost; s.stars += z.stars; c.unlockZone(z.id); } s.level = Math.max(L, s.level); }
+        else if (k === 'pets') for (const id in s.pets) s.pets[id].cd = {};
+        g.world.dirty = true; g.save(); this.toast('Atlikta ✔'); this.render(); return; }
       case 'plant': if (c.plant(this.cur.opts.bed.x, this.cur.opts.bed.y, d.id)) { g.save(); this.close(); } else this.render(); return;
       case 'plantall': { const o = this.cur.opts.bed; let n = 0; // pirma sėklos, tada monetos; pritrūkus – sustojama
         for (const [x, y] of this.plotFree(o.x, o.y)) { if (!c.plant(x, y, d.id)) break; n++; }
