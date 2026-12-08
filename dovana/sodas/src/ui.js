@@ -211,6 +211,17 @@
     return { title: 'Dovanos ir užduotys', tabs: T, html };
   };
 
+  UI.prototype.v_statistika = function () { // paspaudus lygio ženklelį
+    const c = this.c, s = c.s, n = t => num(s.cnt[t + ':any'] || 0), B = Object.values(s.beds);
+    const r = (emo, label, v) => row(`<span class="emo">${emo}</span>`, label, '', `<b style="font-size:20px">${v}</b>`);
+    return { title: 'Mano statistika', html: `<h3>⭐ ${s.level} lygis · ${num(s.xp)} / ${num(c.need(s.level))} XP</h3>`
+      + r('🪙', 'Monetos', num(s.coins)) + r('⭐', 'Žvaigždutės', num(s.stars))
+      + r('🌱', 'Lysvių sode', num(B.length) + ' (auga ' + num(B.filter(b => b.plant).length) + ')')
+      + r('🏡', 'Atkurtų teritorijų', c.D.zones.zones.filter(z => s.zones[z.id]).length + ' / 9') + r('🎀', 'Dekoracijų sode', num(s.decos.length))
+      + '<h3>Ką nuveikei</h3>' + r('🌱', 'Pasodinta', n('plant')) + r('🧺', 'Nuimta derliaus', n('harvest')) + r('💧', 'Palaistyta', n('water'))
+      + r('⛏️', 'Iškasta lysvių', n('dig')) + r('🧱', 'Nutiesta takų', n('path')) + r('💰', 'Parduota', n('sell')) + r('📦', 'Įvykdyta užsakymų', n('order'))
+      + r('🛠️', 'Pagaminta', n('craft')) + r('⬆️', 'Patobulinta pastatų', n('upgrade')) + r('🔎', 'Murzės radinių', n('find')) };
+  };
   UI.prototype.v_zemelapis = function () {
     const c = this.c, s = c.s, nx = c.nextIsland(), isl = c.ISL.filter(I => s.zones[I.id] || I.id === nx); // atvertos salos ir kita (tolimesnės – staigmena)
     const n = c.D.zones.zones.filter(z => s.zones[z.id]).length;
