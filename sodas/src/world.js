@@ -665,12 +665,15 @@
       ctx.drawImage(im, px - ww * r.a[0], py - hh * r.a[1], ww, hh);
     }
   }
-  function ground(ctx, x, y, w, alpha, v) { // išmintos žemės dėmė po pastatu, minkštais kraštais į žolę – pastatas „įaugęs“ į vietą
-    if (A.draw(ctx, 'world/terrain/base_' + (1 + v % 3), x, y, w * 1.3, false, alpha)) return; // ChatGPT pamatas; v – pagal pastatą, ne vietą (tempiant nemirguliuoja)
-    ctx.save(); ctx.globalAlpha = alpha == null ? 1 : alpha; ctx.translate(x, y); ctx.scale(1, .5);
-    const r = w / 2, g = ctx.createRadialGradient(0, 0, r * .15, 0, 0, r);
-    g.addColorStop(0, 'rgba(190,146,88,.55)'); g.addColorStop(.55, 'rgba(176,138,80,.35)'); g.addColorStop(.8, 'rgba(120,140,50,.15)'); g.addColorStop(1, 'rgba(120,140,50,0)');
-    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill(); ctx.restore();
+  function tufts(ctx, x, y, w, seed, alpha) { // žolės kuokšteliai priekyje prie pastato pagrindo – „įaugęs“ į žolę
+    let h = (seed * 2654435761) >>> 0; const rnd = () => (h = (h * 1103515245 + 12345) >>> 0) / 4294967296;
+    ctx.save(); ctx.globalAlpha = alpha == null ? 1 : alpha;
+    for (let i = 0; i < 5; i++) {
+      const ang = Math.PI * (.12 + .76 * (i + rnd() * .6) / 5), px = x + Math.cos(ang) * w * .42 * (rnd() < .5 ? 1 : -1), py = y - 2 + Math.sin(ang) * w * .14;
+      const id = 'world/deco/tuft' + (1 + Math.floor(rnd() * 4)), im = A.img(id), r = A.reg[id]; if (!im || !r) continue;
+      const tw = w * (.13 + rnd() * .07), th = tw * r.h / r.w; ctx.drawImage(im, px - tw * r.a[0], py - th * r.a[1], tw, th);
+    }
+    ctx.restore();
   }
   function shadow(ctx, x, y, w, a) { // minkštas šešėlis po daiktu: elipsė su gradientu (be filter – greita telefone)
     ctx.save(); ctx.translate(x + 2, y + 2); ctx.scale(1, .45);
@@ -1343,7 +1346,11 @@
     let id = null;
     for (const lv of bd.levelArt) if (lv <= L && A.has(`buildings/${bd.id}/lv${lv}`)) id = `buildings/${bd.id}/lv${lv}`;
     const w = 64 * bd.size[0] * 1.3 * (1 + .03 * (L - 1));
-    if (id) { ground(ctx, x, y - 3, (A.reg[id].wu || w) * 1.05, alpha, bd.id.length);shadow(ctx, x, y - 2, (A.reg[id].wu || w) * .75, .3); const r = A.draw(ctx, id, x, y, A.reg[id].wu ? A.reg[id].wu * (1 + .03 * (L - 1)) : w, st.flip, alpha); if (r) return r; }
+    if (id) {
+      const ww = A.reg[id].wu || w; shadow(ctx, x, y - 2, ww * .85, .42); // be pamato plokštės – pastatas stovi tiesiai ant žolės
+      const r = A.draw(ctx, id, x, y, A.reg[id].wu ? A.reg[id].wu * (1 + .03 * (L - 1)) : w, st.flip, alpha);
+      if (r) { tufts(ctx, x, y, ww, bd.id.length * 7 + bd.id.charCodeAt(0), alpha); return r; }
+    }
     return A.placeholder(ctx, x, y, w * .8, w * .8, { icon: `buildings/${bd.id}/icon`, emoji: bd.emoji, id: `buildings/${bd.id}/lv1`, iconScale: .75 });
   };
   World.prototype.drawDeco = function (ctx, id, x, y, flip, alpha) {
