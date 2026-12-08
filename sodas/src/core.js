@@ -113,7 +113,11 @@
     this.s = s;
     // 2026-12-07 salos: papildomas būvis; atliktas žingsnis su „opens“ – sala atverta (jei programėlė užsidarė); tilto galvos laisvos
     const I = s.isl = Object.assign({ done: {}, b: '', v: {}, r: {} }, s.isl);
-    for (const st of this.D.quests.islands || []) if (st.opens && I.done[st.id]) s.zones[st.opens] = true;
+    if (!this.mainDone()) { // 2.0.288 salas pradėjo nuo 3 lygio: kol ne visi sodai – atvertos salos vėl užrakinamos (jų lysvės, takai, dekoracijos – I.st, grįš atsivėrus), pristatymas ir butelis – iš naujo vėliau
+      delete I.i; s.treasures.spots = s.treasures.spots.filter(t => !t.q && !this.IC[k(t.x, t.y)]);
+      for (const L of this.ISL) if (s.zones[L.id]) this.stash(L.id); const PZ = {}; for (const pl of this.D.plants) PZ[pl.id] = pl.zone;
+      s.orders = s.orders.filter(o => Object.keys(o.items).every(i => !PZ[i] || s.zones[PZ[i]]));  this.refreshOrders(); // užsakymas su užrakintos salos augalu – neįvykdomas, vietoj jo naujas
+    } else this.reopen();
     for (const d of s.decos.slice()) if (this.HEAD[k(d.x, d.y)]) { s.decos = s.decos.filter(o => o !== d); this.add('deco:' + d.id, 1); this.emit('stored', { id: d.id }); } // ui praneša, kur ją rasti
     for (const id in s.buildings) { // pastatas nuo galvos: į savo vietą, o jei ji užimta – į artimiausią laisvą, iš kur paveikslas neuždengia tilto
       const st = s.buildings[id], b = this.B[id]; if (!b || !this.HEAD[k(st.x, st.y)]) continue;
@@ -545,6 +549,7 @@
     if (this.s.coins < z.cost) return this.fail('Trūksta monetų');
     if (this.s.stars < z.stars) return this.fail('Trūksta sodo žvaigždžių (gausi už užduotis)');
     this.s.coins -= z.cost; this.s.stars -= z.stars; this.s.zones[id] = true;
+    if (this.mainDone()) this.reopen(); // paskutinis sodas – anksčiau atvertos salos grįžta su savo turiniu
     for (const b of z.beds) if (b[2] === 0 && !b[3] && this.canPlaceBed(id, b[0], b[1])) this.s.beds[k(b[0], b[1])] = { bought: true, z: id, paid: 0 };
     this.gainXp(10 * z.num);
     this.emit('zone', { id });
@@ -742,7 +747,7 @@
   // Pirmas neatliktas žingsnis (nuo islandsStart lygio). Pirmą kartą pamačius – bazė skaitikliams; „find“ žingsniui – lobis prie upelio.
   Core.prototype.islandStep = function () {
     const s = this.s, Q = this.D.quests;
-    if (!Q.islands || s.level < Q.islandsStart.level) return null;
+    if (!Q.islands || s.level < Q.islandsStart.level || !this.mainDone()) return null;
     const st = Q.islands.find(q => !s.isl.done[q.id]); if (!st) return null;
     if (s.isl.b !== st.id) { s.isl.b = st.id; this.questBase(st); }
     const g = st.goal;
@@ -754,9 +759,25 @@
     }
     return st;
   };
+  Core.prototype.mainDone = function () { return this.D.zones.zones.every(z => this.s.zones[z.id]); }; // salų grandinė – tik atrakinus visas pagrindinės salos teritorijas (vartotojas 2026-12-08); jau atvertos salos lieka
   Core.prototype.nextIsland = function () { if (!this.islandStep()) return null; const st = this.D.quests.islands.find(q => q.opens && !this.s.zones[q.opens]); return st ? st.opens : null; };
+  Core.prototype.stash = function (id) { // salos turinys – į s.isl.st[id]; pastatas saloje – į savo vietą
+    const s = this.s, on = (x, y) => { const L = this.islandOf(x, y); return !!L && L.id === id; }, st = { beds: {}, tiles: {}, decos: [] };
+    for (const n of ['beds', 'tiles']) for (const key in s[n]) if (on(...key.split(',').map(Number))) { st[n][key] = s[n][key]; delete s[n][key]; }
+    st.decos = s.decos.filter(d => on(d.x, d.y)); s.decos = s.decos.filter(d => !on(d.x, d.y));
+    for (const b in s.buildings) { const o = s.buildings[b]; if (on(o.x, o.y) && this.B[b]) { const T = this.B[b].tile, p = !this.occupied(...T) ? T : this.nearest(...T, (x, y) => this.canPlace(x, y)); if (p) [o.x, o.y] = p; } }
+    const old = (s.isl.st || {})[id]; if (old) { Object.assign(st.beds, old.beds); Object.assign(st.tiles, old.tiles); st.decos.push(...old.decos); }
+    (s.isl.st = s.isl.st || {})[id] = st; delete s.zones[id];
+  };
+  Core.prototype.reopen = function () { for (const st of this.D.quests.islands || []) if (st.opens && this.s.isl.done[st.id] && !this.s.zones[st.opens]) { this.s.zones[st.opens] = true; this.unstash(st.opens); } }; // atliktas žingsnis su „opens“ – sala atverta (ir kai programėlė užsidarė)
+  Core.prototype.unstash = function (id) {
+    const s = this.s, st = s.isl.st && s.isl.st[id]; if (!st) return;
+    for (const n of ['beds', 'tiles']) for (const key in st[n]) if (!s[n][key]) s[n][key] = st[n][key];
+    for (const d of st.decos) if (!this.occupied(d.x, d.y)) s.decos.push(d); else this.add('deco:' + d.id, 1);
+    delete s.isl.st[id]; if (!Object.keys(s.isl.st).length) delete s.isl.st;
+  };
   Core.prototype.openIsland = function (id) {
-    this.s.zones[id] = true; this.emit('island', { id });
+    this.s.zones[id] = true; this.unstash(id); this.emit('island', { id });
     const [hx, hy] = this.Z[id].head, hk = k(hx, hy), b = this.s.beds[hk]; // sena lysvė ant tilto galvos – su augalu į artimiausią laisvą savo teritorijos langelį (nėra vietos – lieka, galva vis tiek praeinama)
     const p = b && this.nearest(hx, hy, (x, y) => this.canPlaceBed(b.z, x, y) && !this.s.treasures.spots.some(t => t.x === x && t.y === y));
     if (p) { delete this.s.beds[hk]; this.s.beds[k(p[0], p[1])] = b; this.emit('bedMove', { x: p[0], y: p[1], n: 1 }); }

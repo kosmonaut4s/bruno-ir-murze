@@ -187,6 +187,8 @@
           e.claimed ? '' : isl && !done ? btn('show', 'Rodyk', { id: e.q.id }, 'alt') : btn('claim', 'Atsiimti', { id: e.q.id }, '', !done), e.claimed);
       }
       if (!c.story()) html += '<p class="note">Visos istorijos užduotys atliktos – naujos atsiras kitame etape.</p>';
+      const ZZ = c.D.zones.zones, zn = ZZ.filter(z => c.s.zones[z.id]).length, IS = c.D.quests.islandsStart;
+      if (IS && c.s.level >= IS.level && zn < ZZ.length) html += `<p class="note">🌴 Kelionė į salas prasidės, kai atrakinsi visas sodo teritorijas (${zn}/${ZZ.length}).</p>`;
     } else {
       for (const e of c.collections()) {
         html += `<h3>${esc(e.c.name)} (${e.items.filter(i => i.got).length}/${e.items.length})</h3><p class="note">${esc(e.c.desc)} Apdovanojimas: ${rw(e.c.reward)}</p>
@@ -623,7 +625,7 @@
       case 'path': w.dirty = true; dust('path'); break;
       case 'bedMove': w.dirty = true; break;
       case 'bedSold': w.dirty = true; this.toast(`Lysvė parduota · +${num(e.coins)} 🪙`); break;
-      case 'zone': w.dirty = true; w.fitZone(e.id); this.toast(`Atkurta: ${c.Z[e.id].name}! 🎉`); break;
+      case 'zone': w.dirty = true; w.fitZone(e.id); this.toast(`Atkurta: ${c.Z[e.id].name}! 🎉`); if (!c.s.isl.i) this.islandIntro(); break; // paskutinė teritorija – prasideda salos (jei ta pati akimirka kėlė lygį, pristatymas jau lygio lange)
       case 'claim': this.toast('Apdovanojimas gautas! 🎁'); break;
       case 'find': { const t = c.TREAS.find(t => t.id === e.item) || c.qItem(e.item); w.floatText(e.x, e.y, t.emoji, 16);
         if (e.quest) { const st = (c.D.quests.islands || []).find(q => q.goal.id === e.item && q.who && q.say); // užduoties radinys (butelis): paveikslai, tekstas ir kas rado
@@ -639,7 +641,7 @@
         setTimeout(() => { for (const m of this.stoLine()) this.note(m); }); break; // nuo tilto galvos (core.load); po visų įkėlimo įvykių – ne ant lango; salų pristatymas (tuo pat paleidimu) juos pasiima į savo eilutes – kitaip pranešimas uždengtų salą, prie kurios skrendama
       case 'islandIntro': this.islandIntro(); break;
       case 'level': {
-        const S = c.D.quests.islandsStart, L = e.level, isl = !!S && L >= S.level && !c.s.isl.i && !this.islQ; // salų pradžia (kol pristatymo nematė) – pirmoje eilutėje, o „Puiku!“ parodo debesyse paslėptą salą
+        const L = e.level, isl = !!c.islandStep() && !c.s.isl.i && !this.islQ; // salų pradžia (kol pristatymo nematė) – pirmoje eilutėje, o „Puiku!“ parodo debesyse paslėptą salą
         if (isl) this.islQ = 1;
         const un = [...(isl ? ['🌴 Kelionė į salas – užduotys skiltyje „Dovanos“'] : []), ...c.D.plants.filter(p => p.unlockLevel === L && (!c.Z[p.zone].island || c.s.zones[p.zone])).map(p => p.emoji + ' ' + p.name), ...c.D.buildings.filter(b => b.unlockLevel === L).map(b => b.emoji + ' ' + b.name),
           ...c.D.decorations.filter(d => d.unlockLevel === L).map(d => d.emoji + ' ' + d.name), ...c.D.zones.zones.filter(z => z.unlockLevel === L).map(z => '🗺️ ' + z.name)];
