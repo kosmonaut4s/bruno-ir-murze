@@ -38,7 +38,7 @@
     const s = {
       v: SAVE_VERSION, created: wall, lastWall: wall, maxWall: wall, gt: 0,
       coins: 60, stars: 0, xp: 0, level: 1, lvSeen: 1, inv: {}, beds: {}, buildings: {}, zones: { flower_garden: true }, // lvSeen – iki kurio lygio langas jau parodytas
-      decos: [], uid: 1, craft: null, hive: { t: 0 }, lay4: 1, lay5: 1, lay6: 1,
+      decos: [], uid: 1, craft: null, hive: { t: 0 }, made: {}, lay4: 1, lay5: 1, lay6: 1,
       pets: { bruno: { hearts: 0, cd: {}, rew: 1 }, murze: { hearts: 0, cd: {}, rew: 1 } },
       q: { si: 0, base: {}, day: '', daily: [], dclaimed: {}, week: '', wclaimed: {} },
       cnt: {}, col: { flower_atlas: {}, murze_treasures: {}, claimed: {} },
@@ -118,6 +118,7 @@
       for (const L of this.ISL) if (s.zones[L.id]) this.stash(L.id); const PZ = {}; for (const pl of this.D.plants) PZ[pl.id] = pl.zone;
       s.orders = s.orders.filter(o => Object.keys(o.items).every(i => !PZ[i] || s.zones[PZ[i]]));  this.refreshOrders(); // užsakymas su užrakintos salos augalu – neįvykdomas, vietoj jo naujas
     } else this.reopen();
+    this.freeB();
     for (const d of s.decos.slice()) if (this.HEAD[k(d.x, d.y)]) { s.decos = s.decos.filter(o => o !== d); this.add('deco:' + d.id, 1); this.emit('stored', { id: d.id }); } // ui praneša, kur ją rasti
     for (const id in s.buildings) { // pastatas nuo galvos: į savo vietą, o jei ji užimta – į artimiausią laisvą, iš kur paveikslas neuždengia tilto
       const st = s.buildings[id], b = this.B[id]; if (!b || !this.HEAD[k(st.x, st.y)]) continue;
@@ -156,7 +157,7 @@
       const after = this.snapshot();
       s.report = {
         id: s.uid++, away: Math.round(away), credit: Math.round(credit), capped: away > credit + 1, clockBack,
-        grown: after.ready - before.ready, readyNow: after.ready, honey: Math.floor(after.honey) - Math.floor(before.honey),
+        grown: after.ready - before.ready, readyNow: after.ready, honey: Math.floor(after.honey) - Math.floor(before.honey), made: Object.fromEntries(Object.keys(after.made).map(i => [i, after.made[i] - (before.made[i] || 0)]).filter(e => e[1] > 0)),
         crafted: !before.craftDone && after.craftDone, value: after.value, quests: this.questsDone().length,
         treasures: s.treasures.spots.length, seen: false
       };
@@ -166,8 +167,9 @@
   Core.prototype.snapshot = function () {
     let ready = 0, value = 0;
     for (const key in this.s.beds) { const b = this.s.beds[key]; if (b.plant && this.progress(b) >= 1) { ready++; value += this.P[b.plant].harvestYield * this.P[b.plant].harvestValue; } }
-    const honey = this.honey();
-    return { ready, honey, value: Math.round(value + Math.floor(honey) * this.IT.honey.value), craftDone: !!(this.s.craft && this.s.gt >= this.s.craft.t0 + this.s.craft.dur) };
+    const honey = this.honey(), made = {};
+    for (const id of this.makers()) { const it = this.B[id].make.item, n = Math.floor(this.stock(id)); made[it] = (made[it] || 0) + n; value += n * this.IT[it].value; }
+    return { ready, honey, made, value: Math.round(value + Math.floor(honey) * this.IT.honey.value), craftDone: !!(this.s.craft && this.s.gt >= this.s.craft.t0 + this.s.craft.dur) };
   };
   // Laufende Sitzung: dt aus performance.now (monoton). Große Sprünge (Tab schlief) übernimmt resume().
   Core.prototype.tick = function (dt, wall) {
@@ -443,6 +445,7 @@
     for (const [x, y] of this.readyBeds()) if (this.harvest(x, y)) n++; else break;
     if (this.collectHoney()) n++;
     if (this.collectCraft()) n++;
+    for (const id of this.makers()) if (this.collectStock(id, true)) n++;
     return n;
   };
 
@@ -456,8 +459,10 @@
     const c = this.upgradeCost(id);
     if (this.s.coins < c) return this.fail('Trūksta monetų');
     if (id === 'avilys' && L) this.collectHoney(true);
+    if (b.make && L) this.collectStock(id, true);
     this.s.coins -= c; this.s.buildings[id].lv = L + 1;
     if (id === 'avilys' && !L) this.s.hive.t = this.s.gt;
+    if (b.make && !L) this.s.made[id] = this.s.gt;
     this.count('upgrade', id);
     this.gainXp(5 + 3 * L);
     this.emit('upgrade', { id, lv: L + 1 });
@@ -477,12 +482,24 @@
     this.emit('collect', { id: 'honey', n });
     return true;
   };
+  Core.prototype.makeRate = function (id) { const b = this.B[id], L = this.lv(id); return b && b.make && L && this.s.zones[b.zone] ? this.prod(b.make.rate, L) : 0; }; // per valandą
+  Core.prototype.stock = function (id) { const r = this.makeRate(id); return r ? Math.max(0, Math.min(r * (this.s.gt - (this.s.made[id] || 0)) / 3600, r * this.offlineCap() / 3600)) : 0; };
+  Core.prototype.collectStock = function (id, silent) {
+    const h = Math.floor(this.stock(id)), n = Math.min(h, this.space()), it = this.B[id].make.item;
+    if (n <= 0) { if (h > 0 && !silent) this.fail('Sandėlis pilnas!'); return false; }
+    this.add(it, n); this.count('collect', it, n);
+    this.s.made[id] = this.s.gt - (this.stock(id) - n) * 3600 / this.makeRate(id);
+    this.emit('collect', { id: it, n });
+    return true;
+  };
+  Core.prototype.makers = function () { return this.D.buildings.filter(b => b.make && this.makeRate(b.id)).map(b => b.id); };
   Core.prototype.craftTime = function (r) { return this.REC[r].time / this.prod(1, Math.max(1, this.lv('dirbtuves'))); };
   Core.prototype.craft = function (rid) {
     const r = this.REC[rid];
     if (!this.lv('dirbtuves')) return this.fail('Pirmiausia pastatyk dirbtuves');
     if (this.s.craft) return this.fail('Dirbtuvės užimtos');
     if (this.s.level < r.unlockLevel) return this.fail('Reikia ' + r.unlockLevel + ' lygio');
+    if (r.need && !this.lv(r.need)) return this.fail('Pirmiausia pastatyk: ' + this.B[r.need].name);
     for (const i in r.in) if ((this.s.inv[i] || 0) < r.in[i]) return this.fail('Trūksta: ' + this.itemInfo(i).name);
     for (const i in r.in) this.add(i, -r.in[i]);
     this.s.craft = { r: rid, t0: this.s.gt, dur: this.craftTime(rid) };
@@ -510,17 +527,18 @@
     this.emit('sell', { id, n });
     return true;
   };
-  Core.prototype.orderSlots = function () { return 2 + Math.floor((Math.max(1, this.lv('turgelis')) - 1) / 3); };
+  Core.prototype.orderSlots = function () { const P = this.s.zones.sala_turgus ? this.lv('prekystalis') : 0; return 2 + Math.floor((Math.max(1, this.lv('turgelis')) - 1) / 3) + (P ? 1 + Math.floor((P - 1) / 4) : 0); }; // prekystalis Šventės saloje – dar užsakymų
   Core.prototype.refreshOrders = function () {
     const s = this.s;
     const pool = this.D.plants.filter(p => s.zones[p.zone] && s.level >= p.unlockLevel).map(p => p.id);
     if (this.lv('avilys')) pool.push('honey');
-    if (this.lv('dirbtuves')) this.D.recipes.recipes.filter(r => s.level >= r.unlockLevel).forEach(r => pool.push(r.out));
+    if (this.lv('dirbtuves')) this.D.recipes.recipes.filter(r => s.level >= r.unlockLevel && (!r.need || this.lv(r.need))).forEach(r => pool.push(r.out));
+    const raw = new Set(['honey']); for (const id of this.makers()) { const it = this.B[id].make.item; raw.add(it); if (!pool.includes(it)) pool.push(it); } // kiaušiniai, pienas – kaip medus, po kelis
     while (s.orders.length < this.orderSlots()) {
       const items = {}, kinds = 1 + (this.rng() < 0.4 ? 1 : 0);
       for (let i = 0; i < kinds; i++) {
         const id = pool[Math.floor(this.rng() * pool.length)];
-        items[id] = (items[id] || 0) + (this.IT[id] && id !== 'honey' ? 1 : 3 + Math.floor(this.rng() * 5));
+        items[id] = (items[id] || 0) + (this.IT[id] && !raw.has(id) ? 1 : 3 + Math.floor(this.rng() * 5));
       }
       let v = 0; for (const i in items) v += this.itemInfo(i).value * items[i];
       s.orders.push({ id: s.uid++, items, coins: Math.round(v * 1.6), xp: Math.max(3, Math.round(v / 8)) });
@@ -775,6 +793,15 @@
     for (const n of ['beds', 'tiles']) for (const key in st[n]) if (!s[n][key]) s[n][key] = st[n][key];
     for (const d of st.decos) if (!this.occupied(d.x, d.y)) s.decos.push(d); else this.add('deco:' + d.id, 1);
     delete s.isl.st[id]; if (!Object.keys(s.isl.st).length) delete s.isl.st;
+    this.freeB();
+  };
+  Core.prototype.freeB = function () { // pastatas, ant kurio vietos lysvė (salos turinys grįžo) – į artimiausią laisvą savo teritorijos langelį
+    const s = this.s;
+    for (const id in s.buildings) {
+      const o = s.buildings[id], b = this.B[id]; if (!b || !s.zones[b.zone] || !s.beds[k(o.x, o.y)]) continue;
+      let best = null, bd = 1e9; for (const [x, y] of this.cells()) if (this.zoneAt(x, y) === b.zone && this.canPlace(x, y)) { const d = Math.hypot(x - o.x, y - o.y); if (d < bd) { bd = d; best = [x, y]; } }
+      if (best) [o.x, o.y] = best;
+    }
   };
   Core.prototype.openIsland = function (id) {
     this.s.zones[id] = true; this.unstash(id); this.emit('island', { id });

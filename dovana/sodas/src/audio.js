@@ -70,9 +70,12 @@
     [72, 2], [69, 1], [76, 2], [72, 1], [74, 1], [72, 1], [70, 1], [69, 2], [65, 1], [67, 1], [70, 1], [74, 1], [72, 2], [64, 1], [65, 3], [0, 3]];
   const MUS_BARS = [[53, 57, 60], [48, 55, 64], [50, 57, 62], [46, 53, 62], [53, 57, 60], [46, 53, 62], [48, 55, 64], [48, 55, 64], [53, 57, 60], [45, 52, 60], [46, 53, 62], [53, 57, 60], [43, 50, 58], [48, 55, 64], [53, 57, 60], [53, 57, 60]];
   const MUS_BEAT = .62, midiF = m => 440 * 2 ** ((m - 69) / 12);
-  let musOut = null, musBus = null, musNext = 0, musBeat = 0, musMel = 0, musMelAt = 0;
+  let musOut = null, musBus = null, musNext = 0, musBeat = 0, musMel = 0, musMelAt = 0, bachEnd = 0;
+  const big = {}; // ilgi įrašai (fonas, Bachas) – parsiunčiami tik kai prireikia
+  function getBig(f) { if (!(f in big)) { big[f] = null; fetch(DIR + f + '.mp3').then(r => r.arrayBuffer()).then(b => AC.decodeAudioData(b)).then(b => { big[f] = b; }).catch(() => { }); } return big[f]; }
+  function bus() { if (!musOut) { musBus = AC.createGain(); musBus.connect(AC.destination); musOut = AC.createBiquadFilter(); musOut.type = 'lowpass'; musOut.frequency.value = 2400; musOut.connect(musBus); } }
   function pnote(m, t, dur, vol) {
-    if (!musOut) { musBus = AC.createGain(); musBus.connect(AC.destination); musOut = AC.createBiquadFilter(); musOut.type = 'lowpass'; musOut.frequency.value = 2400; musOut.connect(musBus); }
+    bus();
     [[1, 'triangle', 1], [2, 'sine', .3], [3, 'sine', .1]].forEach(([k, ty, g0]) => {
       const o = AC.createOscillator(), g = AC.createGain(); o.type = ty; o.frequency.value = midiF(m) * k;
       g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol * g0, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
@@ -83,8 +86,14 @@
     const L = AC ? musLevel() : 0;
     if (musBus) musBus.gain.value = L; // išjungus – nutyla iškart, net skambančios natos
     if (!L || document.hidden || AC.state !== 'running') { musNext = 0; return; }
+    if (bachEnd) { if (AC.currentTime < bachEnd) return; bachEnd = 0; musBeat = 0; musNext = 0; } // grojo Bachas – po jo vėl valsas nuo pradžios
     if (musNext < AC.currentTime) musNext = AC.currentTime + .1;
+    const bach = getBig('bach');
     while (musNext < AC.currentTime + .7) {
+      if (musBeat && musBeat % 96 === 0 && bach) { // po dviejų valso ratų – Bacho preliudas (tikras pianino įrašas), paskui vėl valsas
+        bus(); const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = bach; g.gain.value = .5; s.connect(g); g.connect(musBus); s.start(musNext + 2);
+        bachEnd = musNext + 2 + bach.duration + 3; break;
+      }
       const pos = musBeat % 48, bar = Math.floor(pos / 3), b = pos % 3, ch = MUS_BARS[bar], up = Math.floor(musBeat / 48) % 2;
       if (b === 0) pnote(ch[0] - 12, musNext, 2.6, .045); else { pnote(ch[1], musNext, 1.1, .013); pnote(ch[2], musNext, 1.1, .011); }
       if (pos === 0) { musMel = 0; musMelAt = 0; }
@@ -100,6 +109,26 @@
     if (now < nextBird || now - Math.max(busy.ui[0], busy.pet[0]) < 3000) return;
     nextBird = now + 30000 + Math.random() * 40000;
     prevBird = play('bird', { not: prevBird }) || prevBird;
+  }, 1000);
+  // Fonas: tyli gamtos kilpa pagal paros laiką (diena / vakaras / naktis); kiekvienas ratas persidengia 4 s su ankstesniu – sandūros negirdėti. Jungiklis – kaip paukščių (settings.birds), kanalas amb
+  const AMB = h => h >= 6 && h < 19 ? 'amb_day' : h >= 19 && h < 22 ? 'amb_eve' : 'amb_night', FADE = 4;
+  let amb = null, ambBus = null;
+  function ambStart(k, b, at) {
+    const s = AC.createBufferSource(), g = AC.createGain(), e = at + b.duration; s.buffer = b;
+    g.gain.setValueAtTime(0.0001, at); g.gain.linearRampToValueAtTime(1, at + FADE); g.gain.setValueAtTime(1, e - FADE); g.gain.linearRampToValueAtTime(0.0001, e);
+    s.connect(g); g.connect(ambBus); s.start(at); s.stop(e + .1);
+    return { k, g, s, end: e };
+  }
+  setInterval(() => {
+    if (!AC) return;
+    const st = set(), v = st.sound === false || st.birds === false ? 0 : .5 * level('amb');
+    if (ambBus) ambBus.gain.value = v; // išjungus – nutyla iškart
+    if (!v || document.hidden || AC.state !== 'running') return;
+    if (!ambBus) { ambBus = AC.createGain(); ambBus.gain.value = v; ambBus.connect(AC.destination); }
+    const k = AMB(new Date().getHours()), b = getBig(k), now = AC.currentTime; if (!b) return;
+    if (amb && amb.k !== k && amb.end > now + FADE) { const g = amb.g.gain; g.cancelScheduledValues(now); g.setValueAtTime(g.value, now); g.linearRampToValueAtTime(0.0001, now + FADE); amb.s.stop(now + FADE + .1); amb.end = now; } // atėjo vakaras – švelniai pereina
+    if (!amb || amb.end < now) amb = ambStart(k, b, now + .05);
+    else if (amb.end - FADE <= now + 1.2) amb = ambStart(k, b, amb.end - FADE);
   }, 1000);
   ['pointerup', 'touchend', 'click', 'keydown'].forEach(e => document.addEventListener(e, unlock, true));
   document.addEventListener('pointerdown', () => { stroke = {}; }, true); // naujas pirštas – naujas brūkšnys

@@ -39,7 +39,7 @@
     $('#h-coins').textContent = num(s.coins); $('#h-stars').textContent = num(s.stars);
     const st = c.stored(), cap = c.capacity();
     $('#p-store').textContent = `📦 ${st} / ${cap}`; $('#p-store').style.color = st >= cap ? '#c0301e' : '';
-    const ready = c.readyBeds().length + (c.honey() >= 1 ? 1 : 0) + (s.craft && s.gt >= s.craft.t0 + s.craft.dur ? 1 : 0);
+    const ready = c.readyBeds().length + (c.honey() >= 1 ? 1 : 0) + c.makers().filter(id => c.stock(id) >= 1).length + (s.craft && s.gt >= s.craft.t0 + s.craft.dur ? 1 : 0);
     $('#p-collect').classList.toggle('hidden', ready < 2);
     $('#p-collect').textContent = `🧺 Surinkti viską (${ready})`;
     const open = c.questOpen().filter(e => !e.claimed), q = open.find(e => e.p[0] >= e.p[1]) || open[0];
@@ -251,6 +251,10 @@
       avilys: l => `${l ? c.prod(4, l).toFixed(1) : 0} medaus/val.`,
       dirbtuves: l => `gamyba ×${c.prod(1, Math.max(1, l)).toFixed(2)} greičiau`,
       bruno_namelis: l => `+${Math.floor(l / 3)} ❤️ už sąveiką`, murzes_namelis: l => `+${Math.floor(l / 3)} ❤️ už sąveiką`,
+      vistide: l => `${l ? c.prod(3, l).toFixed(1) : 0} kiaušinių/val., vištų ${Math.min(4, 2 + Math.floor((Math.max(l, 1) - 1) / 4))}`,
+      karvide: l => `${l ? c.prod(2, l).toFixed(1) : 0} pieno/val.`,
+      anciu_namelis: l => `${l ? c.prod(2, l).toFixed(1) : 0} kiaušinių/val., ančių ${Math.min(3, 2 + Math.floor((Math.max(l, 1) - 1) / 4))}`,
+      prekystalis: l => `+${l ? 1 + Math.floor((l - 1) / 4) : 0} užsakymai turgelyje`,
       siltnamis: l => `lysvės ${Math.min(12, 4 + 2 * (Math.max(l, 1) - 1))}, augimas ×${c.prod(1, Math.max(1, l)).toFixed(2)}`
     }[id];
     return `<b style="display:inline;font-size:13px">Dabar:</b> ${f(L)}${L < c.B[id].maxLevel ? ` → <b style="display:inline;font-size:13px">${L + 1} lyg.:</b> ${f(L + 1)}` : ''}`;
@@ -261,6 +265,7 @@
     let html = row(ic(`buildings/${b.id}/icon`, b.emoji), `${esc(b.name)} · ${L ? L + ' lygis' : 'nepastatyta'}`, `${esc(b.desc)}<br>${this.effect(b.id)}`,
       L >= b.maxLevel ? '' : btn('upgrade', `${L ? '⬆ Tobulinti' : '🔨 Statyti'} · 🪙 ${cost}`, { id: b.id }, 'small', s.coins < cost || s.level < b.unlockLevel));
     if (o.id === 'avilys' && L) html += row('<span class="emo">🍯</span>', `Medus avilyje: ${Math.floor(c.honey())}`, `Gamina ${c.honeyRate().toFixed(1)}/val., kaupia iki ${Math.round(c.offlineCap() / 3600)} val.`, btn('honey', 'Surinkti', {}, 'small', c.honey() < 1));
+    if (b.make && L) { const it = c.itemInfo(b.make.item), n = Math.floor(c.stock(o.id)); html += row(`<span class="emo">${it.emoji}</span>`, `${esc(it.name)}: ${n}`, `Gamina ${c.makeRate(o.id).toFixed(1)}/val., kaupia iki ${Math.round(c.offlineCap() / 3600)} val.`, btn('stock', 'Surinkti', { id: o.id }, 'small', n < 1)); }
     if (o.id === 'dirbtuves' && L) {
       if (s.craft) { const done = s.gt >= s.craft.t0 + s.craft.dur, r = c.REC[s.craft.r]; html += row(`<span class="emo">${c.itemInfo(r.out).emoji}</span>`, esc(r.name), done ? 'Paruošta!' : `Liko ${fmtT(s.craft.t0 + s.craft.dur - s.gt)}<div class="bar"><i style="width:${100 * (s.gt - s.craft.t0) / s.craft.dur}%"></i></div>`, btn('craftget', 'Paimti', {}, 'small', !done)); }
       html += '<h3>Receptai</h3>' + c.D.recipes.recipes.map(r => {
@@ -347,6 +352,7 @@
         if (first) { this.toast('Pastatyta! Pasirink, kur jis stovės ✋'); return act_bmove(d.id); } return this.render(); }
       case 'bmove': return act_bmove(d.id);
       case 'honey': return done(c.collectHoney());
+      case 'stock': return done(c.collectStock(d.id));
       case 'craft': return done(c.craft(d.id));
       case 'craftget': return done(c.collectCraft());
       case 'pet': if (c.interact(d.who, d.kind)) g.pets.react(d.who, d.kind); return done(true);
@@ -380,8 +386,9 @@
     if (h.t === 'building') {
       if (['bruno_namelis', 'murzes_namelis'].includes(h.id) && c.lv(h.id)) return this.open('gyvunai', { who: h.id.startsWith('bruno') ? 'bruno' : 'murze' });
       if (h.id === 'avilys' && c.honey() >= 1) { c.collectHoney(); g.save(); return; }
+      if (c.B[h.id].make && c.stock(h.id) >= 1) { c.collectStock(h.id); g.save(); return; }
       if (h.id === 'dirbtuves' && c.collectCraft()) { g.save(); return; }
-      if (h.id === 'turgelis') return this.open('parduotuve', { tab: s.orders.some(o => Object.entries(o.items).every(([i, n]) => (s.inv[i] || 0) >= n)) ? 'uzsakymai' : 'parduoti' });
+      if (h.id === 'turgelis' || h.id === 'prekystalis' && c.lv(h.id)) return this.open('parduotuve', { tab: s.orders.some(o => Object.entries(o.items).every(([i, n]) => (s.inv[i] || 0) >= n)) ? 'uzsakymai' : 'parduoti' });
       return this.open('pastatas', { id: h.id });
     }
     if (h.t === 'deco') {
@@ -594,6 +601,7 @@
     if (r.capped) L.push(`🕰️ Sodas dirbo ${cr} val. (daugiau leidžia didesnis sandėlis).`);
     if (r.grown) L.push(`🌱 Užaugo augalų: ${r.grown} (iš viso paruošta ${r.readyNow})`);
     if (r.honey) L.push(`🍯 Bitės pagamino medaus: ${r.honey}`);
+    for (const i in r.made || {}) L.push(`${c.itemInfo(i).emoji} Ūkyje laukia: ${c.itemInfo(i).name.toLowerCase()} ×${r.made[i]}`);
     if (r.crafted) L.push('🛠️ Dirbtuvėse produktas paruoštas');
     if (r.value) L.push(`🪙 Laukia derliaus už ≈ ${num(r.value)} monetų`);
     if (r.treasures) L.push(`🐱 Murzė paslėpė ${r.treasures} daiktus – ieškok blizgučių sode`);
