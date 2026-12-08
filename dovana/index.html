@@ -1943,7 +1943,8 @@ button.tveh{cursor:pointer;box-shadow:0 3px 0 rgba(120,85,45,.18)}
 /* Domino lygių žemėlapis: visas etapas (10 lygių) telpa ekrane be slinkimo – žemėlapis užima vietą tarp antraštės ir apatinės juostos; etapas keičiamas rodyklėmis arba braukiant aukštyn / žemyn */
 .smscr.dmm{height:100vh;height:100dvh;min-height:0;overflow:hidden}
 .dmm .smmap{flex:1 1 0;min-height:0;max-width:none;touch-action:pinch-zoom}
-.dmm .sudmap{height:100%}
+.dmm .sudmap{height:100%;overflow:hidden}.dmm .smmap{overflow:hidden}
+.dmw .isl.pic .isl-img{-webkit-mask-image:radial-gradient(closest-side,#000 80%,transparent);mask-image:radial-gradient(closest-side,#000 80%,transparent)}.dmw .isl.pic .isl-plq{bottom:-10px}
 .dmm .sudmapbar{margin:6px 10px calc(8px + env(safe-area-inset-bottom,0px))}
 /* nuolatinis judesys čia – tik SMIL (SCREENS.domMap), todėl paveldėtos CSS animacijos išjungtos */
 .dmm .sudmap .sn .sni,.dmm .sudmap .sx .sni,.dmm .sudmap .sc .sni,.dmm .sudmap .smpets,.dmm.smscr .sudmapbar .btn.primary,.dmm .smplq .smarr:not(:disabled),.dmw .isl,.dmw .isl.cur .isl-plq{animation:none}
@@ -10935,7 +10936,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.292';
+const APP_VERSION = '2.0.293';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
@@ -12119,19 +12120,20 @@ A.rescueRules = () => { rxxCss(); modal('<button class="btn icon admx rxxx" oncl
     let ss = 0, all = 0; for (let L = first; L < first + 10; L++) ss += Q.stars[L] || 0; for (const k in Q.stars) all += Q.stars[k] || 0;
     const arrow = d => `<button class="smarr" ${(d < 0 ? !w && !stg : w === 9 && stg === 9) ? 'disabled' : ''} onclick="A.domStg(${w},${stg + d})" aria-label="${d < 0 ? (stg ? 'Ankstesnis etapas' : 'Ankstesnis pasaulis') : stg < 9 ? 'Kitas etapas' : 'Kitas pasaulis'}">${d < 0 ? '◀' : '▶'}</button>`;
     const [sk1, sk2] = M.sky.split(',');
+    const PP = pts.concat([chestP, chalP]), xs = PP.map(p => p[0]), ys = PP.map(p => p[1]), x0 = Math.max(0, Math.min(...xs) - 44), x1 = Math.min(360, Math.max(...xs) + 44), y0 = Math.max(0, Math.min(...ys) - 86), y1 = Math.min(H, Math.max(...ys) + 52), vb = [x0, y0, x1 - x0, y1 - y0].map(f1).join(' '); // tik lygių sritis turi tilpti, likęs paveikslas užpildo šonus (be dangaus juostų)
     return `${SM_DEFS}<style>.smscr.dmm{--smgc:linear-gradient(${sk1},${sk2});--sk1:${sk1};--sk2:${sk2}}</style><div class="smscr dmm">
 <div class="smhead"><div class="top"><button class="btn icon bk" onclick="A.back()" aria-label="Atgal">${uip('p_back') || '←'}</button><button class="smwbtn" onclick="A.go('domWorlds')"><span class="gl">🌍 </span>Pasauliai</button><span class="smcnt" aria-label="Letenėlės: ${st.paws}"><i class="smcoin st">${smIcon('smPaw', 26)}</i><span class="ui-paws-n">${fmtNum(st.paws)}</span></span><span class="smcnt small" aria-label="Domino žvaigždutės: ${all}"><i class="smcoin st">${smIcon('smStar', 20)}</i>${fmtNum(all)}</span></div>
 <div class="smplq">${arrow(-1)}<div><b>${w + 1}. ${T[0]}</b><small aria-label="Lygiai nuo ${first} iki ${first + 9}. Šio etapo žvaigždutės: ${ss} iš 30"><span>Lygiai ${first} – ${first + 9}</span> <span>· ${smIcon('smStar', 17)} ${ss}</span></small></div>${arrow(1)}</div></div>
-<div class="smmap"><svg class="sudmap" viewBox="0 0 360 ${f1(H)}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Domino lygių takelis: ${T[0]}"><image href="${M.im.d}" width="360" height="${f1(H)}" onerror="this.remove()"/>${nodes.concat([chal, chest, pets]).sort((a, b) => a[0] - b[0]).map(a => a[1]).join('')}${tw}<g pointer-events="none">${stars}</g><g class="smnum" pointer-events="none" aria-hidden="true">${nums}</g><g class="smcore" fill="transparent" aria-hidden="true">${cores}</g></svg></div>${mapLife(T[1], 'd' + w)}
+<div class="smmap"><svg class="sudmap" viewBox="${vb}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Domino lygių takelis: ${T[0]}"><image href="${M.im.d}" width="360" height="${f1(H)}" onerror="this.remove()"/>${nodes.concat([chal, chest, pets]).sort((a, b) => a[0] - b[0]).map(a => a[1]).join('')}${tw}<g pointer-events="none">${stars}</g><g class="smnum" pointer-events="none" aria-hidden="true">${nums}</g><g class="smcore" fill="transparent" aria-hidden="true">${cores}</g></svg></div>${mapLife(T[1], 'd' + w)}
 <div class="sudmapbar"><button class="btn" onclick="A.go('domSetup')">⚙️ Laisva partija</button><button class="btn primary" onclick="A.domLevel(${Q.cur})">▶ Lygis ${Q.cur}</button></div></div>`;
   };
   // Pasaulių sąrašas (kaip Sudoku): salos viršus – pasaulio paveikslėlio viršus; paliesta sala priartėja ir atsiveria jos žemėlapis
   SCREENS.domWorlds = () => {
-    const Q = q(), wCur = wOf(Q.cur), R = 400, cx = w => w % 2 ? 68 : 32, cy = w => w * R + 170; let all = 0, allS = 0, way = '';
+    const Q = q(), wCur = wOf(Q.cur), R = 430, cx = w => w % 2 ? 68 : 32, cy = w => w * R + 170; let all = 0, allS = 0, way = '';
     setTimeout(() => { const e = document.querySelector('.dmw .isl.cur'); if (e && scr === 'domWorlds') e.scrollIntoView({ block: 'center' }); }, 60);
     const isles = DOM_WORLDS.map((T, w) => {
       const s = wStat(w), open = w <= wCur, first = w * PER + 1; all += s.done; allS += s.stars;
-      return `<button class="isl ${w % 2 ? 'r' : 'l'}${w === wCur ? ' cur' : ''}${open ? '' : ' lock'}" style="top:${w * R}px;--i:${w};--g:#c9a46a" onclick="A.domIsl(this,${w})" aria-label="${w + 1}. ${T[0]}: ${open ? `įveikta ${s.done} iš ${PER} lygių, žvaigždutės: ${s.stars}` : 'dar užrakintas'}"><span class="isl-top"><img src="${mapOf(w).im.d}" alt="" style="object-position:50% 12%" draggable="false"></span><svg class="isl-rock" viewBox="0 0 160 120" aria-hidden="true"><path d="M2 14Q80 46 158 14L140 58Q130 84 112 72L98 108Q84 122 70 96L50 80Q34 86 24 58Z" fill="url(#islR)"/><path d="M24 58 44 34 50 80ZM70 96 84 46 98 108ZM112 72 124 40 140 58Z" fill="#000" opacity=".17"/></svg>${s.done === PER ? '<span class="isl-bdg">🏆</span>' : open ? '' : `<span class="isl-bdg lk">${smIcon('smLock', 26, 30)}</span>`}<span class="isl-plq"><b>${w + 1}. ${T[0]}</b>${open ? `<span class="smprog"><span class="smpill"><i style="width:${s.done}%"></i><em>${s.done} / ${PER}</em></span><span class="smst">${smIcon('smStar', 16)}${s.stars}</span></span>` : `<small>${first} – ${first + PER - 1}</small>`}</span></button>`;
+      return `<button class="isl pic ${w % 2 ? 'r' : 'l'}${w === wCur ? ' cur' : ''}${open ? '' : ' lock'}" style="top:${w * R}px;--i:${w};--g:#c9a46a" onclick="A.domIsl(this,${w})" aria-label="${w + 1}. ${T[0]}: ${open ? `įveikta ${s.done} iš ${PER} lygių, žvaigždutės: ${s.stars}` : 'dar užrakintas'}"><img class="isl-img" src="${mapOf(w).im.d}" alt="" draggable="false">${s.done === PER ? '<span class="isl-bdg">🏆</span>' : open ? '' : `<span class="isl-bdg lk">${smIcon('smLock', 26, 30)}</span>`}<span class="isl-plq"><b>${w + 1}. ${T[0]}</b>${open ? `<span class="smprog"><span class="smpill"><i style="width:${s.done}%"></i><em>${s.done} / ${PER}</em></span><span class="smst">${smIcon('smStar', 16)}${s.stars}</span></span>` : `<small>${first} – ${first + PER - 1}</small>`}</span></button>`;
     }).join('');
     for (let w = 0; w < 9; w++) way += `<path class="${w < wCur ? 'on' : ''}" d="M${cx(w)} ${cy(w)}C${cx(w)} ${cy(w) + R * .6} ${cx(w + 1)} ${cy(w + 1) - R * .6} ${cx(w + 1)} ${cy(w + 1)}"/>`; // tiltas tarp salų: atrakintas – auksinis
     const sky = PETS.sm_sky; // dangus – kaip Sudoku pasaulių sąraše, tik nejudantis (be nuolatinės CSS animacijos)
