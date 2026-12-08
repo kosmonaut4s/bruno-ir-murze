@@ -98,6 +98,7 @@
   const btn = (act, label, data, cls, dis) => `<button class="btn ${cls || ''}" data-act="${act}" ${Object.entries(data || {}).map(([k, v]) => `data-${k}="${esc(v)}"`).join(' ')} ${dis ? 'disabled' : ''}>${label}</button>`;
   const cats = list => window.SodasCore.CATS.map(([id, t]) => [t, list.filter(p => window.SodasCore.catOf(p) === id)]).filter(g => g[1].length); // [[antraštė, augalai], …] be tuščių grupių
 
+  const fxT = p => { const F = p.fx && window.SodasCore.FX[p.fx]; return F ? `<br><b>${F.emoji} ${F.txt}</b>` : ''; }; // augalo funkcija (Core.FX)
   UI.prototype.v_augalai = function (o) {
     const c = this.c, s = c.s;
     if (o.bed) {
@@ -107,15 +108,15 @@
       G.sort((a, q) => shut(a) - shut(q) || L.indexOf(a[1][0]) - L.indexOf(q[1][0])); // grupė, kurioje dar viskas užrakinta, – gale; kitos – kaip zonos sąraše (Gėlių sode pirma gėlės, saloje – jos daržovės)
       const wx = c.weather(), wm = p => { const m = c.wxMult(p, wx); return m > 1 ? ` · <b>${wx.e} dabar auga greičiau, derlius +1</b>` : m < 1 ? ` · ${wx.e} dabar lėčiau` : ''; };
       const f = this.pf || 'visi', okP = p => !c.canPlant(p.id, d.zone) && ((s.inv['seed:' + p.id] || 0) > 0 || s.coins >= p.seedCost); // filtras (this.pf) – kaip dirbtuvėse
-      const has = k => G.some(g => g[1].some(p => Core.catOf(p) === k)), CH = [['visi', 'Visi'], ['galiu', '✅ Galiu sodinti'], ['palanku', wx.e + ' Palanku dabar']].concat(Core.CATS.filter(([k]) => has(k)));
-      const G2 = G.map(([h, l]) => [h, l.filter(p => f === 'visi' || (f === 'galiu' ? okP(p) : f === 'palanku' ? c.wxMult(p, wx) > 1 : Core.catOf(p) === f))]).filter(g => g[1].length);
+      const has = k => G.some(g => g[1].some(p => Core.catOf(p) === k)), CH = [['visi', 'Visi'], ['galiu', '✅ Galiu sodinti'], ['palanku', wx.e + ' Palanku dabar'], ['fx', '✨ Su funkcija']].concat(Core.CATS.filter(([k]) => has(k)));
+      const G2 = G.map(([h, l]) => [h, l.filter(p => f === 'visi' || (f === 'galiu' ? okP(p) : f === 'palanku' ? c.wxMult(p, wx) > 1 : f === 'fx' ? !!p.fx : Core.catOf(p) === f))]).filter(g => g[1].length);
       return { title: 'Ką sodinsime? 🌱', html: `<p class="note">${esc(c.Z[d.zone].name)} · laistymas sutrumpina augimą</p><p class="note">${wx.e} ${wx.n}: ${wx.tip}</p>`
         + '<div class="rchips">' + CH.map(([k, n]) => btn('pfilter', n, { f: k }, 'small' + (k === f ? ' on' : ''))).join('') + '</div>'
         + (G2.length ? '' : '<p class="note">Čia tokių augalų nėra – pasirink kitą filtrą 🌱</p>') + G2.map(([t, list]) => (G2.length > 1 ? `<h3>${t}</h3>` : '') + list.map(p => {
         const why = c.canPlant(p.id, d.zone), seeds = s.inv['seed:' + p.id] || 0, poor = !seeds && s.coins < p.seedCost;
         const one = btn('plant', seeds ? `Sodinti (sėkla ×${seeds})` : `🪙 ${p.seedCost}`, { id: p.id }, '', poor);
         return row(ic(`plants/${p.id}/icon`, p.emoji), `${esc(p.name)} <small style="display:inline">· ${RAR[p.rarity]}</small>`,
-          `⏱ ${fmtT(p.growthTime / c.speed(d.zone))} · derlius ×${p.harvestYield} · 🪙 ${p.harvestValue}/vnt. · 💧×${p.water}${wm(p)}`,
+          `⏱ ${fmtT(p.growthTime / c.speed(d.zone))} · derlius ×${p.harvestYield} · 🪙 ${p.harvestValue}/vnt. · 💧×${p.water}${wm(p)}${p.regrowTime ? ' · derlius kartojasi' : ''}${fxT(p)}`,
           why ? `<span class="btn gray small">🔒 ${why}</span>` : free > 1 ? `<span class="two">${one}${btn('plantall', `Visame plote (${free})`, { id: p.id }, 'alt', poor)}</span>` : one, !!why);
       }).join('')).join('') + `<h3>Ši lysvė</h3><p>${btn('bedmove', '✋ Perkelti lysvę', {}, 'alt small')} ${(c.fenceCells(o.bed.x, o.bed.y).length ? btn('bedfence', `🪵 Aptverti tvorele · 🪙 ${Core.FENCE_COST * c.fenceCells(o.bed.x, o.bed.y).length}`, {}, 'small', s.coins < Core.FENCE_COST * c.fenceCells(o.bed.x, o.bed.y).length) : btn('bedunfence', '🪵 Nuimti tvorelę', {}, 'gray small'))} ${!Core.SLOT_ZONES[d.zone] ? (b.plant ? '' : btn('bedgrass', '🌿 Užsėti žole', {}, 'small'))
         : s.level >= Core.BED_SELL_LV ? btn('bedsell', '🪙 Parduoti lysvę', {}, 'gray small') : `<span class="btn gray small">🔒 Parduoti nuo ${Core.BED_SELL_LV} lyg.</span>`}</p>` };
@@ -123,7 +124,7 @@
     let html = '<p class="note">Augalų atlasas: visi augalai ir kur jie auga. Sodinti – bakstelk laisvą lysvę sode.</p>';
     for (const [t, ps] of cats(c.D.zones.zones.concat(c.ISL.filter(I => s.zones[I.id] || I.id === c.nextIsland())).flatMap(z => c.D.plants.filter(p => p.zone === z.id)))) { // grupėje – teritorijų tvarka; tolimesnės salos – staigmena
       html += `<h3>${t} · ${ps.length}</h3>` + ps.map(p => row(ic(`plants/${p.id}/icon`, p.emoji), esc(p.name) + (s.col.flower_atlas[p.id] ? ' ✔' : ''),
-        `${esc(c.Z[p.zone].name)}${s.zones[p.zone] ? '' : ' 🔒'} · Lv. ${p.unlockLevel} · ⏱ ${fmtT(p.growthTime)} · ×${p.harvestYield} · 🪙 ${p.harvestValue} · ${RAR[p.rarity]}${p.regrowTime ? ' · derlius kartojasi' : ''}`, '', s.level < p.unlockLevel || !s.zones[p.zone])).join('');
+        `${esc(c.Z[p.zone].name)}${s.zones[p.zone] ? '' : ' 🔒'} · Lv. ${p.unlockLevel} · ⏱ ${fmtT(p.growthTime)} · ×${p.harvestYield} · 🪙 ${p.harvestValue} · ${RAR[p.rarity]}${p.regrowTime ? ' · derlius kartojasi' : ''}${fxT(p)}`, '', s.level < p.unlockLevel || !s.zones[p.zone])).join('');
     }
     return { title: 'Augalai', html };
   };
@@ -190,7 +191,7 @@
     let html = '';
     if (tab === 'uzduotys') {
       const K = { story: '📖 Istorija', island: '🌴 Salos', daily: '☀️ Šiandien', weekly: '📅 Savaitė' };
-      html += `<p class="note">⭐ Žvaigždutes gauni už užduotis: istorijos, kasdienes (3 per dieną) ir savaitės. Už jas atrakinamos naujos sodo teritorijos (žemėlapyje). Dabar turi: ⭐ ${c.s.stars}</p>`;
+      html += `<p class="note">⭐ Žvaigždutes gauni už užduotis: istorijos, kasdienes (4 per dieną) ir savaitės. Už jas atrakinamos naujos sodo teritorijos (žemėlapyje). Dabar turi: ⭐ ${c.s.stars}</p>`;
       let last = '';
       for (const e of c.questOpen()) {
         if (e.kind !== last) { html += `<h3>${K[e.kind]}</h3>`; last = e.kind; }
@@ -223,7 +224,13 @@
       + r('⏩', 'Laikas', 'Gamyba baigta, avilys pilnas', b('time', 'Prasukti'))
       + r('🧺', 'Sandėlis', 'Po 10 visko, kiek telpa', b('inv', '+10 visko'))
       + r('🏡', 'Teritorijos', 'Atverti visus namų sodus', b('zones', 'Atverti'))
-      + r('🐶', 'Bruno ir Murzė', 'Be laukimo', b('pets', 'Nuimti laukimą')) };
+      + r('🐶', 'Bruno ir Murzė', 'Be laukimo · draugystė', b('pets', 'Nuimti laukimą'), b('hearts', '+10 ❤️'))
+      + '<h3>Salos</h3>' + r('🏝️', 'Salų grandinė', (this.c.islandStep() || {}).title || 'Visos atliktos', b('islstep', 'Kitas žingsnis'), b('islall', 'Atverti visas'))
+      + '<h3>Užduotys</h3>' + r('📜', 'Istorija', (this.c.story() || {}).title || 'Visos atliktos', b('story', 'Atlikti'))
+      + r('📅', 'Dienos užduotys', 'Naujos šiandien', b('daily', 'Atnaujinti'))
+      + '<h3>Pastatai ir daiktai</h3>' + r('🏗️', 'Pastatai', 'Visi pastatyti, aukščiausio lygio', b('bmax', 'Maksimaliai'))
+      + r('🌰', 'Sėklos', 'Po 10 kiekvieno augalo', b('seeds', '+10 sėklų'))
+      + r('🎀', 'Dekoracijos', 'Po 1 kiekvienos į inventorių', b('decos', '+1 visų')) };
   };
   UI.prototype.v_statistika = function () { // paspaudus lygio ženklelį
     const c = this.c, s = c.s, n = t => num(s.cnt[t + ':any'] || 0), B = Object.values(s.beds);
@@ -382,6 +389,16 @@
         else if (k === 'inv') { const L = c.D.plants.map(p => p.id).concat(Object.keys(c.IT)); for (let i = 0; i < 10; i++) for (const id of L) if (c.space() > 0) c.add(id, 1); } // tik iki sandėlio talpos – kitaip derliaus nebenuimsi
         else if (k === 'zones') { const L = s.level; for (const z of c.D.zones.zones) if (!z.island && !s.zones[z.id]) { s.level = Math.max(L, z.unlockLevel); s.coins += z.cost; s.stars += z.stars; c.unlockZone(z.id); } s.level = Math.max(L, s.level); }
         else if (k === 'pets') for (const id in s.pets) s.pets[id].cd = {};
+        else if (k === 'hearts') for (const id in s.pets) { s.pets[id].hearts += 10; c.friendRewards(id); }
+        else if (k === 'islstep' || k === 'islall') { // salų žingsniai – be laukimo; atvertos salos – be animacijos
+          s.level = Math.max(s.level, c.D.quests.islandsStart.level); for (const z of c.D.zones.zones) s.zones[z.id] = true; // grandinė prasideda tik atvėrus namų sodus
+          let st; while ((st = c.islandStep())) { s.isl.done[st.id] = 1; if (st.opens) { c.openIsland(st.opens); s.isl.r[st.opens] = 1; s.isl.v[st.opens] = 1; } if (k === 'islstep') break; }
+          c.events = c.events.filter(e => e.type !== 'island'); c.islandStep(); }
+        else if (k === 'story') { if (c.story()) { s.q.si++; c.questBase(c.story()); } }
+        else if (k === 'daily') { s.q.day = ''; s.q.week = ''; c.daily(Date.now()); }
+        else if (k === 'bmax') for (const B of c.D.buildings) { const o = s.buildings[B.id] || (s.buildings[B.id] = { lv: 0, x: B.tile[0], y: B.tile[1] }); o.lv = B.maxLevel; }
+        else if (k === 'seeds') for (const p of c.D.plants) c.add('seed:' + p.id, 10);
+        else if (k === 'decos') for (const d of c.D.decorations) c.add('deco:' + d.id, 1);
         g.world.dirty = true; g.save(); this.toast('Atlikta ✔'); this.render(); return; }
       case 'plant': if (c.plant(this.cur.opts.bed.x, this.cur.opts.bed.y, d.id)) { g.save(); this.close(); } else this.render(); return;
       case 'plantall': { const o = this.cur.opts.bed; let n = 0; // pirma sėklos, tada monetos; pritrūkus – sustojama

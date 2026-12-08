@@ -402,7 +402,7 @@
     if (this.s.inv[seed] > 0) this.add(seed, -1);
     else if (this.s.coins >= p.seedCost) this.s.coins -= p.seedCost;
     else return this.fail('Trūksta monetų sėklai');
-    Object.assign(b, { plant: id, t0: this.s.gt, dur: p.growthTime / this.speed(d.zone), boost: 0, water: 0, regrow: false, fert: 0 });
+    Object.assign(b, { plant: id, t0: this.s.gt, dur: p.growthTime / this.speed(d.zone), boost: 0, water: 0, regrow: false, fert: 0 }); this.fxApply(x, y);
     this.count('plant', id); this.countAt('plant', d.zone);
     this.emit('plant', { x, y, id });
     return true;
@@ -467,16 +467,28 @@
   Core.prototype.harvest = function (x, y) {
     const b = this.s.beds[k(x, y)];
     if (!b || !b.plant || this.progress(b) < 1) return false;
-    const p = this.P[b.plant], n = p.harvestYield + (this.wxMult(p) > 1 ? 1 : 0); // palankus oras – vienu daugiau
+    const p = this.P[b.plant], n = p.harvestYield + (this.wxMult(p) > 1 ? 1 : 0) + (this.fxNear(x, y, 'yield') ? 1 : 0); // palankus oras / derlingas kaimynas – vienu daugiau
     if (this.space() < n) return this.fail('Sandėlis pilnas! Parduok ką nors turgelyje arba patobulink sandėlį.');
     this.add(p.id, n);
     this.count('harvest', p.id, n); this.countAt('harvest', this.bedDef(x, y).zone, n);
     this.gainXp(p.xp);
     if (p.zone === 'flower_garden') this.s.col.flower_atlas[p.id] = true;
     this.emit('harvest', { x, y, id: p.id, n });
-    if (p.regrowTime) Object.assign(b, { t0: this.s.gt, dur: p.regrowTime / this.speed(this.bedDef(x, y).zone), boost: 0, water: 0, regrow: true, fert: 0 });
+    if (p.regrowTime) { Object.assign(b, { t0: this.s.gt, dur: p.regrowTime / this.speed(this.bedDef(x, y).zone), boost: 0, water: 0, regrow: true, fert: 0 }); this.fxApply(x, y); }
     else unplant(b);
     return true;
+  };
+  // 2026-12-09 augalai su funkcija (plants.json fx): veikia 8 gretimas lysves
+  Core.FX = { grow: { emoji: '🌿', txt: 'Kaimynės auga 20 % greičiau' }, water: { emoji: '💧', txt: 'Kaimynės palaistomos savaime' }, yield: { emoji: '🧺', txt: 'Kaimynės duoda +1 derliaus' }, honey: { emoji: '🐝', txt: 'Avilys neša +10 % medaus (iki +100 %)' } };
+  Core.prototype.near = function (x, y) { const o = []; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const b = (dx || dy) && this.s.beds[k(x + dx, y + dy)]; if (b && b.plant) o.push(b); } return o; };
+  Core.prototype.fxNear = function (x, y, f) { return this.near(x, y).some(b => this.P[b.plant] && this.P[b.plant].fx === f); };
+  Core.prototype.autoWater = function (b) { const p = this.P[b.plant]; while (b.water < p.water && this.progress(b) < 1) { b.boost += this.remaining(b) * this.waterFrac(); b.water++; } };
+  Core.prototype.fxApply = function (x, y) { // ką tik pasodinta (ar vėl auga): gauna kaimynų naudą ir pati padeda kaimynėms
+    const b = this.s.beds[k(x, y)], p = this.P[b.plant];
+    if (this.fxNear(x, y, 'grow')) b.dur *= .8;
+    if (this.fxNear(x, y, 'water')) this.autoWater(b);
+    if (p.fx === 'grow') for (const n of this.near(x, y)) if (this.progress(n) < 1) n.boost += this.remaining(n) * .2;
+    if (p.fx === 'water') for (const n of this.near(x, y)) this.autoWater(n);
   };
   const unplant = b => { for (const f of ['plant', 't0', 'dur', 'boost', 'water', 'regrow', 'fert']) delete b[f]; };
   Core.prototype.readyBeds = function () {
@@ -513,7 +525,7 @@
     this.emit('upgrade', { id, lv: L + 1 });
     return true;
   };
-  Core.prototype.honeyRate = function () { const L = this.lv('avilys'); return L ? this.prod(4, L) : 0; }; // je Stunde
+  Core.prototype.honeyRate = function () { const L = this.lv('avilys'); if (!L) return 0; let n = 0; for (const key in this.s.beds) { const b = this.s.beds[key]; if (b.plant && this.P[b.plant] && this.P[b.plant].fx === 'honey') n++; } return this.prod(4, L) * (1 + .1 * Math.min(10, n)); }; // je Stunde; medingi augalai – daugiau
   Core.prototype.honey = function () {
     const r = this.honeyRate(); if (!r) return 0;
     return Math.min(r * (this.s.gt - this.s.hive.t) / 3600, r * this.offlineCap() / 3600);
@@ -750,9 +762,9 @@
     const s = this.s, day = Core.dayKey(wall), Q = this.D.quests;
     if (s.q.day !== day) {
       s.q.day = day; s.q.dclaimed = {};
-      const pool = Q.dailyPool.filter(d => !d.needBuilding || this.lv(d.needBuilding));
+      const pool = Q.dailyPool.filter(d => (!d.needBuilding || this.lv(d.needBuilding)) && s.level >= (d.minLevel || 0) && (!d.goal.id || !this.P[d.goal.id] || !this.canPlant(d.goal.id, this.P[d.goal.id].zone)));
       let h = 0; for (const c of day) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-      s.q.daily = Q.dailyFixed.map(d => d.id).concat(pool[h % pool.length].id);
+      const a = h % pool.length, b = (a + 1 + (h >>> 8) % Math.max(1, pool.length - 1)) % pool.length; s.q.daily = Q.dailyFixed.map(d => d.id).concat(pool[a].id, pool.length > 1 ? pool[b].id : []); // 2026-12-09: dvi atsitiktinės
       for (const id of s.q.daily) this.questBase(this.quest(id));
       this.spawnTreasures(day);
       this.refreshOrders();
