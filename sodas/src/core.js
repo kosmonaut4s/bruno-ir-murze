@@ -292,7 +292,7 @@
   // 2026-12-07 laisvas sodas: mama pati kasa lysves bet kurioje žolėje (pigiai, be ribos), vėl užsėja žole, tiesia ir ardo takus.
   // Tvenkinys (lelijos) ir šiltnamis (priklauso nuo šiltnamio lygio) lieka su senais lysvių sąrašais.
   Core.DIG_COST = 5; Core.FENCE_COST = 8; // tvorelė – už langelį
-  Core.SLOT_ZONES = { pond: 1, greenhouse: 1 };
+  Core.SLOT_ZONES = { pond: 1 }; // 2026-12-08: šiltnamio teritorijoje mama kasa ir tiesia takus kaip visur
   Core.prototype.canEdit = function (x, y) { const z = this.zoneAt(x, y); return !!z && !!this.s.zones[z] && !Core.SLOT_ZONES[z] && !this.isBridge(x, y) && !this.HEAD[k(x, y)]; }; // tilto galva – visada laisva
   Core.prototype.dig = function (x, y) {
     if (!this.canEdit(x, y)) return this.fail(Core.SLOT_ZONES[this.zoneAt(x, y)] ? 'Čia lysvės statomos per „Statyti“' : 'Čia kasti negalima');
