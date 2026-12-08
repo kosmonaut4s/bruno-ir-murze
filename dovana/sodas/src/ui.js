@@ -116,7 +116,7 @@
         return row(ic(`plants/${p.id}/icon`, p.emoji), `${esc(p.name)} <small style="display:inline">· ${RAR[p.rarity]}</small>`,
           `⏱ ${fmtT(p.growthTime / c.speed(d.zone))} · derlius ×${p.harvestYield} · 🪙 ${p.harvestValue}/vnt. · 💧×${p.water}${wm(p)}`,
           why ? `<span class="btn gray small">🔒 ${why}</span>` : free > 1 ? `<span class="two">${one}${btn('plantall', `Visame plote (${free})`, { id: p.id }, 'alt', poor)}</span>` : one, !!why);
-      }).join('')).join('') + `<h3>Ši lysvė</h3><p>${btn('bedmove', '✋ Perkelti lysvę', {}, 'alt small')} ${!Core.SLOT_ZONES[d.zone] ? (b.plant ? '' : btn('bedgrass', '🌿 Užsėti žole', {}, 'small'))
+      }).join('')).join('') + `<h3>Ši lysvė</h3><p>${btn('bedmove', '✋ Perkelti lysvę', {}, 'alt small')} ${b.dug ? (c.fenceCells(o.bed.x, o.bed.y).length ? btn('bedfence', `🪵 Aptverti tvorele · 🪙 ${Core.FENCE_COST * c.fenceCells(o.bed.x, o.bed.y).length}`, {}, 'small', s.coins < Core.FENCE_COST * c.fenceCells(o.bed.x, o.bed.y).length) : btn('bedunfence', '🪵 Nuimti tvorelę', {}, 'gray small')) : ''} ${!Core.SLOT_ZONES[d.zone] ? (b.plant ? '' : btn('bedgrass', '🌿 Užsėti žole', {}, 'small'))
         : s.level >= Core.BED_SELL_LV ? btn('bedsell', '🪙 Parduoti lysvę', {}, 'gray small') : `<span class="btn gray small">🔒 Parduoti nuo ${Core.BED_SELL_LV} lyg.</span>`}</p>` };
     }
     let html = '<p class="note">Augalų atlasas: visi augalai ir kur jie auga. Sodinti – bakstelk laisvą lysvę sode.</p>';
@@ -344,6 +344,8 @@
       case 'plantall': { const o = this.cur.opts.bed; let n = 0; // pirma sėklos, tada monetos; pritrūkus – sustojama
         for (const [x, y] of this.plotFree(o.x, o.y)) { if (!c.plant(x, y, d.id)) break; n++; }
         if (!n) return this.render(); g.save(); this.close(); this.toast(`Pasodinta: ${n} 🌱`); return; }
+      case 'bedfence': { const o = this.cur.opts.bed; if (c.fencePlot(o.x, o.y)) { g.save(); this.toast('Lysvė aptverta 🪵'); } this.render(); return; }
+      case 'bedunfence': { const o = this.cur.opts.bed; if (c.unfencePlot(o.x, o.y)) g.save(); this.render(); return; }
       case 'bedgrass': { const o = this.cur.opts.bed; if (c.grassOver(o.x, o.y)) { g.save(); this.close(); } else this.render(); return; }
       case 'tool': return this.setTool(d.t);
       case 'sell': return done(c.sell(d.id, +d.n));

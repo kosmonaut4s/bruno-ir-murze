@@ -290,7 +290,7 @@
   };
   // 2026-12-07 laisvas sodas: mama pati kasa lysves bet kurioje žolėje (pigiai, be ribos), vėl užsėja žole, tiesia ir ardo takus.
   // Tvenkinys (lelijos) ir šiltnamis (priklauso nuo šiltnamio lygio) lieka su senais lysvių sąrašais.
-  Core.DIG_COST = 5;
+  Core.DIG_COST = 5; Core.FENCE_COST = 8; // tvorelė – už langelį
   Core.SLOT_ZONES = { pond: 1, greenhouse: 1 };
   Core.prototype.canEdit = function (x, y) { const z = this.zoneAt(x, y); return !!z && !!this.s.zones[z] && !Core.SLOT_ZONES[z] && !this.isBridge(x, y) && !this.HEAD[k(x, y)]; }; // tilto galva – visada laisva
   Core.prototype.dig = function (x, y) {
@@ -303,6 +303,18 @@
     this.s.coins -= Core.DIG_COST; this.s.beds[k(x, y)] = { bought: true, z, paid: Core.DIG_COST, dug: 1 };
     this.count('dig'); this.countAt('dig', z); this.emit('bed', { x, y, dug: true });
     return true;
+  };
+  // Tvorelė aplink iškastą plotą: kaina už kiekvieną dar neaptvertą langelį; nuimti – nemokamai (be grąžinimo)
+  Core.prototype.fenceCells = function (x, y) { return this.plot(x, y).filter(([a, b]) => { const B = this.s.beds[k(a, b)]; return B && B.dug && !B.fence; }); };
+  Core.prototype.fencePlot = function (x, y) {
+    const L = this.fenceCells(x, y), cost = Core.FENCE_COST * L.length; if (!L.length) return false;
+    if (this.s.coins < cost) return this.fail('Trūksta monetų');
+    this.s.coins -= cost; for (const [a, b] of L) this.s.beds[k(a, b)].fence = 1;
+    this.count('fence', null, L.length); this.emit('fence', { x, y, n: L.length }); return true;
+  };
+  Core.prototype.unfencePlot = function (x, y) {
+    let n = 0; for (const [a, b] of this.plot(x, y)) { const B = this.s.beds[k(a, b)]; if (B && B.fence) { delete B.fence; n++; } }
+    if (n) this.emit('fence', { x, y, n: 0 }); return n > 0;
   };
   Core.prototype.grassOver = function (x, y) { // tuščia lysvė arba takas → vėl žolė
     const key = k(x, y), b = this.s.beds[key];
