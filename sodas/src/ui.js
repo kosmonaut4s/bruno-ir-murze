@@ -534,7 +534,7 @@
     if (t && w.cam.z < .9) w.zoomAt(w.W / 2, w.H * .45, .9); // iš toli langelis tik 29×14 px – pirštas užkabintų kelis (ir kasimas kainuoja)
     $('#toolbar').classList.remove('hidden'); $('#side').classList.add('hidden');
     document.querySelectorAll('#toolbar [data-tool]').forEach(b => b.classList.toggle('on', b.dataset.tool === t));
-    $('#tb-hint').innerHTML = HINT[t || ''] + (t ? '<small>Dviem pirštais – slinkti ir didinti</small>' : '');
+    $('#tb-hint').innerHTML = HINT[t || ''] + (t ? '<small>Vienu pirštu – slinkti · palaikyk ir vesk – daug langelių</small>' : '');
   };
   UI.prototype.endTool = function () { this.g.world.tool = null; $('#toolbar').classList.add('hidden'); $('#side').classList.remove('hidden'); };
   UI.prototype.toolAt = function (x, y, drag) {

@@ -1486,14 +1486,16 @@
       if (P.size === 1) {
         const st = start = { x: e.clientX, y: e.clientY, cx: this.cam.x, cy: this.cam.y, moved: false, tool: !!this.tool };
         const r = cv.getBoundingClientRect(), sx = e.clientX - r.left, sy = e.clientY - r.top, h = this.place || this.tool ? null : this.pick(sx, sy, true); // tik perkeliami daiktai – gyvūnas prieš būdą netrukdo; įrankio režime nieko nepakelia
-        if (this.tool) { this.painting = true; this.hoverAt(sx, sy); } // langelis po pirštu paryškinamas (drawTool)
+        if (this.tool) st.pt = setTimeout(() => { // palaikius pirštą vietoje – vedant kasama / tiesiamas takas; kitaip vienas pirštas slenka žemėlapį
+          if (start === st && !st.moved && P.size === 1) { st.paint = true; this.painting = true; this.hoverAt(sx, sy); navigator.vibrate && navigator.vibrate(25); }
+        }, 350);
         if (h && this.onPress) this.onPress(h); // perkėlimo režime daiktas paimamas vos prisilietus
         if (h && !this.place && this.onHold) st.hold = setTimeout(() => { // ilgas paspaudimas – pastatas (ir turgelis, būdos, kurių bakstelėjimas atidaro meniu), dekoracija ar lysvė pakyla tempti
           if (start === st && !st.moved && P.size === 1 && this.onHold(h)) { navigator.vibrate && navigator.vibrate(25); this.grabAt(st, sx, sy); }
         }, 550);
         this.grabAt(st, sx, sy);
       }
-      if (P.size === 2) { const [a, b] = [...P.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), z: this.cam.z, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 }; if (start) { start.moved = true; start.grab = null; start.pinch = true; clearTimeout(start.hold); } this.drag = null; this.painting = false; } // po dviejų pirštų likęs pirštas nebekasa
+      if (P.size === 2) { const [a, b] = [...P.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), z: this.cam.z, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 }; if (start) { start.moved = true; start.grab = null; start.pinch = true; clearTimeout(start.hold); clearTimeout(start.pt); } this.drag = null; this.painting = false; } // po dviejų pirštų likęs pirštas nebekasa
     });
     cv.addEventListener('pointermove', e => {
       if (!P.has(e.pointerId)) return;
@@ -1504,9 +1506,9 @@
         this.cam.x -= ((a.x + b.x) / 2 - pinch.mx) / this.cam.z; this.cam.y -= ((a.y + b.y) / 2 - pinch.my) / this.cam.z; pinch.mx = (a.x + b.x) / 2; pinch.my = (a.y + b.y) / 2; this.clamp(); // dviem pirštais – ir slinkti (įrankio režime vienas pirštas kasa)
       } else if (start && P.size === 1) {
         const dx = e.clientX - start.x, dy = e.clientY - start.y;
-        if (Math.hypot(dx, dy) > 8) { start.moved = true; clearTimeout(start.hold); }
+        if (Math.hypot(dx, dy) > 8) { start.moved = true; clearTimeout(start.hold); clearTimeout(start.pt); }
         if (start.moved && start.grab && this.place) { this.drag = { x: e.clientX, y: e.clientY, g: start.grab }; this.dragPlace(); }
-        else if (start.moved && this.tool && this.onTool && !start.pinch) { // įrankis: vedant pirštu kasama / tiesiamas takas per visus langelius po pirštu
+        else if (start.moved && start.paint && this.tool && this.onTool && !start.pinch) { // įrankis: vedant pirštu kasama / tiesiamas takas per visus langelius po pirštu
           const r = cv.getBoundingClientRect(), a = start.lp || [start.x, start.y], n = Math.ceil(Math.hypot(e.clientX - a[0], e.clientY - a[1]) / Math.min(6, 8 * this.cam.z)); // greitas brūkštelėjimas – ir tarpiniai langeliai
           for (let i = start.lp ? 1 : 0; i <= n; i++) {
             const t = this.hoverAt(a[0] + (e.clientX - a[0]) * i / (n || 1) - r.left, a[1] + (e.clientY - a[1]) * i / (n || 1) - r.top), l = start.lt;
@@ -1516,7 +1518,7 @@
           }
           start.lp = [e.clientX, e.clientY];
         }
-        else if (start.moved && (!start.tool || start.pinch)) { this.cam.x = start.cx - dx / this.cam.z; this.cam.y = start.cy - dy / this.cam.z; this.clamp(); } // kasti pradėjęs pirštas kameros nestumia ir užsidarius įrankiui (brūkšnio viduryje atsidarė langas)
+        else if (start.moved && (!start.paint || start.pinch)) { this.cam.x = start.cx - dx / this.cam.z; this.cam.y = start.cy - dy / this.cam.z; this.clamp(); } // kasti pradėjęs pirštas kameros nestumia ir užsidarius įrankiui (brūkšnio viduryje atsidarė langas)
       }
     });
     const up = e => {
@@ -1527,7 +1529,7 @@
       if (P.size === 1 && start) { const [q] = [...P.values()]; start.x = q.x; start.y = q.y; start.cx = this.cam.x; start.cy = this.cam.y; } // po dviejų pirštų – slenka toliau be šuolio
       if (P.size === 0) { this.painting = false; this.hover = null; }
       if (P.size === 0 && start) {
-        clearTimeout(start.hold);
+        clearTimeout(start.hold); clearTimeout(start.pt);
         if (!start.moved && !start.grab) { const r = this.cv.getBoundingClientRect(); this.tap(e.clientX - r.left, e.clientY - r.top); }
         start = null;
       }
