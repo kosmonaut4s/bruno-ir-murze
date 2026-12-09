@@ -26,7 +26,7 @@
 
   // ---------- Kamera ----------
   World.prototype.resize = function () {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2), r = this.cv.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2) * (this.dq || 1), r = this.cv.getBoundingClientRect(); // dq – raiškos mažinimas, kai telefonas nespėja (main.js)
     this.W = r.width; this.H = r.height; this.dpr = dpr;
     this.cv.width = Math.round(r.width * dpr); this.cv.height = Math.round(r.height * dpr);
     this.clamp();
@@ -751,6 +751,8 @@
   World.prototype.layer = function (ctx, key, src, fn) { // gyvybės sluoksnis (vanduo, kuokštai): perpiešiamas ≤30 k/s, pasikeitus vaizdui ar turiniui (src); kitais kadrais – vienas drawImage. Lėti, smulkūs judesiai – 30 k/s nesimato, o piešinių kadrui ~perpus
     const L = (this.lay || (this.lay = {}))[key] || (this.lay[key] = { cv: document.createElement('canvas') }), cv = L.cv, m = ctx.getTransform(), W = this.cv.width, H = this.cv.height;
     const sig = m.a + ',' + m.b + ',' + m.c + ',' + m.d + ',' + m.e + ',' + m.f;
+    const mv = sig !== L.last; L.last = sig;
+    if (mv) { ctx.save(); fn(ctx); ctx.restore(); return; } // kamera juda – piešiam tiesiai (be viso ekrano valymo ir perkėlimo: telefono GPU kas kadrą dvigubai mažiau darbo)
     if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; L.sig = null; }
     if (sig !== L.sig || src !== L.src || !(this.t - L.t < .03)) { // .03: 60 Hz – kas antrą kadrą, taupus 30 k/s – kiekvieną
       const g = L.g || (L.g = cv.getContext('2d'));
@@ -972,22 +974,22 @@
       F.cv = document.createElement('canvas'); F.cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none'; host.appendChild(F.cv);
       F.bgs = {};
     }
-    F.acc += dt; if (F.acc < 1 / 30) return;
-    const ft = Math.min(F.acc, .5), W = this.W, H = this.H, d = this.dpr, vx = W / 2, vy = H * .42; F.acc = 0;
+    F.acc += dt; if (F.acc < (this.calm ? 1 / 15 : 1 / 30)) return; // ramybėje – 15 k/s (lėti debesys)
+    const ft = Math.min(F.acc, .5), W = this.W, H = this.H, d = Math.min(1, this.dpr), vx = W / 2, vy = H * .42; F.acc = 0; // dangus – minkštas fonas: 1× raiška (anksčiau 2×, keturgubai daugiau taškų)
     const Rn = Math.random, spawn = (o, S, z) => { o.id = S[0] + (1 + Math.floor(Rn() * S[1])); o.z = z; o.w = S[3] * (.7 + Rn() * .6); o.f = Rn() < .5;
       o.y = S[4] + Rn() * (S[5] - S[4]); o.x = (Rn() < .5 ? -1 : 1) * (.25 + Rn() * .95); }; // ne tiesiai prieš mus – pro šonus
     if (!F.L) F.L = SKY.map(S => Array.from({ length: S[2] }, (_, i) => { const o = {}; spawn(o, S, ZN + (ZF - ZN) * (i + Rn() * .8) / S[2]); return o; }));
     if (F.cv.width !== Math.round(W * d) || F.cv.height !== Math.round(H * d)) { F.cv.width = Math.round(W * d); F.cv.height = Math.round(H * d); }
     const g = F.cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H); g.imageSmoothingQuality = 'high';
-    const img = id => { const B = F.bgs; if (!B[id]) { B[id] = new Image(); B[id].src = 'assets/garden/world/' + (id === 'saule' ? 'sky_bg' : 'sky_' + id) + '.webp'; B[id].onerror = () => { B[id] = B.saule || img('saule'); }; } return B[id]; };
+    const img = id => { const B = F.bgs; if (!B[id]) { const im = B[id] = new Image(); im.src = 'assets/garden/world/' + (id === 'saule' ? 'sky_bg' : 'sky_' + id) + '.webp'; im.onerror = () => { B[id] = B.saule || img('saule'); }; im.decode().then(() => window.createImageBitmap ? createImageBitmap(im) : im).then(bm => { bm.ok = 1; if (B[id] === im) B[id] = bm; }, () => { im.ok = 1; }); } return B[id]; }; // ImageBitmap – iššifruota vieną kartą (Image naršyklė vis išmesdavo ir iššifruodavo kadre ~25 ms)
     const wid = this.c.weather().id; if (!F.wid) F.wid = wid;
     if (wid !== F.wid && !F.from) { F.from = F.wid; F.wid = wid; F.mix = 0; } // oras pasikeitė – senas fonas lėtai užleidžia vietą
     if (F.from) { F.mix += ft / 20; if (F.mix >= 1) F.from = null; }
     const q = t / BG_P % 1, p2 = (q + .5) % 1, a1 = 1 - Math.abs(2 * q - 1), a2 = 1 - a1;
     const sky = (bg, al) => { // fonas artėja: du to paties paveikslo sluoksniai, pusę ciklo vienas nuo kito – kai vienas išauga, kitas jau perėmęs
-      if (!bg.complete || !bg.naturalWidth) return false;
-      const c0 = Math.max(W / bg.naturalWidth, H / bg.naturalHeight);
-      const lay = (ph, a) => { const s = c0 * (1 + .35 * ph), w = bg.naturalWidth * s, h = bg.naturalHeight * s; g.globalAlpha = a; g.drawImage(bg, vx - w / 2, vy - h * .42, w, h); };
+      if (!bg.ok) return false;
+      const c0 = Math.max(W / bg.width, H / bg.height);
+      const lay = (ph, a) => { const s = c0 * (1 + .35 * ph), w = bg.width * s, h = bg.height * s; g.globalAlpha = a; g.drawImage(bg, vx - w / 2, vy - h * .42, w, h); };
       if (a1 >= a2) { lay(q, al); lay(p2, a2 * al); } else { lay(p2, al); lay(q, a1 * al); }
       return true;
     };
@@ -1453,20 +1455,31 @@
     ctx.restore();
     return [x - w / 2 * k, y - h * k, x + w / 2 * k, y];
   };
+  const BC = new Map(), BS = 4; // burbuliukų podėlis: tekstas su šešėliu ir jaustuku piešiamas kartą (BS – raiška), kadre – tik drawImage (anksčiau ~120 shadowBlur+emoji kadre)
+  if (typeof document !== 'undefined' && document.fonts) document.fonts.addEventListener('loadingdone', () => BC.clear()); // Baloo įsikėlė – perpiešti
   World.prototype.bubble = function (ctx, x, y, txt, cls, frac) {
     if (this.cam.z < .45 || this.photo) return null; // nuotraukoje – be užrašų
-    ctx.save(); ctx.font = '800 8px Baloo, "Segoe UI Emoji", sans-serif'; ctx.textAlign = 'center';
-    const w = ctx.measureText(txt).width + (frac != null ? 30 : 10), h = 13, x0 = x - w / 2, y0 = y - h - 4;
-    ctx.fillStyle = cls === 'go' ? '#5fb236' : cls === 'ok' ? '#f0ffe4' : cls === 'buy' ? 'rgba(255,248,230,.92)' : '#fff';
-    ctx.shadowColor = 'rgba(0,0,0,.25)'; ctx.shadowBlur = 3; ctx.shadowOffsetY = 1;
-    A.rr(ctx, x0, y0, w, h, 6.5); ctx.fill(); ctx.shadowColor = 'transparent';
-    ctx.beginPath(); ctx.moveTo(x - 3, y0 + h); ctx.lineTo(x, y0 + h + 3.5); ctx.lineTo(x + 3, y0 + h); ctx.fill();
-    if (cls === 'ok') { ctx.strokeStyle = '#5fb236'; ctx.lineWidth = 1.2; A.rr(ctx, x0, y0, w, h, 6.5); ctx.stroke(); }
-    ctx.fillStyle = cls === 'go' ? '#fff' : '#5a3517';
-    ctx.fillText(txt, frac != null ? x0 + 4 + ctx.measureText(txt).width / 2 : x, y0 + 9.5);
-    if (frac != null) { const bx = x0 + w - 24; ctx.fillStyle = '#e6dcc8'; A.rr(ctx, bx, y0 + 5, 20, 3.5, 1.7); ctx.fill(); ctx.fillStyle = '#6cc43a'; A.rr(ctx, bx, y0 + 5, Math.max(2, 20 * frac), 3.5, 1.7); ctx.fill(); }
-    ctx.restore();
-    return [x0, y0, x0 + w, y0 + h + 4];
+    const fq = frac != null ? Math.round(frac * 20) / 20 : null, key = txt + '|' + cls + '|' + fq;
+    let e = BC.get(key);
+    if (!e) {
+      const cv = document.createElement('canvas'), g = cv.getContext('2d'); g.font = '800 8px Baloo, "Segoe UI Emoji", sans-serif';
+      const tw = g.measureText(txt).width, w = tw + (fq != null ? 30 : 10), h = 13, P = 5;
+      cv.width = Math.ceil((w + 2 * P) * BS); cv.height = Math.ceil((h + 4 + 2 * P) * BS);
+      g.scale(BS, BS); g.translate(P, P); g.font = '800 8px Baloo, "Segoe UI Emoji", sans-serif'; g.textAlign = 'center';
+      const x0 = 0, y0 = 0, xm = w / 2;
+      g.fillStyle = cls === 'go' ? '#5fb236' : cls === 'ok' ? '#f0ffe4' : cls === 'buy' ? 'rgba(255,248,230,.92)' : '#fff';
+      g.shadowColor = 'rgba(0,0,0,.25)'; g.shadowBlur = 3 * BS; g.shadowOffsetY = BS;
+      A.rr(g, x0, y0, w, h, 6.5); g.fill(); g.shadowColor = 'transparent';
+      g.beginPath(); g.moveTo(xm - 3, y0 + h); g.lineTo(xm, y0 + h + 3.5); g.lineTo(xm + 3, y0 + h); g.fill();
+      if (cls === 'ok') { g.strokeStyle = '#5fb236'; g.lineWidth = 1.2; A.rr(g, x0, y0, w, h, 6.5); g.stroke(); }
+      g.fillStyle = cls === 'go' ? '#fff' : '#5a3517';
+      g.fillText(txt, fq != null ? x0 + 4 + tw / 2 : xm, y0 + 9.5);
+      if (fq != null) { const bx = x0 + w - 24; g.fillStyle = '#e6dcc8'; A.rr(g, bx, y0 + 5, 20, 3.5, 1.7); g.fill(); g.fillStyle = '#6cc43a'; A.rr(g, bx, y0 + 5, Math.max(2, 20 * fq), 3.5, 1.7); g.fill(); }
+      e = { cv, w, h, P }; BC.set(key, e); if (BC.size > 300) BC.delete(BC.keys().next().value); // laikmačiai keičiasi kas sekundę – seniausi išmetami
+    }
+    const x0 = x - e.w / 2, y0 = y - e.h - 4;
+    ctx.drawImage(e.cv, x0 - e.P, y0 - e.P, e.cv.width / BS, e.cv.height / BS);
+    return [x0, y0, x0 + e.w, y0 + e.h + 4];
   };
   World.prototype.bedBubble = function (ctx, b, x, y) {
     const c = this.c, p = c.P[b.plant], pr = c.progress(b);

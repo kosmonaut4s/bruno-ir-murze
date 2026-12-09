@@ -74,9 +74,11 @@
   };
   function load(id, r) {
     const im = imgs[id] = new Image();
-    im.onload = () => { im.ok = true; imgs[id] = grade(id, im); A.onLoad && A.onLoad(id); };
+    let once = 0; const fin = x => { x.ok = true; imgs[id] = x; A.onLoad && A.onLoad(id); };
+    const done = () => { if (once++) return; const g = grade(id, im); if (g !== im || !window.createImageBitmap) return fin(g); createImageBitmap(im).then(fin, () => fin(im)); }; // ImageBitmap lieka iššifruotas – Image naršyklė išmesdavo ir vėl iššifruodavo kadre (strigtelėjimai)
     im.onerror = () => { im.bad = true; console.warn('Asset nicht ladbar:', r.f); };
-    im.src = r.f;
+    im.src = r.f; // decode() – iššifruojama fone; anksčiau pirmas drawImage tai darydavo kadre ir sodas strigtelėdavo, kai kamera užkliūdavo naują vietą
+    if (im.decode) im.decode().then(done, () => { im.onload = done; if (im.complete && im.naturalWidth) done(); }); else im.onload = done;
   }
   const GRADE = /^(buildings|decorations|plants)\/|^world\/terrain\/(bed|bridge|lilypad)/;
   function grade(id, im) { // pritaikymas prie ryškios salos; jei naršyklė nemoka filter – paliekam kaip yra

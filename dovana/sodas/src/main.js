@@ -98,15 +98,18 @@
   core.startPopups(); // nutrūkęs lygio langas arba salų pristatymas jau ≥3 lygio žaidėjams – įvykiai pirmame kadre, po ataskaitos lango (eilėje)
 
   let last = performance.now(), saveT = 0, uiT = 0;
+  let slow = 0, touchT = performance.now(); for (const ev of ['pointerdown', 'pointermove', 'wheel', 'keydown']) addEventListener(ev, () => { touchT = performance.now(); }, { passive: true, capture: true });
   function frame(now) {
     requestAnimationFrame(frame);
     const step = Math.min(.1, (now - last) / 1000);
-    if (step < (core.s.settings.fps30 ? 1 / 31 : 1 / 65)) return; // ne daugiau 60 FPS: 120 Hz telefonai (S25) kitaip piešia dvigubai ir kaista; Taupus režimas – 30
+    const calm = now - touchT > 2500 && !world.tw && !world.rv && !world.fin && !world.fx.length; // niekas neliečia, kamera stovi, nėra efektų – užtenka 30 kadrų (telefonas nekaista)
+    world.calm = calm; if (step < (core.s.settings.fps30 || calm ? 1 / 34 : 1 / 65)) return; // 1/34: 120 Hz ekrane – kas 4-as kadras tolygiai (1/31 kartais praleisdavo 5) // ne daugiau 60 FPS: 120 Hz telefonai kitaip piešia dvigubai; Taupus režimas ir ramybė – 30
     last = now;
     core.tick(step, Date.now());
     pets.update(step);
     for (const e of core.events.splice(0)) { if (e.type === 'pet' || e.type === 'island' || e.type === 'finale') G.save(); ui.event(e); pets.event && pets.event(e); } // draugystė iškart į Mamos namus; sala – išsaugota prieš animaciją; Bruno ir Murzė reaguoja į viską
     world.render(step);
+    if (!calm && !core.s.settings.fps30) { slow = step > 1 / 40 ? slow + 1 : Math.max(0, slow - .5); if (slow > 90 && (world.dq || 1) > .7) { slow = 0; world.dq = (world.dq || 1) - .15; world.resize(); } } // ilgai strigčioja judinant – piešiam mažesne raiška (iki 70 %)
     if ((uiT += step) > .25) { uiT = 0; ui.update(); }
     if ((saveT += step) > 15) { saveT = 0; G.save(); }
   }
