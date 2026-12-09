@@ -22,6 +22,9 @@
   World.prototype.toTile = function (wx, wy) { return { x: (wx / HW + wy / HH) / 2, y: (wy / HH - wx / HW) / 2 }; };
   const BD = { a: [.0612, .26], b: [.9526, .8732] }, LAMP = [[.07, .09], [.95, .7]]; // tilto (islands/tiltas) denio galai ir žibintai paveikslo dalimis: a – salos galas, b – namų (WP2 matavimas)
   const POST = [0, 0, .12, .33]; // salos galo stulpas su žibintu (ir galo rąstas) paveikslo dalimis [x0, y0, x1, y1]
+  const WL = [[.125, .145], [.79, .82]], WP = [0, 0, .2, .4], BDS = { // platūs salų tiltai (ChatGPT 2026-12-09): denio galai; žibintai WL ir salos galo stulpai WP – bendri
+    'islands/tiltas_ukis': { a: [.13, .23], b: [.846, .69] }, 'islands/tiltas_siltnamis': { a: [.133, .234], b: [.862, .73] },
+    'islands/tiltas_vaismedziai': { a: [.13, .22], b: [.86, .715] }, 'islands/tiltas_turgus': { a: [.15, .23], b: [.875, .7] } };
   const ease = q => (q = Math.max(0, Math.min(1, q)), q * q * (3 - 2 * q));
 
   // ---------- Kamera ----------
@@ -458,7 +461,7 @@
       this.drawGround(ctx, I, ik[I.id], off);
       const d = this.deck(I), mine = rv && rv.I === I; if (off(d.x0, d.y0, d.w, d.h)) continue;
       this.drawDeck(ctx, d, mine ? (rv.t - 1.6) / 2.4 : 1);
-      if (mine && rv.t >= 4 && rv.t < 4.6) for (const [fx, fy] of LAMP) { const g = fx < .5 ? d.seg[0] : d.seg[d.seg.length - 1]; A.draw(ctx, 'particles/sparkle', g.x0 + (d.fl ? 1 - fx : fx) * g.w, g.y0 + fy * g.h + 14, 56, false, Math.sin(Math.PI * (rv.t - 4) / .6)); } // žibintai užsidega
+      if (mine && rv.t >= 4 && rv.t < 4.6) for (const [fx, fy] of d.lamp) { const g = fx < .5 ? d.seg[0] : d.seg[d.seg.length - 1]; A.draw(ctx, 'particles/sparkle', g.x0 + (d.fl ? 1 - fx : fx) * g.w, g.y0 + fy * g.h + 14, 56, false, Math.sin(Math.PI * (rv.t - 4) / .6)); } // žibintai užsidega
     }
     for (const f of this.fence || []) if (!f.front) fenceDraw(f);
     if (this.tool) this.drawTool(ctx);
@@ -466,7 +469,7 @@
     const bub = (r, x, y) => { if (r) hits.push({ t: 'bub', x, y, r, d: 1e4 + x + y }); }; // užrašai (kaina, ⏱, 💧) virš visko: bakstelėjus – jų lysvė
     const push = (depth, fn) => list.push({ d: depth, fn });
     for (const f of this.fence || []) if (f.front) push(f.d, () => fenceDraw(f));
-    for (const I of IS) if (s.zones[I.id] && !(rv && rv.I === I && rv.t < 4)) { const d = this.deck(I); push(d.ta[0] + d.ta[1] - .2, () => this.drawDeck(ctx, d, 1, POST)); } // salos galo stulpas su žibintu dar kartą – daiktų eilėje: dengia augalą už tilto galo (denis lieka žemėje – gyvūnai eina ant jo; gylis – nusileidimo langelio, gyvūnai ant jo – priekyje). Namų galo – ne: jo plote eina gyvūnai paskutine lenta
+    for (const I of IS) if (s.zones[I.id] && !(rv && rv.I === I && rv.t < 4)) { const d = this.deck(I); push(d.ta[0] + d.ta[1] - .2, () => this.drawDeck(ctx, d, 1, d.post)); } // salos galo stulpas su žibintu dar kartą – daiktų eilėje: dengia augalą už tilto galo (denis lieka žemėje – gyvūnai eina ant jo; gylis – nusileidimo langelio, gyvūnai ant jo – priekyje). Namų galo – ne: jo plote eina gyvūnai paskutine lenta
 
     // Lysvės (Bodenebene) + Pflanzen (Objekte)
     { // lysvės stovi ten, kur jas pasistatė žaidėja (s.beds raktas „x,y“)
@@ -599,13 +602,15 @@
   World.prototype.deck = function (I) { // tiltas: galai langeliais (ta – saloje, tb – namuose; stulpai 0,3 langelio ant žolės) ir paveikslo vieta (B, C – denis išilgai y, apverstas)
     const dx = Math.sign(I.head[0] - I.land[0]), dy = Math.sign(I.head[1] - I.land[1]);
     const ta = [I.land[0] + .5 + .2 * dx, I.land[1] + .5 + .2 * dy], tb = [I.head[0] + .5 - .2 * dx, I.head[1] + .5 - .2 * dy], a = iso(ta[0], ta[1]), b = iso(tb[0], tb[1]);
-    const fl = !!dy, ax = fl ? 1 - BD.a[0] : BD.a[0], bx = fl ? 1 - BD.b[0] : BD.b[0], geo = (a, b) => { const w = (b.x - a.x) / (bx - ax), h = (b.y - a.y) / (BD.b[1] - BD.a[1]); return { w, h, x0: a.x - ax * w, y0: a.y - BD.a[1] * h }; };
-    const n = Math.max(1, Math.round(Math.hypot(tb[0] - ta[0], tb[1] - ta[1]) / 6.6)), at = f => iso(ta[0] + (tb[0] - ta[0]) * f, ta[1] + (tb[1] - ta[1]) * f); // ilgas tiltas – kelios įprasto (7 langelių) ilgio atkarpos su stulpais sandūrose, ne vienas ištemptas platus
-    const seg = Array.from({ length: n }, (_, i) => geo(at(i / n), at((i + 1) / n))), all = geo(a, b), box = { x0: Math.min(...seg.map(g => g.x0)), y0: Math.min(...seg.map(g => g.y0)) };
-    return Object.assign({ ta, tb, a, b, fl, seg }, all, box, { w: Math.max(...seg.map(g => g.x0 + g.w)) - box.x0, h: Math.max(...seg.map(g => g.y0 + g.h)) - box.y0 });
+    const img = I.bridge && A.reg[I.bridge] ? I.bridge : 'islands/tiltas', bd = BDS[img] || BD, lamp = BDS[img] ? WL : LAMP, post = BDS[img] ? WP : POST;
+    const fl = !!dy, ax = fl ? 1 - bd.a[0] : bd.a[0], bx = fl ? 1 - bd.b[0] : bd.b[0], geo = (a, b) => { const w = (b.x - a.x) / (bx - ax), h = (b.y - a.y) / (bd.b[1] - bd.a[1]); return { w, h, x0: a.x - ax * w, y0: a.y - bd.a[1] * h }; };
+    const n = Math.max(1, Math.round(Math.hypot(tb[0] - ta[0], tb[1] - ta[1]) / 6.6 / (BDS[img] ? 2 : 1))), at = f => iso(ta[0] + (tb[0] - ta[0]) * f, ta[1] + (tb[1] - ta[1]) * f); // ilgas tiltas – kelios įprasto (7 langelių) ilgio atkarpos su stulpais sandūrose, ne vienas ištemptas platus
+    const sw = a.y > b.y, G = (u, v) => sw ? geo(v, u) : geo(u, v); // sala žemiau namų – paveikslas tiesus (galai sukeisti), ne neigiamo dydžio: kitaip stulpo kopija – iš kito kampo
+    const seg = Array.from({ length: n }, (_, i) => G(at(i / n), at((i + 1) / n))), all = G(a, b), box = { x0: Math.min(...seg.map(g => g.x0)), y0: Math.min(...seg.map(g => g.y0)) };
+    return Object.assign({ ta, tb, a, b, fl, seg, img, lamp, post: sw ? [1 - post[2], 1 - post[3], 1 - post[0], 1 - post[1]] : post }, all, box, { w: Math.max(...seg.map(g => g.x0 + g.w)) - box.x0, h: Math.max(...seg.map(g => g.y0 + g.h)) - box.y0 });
   };
   World.prototype.drawDeck = function (ctx, d, p, q) { // p – kokia tilto dalis jau yra nuo namų pusės (0..1); q – tik ši paveikslo dalis [x0, y0, x1, y1] (stulpas)
-    const im = A.img('islands/tiltas'); if (!im || p <= 0) return;
+    const im = A.img(d.img); if (!im || p <= 0) return;
     ctx.save();
     if (p < 1) { const m = d.b.x + (d.a.x - d.b.x) * (-.1 + 1.2 * p), e = d.b.x + Math.sign(d.b.x - d.a.x) * 2000; ctx.beginPath(); ctx.rect(Math.min(m, e), d.y0 - 500, Math.abs(e - m), d.h + 1000); ctx.clip(); } // stulpai ir turėklai – kartu su lentomis po jais
     for (const g of q ? d.seg.slice(0, 1) : d.seg.slice().reverse()) { // nuo namų – tolimesnės atkarpos pirmos; stulpas – tik salos gale (atkarpa 0)
