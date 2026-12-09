@@ -14,6 +14,9 @@
     bark: [['bark'], .5, 'pet', 1500, 2], squeak: [['squeak'], .45, 'pet', 1500, 2], sniff: [['sniff'], .5, 'pet', 1500, 1],
     meow: [['meow', 'meow2'], .55, 'pet', 1200, 2], purr: [['purr'], .7, 'pet', 2400, 2],
     sniffIdle: [['sniff'], .3, 'pet', 40000, 1], meowIdle: [['meow', 'meow2'], .35, 'pet', 60000, 1], // Bruno ir Murzė patys – retai
+    moo: [['moo', 'moo2'], .45, 'pet', 700, 2], cluck: [['cluck', 'cluck2'], .45, 'pet', 700, 2], quack: [['quack'], .45, 'pet', 700, 2], // ūkio gyvūnai – bakstelėjus (farm)
+    baa: [['baa', 'baa2', 'baa3'], .45, 'pet', 700, 2], goat: [['goat', 'goat2'], .45, 'pet', 700, 2], oink: [['oink', 'oink2'], .45, 'pet', 700, 2],
+    goose: [['quack'], .5, 'pet', 700, 2], bunny: [['sniff'], .45, 'pet', 700, 2],
     bird: [['bird1', 'bird2', 'bird3'], .18, 'amb', 20000, 0]
   };
   // žaidimo įvykis -> garsas (fail, craftStart ir kt. – tylūs)
@@ -49,6 +52,8 @@
     last[k] = now; if (b) { b[0] = now; b[1] = d[4]; }
     return f;
   }
+  const FARM = { cow: ['moo'], hen: ['cluck'], duck: ['quack'], sheep: ['baa'], goat: ['goat'], pig: ['oink'], goose: ['goose', .72], rabbit: ['bunny', 1.4] }; // žąsis – antis žemiau, triušis – uostymas greičiau
+  function farm(kd) { const f = FARM[kd]; return f ? play(f[0], f[1] ? { rate: f[1] * (.96 + Math.random() * .08) } : null) : ''; }
   function ev(e) { // iš UI.event – kiekvienas žaidimo įvykis
     const t = e.type, later = (k, ms) => setTimeout(() => play(k), ms);
     if (t === 'order') return play('coins', { vol: 1.3 });
@@ -150,5 +155,5 @@
     return q.x > 0 && q.x < w.W && q.y > 0 && q.y < w.H;
   }
   const homeOff = k => { readHome(); return !!home && home[k || 'sound'] === false; }; // Mamos namuose „Garsai“ (ar „Rami muzika“) išjungti – sodo jungiklis nieko nekeistų
-  window.SodasAudio = { play, ev, apply, seen, unlock, homeOff };
+  window.SodasAudio = { play, ev, farm, apply, seen, unlock, homeOff };
 })();

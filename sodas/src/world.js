@@ -985,6 +985,7 @@
     const a = this.life && (this.life.farm || []).find(f => f.key === key); if (!a || this.t < a.joy) return;
     a.joy = this.t + .6; a.st = 1; a.eat = 0; a.left = 1.5 + Math.random() * 2;
     this.fx.push({ x: a.x, y: a.y - a.h.w - 10, txt: FARM_SAY[a.kd] || '💕', size: 13, t: 0, life: 1.4 });
+    if (window.SodasAudio) window.SodasAudio.farm(a.kd); // ir balsas – ne tik užrašas
   };
   // Skrydis (2026-12-08): sala lėtai sklando – visa sodo drobė pakyla ir nusileidžia keliais taškais (CSS poslinkis: podėliai nepersipiešia, bakstelėjimai skaičiuojami nuo drobės vietos);
   // danguje pro šalį plaukia tolimos salos ir debesys – lyg sala skristų. Atskira drobė #sky viduje, 30 k/s, vienas sluoksnis (telefone daug sluoksnių mirga)
