@@ -125,6 +125,8 @@ input,select{font:inherit;min-height:52px;border-radius:12px;border:2px solid tr
 @keyframes fall{from{transform:translateY(-10px)}to{transform:translateY(90px)}}
 .flake{animation:fall 6s linear infinite}
 body.noanim *,body.noanim *::before{animation:none!important;transition:none!important}
+/* niekas neliečia ekrano (SMIL_IDLE) – dekoracijos sustoja, kad telefonas nekaistų; pirmas prisilietimas jas paleidžia */
+html.still *,html.still *::before,html.still *::after{animation-play-state:paused!important}
 /* Komentarų juosta */
 .saybar{display:flex;align-items:center;gap:8px;min-height:54px;padding:2px 4px}
 .saybar svg{width:46px;height:54px;flex:none}
@@ -628,7 +630,7 @@ body:not(.flat) .scene .pet .fz,body:not(.flat) .pet[width="100"] .fz,body:not(.
 .cup{position:absolute;bottom:0;left:0;width:33.3%;border:0;outline:0;background:none;padding:0;cursor:pointer;display:flex;justify-content:center}
 /* atidarius langą puslapio animacijos už jo išjungiamos (ne pristabdomos – pristabdyta animacija vis tiek laiko savo sluoksnį ir viską virš jo):
    mamos telefone (Edge, Xiaomi) su atvertu langu sluoksnių būdavo per daug ir kadrui pradingdavo lango fonas bei puslapis. Efektai (.fxe), kuriems reikia pabaigos, paliekami */
-body:has(>#modal[style*="flex"]) #app :not(.fxe,.fxe *,.snapfl,.chest){animation:none!important}
+body.mopen #app :not(.fxe,.fxe *,.snapfl,.chest){animation:none!important}
 .cup svg{position:relative;z-index:1;transition:transform .35s ease;filter:drop-shadow(0 4px 3px rgba(0,0,0,.25))}
 .cup.up svg{transform:translateY(-40px)}
 .cup .tr{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);font-size:1.9rem}
@@ -1960,7 +1962,7 @@ button.tveh{cursor:pointer;box-shadow:0 3px 0 rgba(120,85,45,.18)}
 /* liečiami mygtukai ≥ 48 px; apatinė juosta virš skraidančių drugelių ir lapų (.mlife) */
 .dmm .smplq .smarr{width:48px;height:48px}.dmm .smwbtn{min-height:48px}.dmm .sudmapbar{z-index:5}
 /* žemėlapyje pranešimas – apačioje virš juostos (viršuje po juo liktų etapo rodyklės) ir paspaudimų nepagauna */
-#app[data-scr="domMap"]~#toast{pointer-events:none}body:not(:has(#modal[style*="flex"])) #app[data-scr="domMap"]~#toast{top:auto;bottom:calc(84px + var(--sb))}
+#app[data-scr="domMap"]~#toast{pointer-events:none}body:not(.mopen) #app[data-scr="domMap"]~#toast{top:auto;bottom:calc(84px + var(--sb))}
 /* pasaulių sąrašas: antraštė su „Atgal“ prilimpa viršuje ir „Saldainių“ nuotaikoje (ten .top – position:relative) */
 html[data-ui="candy"][data-ui][data-ui][data-ui] .smlist.sea .top{position:sticky}
 /* lygio pabaigos langas: „Praleisti lygį“ – atskiroje eilutėje (trys mygtukai vienoje – žodžiai lūžta) */
@@ -2404,7 +2406,7 @@ body.r2mv .r2box [data-r2^="d"]{filter:drop-shadow(0 0 2px #ffe066)}
 :root[data-theme] .ach.locked{filter:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'%3E%3Cg transform='rotate(0 13 13)' fill='none' stroke='%23e9c67a' stroke-linecap='round' opacity='.75'%3E%3Cpath d='M2.5 22 C2.5 10 10 2.5 22 2.5' stroke-width='1.4'/%3E%3Cpath d='M6 20 C6 12 12 6 20 6' stroke-width='.8' opacity='.6'/%3E%3Cpath d='M8.5 8.5 c2.5-3.5 6-3 6.5-1 s-2.5 3-4 1.5' stroke-width='1'/%3E%3Ccircle cx='4.5' cy='4.5' r='1.7' fill='%23e9c67a' stroke='none'/%3E%3C/g%3E%3C/svg%3E") 3px 3px/24px 24px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'%3E%3Cg transform='rotate(90 13 13)' fill='none' stroke='%23e9c67a' stroke-linecap='round' opacity='.75'%3E%3Cpath d='M2.5 22 C2.5 10 10 2.5 22 2.5' stroke-width='1.4'/%3E%3Cpath d='M6 20 C6 12 12 6 20 6' stroke-width='.8' opacity='.6'/%3E%3Cpath d='M8.5 8.5 c2.5-3.5 6-3 6.5-1 s-2.5 3-4 1.5' stroke-width='1'/%3E%3Ccircle cx='4.5' cy='4.5' r='1.7' fill='%23e9c67a' stroke='none'/%3E%3C/g%3E%3C/svg%3E") calc(100% - 3px) 3px/24px 24px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'%3E%3Cg transform='rotate(180 13 13)' fill='none' stroke='%23e9c67a' stroke-linecap='round' opacity='.75'%3E%3Cpath d='M2.5 22 C2.5 10 10 2.5 22 2.5' stroke-width='1.4'/%3E%3Cpath d='M6 20 C6 12 12 6 20 6' stroke-width='.8' opacity='.6'/%3E%3Cpath d='M8.5 8.5 c2.5-3.5 6-3 6.5-1 s-2.5 3-4 1.5' stroke-width='1'/%3E%3Ccircle cx='4.5' cy='4.5' r='1.7' fill='%23e9c67a' stroke='none'/%3E%3C/g%3E%3C/svg%3E") calc(100% - 3px) calc(100% - 3px)/24px 24px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'%3E%3Cg transform='rotate(270 13 13)' fill='none' stroke='%23e9c67a' stroke-linecap='round' opacity='.75'%3E%3Cpath d='M2.5 22 C2.5 10 10 2.5 22 2.5' stroke-width='1.4'/%3E%3Cpath d='M6 20 C6 12 12 6 20 6' stroke-width='.8' opacity='.6'/%3E%3Cpath d='M8.5 8.5 c2.5-3.5 6-3 6.5-1 s-2.5 3-4 1.5' stroke-width='1'/%3E%3Ccircle cx='4.5' cy='4.5' r='1.7' fill='%23e9c67a' stroke='none'/%3E%3C/g%3E%3C/svg%3E") 3px calc(100% - 3px)/24px 24px no-repeat,radial-gradient(120% 55% at 50% 0,rgba(255,226,170,.13),rgba(255,226,170,0) 62%),repeating-linear-gradient(91deg,rgba(0,0,0,.05) 0 1px,rgba(0,0,0,0) 1px 7px,rgba(255,236,200,.03) 7px 8px,rgba(0,0,0,0) 8px 19px,rgba(0,0,0,.035) 19px 21px,rgba(0,0,0,0) 21px 31px),var(--noise),linear-gradient(180deg,#5e442c,#4c3521);outline:2px solid rgba(226,184,102,.45);outline-offset:-2px}.ach.locked .ic{filter:grayscale(1);opacity:.5}.ach.locked :is(b,small,p,div){color:#d9c4a3} /* užrakinti pasiekimai – medinės kortelės, pilkas tik paveiksliukas */
 
 /* vizualinės apžiūros pataisos */
-#toast{top:calc(74px + var(--st))}body:has(#modal[style*="flex"]) #toast{top:calc(6px + var(--st))} /* neuždengia lango antraštės */
+#toast{top:calc(74px + var(--st))}body.mopen #toast{top:calc(6px + var(--st))} /* neuždengia lango antraštės */
 .sudmapbar{background:linear-gradient(180deg,#4a2f1a,#38210f);padding:8px;border-radius:20px;outline:2px solid #c8973f;outline-offset:-2px;box-shadow:0 6px 16px rgba(0,0,0,.45)}
 .nw{white-space:nowrap}
 :root[data-theme] .frpick .btn[aria-pressed=true]{background:linear-gradient(180deg,#22793a,#145a28);outline:3px solid #ffe066;outline-offset:-3px;color:#fff;position:relative}
@@ -4760,6 +4762,7 @@ const ANIM = (() => {
   let t = null; const loaded = {}, ready = {};
   function tick() {
     t = null; if (document.hidden) return;
+    if (document.documentElement.classList.contains('still')) { t = setTimeout(tick, 500); return; } // niekas neliečia (SMIL_IDLE) – kadrai nekeičiami
     const now = performance.now(), on = st.settings.anim, mo = modalOpen(); let live = false; // live – ekrane yra augintinis ar scena (nors ir kita poza), ne tik paslėpto lango likučiai
     for (const el of document.querySelectorAll('svg.anim')) {
       const A = ANIMS[el.dataset.anim]; if (!A) continue;
@@ -5721,7 +5724,7 @@ function roomTick() {
   roomTick.keep = 1; render(); roomTick.keep = 0;
   if (ni.weather === 'snow' && oWx !== 'snow' && (ni.season === 'winter' || ni.hols.includes('xmas'))) setTimeout(() => petWxNotice('snow'), 1500);
 }
-setInterval(roomTick, 5000);
+setInterval(() => document.documentElement.classList.contains('still') || roomTick(), 5000); // niekam nežiūrint augintiniai nevaikšto (žr. SMIL_IDLE)
 function renderKeep() { roomTick.keep = 1; try { render(); } finally { roomTick.keep = 0; } } // kambarys perpiešiamas (šviesa, dekoracijos) – augintiniai lieka ten, kur yra
 
 // ================= Bendri UI elementai =================
@@ -5742,7 +5745,7 @@ function modal(html, buttons) {
   SFX.page();
   const box = document.getElementById('modalbox');
   box.innerHTML = html + (buttons ? `<div class="row" style="margin-top:14px">${buttons.map((b, i) => `<button class="btn ${b.cls || ''}" data-i="${i}">${b.label}</button>`).join('')}</div>` : ''); eiScan(box);
-  document.getElementById('modal').style.display = 'flex';
+  document.getElementById('modal').style.display = 'flex'; document.body.classList.add('mopen'); // klasė, ne :has([style]) – tas kiekvieną augintinio kadrą perskaičiuodavo visą puslapį (telefonas kaito)
   modalKeys(box, buttons);
   return new Promise(res => {
     modalResolve = res;
@@ -5751,7 +5754,7 @@ function modal(html, buttons) {
   });
 }
 const modalOpen = () => document.getElementById('modal').style.display === 'flex';
-function closeModal() { if (!saveLock) document.getElementById('modal').style.display = 'none'; if (scr === 'advent') advFxKick(); }
+function closeModal() { if (!saveLock) { document.getElementById('modal').style.display = 'none'; document.body.classList.remove('mopen'); } if (scr === 'advent') advFxKick(); }
 // Klaviatūra: atsidaręs langas perkelia fokusą į pagrindinį mygtuką; Esc spaudžia tik saugų atsisakymą (niekada – patvirtinimą), o kai lango nėra – grįžta atgal
 function modalKeys(box, buttons) {
   const no = buttons ? buttons.findIndex(b => b.value === false) : -1;
@@ -6727,6 +6730,26 @@ const clockTick = () => {
   if (t.getMinutes() === 0 && clockTick.h !== t.getHours() && (clockTick.h = t.getHours(), 1) && st.settings.sound && nowInfo().tod !== 'night' && !document.hidden) sample('bell', .18, .8); // valandai išmušus – tylus skambelis
 };
 setInterval(clockTick, 1000);
+// SMIL (<animate>) Chromium'e kiekviename kadre perskaičiuoja viso SVG stilių – 144 Hz telefone tai ~1/2 branduolio ir šiluma.
+// Todėl SVG laikiklis sustabdytas, o jo laikas sukamas 20 k/s; po SMIL_IDLE be prisilietimo stoja ir SMIL, ir CSS animacijos.
+const SMIL_FPS = 20, SMIL_IDLE = 45000;
+let smilLast = Date.now();
+const smilWake = () => { smilLast = Date.now(); document.documentElement.classList.remove('still'); };
+for (const t of ['pointerdown', 'keydown', 'wheel']) addEventListener(t, smilWake, { capture: true, passive: true });
+setInterval(() => {
+  if (document.hidden) return;
+  const still = Date.now() - smilLast > SMIL_IDLE;
+  document.documentElement.classList.toggle('still', still);
+  const now = performance.now() / 1000, seen = new Set();
+  for (const a of document.querySelectorAll('animate,animateTransform,animateMotion')) {
+    let s = a.ownerSVGElement; if (!s) continue;
+    while (s.ownerSVGElement) s = s.ownerSVGElement;
+    if (seen.has(s)) continue; seen.add(s);
+    if (s.smilB == null) { s.smilB = now - s.getCurrentTime(); s.pauseAnimations(); }
+    if (still || document.body.classList.contains('noanim')) s.smilB += 1 / SMIL_FPS; // sustojęs laikas nebėga
+    else s.setCurrentTime(now - s.smilB);
+  }
+}, 1000 / SMIL_FPS);
 // ---------- „Daugiau“: visa, kas netelpa į apatinę juostą ----------
 const TONES = ['red', 'blue', 'orange', 'green', 'purple', 'pink', 'teal']; // spalvotos plytelės (CSS .t-*)
 SCREENS.more = () => {
@@ -10953,7 +10976,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.339';
+const APP_VERSION = '2.0.340';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
