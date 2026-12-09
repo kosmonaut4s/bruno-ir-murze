@@ -38,7 +38,7 @@
     const c = this.c, s = c.s;
     $('#h-lvl').textContent = s.level;
     $('#h-xp').style.setProperty('--p', Math.min(1, s.xp / c.need(s.level))); $('#h-xpt').textContent = `${num(s.xp)} / ${num(c.need(s.level))} XP`;
-    $('#h-coins').textContent = num(s.coins); $('#h-stars').textContent = num(s.stars);
+    for (const [e, v] of [['#h-coins', s.coins], ['#h-stars', s.stars]]) { const t = v >= 1e6 ? (v / 1e6).toFixed(v >= 1e7 ? 0 : 1).replace('.', ',') + ' mln' : num(v), b = $(e); if (b.textContent !== t) { b.textContent = t; b.style.setProperty('--n', t.length); } } // --n – skaitmenų kiekis: šriftas mažėja, kad didelis skaičius tilptų rėmelyje
     const wx = c.weather(); if (this.wxId !== wx.id) { if (this.wxId) this.note(`${wx.e} ${wx.n}: ${wx.tip}.`); this.wxId = wx.id; $('#h-wxi').src = A.url('ui/' + wx.ic) || ''; $('#h-wxt').textContent = wx.deg + '°'; }
     const st = c.stored(), cap = c.capacity();
     $('#p-store').textContent = `📦 ${st} / ${cap}`; $('#p-store').style.color = st >= cap ? '#c0301e' : '';

@@ -4,7 +4,7 @@
   const REG = window.SODAS_ASSETS || {};
   const imgs = {};
   const A = {
-    reg: REG, showIds: false, onLoad: null,
+    reg: REG, showIds: false, onLoad: null, pending: 0, // pending – kiek grafikų dar kraunasi (įkėlimo uždanga laukia 0)
     has(id) { return !!REG[id]; },
     url(id) { return REG[id] ? REG[id].f : null; },
     // Bild holen (lädt beim ersten Aufruf). Gibt null, solange nicht geladen oder nicht vorhanden.
@@ -12,8 +12,8 @@
       const r = REG[id]; if (!r) return null;
       if (!imgs[id]) {
         if (/^islands\//.test(id) && window.createImageBitmap) { // salos (~5,6 MB iššifravus): iššifruojama ne pagrindinėje gijoje – su Image pirmas piešimas stabdydavo kadrą 100–300 ms
-          imgs[id] = {};
-          fetch(r.f).then(q => q.blob()).then(b => createImageBitmap(b)).then(bm => { bm.ok = true; imgs[id] = bm; A.onLoad && A.onLoad(id); }, () => load(id, r)); // nepavyko (file://, sena naršyklė) – įprastas Image
+          imgs[id] = {}; A.pending++;
+          fetch(r.f).then(q => q.blob()).then(b => createImageBitmap(b)).then(bm => { A.pending--; bm.ok = true; imgs[id] = bm; A.onLoad && A.onLoad(id); }, () => { A.pending--; load(id, r); }); // nepavyko (file://, sena naršyklė) – įprastas Image
         } else load(id, r);
       }
       return imgs[id].ok ? imgs[id] : null;
@@ -74,9 +74,10 @@
   };
   function load(id, r) {
     const im = imgs[id] = new Image();
-    let once = 0; const fin = x => { x.ok = true; imgs[id] = x; A.onLoad && A.onLoad(id); };
+    let once = 0, left = 1; A.pending++; const dec = () => { if (left) { left = 0; A.pending--; } };
+    const fin = x => { dec(); x.ok = true; imgs[id] = x; A.onLoad && A.onLoad(id); };
     const done = () => { if (once++) return; const g = grade(id, im); if (g !== im || !window.createImageBitmap) return fin(g); createImageBitmap(im).then(fin, () => fin(im)); }; // ImageBitmap lieka iššifruotas – Image naršyklė išmesdavo ir vėl iššifruodavo kadre (strigtelėjimai)
-    im.onerror = () => { im.bad = true; console.warn('Asset nicht ladbar:', r.f); };
+    im.onerror = () => { dec(); im.bad = true; console.warn('Asset nicht ladbar:', r.f); };
     im.src = r.f; // decode() – iššifruojama fone; anksčiau pirmas drawImage tai darydavo kadre ir sodas strigtelėdavo, kai kamera užkliūdavo naują vietą
     if (im.decode) im.decode().then(done, () => { im.onload = done; if (im.complete && im.naturalWidth) done(); }); else im.onload = done;
   }

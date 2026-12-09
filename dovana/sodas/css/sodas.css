@@ -209,9 +209,11 @@ input[type=search]{width:100%;min-height:44px;border-radius:12px;border:2px soli
 .tb-xpt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;white-space:nowrap;text-shadow:0 1px 2px #2a1404,0 0 3px #2a1404}
 .tb-stats{display:flex;gap:5px}
 #topbar .tb-chip{flex:1;min-width:0;height:34px;display:flex;align-items:center;gap:3px;padding:0 8px 0 2px;border:2px solid #c98f4f;border-radius:17px;background:linear-gradient(#fffaf0,#f3e3c3);box-shadow:0 2px 0 #a3713a,0 3px 6px rgba(0,0,0,.2);white-space:nowrap}
-.tb-coins{flex:1.35!important}
+#topbar .tb-coins{flex:1 1 0}#topbar .tb-stars,#topbar .tb-wx{flex:0 1 auto}
+@media (max-width:420px){#topbar .tb-chip{gap:2px;padding:0 6px 0 2px}.tb-chip img{width:24px;height:24px}.tb-wx img{width:26px;height:26px;margin:0}.tb-stars b,.tb-wx b{font-size:16px}}
+@media (max-width:380px){#h-wxt{display:none}#topbar .tb-wx{padding-right:2px}} /* siauras telefonas: oras – tik piktograma, kad tilptų letenėlės */ /* letenėlėms – visa likusi vieta (didelis skaičius), žvaigždutėms ir orui – kiek reikia */
 .tb-chip img{width:28px;height:28px;flex:none;object-fit:contain}
-.tb-chip b{flex:1;text-align:center;font-size:18px}
+.tb-chip b{flex:1;text-align:center;font-size:18px}#topbar .tb-coins{container-type:inline-size}.tb-coins b{min-width:0;overflow:hidden;font-size:clamp(10px,calc((100cqi - 33px) / var(--n,3) * 2),18px)}
 .tb-wx img{width:32px;height:32px;margin:-2px 0}
 .tb-wx img:not([src]),.tb-wx img[src=""]{display:none}
 #hud{gap:4px;padding-left:4px;padding-right:4px}

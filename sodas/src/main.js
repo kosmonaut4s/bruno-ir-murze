@@ -109,10 +109,12 @@
     pets.update(step);
     for (const e of core.events.splice(0)) { if (e.type === 'pet' || e.type === 'island' || e.type === 'finale') G.save(); ui.event(e); pets.event && pets.event(e); } // draugystė iškart į Mamos namus; sala – išsaugota prieš animaciją; Bruno ir Murzė reaguoja į viską
     world.render(step);
+    if (boot && (now - t0 > 300 && !window.SodasAssets.pending || now - t0 > 12000)) { boot.style.transition = 'opacity .35s'; boot.style.opacity = 0; const b = boot; boot = null; setTimeout(() => b.remove(), 400); } // uždanga – kol pasikraus matomos grafikos (kitaip trumpai matyti seni jaustukai ir plokščios plytelės); lėtam tinklui – ne ilgiau 12 s
     if (!calm && !core.s.settings.fps30) { slow = step > 1 / 40 ? slow + 1 : Math.max(0, slow - .5); if (slow > 90 && (world.dq || 1) > .7) { slow = 0; world.dq = (world.dq || 1) - .15; world.resize(); } } // ilgai strigčioja judinant – piešiam mažesne raiška (iki 70 %)
     if ((uiT += step) > .25) { uiT = 0; ui.update(); }
     if ((saveT += step) > 15) { saveT = 0; G.save(); }
   }
+  let boot = document.getElementById('boot'), t0 = performance.now();
   requestAnimationFrame(t => { last = t; frame(t); });
   addEventListener('resize', () => world.resize());
   // Hintergrund: speichern; Rückkehr: Abwesenheit über resume() anrechnen (gleiche Regeln wie offline)
@@ -121,7 +123,6 @@
     else { const r = core.resume(Date.now()); last = performance.now(); if (r && !r.seen) ui.report(r); }
   });
   addEventListener('pagehide', G.save);
-  document.getElementById('boot').remove();
   ui.update();
   if (report && !report.seen) ui.report(report);
   else if (state === 'new') ui.modal(`${window.SodasAssets.has('ui/nav_animals') ? `<img class="hero" src="${window.SodasAssets.url('ui/nav_animals')}" alt="">` : ''}<h2>Bruno ir Murzės sodas</h2>

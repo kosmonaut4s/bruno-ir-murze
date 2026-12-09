@@ -8651,7 +8651,7 @@ SCREENS.domino = () => {
     return `<div class="dchip${i ? '' : ' me'}${turn ? ' turn' : ''}">${avatar(i ? domWho(p) : 'me', turn && i)}<div class="nm">${i ? esc(g.players.length > 2 ? p.name.split(' ')[0] : p.name) : 'Tu' + (many ? '' : `<i class="dpsp" aria-hidden="true">${pts}${g.quick ? '' : ' / ' + g.target}</i>`)}</div><div class="st">${many ? `<span aria-hidden="true"><i class="dkn"></i>${p.hand.length}</span><span class="dsr">${kaulN(p.hand.length)}</span>` : kaulN(p.hand.length)}${g.teams && i === 2 ? ' 🤝' : ''}</div><b class="dpts"><span aria-hidden="true">${pts}${i || g.quick || many ? '' : ' / ' + g.target}</span><span class="dsr">${pts} tšk.</span></b></div>`; }).join('');
   const hand = g.players[0].hand, n = hand.length, perRow = n > 9 ? Math.ceil(n / 2) : Math.max(n, 7);
   // dydis pastovus (kaip 7 kauliukams) – ranka ir lenta nešokinėja; 36 px = rankos paraštės, vidinis tarpas ir rėmelis; žemame ekrane kauliukai mažesni – lentai daugiau vietos
-  const twFor = k => Math.max(24, Math.min(innerHeight < 800 ? 40 : 58, Math.floor((Math.min(innerWidth, 760) - 36 - (k - 1) * 8) / k))), tw = n > 9 ? Math.min(34, twFor(perRow)) : twFor(perRow);
+  const twFor = k => Math.max(24, Math.min(innerHeight < 700 ? 40 : 58, Math.floor((Math.min(innerWidth, 760) - 36 - (k - 1) * 8) / k))), tw = n > 9 ? Math.min(34, twFor(perRow)) : twFor(perRow);
   const handHtml = hand.map((t, ti) => { const ok = moves.some(m => m.ti === ti); return `<button data-ti="${ti}" class="${myTurn ? (ok ? 'ok' : 'no') : ''} ${D.pick === ti ? 'pick' : ''} ${D.hint && D.hint.ti === ti ? 'hintT' : ''}" aria-label="Kauliukas ${t[0]}–${t[1]}${ok ? ', tinka' : ''}">${tileSVG(t[0], t[1], true, tw, '', look.tiles)}</button>`; }).join('');
   let status;
   if (g.roundOver) status = 'Raundas baigtas';
@@ -9952,7 +9952,7 @@ function mapMount() {
   const br = box.getBoundingClientRect(); // valdikliai – užrašams užimta vieta (dėžutės koordinatėmis)
   MAP.ui = [...box.querySelectorAll('.atl-ui .btn,.atl-find,.atl-credit span')].map(e => { const r = e.getBoundingClientRect(); return [r.left - br.left - 3, r.top - br.top - 3, r.right - br.left + 3, r.bottom - br.top + 3]; });
   MAP.lb = [...box.querySelectorAll('#maplb .lb')].map(e => ({ e, w: e.offsetWidth, h: e.offsetHeight, k: e.classList[1], id: e.dataset.for, x: +e.dataset.x, y: +e.dataset.y, a: +e.dataset.a || 0, c: +e.dataset.c || 0, s: +e.dataset.s || 0 }));
-  if (fresh || !MAP.z) { const p = MAP_P[t.cur]; MAP.z = Math.max(MAP.zMin, 1.15); mapCenter(p[0], p[1]); }
+  if (fresh || !MAP.z) { const p = MAP_P[t.cur]; if (br.width >= 600) { MAP.z = MAP.zMin; mapCenter(498, 380); } else { MAP.z = Math.max(MAP.zMin, 1.15); mapCenter(p[0], p[1]); } } // planšetė/PC: iš karto visa Lietuva (visi miestai matomi)
   mapApply(); mapSettle(); mapRaster();
   // naujai atrakintos vietos (dar nematytos žemėlapyje) – švelnus „atsidarymo“ blyksnis; senam išsaugojimui visos jau atrakintos laikomos matytomis
   if (!t.mapSeen || typeof t.mapSeen !== 'object' || Array.isArray(t.mapSeen)) t.mapSeen = Object.fromEntries(CITIES.filter(cityUnlocked).map(c => [c.id, 1]));
@@ -10948,7 +10948,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.334';
+const APP_VERSION = '2.0.335';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
