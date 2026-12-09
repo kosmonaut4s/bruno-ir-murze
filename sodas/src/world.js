@@ -883,9 +883,9 @@
     if (t > L.nb) { L.nb = t + 25 + Math.random() * 35; const h = new Date().getHours(); if (L.birds.length < 2 && h >= 6 && h < 21) this.spawnBird(); } // tylūs svečiai dieną (kaip giesmės audio.js); giesmės – birdSong
     // ūkio gyvūnai (2 etapas): pastačius vištidę, karvidę ar ančių namelį – jų gyventojai vaikšto po savo salą prie namelio, lesa, ėda žolę, ilsisi
     if (!(t < L.farmT)) { L.farmT = t + 2; const want = {};
-      for (const id in FARM) { const b = c.B[id], st = s.buildings[id], lv = c.lv(id); if (!b || !lv || !s.zones[b.zone] || b.zone === rv) continue; const [kd, n0, n1] = FARM[id]; for (let i = 0, n = Math.min(n1, n0 + Math.floor((lv - 1) / 4)); i < n; i++) want[id + i] = [id, kd, st]; }
+      for (const b of c.D.buildings) { const id = b.id, st = s.buildings[id], lv = c.lv(id); if (!b.herd || !lv || !s.zones[b.zone] || b.zone === rv) continue; for (let i = 0, n = c.herdN(id, lv); i < n; i++) want[id + i] = [id, b.herd.kd, st]; }
       L.farm = (L.farm || []).filter(a => want[a.key]);
-      for (const key in want) if (!L.farm.some(a => a.key === key)) { const [id, kd, st] = want[key], q = iso(st.x + .5 + (Math.random() - .5) * 1.6, st.y + 1.3 + Math.random()); L.farm.push({ key, id, kd, home: st, zone: c.B[id].zone, x: q.x, y: q.y, tx: q.x, ty: q.y, st: 1, left: Math.random() * 3, dir: Math.random() < .5 ? -1 : 1, eat: 0, ph: Math.random() * 6 }); }
+      for (const key in want) if (!L.farm.some(a => a.key === key)) { const [id, kd, st] = want[key], q = iso(st.x + .5 + (Math.random() - .5) * 1.6, st.y + 1.3 + Math.random()); L.farm.push({ key, id, kd, h: c.B[id].herd, home: st, zone: c.B[id].zone, x: q.x, y: q.y, tx: q.x, ty: q.y, st: 1, left: Math.random() * 3, dir: Math.random() < .5 ? -1 : 1, eat: 0, ph: Math.random() * 6 }); }
     }
     for (const a of L.farm || []) {
       const [u, v] = T(a.x, a.y); a.d = u + v + .95; a.on = inV(a.x, a.y, 80);
@@ -895,9 +895,9 @@
           if (c.zoneAt(x, y) === a.zone && c.walkable(x, y) && !(x === a.home.x && y === a.home.y)) { const q = iso(x + .2 + Math.random() * .6, y + .2 + Math.random() * .6); a.tx = q.x; a.ty = q.y; a.st = 0; break; } }
         if (a.st) a.left = 1;
       } else {
-        const dx = a.tx - a.x, dy = a.ty - a.y, d = Math.hypot(dx, dy), sp = FSP[a.kd] * dt;
+        const dx = a.tx - a.x, dy = a.ty - a.y, d = Math.hypot(dx, dy), sp = a.h.sp * dt;
         if (Math.abs(dx) > 1) a.dir = dx > 0 ? 1 : -1;
-        if (d <= sp) { a.x = a.tx; a.y = a.ty; a.st = 1; a.eat = Math.random() < .6; a.left = (a.kd === 'cow' ? 5 : 2.5) + Math.random() * 5; }
+        if (d <= sp) { a.x = a.tx; a.y = a.ty; a.st = 1; a.eat = Math.random() < .6; a.left = (a.h.rt || 2.5) + Math.random() * 5; }
         else { a.x += dx / d * sp; a.y += dy / d * sp; }
       }
     }
@@ -949,11 +949,11 @@
     const id = F + (b.st === 'in' && b.u > .8 ? 'bird_glide' : 'bird_fly/f' + [1, 2, 3, 2][Math.floor(t * 11 + b.ph) & 3]); // leisdamasis – išskėstais sparnais
     if (A.reg[id]) spr(ctx, id, b.x, b.y, A.reg[id].w * K, b.dir > 0, 0, b.sp && '#8c5a30');
   };
-  const FARM = { vistide: ['hen', 2, 4], karvide: ['cow', 1, 2], anciu_namelis: ['duck', 2, 3] }, FSP = { hen: 16, cow: 7, duck: 11 }, FW = { hen: 21, cow: 46, duck: 20 }; // [paveikslas, kiek gyvūnų 1 lygyje, daugiausia]; greitis ir plotis – pasaulio taškais
+  // ūkio gyvūnai – buildings.json "herd": kd paveikslas, n [1 lygyje, daugiausia], sp greitis ir w plotis (pasaulio taškais), rest poilsio kadras, rt poilsio s, hop šuolio aukštis, blink – lesa su pertraukom
   World.prototype.drawFarm = function (ctx, a) {
     const t = this.t, F = 'world/fx/', walk = !a.st, rest = a.st && a.eat;
-    const id = F + a.kd + (rest ? { hen: Math.sin(t * 5 + a.ph) > .2 ? '_peck' : '', cow: '_graze', duck: '_swim' }[a.kd] : '');
-    const hop = walk ? Math.abs(Math.sin(t * (a.kd === 'cow' ? 5 : 11) + a.ph)) * (a.kd === 'cow' ? 1 : 2.2) : 0, w = FW[a.kd];
+    const h = a.h, id = F + a.kd + (rest && (!h.blink || Math.sin(t * 5 + a.ph) > .2) ? h.rest : '');
+    const w = h.w, big = w > 40, hop = walk ? Math.abs(Math.sin(t * (big ? 5 : 11) + a.ph)) * (h.hop || (big ? 1 : 2.2)) : 0;
     ctx.save(); ctx.globalAlpha = .22; ctx.fillStyle = '#2d3a1a'; ctx.beginPath(); ctx.ellipse(a.x, a.y, w * .42, w * .14, 0, 0, 7); ctx.fill(); ctx.restore();
     spr(ctx, A.reg[id] ? id : F + a.kd, a.x, a.y - hop, w, a.dir > 0, walk ? Math.sin(t * 9 + a.ph) * .05 : 0);
   };

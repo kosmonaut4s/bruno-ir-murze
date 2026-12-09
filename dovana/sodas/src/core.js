@@ -550,7 +550,8 @@
     return true;
   };
   Core.prototype.makers = function () { return this.D.buildings.filter(b => b.make && this.makeRate(b.id)).map(b => b.id); };
-  Core.prototype.craftTime = function (r) { return this.REC[r].time / this.prod(1, Math.max(1, this.lv('dirbtuves'))); };
+  Core.prototype.craftTime = function (r) { const nb = this.REC[r].need, x = nb && !this.B[nb].make ? this.prod(1, this.lv(nb)) : 1; return this.REC[r].time / this.prod(1, Math.max(1, this.lv('dirbtuves'))) / x; }; // verpykla, malūnas – jų lygis greitina savo receptus
+  Core.prototype.herdN = function (id, L) { const h = this.B[id].herd; return Math.min(h.n[1], h.n[0] + Math.floor((Math.max(L, 1) - 1) / 3)); }; // gyvūnų skaičius: +1 kas 3 lygius
   Core.prototype.craft = function (rid) {
     const r = this.REC[rid];
     if (!this.lv('dirbtuves')) return this.fail('Pirmiausia pastatyk dirbtuves');

@@ -295,12 +295,10 @@
       avilys: l => `${l ? c.prod(4, l).toFixed(1) : 0} medaus/val.`,
       dirbtuves: l => `gamyba ×${c.prod(1, Math.max(1, l)).toFixed(2)} greičiau`,
       bruno_namelis: l => `+${Math.floor(l / 3)} ❤️ už sąveiką`, murzes_namelis: l => `+${Math.floor(l / 3)} ❤️ už sąveiką`,
-      vistide: l => `${l ? c.prod(3, l).toFixed(1) : 0} kiaušinių/val., vištų ${Math.min(4, 2 + Math.floor((Math.max(l, 1) - 1) / 4))}`,
-      karvide: l => `${l ? c.prod(2, l).toFixed(1) : 0} pieno/val.`,
-      anciu_namelis: l => `${l ? c.prod(2, l).toFixed(1) : 0} kiaušinių/val., ančių ${Math.min(3, 2 + Math.floor((Math.max(l, 1) - 1) / 4))}`,
+      verpykla: l => `mezgimas ×${c.prod(1, Math.max(1, l)).toFixed(2)} greičiau`, malunas: l => `kepimas ×${c.prod(1, Math.max(1, l)).toFixed(2)} greičiau`,
       prekystalis: l => `+${l ? 1 + Math.floor((l - 1) / 4) : 0} užsakymai turgelyje`,
       siltnamis: l => `lysvės ${Math.min(12, 4 + 2 * (Math.max(l, 1) - 1))}, augimas ×${c.prod(1, Math.max(1, l)).toFixed(2)}`
-    }[id];
+    }[id] || (b => l => `${l ? c.prod(b.make.rate, l).toFixed(1) : 0} ${c.itemInfo(b.make.item).name.toLowerCase()}/val., gyvūnų ${c.herdN(b.id, l)}`)(c.B[id]); // ūkio pastatai – iš buildings.json
     return `<b style="display:inline;font-size:13px">Dabar:</b> ${f(L)}${L < c.B[id].maxLevel ? ` → <b style="display:inline;font-size:13px">${L + 1} lyg.:</b> ${f(L + 1)}` : ''}`;
   };
 
