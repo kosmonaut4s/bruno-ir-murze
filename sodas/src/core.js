@@ -550,6 +550,11 @@
     this.emit('collect', { id: it, n });
     return true;
   };
+  Core.prototype.feedAnimal = function (id, key) { // paglostyti / pašerti ūkio gyvūną: kiekvienas kartą per 3 val. duoda 1 savo produkto
+    const s = this.s, b = this.B[id], f = s.fed || (s.fed = {}); if (!b || !b.make || !this.lv(id)) return ''; this.count('farmpet', b.herd && b.herd.kd); // salų užduotis „paglostyk gyvūnus“
+    if (this.space() < 1 || s.gt - (f[key] ?? -1e9) < 3 * 3600) return '';
+    f[key] = s.gt; this.add(b.make.item, 1); this.count('collect', b.make.item, 1); this.emit('farmFeed', { id: b.make.item, n: 1 }); return b.make.item;
+  };
   Core.prototype.makers = function () { return this.D.buildings.filter(b => b.make && this.makeRate(b.id)).map(b => b.id); };
   Core.prototype.craftTime = function (r) { const nb = this.REC[r].need, x = nb && !this.B[nb].make ? this.prod(1, this.lv(nb)) : 1; return this.REC[r].time / this.prod(1, Math.max(1, this.lv('dirbtuves'))) / x; }; // verpykla, malūnas – jų lygis greitina savo receptus
   Core.prototype.herdN = function (id, L) { const h = this.B[id].herd; return Math.min(h.n[1], h.n[0] + Math.floor((Math.max(L, 1) - 1) / 3)); }; // gyvūnų skaičius: +1 kas 3 lygius

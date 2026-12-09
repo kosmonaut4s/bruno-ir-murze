@@ -901,6 +901,7 @@
       L.farm = (L.farm || []).filter(a => want[a.key]);
       for (const key in want) if (!L.farm.some(a => a.key === key)) { const [id, kd, st] = want[key], sw = c.B[id].herd.swim && s.zones.pond && +key.slice(id.length) % 2 === 0 && pondPts().length ? any(pondPts()) : null, q = sw || iso(st.x + .5 + (Math.random() - .5) * 1.6, st.y + 1.3 + Math.random()); L.farm.push({ key, id, kd, h: c.B[id].herd, home: st, zone: c.B[id].zone, x: q.x, y: q.y, tx: q.x, ty: q.y, st: 1, left: Math.random() * 3, dir: Math.random() < .5 ? -1 : 1, eat: 0, ph: Math.random() * 6, sw: !!sw }); } // sw – plaukioja pagrindiniame tvenkinyje (salose vandens nėra)
     }
+    if (!(t < L.voiceT)) { L.voiceT = t + 25 + Math.random() * 35; const v = (L.farm || []).filter(a => a.on); if (v.length && t > 5 && window.SodasAudio) window.SodasAudio.farm(any(v).kd, .45); } // matomas ūkis kartais prabyla pats – tyliau
     for (const a of L.farm || []) {
       const [u, v] = T(a.x, a.y); a.d = u + v + .95; a.on = inV(a.x, a.y, 80);
       if (a.st) { // stovi: lesa / ėda / ilsisi, paskui eina kitur (±3 langeliai nuo namelio, tik savo salos žolė)
@@ -985,6 +986,7 @@
     const a = this.life && (this.life.farm || []).find(f => f.key === key); if (!a || this.t < a.joy) return;
     a.joy = this.t + .6; a.st = 1; a.eat = 0; a.left = 1.5 + Math.random() * 2;
     this.fx.push({ x: a.x, y: a.y - a.h.w - 10, txt: FARM_SAY[a.kd] || '💕', size: 13, t: 0, life: 1.4 });
+    const it = this.c.feedAnimal(a.id, a.key); if (it) this.fx.push({ x: a.x, y: a.y - a.h.w - 28, txt: '+1 ' + this.c.itemInfo(it).emoji, size: 15, t: 0, life: 1.8 }); // dovanėlė – kartą per 3 val.
     if (window.SodasAudio) window.SodasAudio.farm(a.kd); // ir balsas – ne tik užrašas
   };
   // Skrydis (2026-12-08): sala lėtai sklando – visa sodo drobė pakyla ir nusileidžia keliais taškais (CSS poslinkis: podėliai nepersipiešia, bakstelėjimai skaičiuojami nuo drobės vietos);
