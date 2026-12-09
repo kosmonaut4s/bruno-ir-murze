@@ -461,6 +461,7 @@
     if (h.t === 'treasure') { c.findTreasure(h.x, h.y); g.save(); return; }
     if (h.t === 'pet') return this.open('gyvunai', { who: h.who });
     if (h.t === 'danger') return g.world.hitDanger();
+    if (h.t === 'farm') return g.world.farmTap(h.key); // ūkio gyvūnas atsiliepia
     if (h.t === 'zone') return this.zoneModal(h.id);
     if (h.t === 'island') return this.islandModal(h.id); // kitos salos ženklas
     if (h.t === 'building') {

@@ -565,7 +565,7 @@
     }
     const life = this.anim && this.lifeStep(dt); // gyvūnėliai: tupintis paukštis – rūšiuojamas kartu su daiktu, skrendantys – virš visko
     if (life) for (const b of life.birds) if (b.st === 'sit') push(b.d, () => this.drawBird(ctx, b));
-    if (life) for (const a of life.farm || []) if (a.on) push(a.d, () => this.drawFarm(ctx, a));
+    if (life) for (const a of life.farm || []) if (a.on) push(a.d, () => hits.push({ t: 'farm', key: a.key, r: this.drawFarm(ctx, a), d: a.d + 1 })); // bakstelėjus – farmTap
     list.sort((a, b) => a.d - b.d);
     for (const e of list) e.fn();
     if (life) this.drawLife(ctx, life);
@@ -895,15 +895,17 @@
     L.birds = L.birds.filter(b => !b.gone);
     if (t > L.nb) { L.nb = t + 25 + Math.random() * 35; const h = new Date().getHours(); if (L.birds.length < 2 && h >= 6 && h < 21) this.spawnBird(); } // tylūs svečiai dieną (kaip giesmės audio.js); giesmės – birdSong
     // ūkio gyvūnai (2 etapas): pastačius vištidę, karvidę ar ančių namelį – jų gyventojai vaikšto po savo salą prie namelio, lesa, ėda žolę, ilsisi
+    const pondPts = () => L.pond || (L.pond = c.HC.filter(([x, y]) => c.zoneAt(x, y) === 'pond' && c.tileKind(x, y) === 'water').map(([x, y]) => iso(x + .5, y + .5))); // tvenkinio langelių vidurio taškai
     if (!(t < L.farmT)) { L.farmT = t + 2; const want = {};
       for (const b of c.D.buildings) { const id = b.id, st = s.buildings[id], lv = c.lv(id); if (!b.herd || !lv || !s.zones[b.zone] || b.zone === rv) continue; for (let i = 0, n = c.herdN(id, lv); i < n; i++) want[id + i] = [id, b.herd.kd, st]; }
       L.farm = (L.farm || []).filter(a => want[a.key]);
-      for (const key in want) if (!L.farm.some(a => a.key === key)) { const [id, kd, st] = want[key], q = iso(st.x + .5 + (Math.random() - .5) * 1.6, st.y + 1.3 + Math.random()); L.farm.push({ key, id, kd, h: c.B[id].herd, home: st, zone: c.B[id].zone, x: q.x, y: q.y, tx: q.x, ty: q.y, st: 1, left: Math.random() * 3, dir: Math.random() < .5 ? -1 : 1, eat: 0, ph: Math.random() * 6 }); }
+      for (const key in want) if (!L.farm.some(a => a.key === key)) { const [id, kd, st] = want[key], sw = c.B[id].herd.swim && s.zones.pond && +key.slice(id.length) % 2 === 0 && pondPts().length ? any(pondPts()) : null, q = sw || iso(st.x + .5 + (Math.random() - .5) * 1.6, st.y + 1.3 + Math.random()); L.farm.push({ key, id, kd, h: c.B[id].herd, home: st, zone: c.B[id].zone, x: q.x, y: q.y, tx: q.x, ty: q.y, st: 1, left: Math.random() * 3, dir: Math.random() < .5 ? -1 : 1, eat: 0, ph: Math.random() * 6, sw: !!sw }); } // sw – plaukioja pagrindiniame tvenkinyje (salose vandens nėra)
     }
     for (const a of L.farm || []) {
       const [u, v] = T(a.x, a.y); a.d = u + v + .95; a.on = inV(a.x, a.y, 80);
       if (a.st) { // stovi: lesa / ėda / ilsisi, paskui eina kitur (±3 langeliai nuo namelio, tik savo salos žolė)
         if ((a.left -= dt) > 0) continue;
+        if (a.sw) { const P = pondPts().filter(p => Math.hypot(p.x - a.x, p.y - a.y) < 70); if (P.length) { const p = any(P); a.tx = p.x + (Math.random() - .5) * 14; a.ty = p.y + (Math.random() - .5) * 8; a.st = 0; } else a.left = 1; continue; } // plaukia trumpai – tarp gretimų vandens langelių
         for (let n = 0; n < 6; n++) { const x = a.home.x + Math.floor(Math.random() * 7) - 3, y = a.home.y + Math.floor(Math.random() * 7) - 2;
           if (c.zoneAt(x, y) === a.zone && c.walkable(x, y) && !(x === a.home.x && y === a.home.y)) { const q = iso(x + .2 + Math.random() * .6, y + .2 + Math.random() * .6); a.tx = q.x; a.ty = q.y; a.st = 0; break; } }
         if (a.st) a.left = 1;
@@ -929,7 +931,7 @@
     }
     // laumžirgiai: virš atverto tvenkinio vandens 1–2, kybo ir šauna
     const vk = lo.x + ',' + lo.y + ',' + hi.x + ',' + hi.y; // matomi tvenkinio taškai – tik pajudėjus vaizdui (kas kadrą – ~40 langelių su kaimynais)
-    const pw = !s.zones.pond ? [] : L.vk === vk ? L.pw : (L.vk = vk, L.pw = (L.pond || (L.pond = c.HC.filter(([x, y]) => c.zoneAt(x, y) === 'pond' && c.tileKind(x, y) === 'water').map(([x, y]) => iso(x + .5, y + .5)))).filter(p => inV(p.x, p.y) && land(p.x, p.y, 1)));
+    const pw = !s.zones.pond ? [] : L.vk === vk ? L.pw : (L.vk = vk, L.pw = pondPts().filter(p => inV(p.x, p.y) && land(p.x, p.y, 1)));
     if (!L.dfl.length) L.dfl = [{ ph: 0, off: 1 }, { ph: 3, off: 1 }];
     L.dfl.forEach((d, i) => {
       if (pw.length <= i * 8) { d.off = 1; return; } // antras – tik kai matosi didesnis tvenkinys
@@ -964,11 +966,25 @@
   };
   // ūkio gyvūnai – buildings.json "herd": kd paveikslas, n [1 lygyje, daugiausia], sp greitis ir w plotis (pasaulio taškais), rest poilsio kadras, rt poilsio s, hop šuolio aukštis, blink – lesa su pertraukom
   World.prototype.drawFarm = function (ctx, a) {
-    const t = this.t, F = 'world/fx/', walk = !a.st, rest = a.st && a.eat;
-    const h = a.h, id = F + a.kd + (rest && (!h.blink || Math.sin(t * 5 + a.ph) > .2) ? h.rest : '');
-    const w = h.w, big = w > 40, hop = walk ? Math.abs(Math.sin(t * (big ? 5 : 11) + a.ph)) * (h.hop || (big ? 1 : 2.2)) : 0;
+    const t = this.t, F = 'world/fx/', walk = !a.st, rest = a.st && a.eat, h = a.h, w = h.w, big = w > 40, joy = t < a.joy ? Math.sin((a.joy - t) / .6 * Math.PI) * (big ? 4 : 8) : 0; // joy – pašoka bakstelėjus (farmTap)
+    if (a.sw) { // plaukia: siūbuoja ant vandens, aplink – ratilas
+      const bob = Math.sin(t * 2.4 + a.ph) * 1.2;
+      ctx.save(); ctx.globalAlpha = .45; ctx.strokeStyle = '#eaf7ff'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.ellipse(a.x, a.y + 1, w * (.5 + .08 * Math.sin(t * 2 + a.ph)), w * .17, 0, 0, 7); ctx.stroke(); ctx.restore();
+      spr(ctx, A.reg[F + a.kd + h.rest] ? F + a.kd + h.rest : F + a.kd, a.x, a.y + 3 - bob - joy, w, a.dir > 0, Math.sin(t * 1.7 + a.ph) * .04);
+      return [a.x - Math.max(14, w * .6), a.y - w - joy, a.x + Math.max(14, w * .6), a.y + 6];
+    }
+    const id = F + a.kd + (rest && !h.swim && (!h.blink || Math.sin(t * 5 + a.ph) > .2) ? h.rest : ''); // plaukiančių kadras ant žolės netinka
+    const hop = (walk ? Math.abs(Math.sin(t * (big ? 5 : 11) + a.ph)) * (h.hop || (big ? 1 : 2.2)) : 0) + joy;
     ctx.save(); ctx.globalAlpha = .22; ctx.fillStyle = '#2d3a1a'; ctx.beginPath(); ctx.ellipse(a.x, a.y, w * .42, w * .14, 0, 0, 7); ctx.fill(); ctx.restore();
     spr(ctx, A.reg[id] ? id : F + a.kd, a.x, a.y - hop, w, a.dir > 0, walk ? Math.sin(t * 9 + a.ph) * .05 : 0);
+    return [a.x - Math.max(14, w * .55), a.y - w * .9 - hop, a.x + Math.max(14, w * .55), a.y + 4];
+  };
+  // bakstelėtas ūkio gyvūnas: pašoka, sustoja ir atsiliepia savo balsu
+  const FARM_SAY = { hen: 'Kud-kudak!', cow: 'Mūūū!', duck: 'Kvak kvak!', sheep: 'Bėėė!', pig: 'Kriu kriu!', goat: 'Mėėė!', goose: 'Ga-ga-ga!', rabbit: '💕' };
+  World.prototype.farmTap = function (key) {
+    const a = this.life && (this.life.farm || []).find(f => f.key === key); if (!a || this.t < a.joy) return;
+    a.joy = this.t + .6; a.st = 1; a.eat = 0; a.left = 1.5 + Math.random() * 2;
+    this.fx.push({ x: a.x, y: a.y - a.h.w - 10, txt: FARM_SAY[a.kd] || '💕', size: 13, t: 0, life: 1.4 });
   };
   // Skrydis (2026-12-08): sala lėtai sklando – visa sodo drobė pakyla ir nusileidžia keliais taškais (CSS poslinkis: podėliai nepersipiešia, bakstelėjimai skaičiuojami nuo drobės vietos);
   // danguje pro šalį plaukia tolimos salos ir debesys – lyg sala skristų. Atskira drobė #sky viduje, 30 k/s, vienas sluoksnis (telefone daug sluoksnių mirga)
