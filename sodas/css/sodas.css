@@ -244,3 +244,35 @@ input[type=search]{width:100%;min-height:44px;border-radius:12px;border:2px soli
 #tb-hint .pk{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;margin-top:6px}
 #toolbar #tb-hint .pk button{min-height:0;height:auto;min-width:0;width:auto;flex:none;box-shadow:none;margin:0;display:inline-block;font:inherit;font-size:13px;font-weight:800;padding:5px 10px;border-radius:14px;border:2px solid #c9a46a;background:#fff8e8;color:#6b4a2a}
 #toolbar #tb-hint .pk button.on{background:#7cc04a;border-color:#4f8a2a;color:#fff}
+
+/* ===== 2026-12-09 UI rinkinys v2 (ChatGPT g_71–g_75 -> ui/kit2, ui/ic): kaip apatinė juosta – medus, riešutmedžio kontūras, auksinis vidinis apvadas, lapai tik galuose ===== */
+#sheet,#modal .box,#placebar,#toolbar{border:3px solid transparent;border-image:url(../assets/garden/ui/kit2/panel.webp) 165 135 165 135 fill/54px 44px 54px 44px/6px;background:none;box-shadow:none;border-radius:0}
+#sheet>header{position:relative;margin:12px 16px 4px;padding:4px 44px 6px 42px;min-height:50px;border:3px solid transparent;border-image:url(../assets/garden/ui/kit2/header.webp) 86 130 87 130 fill/50% 38px 50% 38px}
+#sheet h2{text-align:center;font-size:19px;color:#5a3010;text-shadow:0 1px 0 #fff8e0}
+#sh-close{position:absolute;right:-12px;top:50%;margin-top:-25px;width:50px;height:50px;background:url(../assets/garden/ui/kit2/close.webp) center/contain no-repeat}
+#sh-close:active{transform:translateY(2px)}
+#sh-body{padding:4px 18px 22px;margin-bottom:6px}
+#modal .box{padding:26px 24px 24px}
+#placebar{padding:18px 20px 16px}
+#toolbar{padding:16px 18px}
+.btn,.pill.go,#quest.done,#placebar .go,#toolbar button.on,#nav button.on{border-image:url(../assets/garden/ui/kit2/btn_green.webp) 84 80 85 125 fill/50% 22px 50% 34px}
+.btn{padding:2px 18px 4px 32px}
+.btn.alt,#toolbar #tb-done{border-image:url(../assets/garden/ui/kit2/btn_gold.webp) 84 80 84 125 fill/50% 22px 50% 34px;padding:2px 18px 4px 32px}
+.btn.gray{border-image:url(../assets/garden/ui/kit2/btn_cream.webp) 75 70 76 70 fill/50% 20px 50% 20px;color:#5a3010;text-shadow:0 1px 0 #fff8e0;padding:2px 18px 4px}
+.btn:disabled{border-image:url(../assets/garden/ui/kit2/btn_gray.webp) 74 70 75 70 fill/50% 20px 50% 20px;color:#5d5248;text-shadow:0 1px 0 rgba(255,255,255,.6);padding:2px 18px 4px}
+.btn.small{border-image-width:50% 17px 50% 27px;padding:2px 12px 3px 25px}
+.btn.gray.small,.btn.small:disabled{border-image-width:50% 16px 50% 16px;padding:2px 12px 3px}
+#sh-tabs{padding:0 14px 6px}
+#sh-tabs button{border-image:url(../assets/garden/ui/kit2/tab_off.webp) 74 65 75 65 fill/50% 17px 50% 17px;padding:2px 10px 2px;color:#5a3010}
+#sh-tabs button.on{border-image:url(../assets/garden/ui/kit2/tab_on.webp) 75 65 76 110 fill/50% 17px 50% 29px;padding:2px 10px 2px 26px}
+.row,.cell,.pet,#modal .lines div{border:3px solid transparent;border-image:url(../assets/garden/ui/kit2/card.webp) 50 fill/16px;background:none;box-shadow:none;border-radius:0}
+.row{padding:9px}
+.cell{border-image-width:12px;padding:6px 4px}
+.row.dim,.cell.no{border-image-source:url(../assets/garden/ui/kit2/card_lock.webp)}
+.row .ico{border-radius:12px;background:#f5dfae;box-shadow:inset 0 2px 4px rgba(110,60,15,.35),inset 0 0 0 2px #dfb874}
+#sh-body h3{display:flex;align-items:center;gap:6px;color:#5a3010}
+#sh-body h3::after{content:'';flex:1;min-width:30px;height:16px;border:0 solid transparent;border-image:url(../assets/garden/ui/kit2/line.webp) 0 150 0 60 fill/0 28px 0 11px}
+.ei{height:1.2em;width:auto;vertical-align:-.24em;margin:0 .05em}
+.row .ico .ei,.cell .e .ei{height:.9em;vertical-align:middle}
+#sh-body{background:none}
+.pet .acts .btn{padding-right:14px}

@@ -4,6 +4,10 @@
   const A = window.SodasAssets, $ = s => document.querySelector(s), fmtT = window.SodasWorld.fmtT;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const num = n => Math.floor(n).toLocaleString('lt-LT');
+  // 2026-12-09: dažniausi jaustukai languose -> ChatGPT piktogramos ui/ic (tik tekste, ne žymų atributuose)
+  const EI = { '🪙': 'coin', '🔒': 'lock', '🌱': 'sprout', '✔': 'check', '✅': 'check', '⭐': 'star', '🌴': 'island', '💧': 'drop', '🧺': 'basket', '✋': 'tap', '❤': 'heart', '📦': 'crate', '🧪': 'fert', '⛏': 'pick', '🎉': 'party', '🍯': 'honey', '⏱': 'timer', '🪵': 'logs', '🌿': 'leaf', '🏠': 'house', '🏡': 'house', '🛠': 'tools', '✨': 'sparkle', '📜': 'scroll', '☀': 'sun', '🎁': 'gift' };
+  const EIRX = new RegExp('(<[^>]*>)|(' + Object.keys(EI).join('|') + ')️?', 'gu');
+  const eic = h => String(h).replace(EIRX, (m, tag, e) => tag || (A.has('ui/ic/' + EI[e]) ? `<img class="ei" src="${A.url('ui/ic/' + EI[e])}" alt="${e}">` : m));
   const ic = (id, emoji) => A.has(id) ? `<img src="${A.url(id)}" alt="">` : `<span class="emo">${emoji || '❔'}</span>`;
   const RAR = { common: 'Įprastas', uncommon: 'Neįprastas', rare: 'Retas', epic: 'Epinis', legendary: 'Legendinis' };
   // augintinio portretas: pirmas idle kadras, apkirptas per <img> (telefonas ignoruoja santykinius url() CSS kintamuosiuose)
@@ -86,9 +90,9 @@
     const tabs = out.tabs || [];
     if (tabs.length && !this.cur.tab) this.cur.tab = tabs[0][0];
     $('#sh-title').textContent = out.title;
-    $('#sh-tabs').innerHTML = tabs.map(([k, t]) => `<button data-tab="${k}" class="${k === this.cur.tab ? 'on' : ''}">${t}</button>`).join('');
+    $('#sh-tabs').innerHTML = tabs.map(([k, t]) => `<button data-tab="${k}" class="${k === this.cur.tab ? 'on' : ''}">${eic(t)}</button>`).join('');
     const body = $('#sh-body'), sc = body.scrollTop, focus = document.activeElement && document.activeElement.id;
-    body.innerHTML = out.tabs ? v.call(this, this.cur.opts, this.cur.tab).html : out.html;
+    body.innerHTML = eic(out.tabs ? v.call(this, this.cur.opts, this.cur.tab).html : out.html);
     body.scrollTop = sc;
     if (focus === 'inv-q') { const i = $('#inv-q'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
     this.last = performance.now();
@@ -622,7 +626,7 @@
 
   // ---------- Rückmeldungen ----------
   UI.prototype.toast = function (msg, ms) {
-    const t = document.createElement('div'); t.textContent = msg; $('#toast').appendChild(t);
+    const t = document.createElement('div'); t.innerHTML = eic(esc(msg)); $('#toast').appendChild(t);
     setTimeout(() => t.remove(), ms || 2600);
     while ($('#toast').children.length > 3) $('#toast').firstChild.remove();
   };
@@ -660,7 +664,7 @@
   UI.prototype.modal = function (html, buttons, seen) { // seen – kai langas uždaromas (mygtuku ar šalia): įrašyti, kad parodytas
     if (this.g.world.rv || !$('#modal').classList.contains('hidden')) return void (this.mq = this.mq || []).push([html, buttons, seen]); // jau rodomas langas ar vyksta salos atvėrimas (pvz. lygis ir sala vienu metu) – šis palauks eilėje
     this.cm = [html, buttons, seen]; this.endTool();
-    const box = $('#md-box'); box.innerHTML = html + '<div class="acts"></div>';
+    const box = $('#md-box'); box.innerHTML = eic(html) + '<div class="acts"></div>';
     for (const [label, cls, fn] of buttons) { const b = document.createElement('button'); b.className = 'btn ' + cls; b.textContent = label; b.onclick = () => { this.closeModal(); fn && fn(); }; box.querySelector('.acts').appendChild(b); }
     $('#modal').classList.remove('hidden'); box.scrollTop = 0; // eilėje laukęs langas kitaip atsidarydavo nuslinktas kaip ankstesnis (be antraštės)
   };
