@@ -47,6 +47,7 @@
     for (const I of this.isles()) for (const [u, v] of [[0, 0], [I.w, 0], [0, I.h], [I.w, I.h]]) {
       const p = iso(I.o[0] + u, I.o[1] + v); b.x0 = Math.min(b.x0, p.x); b.x1 = Math.max(b.x1, p.x); b.y0 = Math.min(b.y0, p.y); b.y1 = Math.max(b.y1, p.y);
     }
+    for (const I of this.isles()) { const r = this.isleBox(I); if (r) { b.x0 = Math.min(b.x0, r[0]); b.x1 = Math.max(b.x1, r[2]); } } // šonų salų paveikslas platesnis už langelius – nutolinus telpa visas
     return b;
   };
   World.prototype.zoneBox = function (zid) { // teritorijos ar salos langelių ribos [x0, y0, x1, y1] (imtinai)
@@ -435,7 +436,8 @@
     const vis = (x, y) => { const p = iso(x + .5, y + .5); return p.x > v0.x && p.x < v1.x && p.y > v0.y && p.y < v1.y; };
     const off = (x, y, w, h) => x > v1.x || x + w < v0.x || y > v1.y || y + h < v0.y, rv = this.rv;
     const nx = c.nextIsland(), IS = this.isles(nx), bk = I => I.id === nx ? 0 : rv && rv.I === I ? 1 : 2; // salos – už namų: pirma jų paveikslai, tada namai
-    for (const I of [...IS].sort((a, b) => bk(a) - bk(b))) this.drawIsle(ctx, I, I.id === nx, off); // pusiau permatomos (kita, atveriama) – pirmos: atvertos dengia jas, ne matosi kiaurai
+    const fr = I => I.o[0] >= c.map.length || I.o[1] >= c.map.length, isles = [...IS].sort((a, b) => bk(a) - bk(b)); // fr – sala prieš namus (apatiniai šonai): piešiama po namų salos ir jos uolos
+    for (const I of isles) if (!fr(I)) this.drawIsle(ctx, I, I.id === nx, off); // pusiau permatomos (kita, atveriama) – pirmos: atvertos dengia jas, ne matosi kiaurai
     const ui = this.under && A.img('world/terrain/underside');
     if (ui) ctx.drawImage(ui, this.under.x, this.under.y, this.under.w, this.under.w * ui.height / ui.width);
     const isl = this.islImg();
@@ -449,13 +451,14 @@
       ctx.drawImage(wf, 0, 0, wf.width, wf.height * cut, f.m.x - w / 2, top, w, hTop);
       ctx.drawImage(wf, 0, wf.height * cut, wf.width, wf.height * (1 - cut), f.m.x - w / 2, top + hTop - 2, w, hFoam);
     }
+    for (const I of isles) if (fr(I)) this.drawIsle(ctx, I, I.id === nx, off);
     if (this.tufts && !this.lod) this.layer(ctx, 'tufts', this.tufts, g => this.drawTufts(g, k)); // ant žemės, po salų tiltais ir daiktais – kaip podėlio kuokštai
     const fenceDraw = f => { const im = A.img('world/terrain/fence_' + f.type); if (!im) return; const w = 42, h = w * im.height / im.width * .8; ctx.drawImage(im, f.x - w * (f.type === 'a' ? .515 : .485), f.y - h * .68, w, h); };
     for (const I of IS) if (s.zones[I.id]) { // atvertų salų žemė (dirva, takai) ir tiltai – po namų, prieš daiktus (gyvūnai eina per tiltą viršum jo)
       this.drawGround(ctx, I, ik[I.id], off);
       const d = this.deck(I), mine = rv && rv.I === I; if (off(d.x0, d.y0, d.w, d.h)) continue;
       this.drawDeck(ctx, d, mine ? (rv.t - 1.6) / 2.4 : 1);
-      if (mine && rv.t >= 4 && rv.t < 4.6) for (const [fx, fy] of LAMP) A.draw(ctx, 'particles/sparkle', d.x0 + (d.fl ? 1 - fx : fx) * d.w, d.y0 + fy * d.h + 14, 56, false, Math.sin(Math.PI * (rv.t - 4) / .6)); // žibintai užsidega
+      if (mine && rv.t >= 4 && rv.t < 4.6) for (const [fx, fy] of LAMP) { const g = fx < .5 ? d.seg[0] : d.seg[d.seg.length - 1]; A.draw(ctx, 'particles/sparkle', g.x0 + (d.fl ? 1 - fx : fx) * g.w, g.y0 + fy * g.h + 14, 56, false, Math.sin(Math.PI * (rv.t - 4) / .6)); } // žibintai užsidega
     }
     for (const f of this.fence || []) if (!f.front) fenceDraw(f);
     if (this.tool) this.drawTool(ctx);
@@ -596,16 +599,21 @@
   World.prototype.deck = function (I) { // tiltas: galai langeliais (ta – saloje, tb – namuose; stulpai 0,3 langelio ant žolės) ir paveikslo vieta (B, C – denis išilgai y, apverstas)
     const dx = Math.sign(I.head[0] - I.land[0]), dy = Math.sign(I.head[1] - I.land[1]);
     const ta = [I.land[0] + .5 + .2 * dx, I.land[1] + .5 + .2 * dy], tb = [I.head[0] + .5 - .2 * dx, I.head[1] + .5 - .2 * dy], a = iso(ta[0], ta[1]), b = iso(tb[0], tb[1]);
-    const fl = !!dy, ax = fl ? 1 - BD.a[0] : BD.a[0], bx = fl ? 1 - BD.b[0] : BD.b[0], w = (b.x - a.x) / (bx - ax), h = (b.y - a.y) / (BD.b[1] - BD.a[1]);
-    return { ta, tb, a, b, fl, w, h, x0: a.x - ax * w, y0: a.y - BD.a[1] * h };
+    const fl = !!dy, ax = fl ? 1 - BD.a[0] : BD.a[0], bx = fl ? 1 - BD.b[0] : BD.b[0], geo = (a, b) => { const w = (b.x - a.x) / (bx - ax), h = (b.y - a.y) / (BD.b[1] - BD.a[1]); return { w, h, x0: a.x - ax * w, y0: a.y - BD.a[1] * h }; };
+    const n = Math.max(1, Math.round(Math.hypot(tb[0] - ta[0], tb[1] - ta[1]) / 6.6)), at = f => iso(ta[0] + (tb[0] - ta[0]) * f, ta[1] + (tb[1] - ta[1]) * f); // ilgas tiltas – kelios įprasto (7 langelių) ilgio atkarpos su stulpais sandūrose, ne vienas ištemptas platus
+    const seg = Array.from({ length: n }, (_, i) => geo(at(i / n), at((i + 1) / n))), all = geo(a, b), box = { x0: Math.min(...seg.map(g => g.x0)), y0: Math.min(...seg.map(g => g.y0)) };
+    return Object.assign({ ta, tb, a, b, fl, seg }, all, box, { w: Math.max(...seg.map(g => g.x0 + g.w)) - box.x0, h: Math.max(...seg.map(g => g.y0 + g.h)) - box.y0 });
   };
   World.prototype.drawDeck = function (ctx, d, p, q) { // p – kokia tilto dalis jau yra nuo namų pusės (0..1); q – tik ši paveikslo dalis [x0, y0, x1, y1] (stulpas)
     const im = A.img('islands/tiltas'); if (!im || p <= 0) return;
     ctx.save();
     if (p < 1) { const m = d.b.x + (d.a.x - d.b.x) * (-.1 + 1.2 * p), e = d.b.x + Math.sign(d.b.x - d.a.x) * 2000; ctx.beginPath(); ctx.rect(Math.min(m, e), d.y0 - 500, Math.abs(e - m), d.h + 1000); ctx.clip(); } // stulpai ir turėklai – kartu su lentomis po jais
-    if (d.fl) { ctx.translate(2 * d.x0 + d.w, 0); ctx.scale(-1, 1); }
-    if (q) ctx.drawImage(im, q[0] * im.width, q[1] * im.height, (q[2] - q[0]) * im.width, (q[3] - q[1]) * im.height, d.x0 + q[0] * d.w, d.y0 + q[1] * d.h, (q[2] - q[0]) * d.w, (q[3] - q[1]) * d.h);
-    else ctx.drawImage(im, d.x0, d.y0, d.w, d.h);
+    for (const g of q ? d.seg.slice(0, 1) : d.seg.slice().reverse()) { // nuo namų – tolimesnės atkarpos pirmos; stulpas – tik salos gale (atkarpa 0)
+      ctx.save(); if (d.fl) { ctx.translate(2 * g.x0 + g.w, 0); ctx.scale(-1, 1); }
+      if (q) ctx.drawImage(im, q[0] * im.width, q[1] * im.height, (q[2] - q[0]) * im.width, (q[3] - q[1]) * im.height, g.x0 + q[0] * g.w, g.y0 + q[1] * g.h, (q[2] - q[0]) * g.w, (q[3] - q[1]) * g.h);
+      else ctx.drawImage(im, g.x0, g.y0, g.w, g.h);
+      ctx.restore();
+    }
     ctx.restore();
   };
   World.prototype.drawGround = function (ctx, I, sig, off) { // salos žemė (iškasta dirva, mamos takai): savas podėlis TS 1,5, perpiešiamas tik pasikeitus šios salos lysvėms ar takams
