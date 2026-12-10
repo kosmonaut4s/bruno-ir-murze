@@ -6732,9 +6732,9 @@ const clockTick = () => {
 setInterval(clockTick, 1000);
 // SMIL (<animate>) Chromium'e kiekviename kadre perskaičiuoja viso SVG stilių – 144 Hz telefone tai ~1/2 branduolio ir šiluma.
 // Todėl SVG laikiklis sustabdytas, o jo laikas sukamas 20 k/s; po SMIL_IDLE be prisilietimo stoja ir SMIL, ir CSS animacijos.
-const SMIL_FPS = 20, SMIL_IDLE = 45000;
+const SMIL_FPS = 20, SMIL_IDLE = 45000, SMIL_CHEAP = new Set(['offset', 'easing', 'composite', 'computedOffset', 'transform', 'opacity']);
 let smilLast = Date.now();
-const smilWake = () => { smilLast = Date.now(); document.documentElement.classList.remove('still'); };
+const smilWake = () => { smilLast = Date.now(); document.documentElement.classList.remove('still'); if (scr === 'advent') advFxKick(); };
 for (const t of ['pointerdown', 'keydown', 'wheel']) addEventListener(t, smilWake, { capture: true, passive: true });
 setInterval(() => {
   if (document.hidden) return;
@@ -6749,6 +6749,14 @@ setInterval(() => {
     if (still || document.body.classList.contains('noanim')) s.smilB += 1 / SMIL_FPS; // sustojęs laikas nebėga
     else s.setCurrentTime(now - s.smilB);
   }
+  // begalinės CSS animacijos SVG viduje arba ne transform/opacity (fill-opacity, background-position, box-shadow, stroke-dashoffset) – irgi tik 20 k/s, ne kiekvienu ekrano kadru
+  const frozen = still || document.body.classList.contains('noanim');
+  const slow = []; // pirma tik skaitymai, paskui rašymai – kitaip kiekvienas playState skaitymas po currentTime rašymo perskaičiuoja visą stilių
+  for (const a of document.getAnimations()) {
+    if (a.slow == null) a.slow = !!a.effect && a.effect.getTiming().iterations === Infinity && (a.effect.target instanceof SVGElement || a.effect.getKeyframes().some(k => Object.keys(k).some(p => !SMIL_CHEAP.has(p)))); // SVG viduje ir transform nekeliauja į GPU
+    if (a.slow) slow.push([a, a.playState === 'running']);
+  }
+  for (const [a, run] of slow) { if (run) a.pause(); if (!frozen) a.currentTime += 1000 / SMIL_FPS; }
 }, 1000 / SMIL_FPS);
 // ---------- „Daugiau“: visa, kas netelpa į apatinę juostą ----------
 const TONES = ['red', 'blue', 'orange', 'green', 'purple', 'pink', 'teal']; // spalvotos plytelės (CSS .t-*)
@@ -10822,6 +10830,8 @@ function advFlame(c, x, y, h, T, i, grow) {
 function advFxFrame(now) {
   const F = ADVFX; F.raf = 0;
   if (!F.cv || !F.cv.isConnected || scr !== 'advent' || document.hidden || modalOpen()) return; // vėl paleidžia advFxKick (grįžus, uždarius langą)
+  if (!F.burst && !F.ignite && F.lt) { if (document.documentElement.classList.contains('still')) return; if (now - F.lt < 31 && now - (F.sc || 0) > 400) { F.raf = requestAnimationFrame(advFxFrame); return; } } // ≤30 k/s (144 Hz telefonas kaito); slenkant – kiekvienu kadru, kad švieselės nedrebėtų; ramybėje stoja, pažadina smilWake
+  F.lt = now;
   const t0 = performance.now(), live = !!st.settings.anim, dpr = Math.min(devicePixelRatio || 1, 2), cv = F.cv, w = cv.clientWidth, h = cv.clientHeight;
   if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); F.dirty = 1; }
   if (F.dirty || !F.wicks || now - F.t0 < 900) { advFxMeasure(F); F.dirty = 0; } // įėjimo animacijos metu ekranas dar juda
@@ -10872,7 +10882,7 @@ function advFxFrame(now) {
   if (live || F.burst || F.ignite) F.raf = requestAnimationFrame(advFxFrame);
 }
 addEventListener('resize', () => { ADVFX.dirty = 1; advFxKick(); });
-addEventListener('scroll', () => { if (!st.settings.anim) advFxKick(); }, { passive: true }); // nejudantis kadras perpiešiamas tik slenkant
+addEventListener('scroll', () => { ADVFX.sc = performance.now(); if (!st.settings.anim) advFxKick(); }, { passive: true }); // nejudantis kadras perpiešiamas tik slenkant
 document.addEventListener('visibilitychange', advFxKick);
 // Dovanos atidarymas (vieną kartą): dėžutė sujuda, dangtelis nuskrenda, atsiranda atvira dėžutė; drobėje – spinduliai, žiežirbos ir kylanti dovana. Grąžina laukimo ms.
 function advFxOpen(el, n) {
@@ -10976,7 +10986,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.346';
+const APP_VERSION = '2.0.347';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;

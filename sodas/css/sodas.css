@@ -281,3 +281,14 @@ input[type=search]{width:100%;min-height:44px;border-radius:12px;border:2px soli
 #side .round:has(img[src]){width:76px;height:auto;background:none;padding:0;gap:0}
 #side .round img[src]{width:76px;height:76px;filter:drop-shadow(0 3px 3px rgba(0,0,0,.3))}
 #side .round:has(img[src]) small{margin-top:-6px;padding:2px 8px;border-radius:10px;background:#fff8e8;border:2px solid #c98f4f;font-size:12px}
+
+/* 2026-12-10: švarūs kategorijų skirtukai – be gėlyčių ornamento, su piešta ikonėle */
+#sh-tabs{gap:6px 8px}
+#sh-tabs button,#sh-tabs button.on{display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:3px 10px;border:2px solid #d9b27a;border-image:none;border-radius:16px;background:linear-gradient(#fffbf2,#f6e6c4);box-shadow:0 3px 0 #c9a06a;color:#5a3010;text-shadow:none;font-size:15px;line-height:1.1}
+#sh-tabs button.on{border-color:#3f7f1f;background:linear-gradient(#93d65e,#4f9a2b);box-shadow:0 3px 0 #2f6b17;color:#fff;text-shadow:0 1px 1px #1f4a0c}
+#sh-tabs button:active{transform:translateY(2px);box-shadow:0 1px 0 #c9a06a}
+#sh-tabs button img{width:30px;height:30px;flex:none;object-fit:contain;margin:-4px 0}
+#sh-tabs button span{min-width:0}
+#sh-tabs:not(:has(>:nth-child(4):last-child)){grid-template-columns:repeat(auto-fit,minmax(92px,1fr))}
+#sh-tabs:not(:has(>:nth-child(4):last-child)) button{flex-direction:column;gap:1px;padding:5px 4px 4px;font-size:14px}
+#sh-tabs:not(:has(>:nth-child(4):last-child)) button img{margin:0}

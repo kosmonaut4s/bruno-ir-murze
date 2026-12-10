@@ -101,9 +101,9 @@
   let slow = 0, touchT = performance.now(); for (const ev of ['pointerdown', 'pointermove', 'wheel', 'keydown']) addEventListener(ev, () => { touchT = performance.now(); }, { passive: true, capture: true });
   function frame(now) {
     requestAnimationFrame(frame);
-    const step = Math.min(.1, (now - last) / 1000);
+    const dt = (now - last) / 1000, step = Math.min(.2, dt), idle = now - touchT;
     const calm = now - touchT > 2500 && !world.tw && !world.rv && !world.fin && !world.fx.length; // niekas neliečia, kamera stovi, nėra efektų – užtenka 30 kadrų (telefonas nekaista)
-    world.calm = calm; if (step < (core.s.settings.fps30 || calm ? 1 / 34 : 1 / 65)) return; // 1/34: 120 Hz ekrane – kas 4-as kadras tolygiai (1/31 kartais praleisdavo 5) // ne daugiau 60 FPS: 120 Hz telefonai kitaip piešia dvigubai; Taupus režimas ir ramybė – 30
+    world.calm = calm; if (dt < (core.s.settings.fps30 || calm ? (calm && idle > 60000 ? 1 / 8 : calm && idle > 20000 ? 1 / 16 : 1 / 34) : 1 / 65)) return; // ilgiau niekas neliečia – 15, po minutės 7 kadrai (telefonas kaito nuo nuolatinių 30) // 1/34: 120 Hz ekrane – kas 4-as kadras tolygiai (1/31 kartais praleisdavo 5) // ne daugiau 60 FPS: 120 Hz telefonai kitaip piešia dvigubai; Taupus režimas ir ramybė – 30
     last = now;
     core.tick(step, Date.now());
     pets.update(step);

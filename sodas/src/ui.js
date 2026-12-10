@@ -90,7 +90,7 @@
     const tabs = out.tabs || [];
     if (tabs.length && !this.cur.tab) this.cur.tab = tabs[0][0];
     $('#sh-title').textContent = out.title;
-    $('#sh-tabs').innerHTML = tabs.map(([k, t]) => `<button data-tab="${k}" class="${k === this.cur.tab ? 'on' : ''}">${eic(t)}</button>`).join('');
+    $('#sh-tabs').innerHTML = tabs.map(([k, t]) => `<button data-tab="${k}" class="${k === this.cur.tab ? 'on' : ''}">${A.has('ui/tab/' + k) ? `<img src="${A.url('ui/tab/' + k)}" alt="">` : ''}<span>${eic(t)}</span></button>`).join('');
     const body = $('#sh-body'), sc = body.scrollTop, focus = document.activeElement && document.activeElement.id;
     body.innerHTML = eic(out.tabs ? v.call(this, this.cur.opts, this.cur.tab).html : out.html);
     body.scrollTop = sc;
@@ -262,7 +262,7 @@
     const c = this.c, s = c.s, Core = window.SodasCore, T = [['darbai', 'Sodo darbai'], ['lysves', 'Lysvės'], ['pastatai', 'Pastatai'], ['dekoracijos', 'Mano dekoracijos']];
     if (!tab) return { title: 'Statyti ir tobulinti', tabs: T };
     let html = '';
-    const job = (t, emo, title, sub) => `<div data-act="tool" data-t="${t}">${row(`<span class="emo">${emo}</span>`, title, sub, '<span class="btn">Pradėti</span>')}</div>`; // visa eilutė – didelis mygtukas
+    const job = (t, emo, title, sub) => `<div data-act="tool" data-t="${t}">${row(ic('ui/tool_' + t, emo), title, sub, '<span class="btn">Pradėti</span>')}</div>`; // visa eilutė – didelis mygtukas
     if (tab === 'darbai') {
       html = '<p class="note">Sodas – tavo! Kask lysves, tiesk takus ir vėl sėk žolę, kur tik nori. Gretimos lysvės susijungia į vieną didelį daržą.</p>' +
         job('dig', '⛏️', 'Kasti lysves', `Bakstelk ar vesk pirštu per žolę · 🪙 ${Core.DIG_COST} už langelį`) +
