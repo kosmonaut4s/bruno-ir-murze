@@ -2505,6 +2505,20 @@ html[data-ui="candy"][data-ui][data-ui][data-ui][data-ui] .ccb span,html[data-ui
 html[data-ui="candy"][data-ui][data-ui][data-ui][data-ui] .ccb b{position:relative;z-index:1;margin-top:-9px;padding:3px 8px;border-radius:999px;background:linear-gradient(#a764f2,#6f2fc9);color:#fff;box-shadow:0 2px 0 #4b1f8f,0 0 0 2px #fff6;font-size:min(.7rem,2.9vw)}
 html[data-ui="candy"][data-ui][data-ui][data-ui][data-ui] .ccb.dn::after{top:-6px;right:0;width:22px;height:22px;line-height:22px;background:linear-gradient(#5fd35a,#2f9e35);box-shadow:0 0 0 2px #fff,0 2px 3px rgba(0,0,0,.25)}
 html[data-ui="candy"][data-ui][data-ui][data-ui][data-ui] .cctr button{background:linear-gradient(#a764f2,#6f2fc9);border:3px solid #f0a33a;box-shadow:0 3px 0 #8a4a14}
+/* 2.1.24: priežiūra – kortelė namuose */
+html[data-ui][data-ui][data-ui][data-ui][data-ui][data-ui] .hsheet .cctr button{font-size:clamp(.7rem,3.3vw,.95rem) !important;padding-left:6px !important;padding-right:6px !important;white-space:nowrap;min-width:0}
+.uihome{width:100%;box-sizing:border-box} /* be naujienų juostos turinys nebeišstumia pločio – #app centruoja ir namai susitraukdavo */
+html[data-ui][data-ui][data-ui][data-ui][data-ui][data-ui] .uihome.hsh :is(.hsrow,.mrow3,.hudeye){display:none !important}
+.hshint{max-height:44vh;overflow:auto;border-radius:22px;background:var(--int-wood,#c98a4a) center/cover;padding:10px 6px 6px;box-shadow:0 8px 24px rgba(60,30,10,.4)}
+.hshint .hshx{position:sticky;top:0;float:right;margin:-4px 0 -34px}
+.hshint .intw{padding:0 !important;margin:0 !important}
+.hsheet{position:fixed;z-index:40;left:8px;right:8px;bottom:calc(var(--hnav,92px) + env(safe-area-inset-bottom,0px));max-width:560px;margin:0 auto;animation:hshup .25s ease-out}
+@keyframes hshup{from{transform:translateY(40px);opacity:0}}
+.hsheet>.card{margin:0 0 6px}
+.hshx{position:absolute;right:-2px;top:-14px;z-index:3;width:38px;height:38px;border-radius:50%;border:3px solid #fff;background:linear-gradient(#ff8fb8,#e0457f);color:#fff;font:900 1.1rem/1 var(--rf,inherit);box-shadow:0 3px 0 #9c2453;cursor:pointer}
+.hshrow{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:0 34px 6px 0}
+.hshrow .hcb{position:static !important;transform:none !important}
+@media (min-width:700px){.hsheet{position:absolute;left:auto;right:8px;bottom:8px;width:min(440px,44vw)}}
 /* 2.1.15: interjero meniu – medinis ChatGPT dizainas (tools/int_ui.py) */
 html[data-ui][data-ui][data-ui][data-ui][data-ui] #app .top .title{background:var(--int-title) center/100% 100% no-repeat !important;padding:10px 30px 14px !important;color:#fff !important;-webkit-text-stroke:4px #7a3a10;paint-order:stroke fill;text-shadow:0 3px 0 #6a300c !important;text-align:center;min-width:0;flex:0 1 auto}
 html[data-ui][data-ui][data-ui][data-ui][data-ui] #app[data-scr="interior"] .intstick .scenebox{border:7px solid #c97a34 !important;outline:3px solid #7a3f14;outline-offset:0;box-shadow:inset 0 0 0 2px #f2b46a,0 6px 0 #6a3410,0 10px 18px rgba(60,25,5,.35) !important;border-radius:26px !important}
@@ -6401,7 +6415,10 @@ const rarity = price => price < 80 ? 0 : price < 130 ? 1 : price < 200 ? 2 : 3;
 // ================= Navigacija =================
 let scr = 'home', screenArg = null;
 const A = {};
+const HS = { sh: '' }; // 2.1.24: priežiūra ir interjeras – kortelė tuose pačiuose namuose (kambarys ir augintiniai lieka)
 function go(name, arg, noPush) {
+  if (name !== 'home') HS.sh = '';
+  if (name === 'home' && HS.sh === 'int' && scr === 'home') HS.sh = '';
   if (pendingReload && name === 'home' && !updShown) setTimeout(offerUpdate, 700); // grįžus į meniu – pasiūlyti atnaujinimą
   if (scr === 'sudoku' && name !== 'sudoku') sudPauseBots();
   if (name !== 'interior' && name !== 'decor' && A.r2Off && document.body.classList.contains('r2mv')) A.r2Off();
@@ -6814,15 +6831,15 @@ SCREENS.home = () => {
   const pb = (oc, n, l, badge, cls) => `<button class="mbtn${candy ? ' cb' + ci++ : ''}${cls ? ' ' + cls : ''}" onclick="${oc}" aria-label="${l}">${mpic(n)}<span class="mlbl">${l}</span>${badge ? `<i class="nb">${badge}</i>` : ''}</button>`;
   const got = st.lastGift === today(), bAct = nw ? 'A.news()' : st.lastGift !== today() ? 'A.gift()' : "A.go('games')"; // juostos rodyklė – tai, apie ką rašoma
   const SS = SEASONS[seasonKey()] || {};
-  return `${candy && PETS.hud_lvl ? `<style>.uihome{--hud-lvl:${cssU(PETS.hud_lvl.d)};--hud-plus:${cssU(PETS.hud_plus.d)};--hud-play:${cssU(PETS.hud_play.d)};--hud-paw:${cssU(icUrl('paw_gold'))};--hud-plaque:${cssU(PETS.hud_plaque.d)}${PETS.hud_top ? `;--hud-top:${cssU(PETS.hud_top.d)}` : ''}}</style>` : ''}<div class="uihome${candy && PETS.hud_top ? ' htop' : ''}${candy && st.settings.nohud ? ' nohud' : ''}${mb && !nw ? ' nobn' : ''}"${SS.tint ? ` style="background-image:linear-gradient(rgba(${SS.tint},.6),rgba(${SS.tint},.25))"` : ''}>
+  return `${candy && PETS.hud_lvl ? `<style>.uihome{--hud-lvl:${cssU(PETS.hud_lvl.d)};--hud-plus:${cssU(PETS.hud_plus.d)};--hud-play:${cssU(PETS.hud_play.d)};--hud-paw:${cssU(icUrl('paw_gold'))};--hud-plaque:${cssU(PETS.hud_plaque.d)}${PETS.hud_top ? `;--hud-top:${cssU(PETS.hud_top.d)}` : ''}}</style>` : ''}<div class="uihome${candy && PETS.hud_top ? ' htop' : ''}${candy && st.settings.nohud ? ' nohud' : ''}${mb && !nw ? ' nobn' : ''}${candy && HS.sh ? ' hsh' : ''}"${SS.tint ? ` style="background-image:linear-gradient(rgba(${SS.tint},.6),rgba(${SS.tint},.25))"` : ''}>
 <header class="uihead">
 <button class="uilvl" onclick="A.go('stats')" aria-label="Lygis ${L}, iki kito lygio liko ${hi - st.xp} XP, už ${L + 1} lygį gausi ${ECON.levelUp} letenėlių. Statistika">${candy ? '' : uiImg('ui_level')}<b class="uilv">Lv. ${L}</b><span class="uixp"><i style="width:${Math.max(7, 100 * (st.xp - lo) / (hi - lo)).toFixed(1)}%"></i></span>${candy ? (PETS.hud_lvl ? `<span class="uinx uinxp" aria-hidden="true">${fmtNum(st.xp - lo)} / ${fmtNum(hi - lo)} XP</span>` : '') + `<span class="uinx uinrw" aria-hidden="true">Lv. ${L + 1}: +${ECON.levelUp}${ic('paw_gold')}</span>` : ''}</button>
 <div class="uicnt"><button class="uicounter" onclick="A.go('shop')" aria-label="Letenėlės: ${st.paws}. Parduotuvė">${candy ? `<img src="${PETS.hud_coin.d}" alt="" draggable="false">` : uiImg('ui_paws')}<b class="ui-paws-n">${fmtNum(st.paws)}</b>${candy ? '<u>+</u>' : ''}</button>
 <button class="uicounter" onclick="A.go('passport')" aria-label="Žvaigždutės: ${stars}. Kelionės pasas">${candy ? `<img src="${PETS.hud_star.d}" alt="" draggable="false">` : uiImg('ui_stars')}<b>${fmtNum(stars)}</b>${candy ? '<u>+</u>' : ''}</button></div>
 <div class="uilogo" onclick="A.logoTap()">${candy ? '<span>Bruno</span><i>&amp;</i><span>Murzė</span>' : uiImg('ui_logo', 'Bruno ir Murzė')}</div>${candy && PETS.hud_gear ? `<button class="uigear" onclick="A.go('settings')" aria-label="Nustatymai"><img src="${PETS.hud_gear.d}" alt="" draggable="false"></button>` : ''}</header>
-<div class="hroom uiroom"><div class="scenebox" id="hsb">${(candy && r2On() && matchMedia(HOME_FULL).matches ? sceneSVG().replace('xMidYMin slice', 'xMidYMax slice').replace('viewBox="0 -45 400 450"', `viewBox="0 ${ROOM2.bg[1]} 400 ${ROOM2.bg[3]}"`) /* telefone – visas fonas per visą plotį, apačia ties juosta (fitHomeRoom) */ : sceneSVG().replace('xMidYMin slice', 'xMidYMid slice').replace('viewBox="0 -45 400 450"', candy && r2On() ? `viewBox="0 -45 400 ${ROOM2.bg[1] + ROOM2.bg[3] + 45}"` : '$&')) /* „Saldainių“ namuose – visas aukštas kambario fonas (9:16), baldai tose pačiose vietose; plačiame lange (planšetė, gulsčias telefonas) kambarys kerpamas per vidurį – augintiniai lieka matomi */}</div>${candy ? `<button class="roomgo" onclick="A.go('house')" aria-label="Atidaryti visą kambarį"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></button>` : ''}
+<div class="hroom uiroom"><div class="scenebox${HS.sh === 'int' ? ' r2box' : ''}" id="hsb">${(candy && r2On() && matchMedia(HOME_FULL).matches ? sceneSVG().replace('xMidYMin slice', 'xMidYMax slice').replace('viewBox="0 -45 400 450"', `viewBox="0 ${ROOM2.bg[1]} 400 ${ROOM2.bg[3]}"`) /* telefone – visas fonas per visą plotį, apačia ties juosta (fitHomeRoom) */ : sceneSVG().replace('xMidYMin slice', 'xMidYMid slice').replace('viewBox="0 -45 400 450"', candy && r2On() ? `viewBox="0 -45 400 ${ROOM2.bg[1] + ROOM2.bg[3] + 45}"` : '$&')) /* „Saldainių“ namuose – visas aukštas kambario fonas (9:16), baldai tose pačiose vietose; plačiame lange (planšetė, gulsčias telefonas) kambarys kerpamas per vidurį – augintiniai lieka matomi */}</div>${candy ? `<button class="roomgo" onclick="A.go('house')" aria-label="Atidaryti visą kambarį"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></button>` : ''}
 </div>
-<nav class="hsrow${mb ? ' mrow' : ''}" aria-label="Namai">${mb ? pb("A.go('house')", 'mb_care', 'Priežiūra') + pb('A.interior()', 'mb_interior', 'Interjeras')
+<nav class="hsrow${mb ? ' mrow' : ''}" aria-label="Namai">${mb ? pb(candy ? "A.sheet('care')" : "A.go('house')", 'mb_care', 'Priežiūra') + pb(candy && r2On() ? "A.sheet('int')" : 'A.interior()', 'mb_interior', 'Interjeras')
     : tile("A.go('house')", uip('p_bowl'), 'Priežiūra') + tile('A.interior()', uip('p_sofa'), 'Interjeras') + (st.lastGift === today() ? '' : giftBtn())}</nav>
 <div class="uiwrap">
 ${mb ? (nw ? `<button class="mbanner" onclick="${bAct}" aria-label="${esc(m.g[0])} ${esc(sub)}">${mpic('mb_banner')}<span class="mbt"><b>${esc(m.g[0])}</b> ${esc(sub)}</span></button>` : '')
@@ -6830,8 +6847,11 @@ ${mb ? (nw ? `<button class="mbanner" onclick="${bAct}" aria-label="${esc(m.g[0]
 ${mb ? '' : `<button class="uichip woodchip uiday" onclick="A.go('daily')"><span class="ci">${uip('p_calendar')}</span><span class="ct"><small>${left ? `Dienos užduotis · dar liko ${left} iš 3` : 'Visi šiandienos iššūkiai atlikti ✓'}</small><b>${ds.x ? '✓ ' : ''}${DAILY_X[ds.xi][0]}</b></span></button>`}
 ${candy ? '' : `<div class="uichips${mb ? ' mrow2' : ''}">${mb ? pb("A.go('games')", 'mb_games', 'Žaidimai') + pb("A.go('daily')", 'mb_challenges', 'Iššūkiai', left) + (xm ? pb("A.go('advent')", 'mb_advent', 'Advento kalendorius', aw) : pb("A.go('shop')", 'mb_shop', 'Parduotuvė')) : chips}</div>`}
 ${candy ? `<button class="hudeye" onclick="A.hud()" aria-label="${st.settings.nohud ? 'Rodyti mygtukus' : 'Paslėpti mygtukus – matysis visas kambarys'}"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#7a3d8f" stroke-width="2.2" stroke-linecap="round"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>${st.settings.nohud ? '' : '<path d="M4 20L20 4"/>'}</svg></button>` : ''}${candy ? `<div class="uichips mrow3 mrow4${[!got, lt, xm].filter(Boolean).length + 1 < 4 ? ' n3' : ''}">${(got ? '' : pb('A.gift()', 'mb_gift', 'Dovana', 1, 'new')) + (lt ? pb('A.letter()', 'mb_mail', 'Laiškelis', lt) : '') + (xm ? pb("A.go('advent')", 'mb_advent', 'Adventas', aw) : '') + pb("A.go('achs')", 'mb_ach', 'Pasiekimai')}</div>` /* 2.1.12: dovana ir laiškelis – tik kol neatsiimti / neperskaityti šiandien */ /* 2.0.206: Žaidimai ir Iššūkiai – tik apatinėje juostoje; dovana, laiškelis, adventas, pasiekimai – viena eilė su užrašais */ : mb ? `<div class="uichips mrow3">${(got ? '' : pb('A.gift()', 'mb_gift', 'Gauti dovaną', '', 'new')) + pb("A.go('achs')", 'mb_ach', 'Pasiekimai') + (lt ? pb('A.letter()', 'mb_mail', 'Laiškelis Tau', lt, 'round') : '')}</div>` : ''}
-</div>${nav('home')}</div>${SS.fall ? snowHTML(SS.fall) : ''}`;
+</div>${candy && HS.sh === 'care' ? careSheet() : candy && HS.sh === 'int' ? `<div class="hsheet hshint" role="dialog" aria-label="Interjeras"><button class="hshx" onclick="A.sheet('')" aria-label="Uždaryti">✕</button>${SCREENS.interior(1)}</div>` : ''}${nav('home')}</div>${SS.fall ? snowHTML(SS.fall) : ''}`;
 };
+A.sheet = k => { HS.sh = HS.sh === k ? '' : k; if (HS.sh !== 'int' && A.r2Off) A.r2Off(); SFX.tap(); renderKeep(); };
+const intScr = () => scr === 'interior' || scr === 'home' && HS.sh === 'int';
+const careSheet = () => { const photo = (st.equip.room || 'svetaine') === 'svetaine' && PETS.room_bg; return `<div class="hsheet" role="dialog" aria-label="Priežiūra"><button class="hshx" onclick="A.sheet('')" aria-label="Uždaryti">✕</button><div class="hshrow">${hcBtn('A.careToys()', 'p_gift', 'Žaislai') + hcBtn('A.snap()', 'p_camera', 'Nuotrauka') + (photo ? hcBtn('A.throwBall()', 'p_ball', 'Kamuoliukas') : '') + hcBtn('A.light()', 'p_lamp', 'Šviesa', st.equip.light !== false) + hcBtn("A.tog('music')", 'p_music', 'Muzika', !!st.settings.music) + hcBtn("A.albTab('kambarys')", 'p_frames', 'Albumas')}</div>${guestCard()}${careCard()}</div>`; };
 A.interior = () => { if (r2On()) return void A.go('interior'); SFX.tap(); modal(`<div class="center"><div style="font-size:2.4rem">🛋️</div><p><b>Nauji baldai ir dekoracijos jau kuriami!</b></p><p>Jie bus pritaikyti naujajam Bruno ir Murzės kambariui. Kai tik bus paruošti, atsiras čia.</p></div>`, [{ label: 'Gerai', cls: 'primary' }]); }; // senasis interjeras pašalintas 2.0.70
 // ---------- Žaidimų centras: visi žaidimai vienoje vietoje – lygis, geriausias rezultatas, nebaigtas žaidimas, galimas atlygis ----------
 let gamesList = false; A.gamesView = () => { gamesList = !gamesList; SFX.tap(); render(); };
@@ -7406,7 +7426,8 @@ A.bubble = who => {
   const [, act, words] = petNeed(who);
   careWho = who;
   const run = () => { say(who, words, true); if (act === 'play') A.fun(who === 'bruno' ? 'fetch' : 'yarn'); else if (act) A.care(act); else A.petTap(who); };
-  if (scr !== 'house') { SFX.tap(); go('house'); setTimeout(run, 450); } else run();
+  if (scr === 'home' && st.settings.ui === 'candy') { if (HS.sh !== 'care') { HS.sh = 'care'; renderKeep(); } run(); }
+  else if (scr !== 'house') { SFX.tap(); go('house'); setTimeout(run, 450); } else run();
 };
 // Veiksmų paveikslėliai (priežiūra, pramogos, augintinio meniu); Murzei – savi
 const ACT_PIC = { feed: 'p_bowl_b', water: 'p_water', pet: 'p_pet', play: 'p_ball', brush: 'p_brush', treat: 'p_bone', bath: 'p_bath', nap: 'p_sleep', fetch: 'p_ball', walk: 'p_walk', talk: 'p_talk', shell: 'p_shell', together: 'p_duo', dance: 'p_dance', hug: 'p_pet', laser: 'p_laser', yarn: 'p_yarn', call: 'p_bruno' };
@@ -7432,14 +7453,14 @@ ${tricks.length ? `<div class="label" style="margin-top:10px">Triukai</div><div 
 A.careWho = w => { careWho = w; SFX.tap(); updateCareUI(); };
 A.careToys = () => { const who = careWho; modal(`<h2 class="cctt">${uip('p_gift')}Žaislų skrynia</h2><div class="cc8 ccfun">${FUN[who].map(([k, ic, l]) => `<button class="ccb" onclick="closeModal();A.fun('${k}')"><span>${actPic(k, who) || ic}</span><b>${l}</b></button>`).join('')}</div>`, [{ label: 'Uždaryti', value: false }]); };
 // ---------- Interjeras: mama renkasi, kurios dekoracijos kambaryje, ir variantus (naujasis kambarys, tools/room2.py LAYOUT) ----------
-SCREENS.interior = () => {
+SCREENS.interior = part => {
   const items = ROOM2 ? ROOM2.items : [], groups = [...new Set(items.filter(i => i.opt).map(i => i.opt[2]))];
   const pic = n => PETS[n] ? `<img class="ipic" src="${PETS[n].d}" alt="" draggable="false">` : '';
   const row = i => { const on = r2Shown(i); return `<div class="toggle irow"><span>${pic(i.img)} ${i.opt[0]}</span><button class="btn ${on ? 'primary' : ''}" aria-pressed="${on}" onclick="A.r2Show('${i.id}')">${on ? '✓ Rodoma' : 'Paslėpta'}</button></div>`; };
   const alts = items.filter(i => i.alt && r2Shown(i)).map(i => { const cur = ((st.r2 || {}).alt || {})[i.id] || i.img; return `<p class="inthint" style="margin:8px 0 4px"><b>${i.opt ? i.opt[0] : i.label || 'Guolis prie sofos'}</b></p><div class="ialts">${i.alt.map(([n, l]) => `<button class="btn ialt${n === cur ? ' on' : ''}" aria-pressed="${n === cur}" onclick="A.r2Alt('${i.id}','${n}')">${pic(n)}<span>${l}</span></button>`).join('')}</div>`; }).join('');
   // 2.1.10: kambarys prilipęs viršuje – renkantis baldus ar dekoracijas jis visada matosi; apačioje skirtukai
   const T = INT_TABS.find(t => t[0] === INT.tab) ? INT.tab : 'deco';
-  return `${topbar('Interjeras')}${r2mv && r2sel ? `<style>.r2box [data-r2="${r2sel}"]{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 5px #ff5fa2) drop-shadow(0 0 5px #ff5fa2)!important}</style>` : ''}<div class="intstick"><div class="scenebox r2box" id="sb">${r2On() && intGarden ? sceneSVG().replace('viewBox="0 -45 400 450"', `viewBox="0 ${f1(ROOM2.bg[1] + ROOM2.bg[3] - 450)} 400 450"`).replace('xMidYMin slice', 'xMidYMax slice') : sceneSVG()}${r2On() ? `<button class="btn intgdn" onclick="A.intGarden()">${intGarden ? 'Į kambarį' : 'Į sodą'}</button>` : ''}</div></div><div class="wrap intw it-${T}">
+  const body = `${r2mv && r2sel ? `<style>.r2box [data-r2="${r2sel}"]{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 5px #ff5fa2) drop-shadow(0 0 5px #ff5fa2)!important}</style>` : ''}<div class="wrap intw it-${T}">
 ${r2mv ? r2Panel() : `<button class="btn gold intmv" onclick="A.r2Move()">🛋️ Perstatyti daiktus</button>`}
 <div class="inttabs" role="tablist">${INT_TABS.map(([k, l]) => `<button class="btn${k === T ? ' on' : ''}" role="tab" aria-selected="${k === T}" onclick="A.intTab('${k}')">${l}</button>`).join('')}</div>
 <div class="intp ip-deco"><p class="muted inthint">Paliesk dekoraciją – ji iškart atsiras kambaryje viršuje. Tada tempk ją pirštu į vietą.${decoList().length ? ` Kambaryje jau: <b>${decoList().length}</b>.` : ''}</p>${decoCat()}${decoList().length ? '<div class="card center"><button class="btn" onclick="A.decoClear()">🧹 Išimti visas dekoracijas</button></div>' : ''}</div>
@@ -7447,6 +7468,8 @@ ${r2mv ? r2Panel() : `<button class="btn gold intmv" onclick="A.r2Move()">🛋�
 ${alts ? `<div class="card"><div class="label">Spalvos ir variantai</div>${alts}</div>` : ''}
 ${groups.map(g => `<div class="card"><div class="label">${g}</div>${items.filter(i => i.opt && i.opt[2] === g).map(row).join('')}</div>`).join('')}</div>
 <div class="intp ip-rooms">${r2PresetCard()}<div class="card center"><button class="btn" onclick="A.r2Reset()">↩️ Kaip buvo iš pradžių</button></div></div></div>`;
+  if (part) return body;
+  return `${topbar('Interjeras')}<div class="intstick"><div class="scenebox r2box" id="sb">${r2On() && intGarden ? sceneSVG().replace('viewBox="0 -45 400 450"', `viewBox="0 ${f1(ROOM2.bg[1] + ROOM2.bg[3] - 450)} 400 450"`).replace('xMidYMin slice', 'xMidYMax slice') : sceneSVG()}${r2On() ? `<button class="btn intgdn" onclick="A.intGarden()">${intGarden ? 'Į kambarį' : 'Į sodą'}</button>` : ''}</div></div>${body}`;
 };
 const INT_TABS = [['deco', 'Dekoracijos'], ['furn', 'Baldai ir spalvos'], ['rooms', 'Paruošti kambariai']], INT = { tab: 'deco' };
 A.intTab = k => { INT.tab = k; SFX.tap(); renderKeep(); };
@@ -7457,7 +7480,7 @@ let r2mv = false, r2drag = null, r2sel = null, intGarden = false; // 2.1.17: int
 A.intGarden = () => { intGarden = !intGarden; SFX.tap(); renderKeep(); };
 const R2_FIXED = ['window', 'fireplace', 'curtains']; // įmūryti į sienas – neperstatomi
 A.r2Off = () => { r2mv = false; r2drag = null; r2sel = null; document.body.classList.remove('r2mv'); };
-A.r2Move = () => { r2mv = !r2mv; r2sel = null; if (r2mv && !st.settings.r2help) setTimeout(A.r2Help, 300); if (r2mv) scrollTo(0, 0); document.body.classList.toggle('r2mv', r2mv); SFX.tap(); render(); };
+A.r2Move = () => { r2mv = !r2mv; r2sel = null; if (r2mv && !st.settings.r2help) setTimeout(A.r2Help, 300); if (r2mv) scrollTo(0, 0); document.body.classList.toggle('r2mv', r2mv); SFX.tap(); renderKeep(); };
 const r2pt = (svg, e) => new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse());
 // sienų plokštumos scenoje (tools/room2.py WALL): lubų ir grindų linijos – sienos daiktas lieka savo sienoje tarp jų
 const R2_WALL = (ROOM2 && ROOM2.wall) || { L: [0, 224, -87.1, -43.8, 209.6, 190], R: [224, 400, -43.8, -88, 190, 201.9] };
@@ -7475,7 +7498,7 @@ const r2Drag = id => {
   const [a, b, c, d] = R2_FLOOR[id] || [14, 386, 196, ROOM2.bg[1] + ROOM2.bg[3] - 6]; return { x: i.x, y: i.y, fit: (x, y) => [Math.max(a, Math.min(b, x)), Math.max(c, Math.min(d, y))] };
 };
 document.addEventListener('pointerdown', e => {
-  const g = !r2drag && r2mv && scr === 'interior' && e.target.closest && e.target.closest('.r2box [data-r2]'); if (!g) return;
+  const g = !r2drag && r2mv && intScr() && e.target.closest && e.target.closest('.r2box [data-r2]'); if (!g) return;
   const i = r2Drag(g.dataset.r2); if (!i) return;
   e.preventDefault(); const p0 = r2pt(g.ownerSVGElement, e); r2drag = { g, id: g.dataset.r2, i, p0, d: [0, 0], pid: e.pointerId }; g.classList.add('r2drag');
 });
@@ -7595,7 +7618,7 @@ A.decoAdd = n => {
   else if (intGarden && scr === 'interior') { const B = ROOM2.bg[1] + ROOM2.bg[3]; L.push([n, [110, 290, 200, 60, 340][c % 5], Math.round(B - 70 + (c % 3) * 18)]); } // sodo vaizde – naujas daiktas atsiranda sode
   else if (d.place === 'flat') L.push([n, 300, 282]);
   else L.push([n, ...[[345, 268], [380, 281], [112, 279], [62, 283], [300, 283], [160, 282]][c % 6]]); // laisvos, matomos grindų vietos (ir trumpesnėje interjero scenoje, ne ant miegančių augintinių)
-  NAVG = {}; save(); dailyEvent({ t: 'decor' }); SFX.tap(); r2mv = true; document.body.classList.add('r2mv'); if (scr === 'interior') renderKeep(); else A.go('interior');
+  NAVG = {}; save(); dailyEvent({ t: 'decor' }); SFX.tap(); r2mv = true; document.body.classList.add('r2mv'); if (intScr()) renderKeep(); else A.go('interior');
   toast('✨ Pridėta! Tempk pirštu į norimą vietą.');
   setTimeout(() => { const g = document.querySelector(`#sb [data-r2="d${c}"]`); if (g) { g.classList.add('dknew'); const r = g.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, 12, ['#ffd34d', '#ffffff', '#ff8ab3', '#8fd3ff'], 40); } }, 350);
 };
@@ -7604,7 +7627,7 @@ A.decoTap = (k, ev) => {
   if (ev && ev.clientX) burst(ev.clientX, ev.clientY, 7, ['#ffd34d', '#ffffff', '#f2a93a'], 26);
   if (g && g.classList) { g.classList.remove('dkwig'); void g.getBoundingClientRect(); g.classList.add('dkwig'); }
   // ant grindų stovinti dekoracija: Bruno arba Murzė ateina jos apuostyti
-  const e = decoList()[k], d = e && decoInfo(e[0]); if (!d || d.place !== 'floor' || laser || aim || duoBusy || !st.settings.anim || nowInfo().tod === 'night' || scr === 'interior') return;
+  const e = decoList()[k], d = e && decoInfo(e[0]); if (!d || d.place !== 'floor' || laser || aim || duoBusy || !st.settings.anim || nowInfo().tod === 'night' || intScr()) return;
   const who = k % 2 ? 'murze' : 'bruno', gr = navGrid(who), a = actOf(who, 'sniff'); if (!gr || !a) return;
   const side = e[1] > 200 ? -1 : 1, n = Engine.floorNear(gr, e[1] + side * (d.w / 2 + (who === 'bruno' ? 30 : 20)), e[2] + 3); if (!n) return;
   const h = petHome(who); petCall(who, { ...a, at: 'free', xy: [n[0] - h[0], n[1] - h[1]], face: -side, ms: [5000, 8000], say: who === 'bruno' ? ['Šnipšt… kas čia naujo?', 'Vau! Kokia graži!'] : ['Murr… gražu.', 'Miau, tikrinu, ar tinka.'] });
@@ -7698,7 +7721,7 @@ A.fun = k => {
     // nuotraukiniame kambaryje Murzė nušoka nuo sofos, risčia pribėga prie kamuolio, stryktelėja ir pareina; kamuolys guli, kol ji ateina
     const y = document.createElement('div'); y.className = 'fxe'; y.textContent = '🧶'; y.style.cssText = 'left:97%;top:92%;transition:left 1.6s ease-out,transform 1.6s ease-out';
     PET.murze.rate = 1.8;
-    if (petTrip('murze', navNear('murze', [-48, 116]), () => { petClass('murze', 'jump', 0); setTimeout(() => y.remove(), 1100); got(); }, null, 1300)) { document.getElementById('sb').appendChild(y); void y.offsetWidth; y.style.left = '53.5%'; y.style.transform = 'translate(-50%,-50%) rotate(-540deg)'; setTimeout(() => y.remove(), 30000); }
+    if (petTrip('murze', navNear('murze', [-48, 116]), () => { petClass('murze', 'jump', 0); setTimeout(() => y.remove(), 1100); got(); }, null, 1300)) { (document.getElementById('sb') || document.getElementById('hsb')).appendChild(y); void y.offsetWidth; y.style.left = '53.5%'; y.style.transform = 'translate(-50%,-50%) rotate(-540deg)'; setTimeout(() => y.remove(), 30000); }
     else { PET.murze.rate = 1; fxAt('🧶', 85, 86, 'rollL'); setTimeout(() => pwAnim('murze', 'yarnchase', 3000), 200); setTimeout(() => { petClass('murze', 'happy', 1500); got(); }, 3300); }
   } else if (k === 'laser') startLaser();
 };
@@ -7740,7 +7763,7 @@ function stopLaser() {
   if (a) { PET.murze.rate = 1; if (ACT.murze === a) petGoTo('murze', HOME.murze, () => { if (ACT.murze === a) ACT.murze = null; }); } // pareina į savo vietą paprastu žingsniu
   else { const g = document.querySelector('#sb .pw-murze'); if (g) g.style.transform = ''; }
   if (sun) { if (box && document.body.contains(box)) { say('murze', 'Mrr… tas saulės zuikutis toks greitas!', true); needAdd('murze', ACT_FX.play); } }
-  else if (document.getElementById('sb')) { say('murze', 'Miau! Beveik pagavau tą raudoną tašką…', true); funReward('laser', 'murze'); }
+  else if (document.getElementById('sb') || document.getElementById('hsb')) { say('murze', 'Miau! Beveik pagavau tą raudoną tašką…', true); funReward('laser', 'murze'); }
 }
 const CUP = '<svg viewBox="0 0 60 60" width="70" height="70"><path d="M8 10 h44 l-6 44 h-32 z" fill="#d9534f"/><rect x="5" y="6" width="50" height="8" rx="3" fill="#c0392b"/><path d="M14 18 l4 30" stroke="#fff" stroke-width="3" opacity=".35"/></svg>';
 A.shell = () => {
@@ -7777,7 +7800,7 @@ let stroke = null;
 document.addEventListener('pointerdown', e => { const p = e.target.closest && e.target.closest('#sb .pet'); if (p && !laser) stroke = { who: p.classList.contains('bruno') ? 'bruno' : 'murze', n: 0, t: 0 }; });
 document.addEventListener('pointermove', e => {
   if (!stroke) return; const now = Date.now(); if (now - stroke.t < 170) return; stroke.t = now; stroke.n++;
-  const box = document.getElementById('sb'); if (!box) { stroke = null; return; }
+  const box = document.getElementById('sb') || document.getElementById('hsb'); if (!box) { stroke = null; return; }
   const r = box.getBoundingClientRect(); fxAt(pick(['❤️', '💕', '✨']), (e.clientX - r.left) / r.width * 100, (e.clientY - r.top) / r.height * 100, 'float');
   if (stroke.n % 4 === 0) { stroke.who === 'bruno' ? SFX.soft() : SFX.purrr(); petClass(stroke.who, 'happy', 1200); }
   if (stroke.n === 8) { friendAddXP(stroke.who, ECON.strokeXP); needAdd(stroke.who, { mood: 15 }); attend(stroke.who); save(); updateCareUI(); say(stroke.who, stroke.who === 'bruno' ? 'Vau… kaip gera, kai glostai!' : 'Prrr… dar, dar…', true); }
@@ -7870,7 +7893,7 @@ const ballSVG = (x, y) => `<g class="tball" transform="translate(${f1(x)} ${f1(y
 let aim = null; // laukiama palietimo ant grindų (tas pats būdas kaip lazerio žaidime)
 function aimStop() { if (!aim) return; clearTimeout(aim.t); aim.box.removeEventListener('pointerdown', aim.onTap); aim.box.classList.remove('aim'); aim = null; }
 A.throwBall = () => {
-  const box = document.getElementById('sb'); if (!box || !box.querySelector('.scene[data-room="photo"] .pw-bruno')) return;
+  const box = document.getElementById('sb') || document.getElementById('hsb'); if (!box || !box.querySelector('.scene[data-room="photo"] .pw-bruno')) return;
   if (aim && aim.box === box) return; aimStop();
   if (nowInfo().tod === 'night') { toast('😴 Ššš… Bruno saldžiai miega. Pažaisi su juo, kai pabus.'); return; }
   if (petBusy('bruno') || laser) { toast(ic('paw_gold') + ' Bruno dar užsiėmęs – tuoj galėsi mesti kamuoliuką.'); return; }
@@ -11332,7 +11355,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.371';
+const APP_VERSION = '2.0.372';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
