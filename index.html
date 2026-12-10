@@ -6735,11 +6735,11 @@ SCREENS.home = () => {
   const mpic = n => !candy ? uip(n) : PETS['sb_' + n] ? `<img src="${PETS['sb_' + n].d}" alt="" draggable="false">` : CI[n] ? uip(CI[n]) : ic('letter'); // 2.0.216: šoniniai mygtukai – ChatGPT pieštos piktogramos
   const lt = letterNew() ? 1 : 0, mb = candy || xm && UIPICS.mb_care; // mb – kalėdiniai mediniai mygtukai (tools/menu_plaques.py) per Kalėdų laikotarpį; kitu metu – įprasti
   const chips = mb ? '' : [last && chip('woodchip', last[0], uip('p_play'), 'Tęsti', last[1]), chip('woodchip', "A.go('games')", uip('p_games'), 'Visi', 'žaidimai'), xm && chip('xmaschip', "A.go('advent')", advPic(), 'Advento', 'kalendorius', aw), lt && chip('woodchip uimail', 'A.letter()', uip('mb_mail'), 'Laiškelis', 'Tau', lt)].filter(Boolean).join('');
-  const nw = newsNew(), sub = nw ? 'Naujienos! Paliesk ir pažiūrėk.' : m.sp ? m.g[1] : st.lastGift !== today() ? 'Tavęs laukia dienos dovana! 🎁' : last ? 'Turi nebaigtą žaidimą – gal tęsime?' : left ? 'Šiandien dar laukia iššūkiai.' : m.g[1];
+  const nw = newsNew(), sub = nw ? 'Naujienos! Paliesk ir pažiūrėk.' : m.sp ? m.g[1] : st.lastGift !== today() ? 'Tavęs laukia dienos dovana! 🎁' : m.g[1]; // 2.1.16: juostoje – tik naujienos/dovana, ne priminimai tęsti žaidimą
   const tile = (oc, ic, l) => `<button onclick="${oc}"><span>${ic}</span>${l}</button>`;
   // medinis mygtukas: užrašas įpieštas lietuviškai; .mlbl – tas pats tekstas ekrano skaitytuvui ir vertimui (kitomis kalbomis rodomas ant juostelės)
   const pb = (oc, n, l, badge, cls) => `<button class="mbtn${candy ? ' cb' + ci++ : ''}${cls ? ' ' + cls : ''}" onclick="${oc}" aria-label="${l}">${mpic(n)}<span class="mlbl">${l}</span>${badge ? `<i class="nb">${badge}</i>` : ''}</button>`;
-  const got = st.lastGift === today(), bAct = nw ? 'A.news()' : st.lastGift !== today() ? 'A.gift()' : last ? last[0] : left ? "A.go('daily')" : "A.go('games')"; // juostos rodyklė – tai, apie ką rašoma
+  const got = st.lastGift === today(), bAct = nw ? 'A.news()' : st.lastGift !== today() ? 'A.gift()' : "A.go('games')"; // juostos rodyklė – tai, apie ką rašoma
   const SS = SEASONS[seasonKey()] || {};
   return `${candy && PETS.hud_lvl ? `<style>.uihome{--hud-lvl:${cssU(PETS.hud_lvl.d)};--hud-plus:${cssU(PETS.hud_plus.d)};--hud-play:${cssU(PETS.hud_play.d)};--hud-paw:${cssU(icUrl('paw_gold'))};--hud-plaque:${cssU(PETS.hud_plaque.d)}}</style>` : ''}<div class="uihome${candy && st.settings.nohud ? ' nohud' : ''}"${SS.tint ? ` style="background-image:linear-gradient(rgba(${SS.tint},.6),rgba(${SS.tint},.25))"` : ''}>
 <header class="uihead">
@@ -11248,7 +11248,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.359';
+const APP_VERSION = '2.0.360';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
