@@ -128,7 +128,7 @@
     let html = '<p class="note">Augalų atlasas: visi augalai ir kur jie auga. Sodinti – bakstelk laisvą lysvę sode.</p>';
     for (const [t, ps] of cats(c.D.zones.zones.concat(c.ISL.filter(I => s.zones[I.id] || I.id === c.nextIsland())).flatMap(z => c.D.plants.filter(p => p.zone === z.id)))) { // grupėje – teritorijų tvarka; tolimesnės salos – staigmena
       html += `<h3>${t} · ${ps.length}</h3>` + ps.map(p => row(ic(`plants/${p.id}/icon`, p.emoji), esc(p.name) + (s.col.flower_atlas[p.id] ? ' ✔' : ''),
-        `${esc(c.Z[p.zone].name)}${s.zones[p.zone] ? '' : ' 🔒'} · Lv. ${p.unlockLevel} · ⏱ ${fmtT(p.growthTime)} · ×${p.harvestYield} · 🪙 ${p.harvestValue} · ${RAR[p.rarity]}${p.regrowTime ? ' · derlius kartojasi' : ''}${fxT(p)}`, '', s.level < p.unlockLevel || !s.zones[p.zone])).join('');
+        `${esc(c.Z[p.zone].name)}${c.zOpen(p) ? '' : ' 🔒'} · Lv. ${p.unlockLevel} · ⏱ ${fmtT(p.growthTime)} · ×${p.harvestYield} · 🪙 ${p.harvestValue} · ${RAR[p.rarity]}${p.regrowTime ? ' · derlius kartojasi' : ''}${fxT(p)}`, '', s.level < p.unlockLevel || !s.zones[p.zone])).join('');
     }
     return { title: 'Augalai', html };
   };
@@ -160,7 +160,7 @@
         return row('<span class="emo">📜</span>', `🪙 ${o.coins} · ⭐ XP ${o.xp}`, need, btn('order', 'Atiduoti', { id: o.id }, '', !ok));
       }).join('');
     } else if (tab === 'seklos') {
-      html = '<p class="note">Sėklas gali nusipirkti iš anksto. Sodinant pirmiausia naudojamos jos.</p>' + c.D.plants.filter(p => s.zones[p.zone]).map(p =>
+      html = '<p class="note">Sėklas gali nusipirkti iš anksto. Sodinant pirmiausia naudojamos jos.</p>' + c.D.plants.filter(p => c.zOpen(p)).map(p =>
         row(ic(A.has(`plants/${p.id}/seeds`) ? `plants/${p.id}/seeds` : `plants/${p.id}/icon`, p.emoji), `Sėklos: ${esc(p.name)}`, `Turi: ${s.inv['seed:' + p.id] || 0} · Lv. ${p.unlockLevel}`,
           s.level < p.unlockLevel ? `<span class="btn gray small">🔒 Lv. ${p.unlockLevel}</span>` : btn('seed', `🪙 ${p.seedCost}`, { id: p.id }, 'small', s.coins < p.seedCost), s.level < p.unlockLevel)).join('');
     } else {
@@ -748,7 +748,7 @@
       case 'level': {
         const L = e.level, isl = !!c.islandStep() && !c.s.isl.i && !this.islQ; // salų pradžia (kol pristatymo nematė) – pirmoje eilutėje, o „Puiku!“ parodo debesyse paslėptą salą
         if (isl) this.islQ = 1;
-        const un = [...(isl ? ['🌴 Kelionė į salas – užduotys skiltyje „Dovanos“'] : []), ...c.D.plants.filter(p => p.unlockLevel === L && (!c.Z[p.zone].island || c.s.zones[p.zone])).map(p => p.emoji + ' ' + p.name), ...c.D.buildings.filter(b => b.unlockLevel === L).map(b => b.emoji + ' ' + b.name),
+        const un = [...(isl ? ['🌴 Kelionė į salas – užduotys skiltyje „Dovanos“'] : []), ...c.D.plants.filter(p => p.unlockLevel === L && c.zOpen(p)).map(p => p.emoji + ' ' + p.name), ...c.D.buildings.filter(b => b.unlockLevel === L).map(b => b.emoji + ' ' + b.name),
           ...c.D.decorations.filter(d => d.unlockLevel === L).map(d => d.emoji + ' ' + d.name), ...c.D.zones.zones.filter(z => z.unlockLevel === L).map(z => '🗺️ ' + z.name)];
         const sto = isl ? this.stoLine() : []; // daiktai nuo tilto galvų – šiame lange, ne pranešimu ant salos skrydžio metu (žr. 'stored')
         this.modal(`<h2>🎉 ${L} lygis!</h2>${un.length ? '<p>Atrakinta:</p><div class="lines">' + un.map(u => `<div>${esc(u)}</div>`).join('') + '</div>' : ''}${sto.length ? '<div class="lines">' + sto.map(u => `<div>${esc(u)}</div>`).join('') + '</div>' : ''}`,

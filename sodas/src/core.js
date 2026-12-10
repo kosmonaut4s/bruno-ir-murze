@@ -369,11 +369,13 @@
     return Math.max(st, b.regrow ? n - 2 : 0);
   };
   Core.prototype.remaining = function (b) { return Math.max(0, b.dur - (this.s.gt - b.t0 + b.boost)); };
+  // 2026-12-10: salų augalai (agurkas, paprika, baklažanas, kviečiai) – nuo savo lygio ir be salos (mama įstrigo: agurkų reikėjo užsakymams)
+  Core.prototype.zOpen = function (p) { return !!this.s.zones[p.zone] || !!(this.Z[p.zone] || {}).island; };
   Core.prototype.canPlant = function (id, zone) {
     const p = this.P[id];
     if (!p) return 'nėra';
     if (!this.allows(p, zone)) return p.zone === 'pond' ? 'tik vandenyje' : 'ne vandenyje';
-    if (!this.s.zones[p.zone]) return (this.Z[p.zone] || {}).name ? 'atrakink: ' + this.Z[p.zone].name : 'užrakinta'; // augalas atsiranda atrakinus jo teritoriją ar salą
+    if (!this.zOpen(p)) return (this.Z[p.zone] || {}).name ? 'atrakink: ' + this.Z[p.zone].name : 'užrakinta'; // augalas atsiranda atrakinus jo teritoriją ar salą
     if (this.s.level < p.unlockLevel) return 'Lv. ' + p.unlockLevel;
     return '';
   };
@@ -594,9 +596,9 @@
   Core.prototype.orderSlots = function () { const P = this.s.zones.sala_turgus ? this.lv('prekystalis') : 0; return 2 + Math.floor((Math.max(1, this.lv('turgelis')) - 1) / 3) + (P ? 1 + Math.floor((P - 1) / 4) : 0); }; // prekystalis Šventės saloje – dar užsakymų
   Core.prototype.refreshOrders = function () {
     const s = this.s;
-    const pool = this.D.plants.filter(p => s.zones[p.zone] && s.level >= p.unlockLevel).map(p => p.id);
+    const pool = this.D.plants.filter(p => this.zOpen(p) && s.level >= p.unlockLevel).map(p => p.id);
     if (this.lv('avilys')) pool.push('honey');
-    if (this.lv('dirbtuves')) this.D.recipes.recipes.filter(r => s.level >= r.unlockLevel && (!r.need || this.lv(r.need))).forEach(r => pool.push(r.out));
+    if (this.lv('dirbtuves')) this.D.recipes.recipes.filter(r => s.level >= r.unlockLevel && (!r.need || this.lv(r.need)) && Object.keys(r.in).every(i => !this.P[i] || !this.canPlant(i, this.P[i].zone))).forEach(r => pool.push(r.out));
     const raw = new Set(['honey']); for (const id of this.makers()) { const it = this.B[id].make.item; raw.add(it); if (!pool.includes(it)) pool.push(it); } // kiaušiniai, pienas – kaip medus, po kelis
     while (s.orders.length < this.orderSlots()) {
       const items = {}, kinds = 1 + (this.rng() < 0.4 ? 1 : 0);
@@ -749,7 +751,7 @@
     this.count(kind, who);
     let found = null;
     if (who === 'bruno' && kind === 'play' && this.friend('bruno') >= 4 && this.rng() < 0.5) {  // Bruno randa sėklų
-      const ok = this.D.plants.filter(p => this.s.zones[p.zone] && this.s.level >= p.unlockLevel);
+      const ok = this.D.plants.filter(p => this.zOpen(p) && this.s.level >= p.unlockLevel);
       found = ok[Math.floor(this.rng() * ok.length)].id; this.add('seed:' + found, 1);
     }
     this.friendRewards(who);
