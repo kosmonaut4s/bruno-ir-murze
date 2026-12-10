@@ -993,7 +993,7 @@
   // danguje pro šalį plaukia tolimos salos ir debesys – lyg sala skristų. Atskira drobė #sky viduje, 30 k/s, vienas sluoksnis (telefone daug sluoksnių mirga)
   // Skrydis (2026-12-08): sala sklando (CSS poslinkis drobei – podėliai nepersipiešia) ir skrenda į priekį: visas dangus artėja į mus iš horizonto ekrano viduryje.
   // Atskira drobė #sky viduje, 30 k/s, vienas sluoksnis (telefone daug sluoksnių mirga)
-  const SKY = [['world/far/isl_', 10, 5, 260, .25, .9], ['world/terrain/cloud_', 8, 11, 420, -.9, .9]]; // [paveikslai, kiek rūšių, kiek vienu metu, plotis arti, aukštis nuo–iki (− virš horizonto)]
+  const SKY = []; // 2026-12-10 mama: skraidančios salos ir debesys horizonte labai stringa – išimta, dangus nejuda (buvo [['world/far/isl_', 10, 5, 260, .25, .9], ['world/terrain/cloud_', 8, 11, 420, -.9, .9]]) // [paveikslai, kiek rūšių, kiek vienu metu, plotis arti, aukštis nuo–iki (− virš horizonto)]
   const ZF = 7, ZN = .55, SKY_V = .32, BG_P = 34; // tolimiausias ir artimiausias gylis; artėjimo greitis (gylio/s); fono ciklas, s
   World.prototype.skyStep = function (dt) {
     const cv = this.cv;
@@ -1012,7 +1012,7 @@
       o.y = S[4] + Rn() * (S[5] - S[4]); o.x = (Rn() < .5 ? -1 : 1) * (.25 + Rn() * .95); }; // ne tiesiai prieš mus – pro šonus
     if (!F.L) F.L = SKY.map(S => Array.from({ length: S[2] }, (_, i) => { const o = {}; spawn(o, S, ZN + (ZF - ZN) * (i + Rn() * .8) / S[2]); return o; }));
     if (F.cv.width !== Math.round(W * d) || F.cv.height !== Math.round(H * d)) { F.cv.width = Math.round(W * d); F.cv.height = Math.round(H * d); }
-    const g = F.cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H); g.imageSmoothingQuality = 'high';
+    const g = F.cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.imageSmoothingQuality = 'high';
     const img = id => { const B = F.bgs; if (!B[id]) { const im = B[id] = new Image(); im.src = 'assets/garden/world/' + (id === 'saule' ? 'sky_bg' : 'sky_' + id) + '.webp'; im.onerror = () => { B[id] = B.saule || img('saule'); }; im.decode().then(() => window.createImageBitmap ? createImageBitmap(im) : im).then(bm => { bm.ok = 1; if (B[id] === im) B[id] = bm; }, () => { im.ok = 1; }); } return B[id]; }; // ImageBitmap – iššifruota vieną kartą (Image naršyklė vis išmesdavo ir iššifruodavo kadre ~25 ms)
     const wid = this.c.weather().id; if (!F.wid) F.wid = wid;
     if (wid !== F.wid && !F.from) { F.from = F.wid; F.wid = wid; F.mix = 0; } // oras pasikeitė – senas fonas lėtai užleidžia vietą
@@ -1021,10 +1021,13 @@
     const sky = (bg, al) => { // fonas artėja: du to paties paveikslo sluoksniai, pusę ciklo vienas nuo kito – kai vienas išauga, kitas jau perėmęs
       if (!bg.ok) return false;
       const c0 = Math.max(W / bg.width, H / bg.height);
-      const lay = (ph, a) => { const s = c0 * (1 + .35 * ph), w = bg.width * s, h = bg.height * s; g.globalAlpha = a; g.drawImage(bg, vx - w / 2, vy - h * .42, w, h); };
+      const lay = (ph, a) => { ph = 0; const s = c0 * (1 + .35 * ph), w = bg.width * s, h = bg.height * s; g.globalAlpha = a; g.drawImage(bg, vx - w / 2, vy - h * .42, w, h); };
       if (a1 >= a2) { lay(q, al); lay(p2, a2 * al); } else { lay(p2, al); lay(q, a1 * al); }
       return true;
     };
+    const key = [W, H, F.wid, F.from, F.from && F.mix.toFixed(2), (F.bgs[F.wid] || {}).ok].join();
+    if (F.key === key) return; F.key = key; // dangus stovi – perpiešiamas tik pasikeitus orui, dydžiui ar užsikrovus paveikslui
+    g.clearRect(0, 0, W, H);
     const old = F.from && sky(img(F.from), 1); sky(img(F.wid), old ? F.mix : 1);
     const all = [];
     SKY.forEach((S, li) => { for (const o of F.L[li]) { o.z -= SKY_V * ft * (1 + (ZF - o.z) * .04); if (o.z < ZN) spawn(o, S, ZF); all.push(o); } });
