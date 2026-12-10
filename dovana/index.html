@@ -2527,10 +2527,15 @@ html[data-ui][data-ui][data-ui][data-ui][data-ui][data-ui][data-ui] .ccv2 .cctr{
 html[data-ui] img.abi{width:88% !important;height:88% !important;max-width:88%;max-height:88%;object-fit:contain;display:block} /* 2.1.26: augintinių veiksmų paveiksliukai (tools/act_icons.py) */
 /* 2.1.28: viršutinė juosta pagal paveikslo langelius (cqw – juostos pločio %), tekstas niekada neišlenda */
 html[data-ui="candy"][data-ui][data-ui][data-ui][data-ui][data-ui] .htop .uihead{container-type:inline-size !important}
-html[data-ui="candy"][data-ui][data-ui][data-ui][data-ui][data-ui] .htop .uilv{left:25.9% !important;top:51% !important;transform:translate(-50%,-50%) scaleX(var(--fx,1)) !important;font:900 6.2cqw/1 var(--rf) !important;max-width:7cqw !important;overflow:visible !important;white-space:nowrap !important;color:#fff !important;-webkit-text-stroke:0 !important;text-shadow:0 0 2px #1f6a0c,0 2px 0 #1f6a0c,0 3px 3px rgba(0,0,0,.35) !important;background:none !important;padding:0 !important}
+html[data-ui="candy"][data-ui][data-ui][data-ui][data-ui][data-ui] .htop .uilv{left:25.9% !important;top:57% !important;transform:translate(-50%,-50%) scaleX(var(--fx,1)) !important;font:900 6.2cqw/1 var(--rf) !important;max-width:7cqw !important;overflow:visible !important;white-space:nowrap !important;color:#fff !important;-webkit-text-stroke:0 !important;text-shadow:0 0 2px #1f6a0c,0 2px 0 #1f6a0c,0 3px 3px rgba(0,0,0,.35) !important;background:none !important;padding:0 !important}
 html[data-ui="candy"][data-ui][data-ui][data-ui][data-ui][data-ui] .htop .uinxp{left:70.7% !important;top:33% !important;transform:translate(-50%,-50%) scaleX(var(--fx,1)) !important;font:800 2.5cqw/1 var(--rf) !important;max-width:12.5cqw !important;overflow:visible !important;z-index:2}
 html[data-ui="candy"][data-ui][data-ui][data-ui][data-ui][data-ui] .htop .uicounter>b{font:900 4.2cqw/1 var(--rf) !important;transform:translate(-50%,-50%) scaleX(var(--fx,1)) !important;max-width:10.6cqw !important;overflow:visible !important;left:46.3% !important;top:45% !important}
 html[data-ui="candy"][data-ui][data-ui][data-ui][data-ui][data-ui] .htop .uicounter+.uicounter>b{left:55% !important;top:39% !important;max-width:5.4cqw !important}
+html[data-ui="candy"][data-ui][data-ui][data-ui][data-ui][data-ui] .htop .uixp{left:45.9% !important;top:22% !important;width:58.3% !important;height:26% !important;background:linear-gradient(#2a0c47,#4a1a75) !important;border-radius:999px !important;box-shadow:inset 0 2px 3px rgba(0,0,0,.55),0 0 0 .5cqw #9a5a26,0 0 0 .8cqw #f2c47a !important;overflow:hidden !important}
+html[data-ui="candy"][data-ui][data-ui][data-ui][data-ui][data-ui] .htop .uinxp{left:75.1% !important;top:30% !important;max-width:16cqw !important;font-size:2.6cqw !important}
+html[data-ui="candy"][data-ui][data-ui][data-ui][data-ui][data-ui] .htop .uicred{left:16.2% !important;top:54% !important;width:16.4% !important;height:30% !important;display:flex !important;align-items:center;gap:.8cqw;padding:0 1cqw !important;border:0 !important;border-radius:999px !important;background:linear-gradient(#5a2290,#3a1062) !important;box-shadow:inset 0 1px 2px rgba(255,255,255,.25),0 0 0 .4cqw #f2c47a,0 1px 3px rgba(0,0,0,.4) !important;cursor:pointer;color:#fff}
+html[data-ui="candy"][data-ui][data-ui][data-ui][data-ui][data-ui] .htop .uicred i{font:900 1.9cqw/1 var(--rf);font-style:normal;color:#5a2a00;background:linear-gradient(#ffe27a,#e89a00);border-radius:999px;padding:.5cqw .8cqw;flex:none}
+html[data-ui="candy"][data-ui][data-ui][data-ui][data-ui][data-ui] .htop .uicred b{flex:1;min-width:0;max-width:9cqw;text-align:center;font:900 3.2cqw/1 var(--rf);white-space:nowrap;overflow:visible;transform:scaleX(var(--fx,1));text-shadow:0 1px 0 #1c0533}
 html[data-ui] .nav .nvl{font-style:normal;display:block;max-width:100%;white-space:nowrap;overflow:visible;transform:scaleX(var(--fx,1));transform-origin:center}
 html[data-ui] .nav button{min-width:0}
 /* parduotuvė: ta pati juosta, fonas – išplautas salos paveikslas, kraštai sulieti */
@@ -6889,7 +6894,7 @@ function hudHead() {
 <button class="uilvl" onclick="A.go('stats')" aria-label="Lygis ${L}, iki kito lygio liko ${hi - st.xp} XP, už ${L + 1} lygį gausi ${ECON.levelUp} letenėlių. Statistika">${candy ? '' : uiImg('ui_level')}<b class="uilv fit">${candy ? L : 'Lv. ' + L}</b><span class="uixp"><i style="width:${Math.max(7, 100 * (st.xp - lo) / (hi - lo)).toFixed(1)}%"></i></span>${candy ? (PETS.hud_lvl ? `<span class="uinx uinxp fit" aria-hidden="true">${fmtNum(st.xp - lo)} / ${fmtNum(hi - lo)} XP</span>` : '') + `<span class="uinx uinrw" aria-hidden="true">Lv. ${L + 1}: +${ECON.levelUp}${ic('paw_gold')}</span>` : ''}</button>
 <div class="uicnt"><button class="uicounter" onclick="A.go('shop')" aria-label="Letenėlės: ${st.paws}. Parduotuvė">${candy ? `<img src="${PETS.hud_coin.d}" alt="" draggable="false">` : uiImg('ui_paws')}<b class="ui-paws-n fit">${fmtNum(st.paws)}</b>${candy ? '<u>+</u>' : ''}</button>
 <button class="uicounter" onclick="A.go('passport')" aria-label="Žvaigždutės: ${stars}. Kelionės pasas">${candy ? `<img src="${PETS.hud_star.d}" alt="" draggable="false">` : uiImg('ui_stars')}<b class="fit">${fmtNum(stars)}</b>${candy ? '<u>+</u>' : ''}</button></div>
-<div class="uilogo" onclick="A.logoTap()">${candy ? '<span>Bruno</span><i>&amp;</i><span>Murzė</span>' : uiImg('ui_logo', 'Bruno ir Murzė')}</div>${candy && PETS.hud_gear ? `<button class="uigear" onclick="A.go('settings')" aria-label="Nustatymai"><img src="${PETS.hud_gear.d}" alt="" draggable="false"></button>` : ''}</header>`;
+${candy ? `<button class="uicred" onclick="A.bankGo()" aria-label="B&amp;M kreditai: ${st.credits}. Keitykla"><i>B&amp;M</i><b class="fit">${fmtNum(st.credits)}</b></button>` : ''}<div class="uilogo" onclick="A.logoTap()">${candy ? '<span>Bruno</span><i>&amp;</i><span>Murzė</span>' : uiImg('ui_logo', 'Bruno ir Murzė')}</div>${candy && PETS.hud_gear ? `<button class="uigear" onclick="A.go('settings')" aria-label="Nustatymai"><img src="${PETS.hud_gear.d}" alt="" draggable="false"></button>` : ''}</header>`;
 }
 SCREENS.home = () => {
   const m = homeMsg();
@@ -8109,6 +8114,7 @@ let shopMap = true;
 A.shopGo = k => { SFX.tap(); if (k === 'care' || k === 'int') { go('home'); if (r2On() || k === 'care') A.sheet(k); return; } shopMap = false; shopCat = k; render(); scrollTo(0, 0); };
 // užrašai kaip nupiešti: aukštis pagal lentelę, ilgesni suspaudžiami į plotį (siauras šriftas); kartojam po vertimo
 function smFit() { const f = () => document.querySelectorAll('.smp').forEach(b => { const t = b.firstChild; t.style.fontSize = b.parentNode.clientHeight * .0235 + 'px'; t.style.transform = ''; const k = Math.min(1, b.clientWidth * .84 / t.scrollWidth); t.style.transform = `scaleX(${k.toFixed(3)})`; }); f(); setTimeout(f, 400); }
+A.bankGo = () => { go('shop'); A.shopGo('bank'); };
 A.shopMapOn = () => { shopMap = true; SFX.tap(); render(); };
 SCREENS.shop = () => {
   if (shopMap && st.settings.ui === 'candy' && PETS.shop_map) return `<div class="uihome htop shud">${hudHead()}</div>${PETS.shop_map_bg ? `<div class="smbg" style="background-image:${cssU(PETS.shop_map_bg.d)}"></div>` : ''}<div class="smapw"><div class="smap"><img src="${PETS.shop_map.d}" alt="" draggable="false" onload="smFit()">${SHOP_MAP.map(([k, l, [x, y, w, h], [px, py, pw, ph]]) => `<button class="smh" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%" onclick="A.shopGo('${k}')" aria-label="${l}"></button><b class="smp" style="left:${px}%;top:${py}%;width:${pw}%;height:${ph}%"><span>${l}</span></b>`).join('')}</div></div>${nav('shop')}`;
@@ -11456,7 +11462,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.378';
+const APP_VERSION = '2.0.379';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
