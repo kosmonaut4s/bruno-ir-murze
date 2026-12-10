@@ -5100,10 +5100,11 @@ function navPath(from, goal) { // paieška į plotį per vardinius taškus – �
 // Grindys ir ant jų stovintys daiktai išmatuoti paveiksle scenos vienetais (viewBox 0 -45 400 450), letenų taškui. Grindys – nuo grindjuostės (y ≈ 190)
 // iki matomos scenos apačios. Kliūtys – stačiakampis [x0, y0, x1, y1] arba elipsė [cx, cy, rx, ry, k, 1]: eglutė su gėle ir žaislų krepšiu, žibintas,
 // apvalus stalelis su puodeliu (stalviršis ir kojos – trys stačiakampiai), sofos priekis su pledu, guolis (jo kraštas piešiamas atskirai ir šalia stovintį pridengia, todėl atsarga maža).
-const NAV_BOX = [0, 190, 400, 405];
+const NAV_BOX = [0, 190, 400, 545];
 // naujajame kambaryje grindys prie sienų kyla į kraštus (kampas – y 190, kraštai – ~206): ten nevaikštoma; baldų kliūtys – ROOM2.items[].obs
 const R2_AUTO_OBS = ['sofa', 'cattree', 'poinsettia', 'teddy', 'blanket', 'gifts']; // baldai be savo kliūties – pagrindo elipsė (augintiniai apeina, o ne eina kiaurai)
-const R2_OBS = [[0, 176, 75, 207], [75, 176, 150, 201], [300, 176, 356, 201], [356, 176, 400, 216], [0, 330, 40, 405], [40, 372, 120, 405], [120, 392, 200, 405], [290, 398, 357, 405], [357, 330, 400, 405]]; // grindys prie sienų, židinio pakura, laiptelių kraštas ir sodo gėlės (tools/room2.py fonas)
+const R2_OBS = [[0, 176, 75, 207], [75, 176, 150, 201], [300, 176, 356, 201], [356, 176, 400, 216], [0, 330, 40, 405], [40, 372, 120, 405], [120, 392, 200, 405], [338, 398, 357, 405], [357, 330, 400, 405],
+  [0, 405, 52, 560, .3], [52, 405, 238, 462, .3], [200, 398, 240, 470, .3], [330, 425, 368, 475, .3], [345, 405, 400, 560, .3], [205, 496, 350, 560, .3], [340, 470, 400, 500, .3]]; // 2.1.21 sodas: gėlynai, akmeninė siena, žibintai, tvenkinys su tilteliu – žemyn tik laiptais // grindys prie sienų, židinio pakura, laiptelių kraštas ir sodo gėlės (tools/room2.py fonas)
 const r2On = () => !!(ROOM2 && PETS.r2_bg && photoRoom());
 // matomi naujojo kambario daiktai: išjungtos dekoracijos praleidžiamos, variantas – pagal mamos pasirinkimą
 const r2Shown = i => !i.opt || ((st.r2 || {}).show || {})[i.id] !== undefined ? !i.opt || !!st.r2.show[i.id] : !!i.opt[1];
@@ -5142,12 +5143,13 @@ function itemSide(who, n) { const [cx, , , s] = roomItem(n), v = navVis(), m = N
 const MUZ = { murze: { eat: [228, 12], drink: [205, 17] }, bruno: { eat: [250, 30], drink: [250, 30] } }, BOWL_RIM = [.23, .41, .17]; // dubenėlio angos elipsė: centro y, rx, ry paveikslo dalimis
 function itemXY(who, n) {
   const [cx, by, w] = roomItem(n), side = itemSide(who, n), h = petHome(who), q = MUZ[who][n], A = q && ANIMS[who + '/' + n], P = PETS['item_' + n];
-  if (!A || !A.ref || !P) { const y = by - 3, k = 1 + (y - petHome('bruno')[1]) * .0035; return [cx + side * (who === 'bruno' ? 34 : n === 'scratch' ? 30 : 22) * k - h[0], y - h[1]]; }
+  if (!A || !A.ref || !P) { const y = by - 3, k = dsc(y - petHome('bruno')[1], petHome('bruno')[1]); return [cx + side * (who === 'bruno' ? 34 : n === 'scratch' ? 30 : 22) * k - h[0], y - h[1]]; }
   const bh = w * P.h / P.w, k = petBox(POSES[who].calm).h * WALK_H[who] / A.ref * PETW[who] / 120; let y = by - 3, sc = 1;
-  for (let i = 0; i < 2; i++) { sc = 1 + (y - h[1]) * .0035; y = Math.min(by - 3, by - bh * .66 + q[1] * k * sc); }
+  for (let i = 0; i < 2; i++) { sc = dsc(y - h[1], h[1]); y = Math.min(by - 3, by - bh * .66 + q[1] * k * sc); }
   return [cx + side * (q[0] - A.fw / 2) * k * sc - h[0], y - h[1]];
 }
 // [atsarga šonuose – kūno pusplotis (šalia baldo stovintis augintinis jo neuždengia), atsarga priekyje ir gale, atstumas nuo matomo scenos krašto]
+const dsc = (y, hy) => { const a = hy + y; if (a <= 400) return 1 + y * .0035; const r = 1 + (400 - hy) * .0035, t = Math.min(1, (a - 400) / 70); return r * (1 - .6 * t) + Math.max(0, a - 470) * .002; }; // y – poslinkis nuo vietos hy; sodas nupieštas smulkiau – laiptais žemyn augintinis mažėja
 const NAV_PAD = { bruno: [40, 6, 38], murze: [26, 5, 24] }, NAV_MIN = [64, 64]; // NAV_MIN – mažiausias tarpas tarp besiilsinčių augintinių [šonu, gyliu] (Bruno ant kilimo mastelyje; išmatuota: Bruno ~86×77, Murzė ~52×61 – šonu tik prisiliečia, kaip ir senos vietos kilimas / rug_m)
 let NAVG = {}; // tinkleliai (kiekvienam savas – pagal kūno plotį): skaičiuojami vieną kartą perpiešus sceną ar pasikeitus lango dydžiui, ne kiekvienam kadrui
 addEventListener('resize', () => { NAVG = {}; });
@@ -5155,7 +5157,7 @@ const petHome = who => [PETXY[who][0] + FEET[who][0], PETXY[who][1] + FEET[who][
 const nodeAbs = (who, n) => { const h = petHome(who), p = nodeXY(who, n); return [h[0] + p[0], h[1] + p[1]]; };
 const petAbs = who => nodeAbs(who, PET[who].at); // kur augintinis yra arba į kur eina (scenos vienetais)
 // Augintiniai aukšti ir siauri: vienas kitą užstoja, kai stovi vienas už kito (tas pats x), todėl šonu reikia toliau nei gyliu; arčiau žiūrovo – didesni, tad ir tarpas didesnis
-const apart = (p, q) => { const k = 1 + ((p[1] + q[1]) / 2 - petHome('bruno')[1]) * .0035; return ((p[0] - q[0]) / (NAV_MIN[0] * k)) ** 2 + ((p[1] - q[1]) / (NAV_MIN[1] * k)) ** 2 >= 1; };
+const apart = (p, q) => { const k = dsc((p[1] + q[1]) / 2 - petHome('bruno')[1], petHome('bruno')[1]); return ((p[0] - q[0]) / (NAV_MIN[0] * k)) ** 2 + ((p[1] - q[1]) / (NAV_MIN[1] * k)) ** 2 >= 1; };
 // Matoma scenos dalis scenos vienetais: namų ekrane kraštai nukirpti, priežiūros ekrane matyti tik kambario viršus; jei apačią dengtų meniu juosta – tik iki jos
 function navVis() {
   const sc = document.querySelector('.scene[data-room="photo"]'), m = sc && sc.getScreenCTM(); if (!m || !m.a) return null;
@@ -5168,9 +5170,9 @@ function navGrid(who) {
   if (NAVG[who]) return NAVG[who];
   const v = navVis(); if (!v) return null; // pieštuose kambariuose laisvai nevaikštoma
   const [px, py, mx] = NAV_PAD[who], obs = (r2On() ? R2_OBS.concat(r2Items().map(i => i.obs || (R2_AUTO_OBS.includes(i.id) && i.x != null ? [i.x, i.y - Math.max(5, i.w * .12), i.w * .44, Math.max(5, i.w * .12), .3, 1] : null)).filter(Boolean)) : NAV_OBS).concat(itemObs(), decoObs()); // daiktai ant grindų (dubenėliai, draskyklė) – kliūtys (pagrindo elipsė)
-  const g = Engine.floorGrid({ x0: 0, y0: 186, nx: 50, ny: 28, c: 8, box: [NAV_BOX[0], NAV_BOX[1], NAV_BOX[2], Math.min(NAV_BOX[3], v[3] - 8)], obs, px, py }), hy = petHome(who)[1];
+  const g = Engine.floorGrid({ x0: 0, y0: 186, nx: 50, ny: 46, c: 8, box: [NAV_BOX[0], NAV_BOX[1], NAV_BOX[2], Math.min(NAV_BOX[3], v[3] - 8)], obs, px, py }), hy = petHome(who)[1];
   // prie matomo krašto: arčiau žiūrovo augintinis didesnis, todėl ir tarpas iki krašto didesnis – kūnas lieka matomas visas
-  g.free = g.free.filter(k => { const [x, y] = Engine.floorXY(g, k), m = mx * (1 + (y - hy) * .0035), ok = x >= v[0] + m && x <= v[2] - m; if (!ok) g.f[k] = 0; return ok; });
+  g.free = g.free.filter(k => { const [x, y] = Engine.floorXY(g, k), m = mx * dsc(y - hy, hy), ok = x >= v[0] + m && x <= v[2] - m; if (!ok) g.f[k] = 0; return ok; });
   return NAVG[who] = Engine.floorKeep(g);
 }
 // Grindų kelias tarp dviejų taškų (poslinkiai nuo augintinio vietos) aplink baldus ir dekoracijas; pieštuose kambariuose – tiesiai
@@ -5367,7 +5369,7 @@ function petGoTo(who, node, setPose, xy) {
   const [x, y] = nodeXY(who, node), parts = petRoute(who, node);
   if ((ANIMS[who + '/walk'] || {}).stride && st.settings.anim && parts && parts.length) { const ms = petWalk(who, parts, arrive, tok); P.busyTill = Date.now() + ms; return ms; }
   els.forEach(e => { e.style.opacity = 0; }); P.busyTill = Date.now() + 520;
-  setTimeout(() => { if (P.tok !== tok) return; petPose(who, 'walk', false); P.up = onFloor(node) ? '' : node; petPlace(who, x, y, true, onFloor(node) ? 1 + y * .0035 : 1); els.forEach(e => { if (e.classList.contains('pw')) e.style.opacity = ''; }); arrive(); }, 520);
+  setTimeout(() => { if (P.tok !== tok) return; petPose(who, 'walk', false); P.up = onFloor(node) ? '' : node; petPlace(who, x, y, true, onFloor(node) ? dsc(y, petHome(who)[1]) : 1); els.forEach(e => { if (e.classList.contains('pw')) e.style.opacity = ''; }); arrive(); }, 520);
   return 520;
 }
 // Laisvas grindų taškas xy (poslinkis nuo augintinio vietos): nueina ten tikru ėjimu, aplenkdamas baldus
@@ -5421,15 +5423,15 @@ function walkView(who, dx, dy) {
 }
 function walkRun(who, pts, v, done, tok) {
   let [x, y] = PET[who].pos || pts[0], i = 1, last = performance.now(), seg = 0;
-  petPlace(who, x, y, false, 1 + y * .0035); petPose(who, 'walk', true); ANIM.start();
+  petPlace(who, x, y, false, dsc(y, petHome(who)[1])); petPose(who, 'walk', true); ANIM.start();
   const step = now => {
     if (PET[who].tok !== tok) return; // atšaukta: šį augintinį jau veda naujas judesys arba scena perpiešta
     const dt = Math.max(0, Math.min(.25, (now - last) / 1000)); last = now; // kadro laikas gali būti ankstesnis už ėjimo pradžią (tada 0, kitaip 0/0 = NaN); lėtame telefone kadrai retesni – kūnas vis tiek turi neatsilikti nuo letenų
     const [tx, ty] = pts[i], dx = tx - x, dy = ty - y, d = Math.hypot(dx, dy);
     if (seg !== i) { seg = i; walkView(who, dx, dy); } // atsisuka tik atkarpos pradžioje – į tą pusę, kur ir šonu eina (net einant beveik gilyn ar artyn neina atbulas); kampuose kryptis nesikeičia, jei šonu eina ta pačia
-    const mv = v * dt * (1 + y * .0035) * (d ? d / Math.hypot(dx, dy * DEPTH_K) : 1); // be įsibėgėjimo: kadrai žengia pastoviu greičiu, todėl ir kūnas – kitaip letenos slysta; arčiau – didesnis žingsnis
+    const mv = v * dt * dsc(y, petHome(who)[1]) * (d ? d / Math.hypot(dx, dy * DEPTH_K) : 1); // be įsibėgėjimo: kadrai žengia pastoviu greičiu, todėl ir kūnas – kitaip letenos slysta; arčiau – didesnis žingsnis
     if (mv >= d) { x = tx; y = ty; i++; } else { x += dx / d * mv; y += dy / d * mv; }
-    petPlace(who, x, y, false, 1 + y * .0035);
+    petPlace(who, x, y, false, dsc(y, petHome(who)[1]));
     if (i >= pts.length) { petPose(who, 'walk', false); walkView(who, PET[who].wdx || 1, 0); done(); return; }
     requestAnimationFrame(step);
   };
@@ -7433,16 +7435,16 @@ const r2pt = (svg, e) => new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.
 const R2_WALL = (ROOM2 && ROOM2.wall) || { L: [0, 224, -87.1, -43.8, 209.6, 190], R: [224, 400, -43.8, -88, 190, 201.9] };
 const wallY = (w, x, k) => { const [x0, x1, t0, t1, b0, b1] = R2_WALL[w], f = (x - x0) / (x1 - x0); return k ? b0 + (b1 - b0) * f : t0 + (t1 - t0) * f; };
 // ribos ant grindų [x min, x max, y min, y max]: sofa ir draskyklė – prie sienos, guolis ir kilimas – grindų gale, kiti – visur
-const R2_FLOOR = { sofa: [50, 350, 206, 330], cattree: [24, 380, 196, 330], bed: [40, 370, 214, 390], rug: [70, 330, 226, 360] };
+const R2_FLOOR = {}; // 2.1.21: baldai statomi bet kur – grindyse ir sode
 const r2Drag = id => {
   if (/^d\d+$/.test(id)) { const e = decoList()[+id.slice(1)], d = e && decoInfo(e[0]), P = e && PETS[e[0]]; if (!d || !P) return null; const w = decoW(e), h = w * P.h / P.w;
     if (d.place === 'wall') return { x: e[1], y: e[2], fit: (x, y) => { const wl = x + w / 2 < R2_WALL.L[1] ? 'L' : 'R', [x0, x1] = R2_WALL[wl]; x = Math.max(x0 + 1, Math.min(x1 - w - 1, x)); const c = x + w / 2; return [x, Math.max(wallY(wl, c) + 2, Math.min(wallY(wl, c, 1) - 2 - h, y))]; } };
-    return { x: e[1], y: e[2], fit: (x, y) => [Math.max(w / 2, Math.min(400 - w / 2, x)), Math.max(d.place === 'flat' ? 222 : 206, Math.min(ROOM2.bg[1] + ROOM2.bg[3] - 6, y))] }; }
-  if (ROOM_ITEMS[id]) { const [x, y] = roomItem(id); return { x, y, fit: (x, y) => [Math.max(14, Math.min(386, x)), Math.max(201, Math.min(395, y))] }; }
+    return { x: e[1], y: e[2], fit: (x, y) => [Math.max(w / 2, Math.min(400 - w / 2, x)), Math.max(196, Math.min(ROOM2.bg[1] + ROOM2.bg[3] - 6, y))] }; }
+  if (ROOM_ITEMS[id]) { const [x, y] = roomItem(id); return { x, y, fit: (x, y) => [Math.max(14, Math.min(386, x)), Math.max(196, Math.min(ROOM2.bg[1] + ROOM2.bg[3] - 6, y))] }; }
   const i = r2Items().find(x => x.id === id); if (!i) return null;
   if (i.rect) { const [x, y, w, h] = i.rect, wl = ROOM2.items.find(v => v.id === id).rect[0] >= R2_WALL.L[1] - 1 ? 'R' : 'L', [x0, x1] = R2_WALL[wl];
     return { x, y, fit: (x, y) => { x = Math.max(x0, Math.min(x1 - w, x)); const top = Math.max(wallY(wl, x), wallY(wl, x + w)) + 1, bot = Math.min(wallY(wl, x, 1), wallY(wl, x + w, 1)) - 1; return [x, Math.max(top, Math.min(bot - h, y))]; } }; }
-  const [a, b, c, d] = R2_FLOOR[id] || [14, 386, 214, 395]; return { x: i.x, y: i.y, fit: (x, y) => [Math.max(a, Math.min(b, x)), Math.max(c, Math.min(d, y))] };
+  const [a, b, c, d] = R2_FLOOR[id] || [14, 386, 196, ROOM2.bg[1] + ROOM2.bg[3] - 6]; return { x: i.x, y: i.y, fit: (x, y) => [Math.max(a, Math.min(b, x)), Math.max(c, Math.min(d, y))] };
 };
 document.addEventListener('pointerdown', e => {
   const g = !r2drag && r2mv && scr === 'interior' && e.target.closest && e.target.closest('.r2box [data-r2]'); if (!g) return;
@@ -11302,7 +11304,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.366';
+const APP_VERSION = '2.0.367';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
