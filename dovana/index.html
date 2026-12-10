@@ -2480,9 +2480,9 @@ html[data-ui="candy"][data-ui][data-ui][data-ui] #app[data-scr="daily"] .wrap>.c
 .hctop{z-index:6;background:linear-gradient(rgba(40,20,60,.45),transparent);padding-bottom:22px !important;pointer-events:none}.hctop>*{pointer-events:auto}
 .hcside{position:absolute;z-index:5;top:calc(78px + env(safe-area-inset-top,0px));bottom:calc(var(--hcb,300px) + 8px);display:flex;flex-direction:column;justify-content:center;gap:10px;pointer-events:none}.hcl{left:6px}.hcr{right:6px}
 .hcb{pointer-events:auto;display:flex;flex-direction:column;align-items:center;width:72px;border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;filter:drop-shadow(0 3px 3px rgba(40,20,5,.45))}
-.hcb .uip{--u:46px;margin-bottom:-6px !important;position:relative;z-index:1}.hcb:active{transform:scale(.92)}
+.hcare.nohud .hcside{display:none}.hceye{display:grid;place-items:center;order:2;align-self:flex-end;width:40px;height:40px;margin:6px 2px 0 0;padding:0;border-radius:50%;border:3px solid #fff;background:#ffe9f6;box-shadow:0 3px 0 #c48ab8;cursor:pointer}.hcb .uip{--u:38px;margin-bottom:-6px !important;position:relative;z-index:1}.hcb:active{transform:scale(.92)}
 .hcb b{font:900 .66rem/1 var(--rf,inherit);color:#fff;background:linear-gradient(#a55ff0,#7226c9);border:2px solid rgba(255,255,255,.85);border-radius:999px;padding:4px 7px 5px;box-shadow:0 2px 0 rgba(50,15,90,.6);text-align:center;white-space:nowrap}html:not([lang="lt"]) .hcb b{font-size:.56rem}
-.hcb{width:84px}.hcb b{padding-inline:5px} /* „Kamuoliukas“, „Nuotrauka“ – vienu žodžiu, nelaužomi per vidurį */
+.hcb{width:76px}.hcb b{padding-inline:5px;font-size:.6rem}.hcside{gap:6px} /* „Kamuoliukas“, „Nuotrauka“ – vienu žodžiu, nelaužomi per vidurį */
 :root:is([data-fs="2"],[data-fs="3"]) .hcr .hcb{align-items:flex-end}:root:is([data-fs="2"],[data-fs="3"]) .hcl .hcb{align-items:flex-start}
 .hcb[aria-pressed="false"] .uip{filter:grayscale(.85) brightness(.85)}.hcb[aria-pressed="false"] b{background:linear-gradient(#a9a3b5,#7c7590)}
 .hcbot{position:absolute;z-index:6;left:0;right:0;bottom:0;padding:0 8px calc(8px + env(safe-area-inset-bottom,0px))}
@@ -6335,6 +6335,7 @@ function render() {
   advFxStop(); if (scr === 'advent') advFxMount(); // advento drobė: senas kadrų ciklas nutraukiamas kiekvieną kartą perpiešiant
   if (scr === 'house') { const t = document.querySelector('.top'), b = document.getElementById('sb'); if (t && b) b.style.top = t.offsetHeight + 'px'; }
   if (scr === 'home') fitHomeRoom();
+  if (scr === 'house') fitCareRoom();
   { const hb = document.querySelector('.hcbot'); if (hb) hb.parentNode.style.setProperty('--hcb', hb.offsetHeight + 'px'); } // šoniniai mygtukai – virš apatinės lentynos
   ANIM.start();
 }
@@ -6345,7 +6346,15 @@ function fitHomeRoom() {
   const b = [...document.querySelectorAll('.uihome .mbanner, .nav')].map(e => e.getBoundingClientRect()).filter(q => q.height && q.top > innerHeight / 2).reduce((m, q) => Math.min(m, q.top), innerHeight);
   r.style.setProperty('position', 'fixed', 'important'); Object.assign(r.style, { top: '0', left: '0', right: '0', bottom: Math.max(0, Math.round(innerHeight - b - 12)) + 'px' }); NAVG = {};
 }
-addEventListener('resize', () => { if (scr === 'home') fitHomeRoom(); });
+addEventListener('resize', () => { if (scr === 'home') fitHomeRoom(); if (scr === 'house') fitCareRoom(); });
+// Priežiūra telefone: kambarys virš apatinės kortelės, per visą plotį; matoma juosta – nuo grindų priekio aukštyn (lubos nukerpamos pirmos)
+function fitCareRoom() {
+  const sb = document.querySelector('.hcare #sb'), hb = document.querySelector('.hcare .hcbot'), sv = sb && sb.querySelector('svg.scene'); if (!sv || !hb || !r2On()) return;
+  sb.style.setProperty('bottom', Math.max(0, hb.offsetHeight - 26) + 'px', 'important');
+  const W = sb.clientWidth, Hp = sb.clientHeight; if (!W || !Hp) return;
+  const [, by, , bh] = ROOM2.bg, H = Math.min(bh, 400 * Hp / W), y = Math.max(by, Math.min(by + bh, 425) - H);
+  sv.setAttribute('viewBox', `0 ${f1(y)} 400 ${f1(H)}`); sv.setAttribute('preserveAspectRatio', 'xMidYMax slice'); NAVG = {};
+}
 // 2.0.252: kartą matyti paveikslėliai laikomi atmintyje – grįžus į kortelę nereikia vėl prašyti service worker'io (telefone jis užmiega ir pabudimas užtrunka ~1 s)
 const IMG_KEEP = new Map();
 function imgKeep(html) { for (const m of html.matchAll(/(?:src="|url\(["']?)([^"')\s]+\.(?:webp|png|jpe?g|svg|gif))/g)) { const u = m[1]; if (u.startsWith('data:') || IMG_KEEP.has(u)) continue; const i = new Image(); i.src = u; if (i.decode) i.decode().catch(() => { }); IMG_KEEP.set(u, i); } }
@@ -7341,8 +7350,8 @@ const hcBtn = (act, pic, l, pr) => `<button class="hcb"${pr === undefined ? '' :
 SCREENS.house = () => {
   if (st.settings.ui === 'candy') { // 2.0.249: kambarys per visą ekraną, valdymas – pačiame kambaryje
     const on = st.equip.light !== false, photo = (st.equip.room || 'svetaine') === 'svetaine' && PETS.room_bg;
-    return `<div class="hcare"><div class="scenebox" id="sb">${sceneSVG().replace('xMidYMin slice', 'xMidYMid slice').replace('viewBox="0 -45 400 450"', r2On() ? `viewBox="0 -45 400 ${ROOM2.bg[1] + ROOM2.bg[3] + 45}"` : '$&')}</div>
-<div class="gwtop hctop"><button class="gwbk" onclick="A.back()" aria-label="Atgal"><img src="${PETS.gw_back.d}" alt="" draggable="false"></button><h1>Priežiūra</h1><div class="gwr"><span class="gwpaws"><img src="${PETS.hud_coin.d}" alt=""><b class="ui-paws-n">${fmtNum(st.paws)}</b></span></div></div>
+    return `<div class="hcare${st.settings.nohud ? ' nohud' : ''}"><div class="scenebox" id="sb">${sceneSVG().replace('xMidYMin slice', 'xMidYMid slice').replace('viewBox="0 -45 400 450"', r2On() ? `viewBox="0 -45 400 ${ROOM2.bg[1] + ROOM2.bg[3] + 45}"` : '$&')}</div>
+<div class="gwtop hctop"><button class="gwbk" onclick="A.back()" aria-label="Atgal"><img src="${PETS.gw_back.d}" alt="" draggable="false"></button><h1>Priežiūra</h1><div class="gwr"><button class="hceye" onclick="A.hud()" aria-label="${st.settings.nohud ? 'Rodyti mygtukus' : 'Paslėpti mygtukus – matysis visas kambarys'}"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#7a3d8f" stroke-width="2.2" stroke-linecap="round"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>${st.settings.nohud ? '' : '<path d="M4 20L20 4"/>'}</svg></button><span class="gwpaws"><img src="${PETS.hud_coin.d}" alt=""><b class="ui-paws-n">${fmtNum(st.paws)}</b></span></div></div>
 <div class="hcside hcl">${hcBtn('A.interior()', 'p_sofa', 'Interjeras') + hcBtn('A.careToys()', 'p_gift', 'Žaislai') + hcBtn("A.albTab('kambarys')", 'p_frames', 'Albumas') + hcBtn("A.go('shop')", 'p_shop', 'Daugiau')}</div>
 <div class="hcside hcr">${hcBtn('A.snap()', 'p_camera', 'Nuotrauka') + (photo ? hcBtn('A.throwBall()', 'p_ball', 'Kamuoliukas') : '') + hcBtn('A.light()', 'p_lamp', 'Šviesa', on) + hcBtn("A.tog('music')", 'p_music', 'Muzika', !!st.settings.music)}</div>
 <div class="hcbot">${guestCard()}${careCard()}</div></div>`;
@@ -11018,7 +11027,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.349';
+const APP_VERSION = '2.0.350';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
