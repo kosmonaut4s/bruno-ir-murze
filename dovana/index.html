@@ -2553,6 +2553,14 @@ html[data-ui="candy"][data-ui][data-ui][data-ui][data-ui][data-ui][data-ui] .hto
 html[data-ui="candy"][data-ui][data-ui][data-ui][data-ui][data-ui][data-ui] .htop .uicred b{position:absolute;left:75.6%;top:49.5%;transform:translate(-50%,-50%) scaleX(var(--fx,1)) !important;max-width:9.5cqw !important;font-size:4cqw !important}
 html[data-ui="candy"][data-ui][data-ui][data-ui][data-ui][data-ui][data-ui] .htop .uilogo{left:33% !important;width:36% !important}
 html[data-ui="candy"][data-ui][data-ui][data-ui][data-ui][data-ui][data-ui] .htop .uigear{left:90.3% !important;top:53% !important;width:8.6% !important;height:29% !important}
+html[data-ui="candy"][data-ui][data-ui][data-ui][data-ui][data-ui][data-ui] .htop .uicounter,html[data-ui="candy"][data-ui][data-ui][data-ui][data-ui][data-ui][data-ui] .htop .uicounter:hover,html[data-ui="candy"][data-ui][data-ui][data-ui][data-ui][data-ui][data-ui] .htop .uicounter:focus{border:0 !important;outline:0 !important;box-shadow:none !important;background:none !important} /* seni pilki rėmeliai */
+html[data-ui="candy"][data-ui][data-ui][data-ui][data-ui][data-ui][data-ui] .htop .uicounter::before,html[data-ui="candy"][data-ui][data-ui][data-ui][data-ui][data-ui][data-ui] .htop .uicounter::after,html[data-ui="candy"][data-ui][data-ui][data-ui][data-ui][data-ui][data-ui] .htop .uicnt::before,html[data-ui="candy"][data-ui][data-ui][data-ui][data-ui][data-ui][data-ui] .htop .uicnt::after{display:none !important}
+html[data-ui="candy"][data-ui][data-ui][data-ui][data-ui][data-ui][data-ui] .htop .uilv{left:26.4% !important;top:42.5% !important;margin:0 !important;line-height:1 !important;display:block !important;text-box:trim-both cap alphabetic} /* langelis = tik skaitmens aukštis, todėl centruojasi tiksliai bet kokiu šriftu */
+html[data-ui="candy"][data-ui][data-ui][data-ui][data-ui][data-ui][data-ui] .htop .uixp{left:38.5% !important;width:57.3% !important;border-radius:4px 999px 999px 4px !important}
+html[data-ui="candy"][data-ui][data-ui][data-ui][data-ui][data-ui][data-ui] .htop .uixp i{border-radius:4px 999px 999px 4px !important}
+html[data-ui="candy"][data-ui][data-ui][data-ui][data-ui][data-ui][data-ui] .htop .uinxp{left:66.5% !important}
+html[data-ui="candy"][data-ui][data-ui][data-ui][data-ui][data-ui][data-ui] .htop .uicounter>b{left:68.5% !important;max-width:10cqw !important;font-size:3.9cqw !important}
+html[data-ui="candy"][data-ui][data-ui][data-ui][data-ui][data-ui][data-ui] .htop .uicounter+.uicounter>b{left:73% !important;max-width:8.5cqw !important}
 html[data-ui] .nav .nvl{font-style:normal;display:block;max-width:100%;white-space:nowrap;overflow:visible;transform:scaleX(var(--fx,1));transform-origin:center}
 html[data-ui] .nav button{min-width:0}
 /* parduotuvė: ta pati juosta, fonas – išplautas salos paveikslas, kraštai sulieti */
@@ -11486,7 +11494,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.381';
+const APP_VERSION = '2.0.382';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
