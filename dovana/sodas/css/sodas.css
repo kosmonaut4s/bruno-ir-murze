@@ -276,3 +276,8 @@ input[type=search]{width:100%;min-height:44px;border-radius:12px;border:2px soli
 .row .ico .ei,.cell .e .ei{height:.9em;vertical-align:middle}
 #sh-body{background:none}
 .pet .acts .btn{padding-right:14px}
+
+/* 2026-12-10: nauji Statyti/Kasti ženkliukai patys yra apvalus rėmelis – senas fonas nereikalingas */
+#side .round:has(img[src]){width:76px;height:auto;background:none;padding:0;gap:0}
+#side .round img[src]{width:76px;height:76px;filter:drop-shadow(0 3px 3px rgba(0,0,0,.3))}
+#side .round:has(img[src]) small{margin-top:-6px;padding:2px 8px;border-radius:10px;background:#fff8e8;border:2px solid #c98f4f;font-size:12px}

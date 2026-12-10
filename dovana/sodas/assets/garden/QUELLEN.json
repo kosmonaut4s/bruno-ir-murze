@@ -150,8 +150,8 @@
   "pruefen": false
  },
  "ui/btn_build": {
-  "quelle": "Garden/Gardening_Game_Free_Demo/All_Icons/garden_trowel.png",
-  "lizenz": "Gardening Game Icons Free Demo – kommerziell frei, keine Namensnennung nötig (Documentation/LICENSE.txt)",
+  "quelle": "ChatGPT-Bild 2026-12-10 (Sodo-Stil), zugeschnitten",
+  "lizenz": "eigene Generierung",
   "pruefen": false
  },
  "ui/btn_settings": {
@@ -427,6 +427,11 @@
  "characters/murze/interact": {
   "quelle": "Mamos-namai/assets/pets/anim_together_greeting.webp (together/greeting)",
   "lizenz": "Mamos namai – eigene Grafik des Projekts",
+  "pruefen": false
+ },
+ "ui/btn_dig": {
+  "quelle": "ChatGPT-Bild 2026-12-10 (Sodo-Stil), zugeschnitten",
+  "lizenz": "eigene Generierung",
   "pruefen": false
  }
 }
