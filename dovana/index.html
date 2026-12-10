@@ -2470,6 +2470,13 @@ html[data-ui][data-ui][data-ui][data-ui][data-ui] #app .intstick .r2box .btn.int
 #cbody.rbook .rbnav{display:flex;align-items:center;justify-content:center;gap:18px;margin:14px 0 4px}
 #cbody.rbook .rbnav .btn{min-height:0 !important;width:54px;height:46px;padding:0 !important;font-size:1.8rem !important;line-height:1}
 #cbody.rbook .rbnav span{font-family:Georgia,serif;font-style:italic;color:#5a2c10;background:rgba(255,248,232,.85);padding:4px 12px;border-radius:12px}
+html[data-ui][data-ui][data-ui][data-ui][data-ui] #app .top .title:has(.arct){padding:2px 6px 6px !important;-webkit-text-stroke:0 !important;text-shadow:none !important;width:min(64vw,300px);flex:0 1 min(64vw,300px)}
+.top .title .arct{display:block;width:100%;height:auto;overflow:visible}
+.top .title .arct text{font-family:var(--rf);font-weight:900;fill:#fff;stroke:#7a3a10;stroke-width:5px;stroke-linejoin:round;paint-order:stroke fill;filter:drop-shadow(0 2px 0 #6a300c)}
+/* 2.1.20: vienas šriftas visame žaidime – apvalus „Baloo 2“ (knygos lapai ir laiškai lieka knygos šriftu) */
+html[data-ui="candy"] body,html[data-ui="candy"] :is(button,input,select,textarea){font-family:var(--rf)}
+html[data-ui="candy"] :is(.logo b,.greet,.postcard small,.diploma .dtitle,.diploma .dname,#intro .t1,.msign b,.mgreet b,.mtile b,.top .title,h1,h2,h3,.hlogo b,.hlogo i,.hgreet b,.hgreet i,.hwrap .xmasban b,.giftbox b,.g-txt b,.uigreet b,.uichip b,.uimsg b,.bookhead h2,.mjintro h2,.trvtxt h2,.pfx-name,.pc-tx){font-family:var(--rf) !important}
+html[data-ui="candy"] #cbody.rbook .rbpage:not(.cov) :is(h3,.rbq,.rba,.rbd){font-family:Georgia,"Noto Serif",serif !important}
 /* 2.1.15: interjero meniu – medinis ChatGPT dizainas (tools/int_ui.py) */
 html[data-ui][data-ui][data-ui][data-ui][data-ui] #app .top .title{background:var(--int-title) center/100% 100% no-repeat !important;padding:10px 30px 14px !important;color:#fff !important;-webkit-text-stroke:4px #7a3a10;paint-order:stroke fill;text-shadow:0 3px 0 #6a300c !important;text-align:center;min-width:0;flex:0 1 auto}
 html[data-ui][data-ui][data-ui][data-ui][data-ui] #app[data-scr="interior"] .intstick .scenebox{border:7px solid #c97a34 !important;outline:3px solid #7a3f14;outline-offset:0;box-shadow:inset 0 0 0 2px #f2b46a,0 6px 0 #6a3410,0 10px 18px rgba(60,25,5,.35) !important;border-radius:26px !important}
@@ -6497,7 +6504,9 @@ function pawFly(d, from) {
   return n;
 }
 setInterval(() => { const d = st.paws - pawSeen; pawSeen = st.paws; if (d > 0 && st.settings.anim && !document.hidden) pawFly(d, d); }, 250);
-const topbar = (title, extra = '') => `<div class="top"><button class="btn icon bk" onclick="A.back()" aria-label="Atgal">${uip('p_back') || '←'}</button><div class="title">${title}</div>${extra || `<div class="paws">🐾 ${st.paws}</div>`}</div>`;
+// 2.1.20: pavadinimas ant medinės lentos – išlenktas pagal lentos lanką (SVG textPath; vertėjas verčia ir SVG tekstą)
+const arcTitle = t => { if (st.settings.ui !== 'candy' || !PETS.int_title || !/^[\p{L}\p{N} .,!?/·–-]+$/u.test(t)) return t; const n = t.length * (document.documentElement.lang === 'lt' ? 1 : 1.25), fs = Math.round(Math.min(38, 215 / (.6 * n))); return `<svg class="arct" viewBox="0 0 300 74" aria-label="${t}"><path id="arcp" d="M34 ${50 + fs * .3} Q150 ${10 + fs * .3} 266 ${50 + fs * .3}" fill="none"/><text font-size="${fs}" text-anchor="middle"><textPath href="#arcp" startOffset="50%">${t}</textPath></text></svg>`; };
+const topbar = (title, extra = '') => `<div class="top"><button class="btn icon bk" onclick="A.back()" aria-label="Atgal">${uip('p_back') || '←'}</button><div class="title">${arcTitle(title)}</div>${extra || `<div class="paws">🐾 ${st.paws}</div>`}</div>`;
 A.back = () => { SFX.tap(); goBack(); };
 const dailyLeft = () => { const d = dailyState(); return ['s', 'd', 'x'].filter(k => !d[k]).length; };
 // Apatinė navigacija – penkios pagrindinės vietos; rodoma tik jose (žaidimų lentų neuždengia)
@@ -8980,7 +8989,7 @@ SCREENS.domino = () => {
   const stuck = myTurn && !moves.length, off = c => c ? '' : ' disabled';
   const gm = '<span aria-hidden="true">🔄 Galimi ėjimai</span>'; // nematomas po „Traukti“ / „Praleisti“ – mygtukas tokio pat aukščio kaip „Galimi ėjimai“
   const bar = `<div class="dbar"><button class="btn primary" onclick="A.domHint()"${off(myTurn && moves.length)}>💡 Patarimas</button>${stuck && Engine.canDraw(g) ? `<button class="btn gold dmid" onclick="A.domDraw()"><span>🂠 Traukti (${g.boneyard.length})</span>${gm}</button>` : stuck ? `<button class="btn gold dmid" onclick="A.domPass()"><span>⏭ Praleisti</span>${gm}</button>` : `<button class="btn dmid" onclick="A.domMoves()"${off(myTurn)}><span>🔄 Galimi ėjimai</span></button>`}<button class="btn" onclick="A.domRules()">❔ Taisyklės</button></div>`;
-  return `<div class="dscr dgame${z ? ' dmz' + z : ''}"${look.bg ? ` style="background:${look.bg}"` : ''}>${topbar(D.cfg.tourn ? `Domino ${D.cfg.tourn.game}/3` : 'Domino', `<button class="btn icon" onclick="A.domMenu()" aria-label="Pauzė">⏸</button><div id="dsay" class="dsayb" role="status" aria-live="polite">${domSayHTML()}</div>`)}
+  return `<div class="dscr dgame${z ? ' dmz' + z : ''}"${look.bg ? ` style="background:${look.bg}"` : ''}>${topbar(D.cfg.tourn ? `Domino ${D.cfg.tourn.game}/3` : D.cfg.chal ? 'Domino · Iššūkis' : D.cfg.lvlNo ? 'Domino · Lygis ' + D.cfg.lvlNo : 'Domino', `<button class="btn icon" onclick="A.domMenu()" aria-label="Pauzė">⏸</button><div id="dsay" class="dsayb" role="status" aria-live="polite">${domSayHTML()}</div>`)}
 <div class="dinfo"><div class="dchips${many ? ' n4' : ''}">${chips}</div>${domMascHTML(g)}</div>
 <div class="dtable table t-${look.table}${DZ.s > 1.05 ? ' zoomed' : ''}"><svg class="chainsvg" viewBox="${domCamVB()}" preserveAspectRatio="xMidYMid meet">${svg}</svg><button class="btn dfit" onclick="A.domFit()">🔍 Visa lenta</button><div class="dstrip${D.hint ? ' hint' : ''}"><div class="dstatus">${status}</div></div></div>
 <div class="dhand"><div class="tiles" style="min-height:${2 * twFor(7)}px">${handHtml}</div></div>
@@ -11293,7 +11302,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.365';
+const APP_VERSION = '2.0.366';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
@@ -12581,7 +12590,7 @@ A.rescueRules = () => { rxxCss(); modal('<button class="btn icon admx rxxx" oncl
   { const o = SCREENS.domino; SCREENS.domino = a => {
     const h = o(a), c = D && D.cfg, g = D && D.g; if (!c || !(c.lvlNo || c.chal)) return h;
     if (c.autoHint && g.turn === 0 && !g.roundOver) { const k = [g.round, g.chain.length, g.players[0].hand.length, g.boneyard.length].join(); if (D.ahK !== k) { D.ahK = k; setTimeout(() => { if (scr === 'domino' && D && D.ahK === k && D.g.turn === 0 && !D.g.roundOver && !modalOpen()) { const n = D.hints; A.domHint(); D.hints = n; } }, 700); } }
-    return h.replace('<div class="title">Domino</div>', `<div class="title">Domino · ${c.chal ? 'Iššūkis' : 'Lygis ' + c.lvlNo}</div>`);
+    return h;
   }; }
   { const o = A.resumeDom; A.resumeDom = () => { if (st.saves.domino) delete st.saves.domino.ahK; return o(); }; } // tęsiant partiją to paties ėjimo patarimas parodomas vėl (pažymėjimas tęsiant nuimamas)
   { const o = A.domMenu; A.domMenu = () => { // pauzėje vietoj „Į pradžią“ – atgal į žemėlapį
