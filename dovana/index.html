@@ -2611,6 +2611,8 @@ html[data-ui][data-ui][data-ui][data-ui][data-ui][data-ui] .hsheet .hshrow .hcb{
 html[data-ui][data-ui][data-ui][data-ui][data-ui][data-ui] .hsheet .cctr button{font-size:clamp(.7rem,3.3vw,.95rem) !important;padding-left:6px !important;padding-right:6px !important;white-space:nowrap;min-width:0}
 .uihome{width:100%;box-sizing:border-box} /* be naujienų juostos turinys nebeišstumia pločio – #app centruoja ir namai susitraukdavo */
 html[data-ui][data-ui][data-ui][data-ui][data-ui][data-ui] .uihome.hsh :is(.hsrow,.mrow3,.hudeye){display:none !important}
+@media (orientation:portrait) and (max-width:699px) and (min-height:600px){html[data-ui="candy"] .uihome.hsint .uihead{visibility:hidden}html[data-ui="candy"] .uihome.hsint #hsb{background:linear-gradient(#f6e3c4,#e9c995)}} /* interjero lape kambarys užima vietą nuo viršaus iki lapo (fitHomeRoom) */
+body.r2mv .r2box{touch-action:none} /* telefone pirštas kitaip slenka puslapį ir naršyklė nutraukia tempimą (pointercancel) */
 .hshint{max-height:44vh;overflow:auto;border-radius:22px;background:var(--int-wood,#c98a4a) center/cover;padding:10px 6px 6px;box-shadow:0 8px 24px rgba(60,30,10,.4)}
 .hshint .hshx{position:sticky;top:0;float:right;margin:-4px 0 -34px}
 .hshint .intw{padding:0 !important;margin:0 !important}
@@ -6597,8 +6599,10 @@ function render() {
 const HOME_FULL = '(orientation:portrait) and (max-width:699px) and (min-height:600px)'; // sutampa su CSS @media (.uihome .uiroom absolute)
 function fitHomeRoom() {
   const r = document.querySelector('.uihome .uiroom'); if (!r || st.settings.ui !== 'candy' || !r2On() || !matchMedia(HOME_FULL).matches) return;
-  const b = [...document.querySelectorAll('.uihome .mbanner, .nav')].map(e => e.getBoundingClientRect()).filter(q => q.height && q.top > innerHeight / 2).reduce((m, q) => Math.min(m, q.top), innerHeight);
+  const sh = HS.sh === 'int' && document.querySelector('.uihome .hsheet'), sv = sh && r.querySelector('svg.scene'); // interjero lapas: visas kambarys tarp ekrano viršaus ir lapo
+  const b = sh ? innerHeight - parseFloat(getComputedStyle(sh).bottom) - sh.offsetHeight + 10 : [...document.querySelectorAll('.uihome .mbanner, .nav')].map(e => e.getBoundingClientRect()).filter(q => q.height && q.top > innerHeight / 2).reduce((m, q) => Math.min(m, q.top), innerHeight);
   r.style.setProperty('position', 'fixed', 'important'); Object.assign(r.style, { top: '0', left: '0', right: '0', bottom: Math.max(0, Math.round(innerHeight - b - 12)) + 'px' }); NAVG = {};
+  if (sv) { sv.setAttribute('viewBox', '0 -45 400 450'); sv.setAttribute('preserveAspectRatio', 'xMidYMid meet'); }
 }
 addEventListener('resize', () => { if (scr === 'home') fitHomeRoom(); if (scr === 'house') fitCareRoom(); if (scr === 'interior') fitIntRoom(); });
 // Priežiūra telefone: kambarys virš apatinės kortelės, per visą plotį; matoma juosta – nuo grindų priekio aukštyn (lubos nukerpamos pirmos)
@@ -6952,7 +6956,7 @@ SCREENS.home = () => {
   const pb = (oc, n, l, badge, cls) => `<button class="mbtn${candy ? ' cb' + ci++ : ''}${cls ? ' ' + cls : ''}" onclick="${oc}" aria-label="${l}">${mpic(n)}<span class="mlbl">${l}</span>${badge ? `<i class="nb">${badge}</i>` : ''}</button>`;
   const got = st.lastGift === today(), bAct = nw ? 'A.news()' : st.lastGift !== today() ? 'A.gift()' : "A.go('games')"; // juostos rodyklė – tai, apie ką rašoma
   const SS = SEASONS[seasonKey()] || {};
-  return `<div class="uihome${candy && PETS.hud_top ? ' htop' : ''}${candy && st.settings.nohud ? ' nohud' : ''}${mb && !nw ? ' nobn' : ''}${candy && HS.sh ? ' hsh' : ''}"${SS.tint ? ` style="background-image:linear-gradient(rgba(${SS.tint},.6),rgba(${SS.tint},.25))"` : ''}>
+  return `<div class="uihome${candy && PETS.hud_top ? ' htop' : ''}${candy && st.settings.nohud ? ' nohud' : ''}${mb && !nw ? ' nobn' : ''}${candy && HS.sh ? ' hsh' : ''}${candy && HS.sh === 'int' ? ' hsint' : ''}"${SS.tint ? ` style="background-image:linear-gradient(rgba(${SS.tint},.6),rgba(${SS.tint},.25))"` : ''}>
 ${hudHead()}
 <div class="hroom uiroom"><div class="scenebox${HS.sh === 'int' ? ' r2box' : ''}" id="hsb">${(candy && r2On() && matchMedia(HOME_FULL).matches ? sceneSVG().replace('xMidYMin slice', 'xMidYMax slice').replace('viewBox="0 -45 400 450"', `viewBox="0 ${ROOM2.bg[1]} 400 ${ROOM2.bg[3]}"`) /* telefone – visas fonas per visą plotį, apačia ties juosta (fitHomeRoom) */ : sceneSVG().replace('xMidYMin slice', 'xMidYMid slice').replace('viewBox="0 -45 400 450"', candy && r2On() ? `viewBox="0 -45 400 ${ROOM2.bg[1] + ROOM2.bg[3] + 45}"` : '$&')) /* „Saldainių“ namuose – visas aukštas kambario fonas (9:16), baldai tose pačiose vietose; plačiame lange (planšetė, gulsčias telefonas) kambarys kerpamas per vidurį – augintiniai lieka matomi */}</div>${candy ? `<button class="roomgo" onclick="A.go('house')" aria-label="Atidaryti visą kambarį"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></button>` : ''}
 </div>
@@ -11505,7 +11509,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.384';
+const APP_VERSION = '2.0.385';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
