@@ -2611,7 +2611,39 @@ html[data-ui][data-ui][data-ui][data-ui][data-ui][data-ui] .hsheet .hshrow .hcb{
 html[data-ui][data-ui][data-ui][data-ui][data-ui][data-ui] .hsheet .cctr button{font-size:clamp(.7rem,3.3vw,.95rem) !important;padding-left:6px !important;padding-right:6px !important;white-space:nowrap;min-width:0}
 .uihome{width:100%;box-sizing:border-box} /* be naujienų juostos turinys nebeišstumia pločio – #app centruoja ir namai susitraukdavo */
 html[data-ui][data-ui][data-ui][data-ui][data-ui][data-ui] .uihome.hsh :is(.hsrow,.mrow3,.hudeye){display:none !important}
-@media (orientation:portrait) and (max-width:699px) and (min-height:600px){html[data-ui="candy"] .uihome.hsint .uihead{visibility:hidden}html[data-ui="candy"] .uihome.hsint #hsb{background:linear-gradient(#f6e3c4,#e9c995)}} /* interjero lape kambarys užima vietą nuo viršaus iki lapo (fitHomeRoom) */
+@media (orientation:portrait) and (max-width:699px) and (min-height:600px){html[data-ui="candy"] .uihome.hsint .uihead{visibility:hidden}html[data-ui="candy"] .uihome.hsint :is(.nav,.uiwrap){display:none !important}html[data-ui="candy"] .uihome.hsint #hsb{background:linear-gradient(#f6e3c4 0,#ecd3a8 45%,#9cc46e 62%,#5f9a43)}}
+.hsheet.idock{padding:8px 8px 6px;border-radius:22px;background:linear-gradient(180deg,#fff8ec,#f5e0bd);border:3px solid #e2b06a;box-shadow:0 -4px 18px rgba(60,30,10,.25),0 4px 0 #b77a3c;animation:none}
+@media (max-width:699px){.hsheet.idock{left:6px;right:6px;bottom:calc(6px + env(safe-area-inset-bottom,0px));max-width:none}}
+.idock .hshx{position:static;flex:none}
+.idtop{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.idmv,.idq{flex:none;min-height:42px;padding:6px 14px;border:0;border-radius:21px;font:inherit;font-weight:900;font-size:.92rem;white-space:nowrap;background:linear-gradient(#ffb44d,#f08a1c);color:#fff;box-shadow:0 3px 0 #b85f0c;cursor:pointer}
+.idmv.on{background:linear-gradient(#8fd66a,#4fae3a);box-shadow:0 3px 0 #2f7a22}
+.idq{width:42px;padding:0;background:#fff;color:#c0571a;border:2px solid #f0a64a;box-shadow:0 3px 0 #d08a3a}
+.idhint{flex:1;min-width:0;font-size:.8rem;line-height:1.15;color:#6a3a14;font-weight:700}
+.idcats,.idstrip{display:flex;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
+.idcats::-webkit-scrollbar,.idstrip::-webkit-scrollbar{display:none}
+.idcats{gap:6px;padding:2px 2px 6px}
+.idc{flex:none;display:flex;align-items:center;gap:4px;min-height:40px;padding:3px 12px 3px 5px;border-radius:20px;border:2px solid #e6c995;background:#fff;color:#7a3f14;font:inherit;font-weight:800;font-size:.85rem;cursor:pointer;white-space:nowrap}
+.idc img{width:30px;height:30px;object-fit:contain}
+.idc.on{background:linear-gradient(#ff8ec7,#e9439a);border-color:#9c1a5c;color:#fff}
+.idstrip{gap:8px;align-items:flex-end;padding:6px 2px 4px}
+.idt{flex:none;position:relative;width:78px;padding:4px 3px 3px;border-radius:16px;border:2px solid #e6c995;background:linear-gradient(#fffdf8,#f3e3c6);box-shadow:0 3px 0 #c08a4a;cursor:pointer;font:inherit;color:#5a2c0c}
+.idt:active{transform:scale(.94)}
+.idt img{display:block;width:100%;height:54px;object-fit:contain}
+.idt small{display:block;font-size:.66rem;font-weight:800;line-height:1.1;height:2.2em;overflow:hidden}
+.idt.off img{opacity:.4;filter:grayscale(.6)}
+.idt.on{border-color:#5fae3c;box-shadow:0 3px 0 #3f8a22,inset 0 0 0 2px #bfe8a4}
+.idt.wide{width:96px}
+.idt i{position:absolute;top:-5px;right:-5px;min-width:22px;height:22px;border-radius:11px;background:#d43a2f;color:#fff;font:900 .78rem/22px sans-serif;font-style:normal;text-align:center}
+.idt i.ok{background:#4fae3a}.idt i.add{background:#f08a1c}
+.idt.txt{align-self:stretch;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px}
+.idt.txt b{font-size:1.5rem;line-height:1}
+.idg{flex:none;display:flex;flex-direction:column;gap:3px;padding:3px 6px 4px;border-radius:16px;background:rgba(201,138,74,.18)}
+.idg>b{font-size:.72rem;color:#7a3f14;white-space:nowrap;padding-left:2px}
+.idg>div{display:flex;gap:6px}
+.idt.idv{width:60px}
+.idt.idv img{height:52px}
+.idock .r2panel{position:static;margin:0;max-height:46vh;overflow-y:auto;box-shadow:none;border-width:2px;padding:6px 8px} /* interjero lape kambarys užima vietą nuo viršaus iki lapo (fitHomeRoom) */
 body.r2mv .r2box{touch-action:none} /* telefone pirštas kitaip slenka puslapį ir naršyklė nutraukia tempimą (pointercancel) */
 .hshint{max-height:44vh;overflow:auto;border-radius:22px;background:var(--int-wood,#c98a4a) center/cover;padding:10px 6px 6px;box-shadow:0 8px 24px rgba(60,30,10,.4)}
 .hshint .hshx{position:sticky;top:0;float:right;margin:-4px 0 -34px}
@@ -6598,11 +6630,12 @@ function render() {
 // „Saldainių“ namai telefone: kambarys per visą ekrano plotį (be juostų šonuose), nuo viršaus iki pasisveikinimo juostos – apatiniai mygtukai jo neuždengia
 const HOME_FULL = '(orientation:portrait) and (max-width:699px) and (min-height:600px)'; // sutampa su CSS @media (.uihome .uiroom absolute)
 function fitHomeRoom() {
+  const ds = document.querySelector('.idstrip'), dc = document.querySelector('.idcats .on'); if (ds) ds.scrollLeft = HS.sl || 0; if (dc) dc.parentNode.scrollLeft = Math.max(0, dc.offsetLeft - 40);
   const r = document.querySelector('.uihome .uiroom'); if (!r || st.settings.ui !== 'candy' || !r2On() || !matchMedia(HOME_FULL).matches) return;
   const sh = HS.sh === 'int' && document.querySelector('.uihome .hsheet'), sv = sh && r.querySelector('svg.scene'); // interjero lapas: visas kambarys tarp ekrano viršaus ir lapo
   const b = sh ? innerHeight - parseFloat(getComputedStyle(sh).bottom) - sh.offsetHeight + 10 : [...document.querySelectorAll('.uihome .mbanner, .nav')].map(e => e.getBoundingClientRect()).filter(q => q.height && q.top > innerHeight / 2).reduce((m, q) => Math.min(m, q.top), innerHeight);
   r.style.setProperty('position', 'fixed', 'important'); Object.assign(r.style, { top: '0', left: '0', right: '0', bottom: Math.max(0, Math.round(innerHeight - b - 12)) + 'px' }); NAVG = {};
-  if (sv) { sv.setAttribute('viewBox', '0 -45 400 450'); sv.setAttribute('preserveAspectRatio', 'xMidYMid meet'); }
+  if (sv) { sv.setAttribute('viewBox', `0 ${ROOM2.bg[1]} 400 ${ROOM2.bg[3]}`); sv.setAttribute('preserveAspectRatio', 'xMidYMid meet'); } // visas kambarys ir sodas
 }
 addEventListener('resize', () => { if (scr === 'home') fitHomeRoom(); if (scr === 'house') fitCareRoom(); if (scr === 'interior') fitIntRoom(); });
 // Priežiūra telefone: kambarys virš apatinės kortelės, per visą plotį; matoma juosta – nuo grindų priekio aukštyn (lubos nukerpamos pirmos)
@@ -6968,7 +7001,7 @@ ${mb ? (nw ? `<button class="mbanner" onclick="${bAct}" aria-label="${esc(m.g[0]
 ${mb ? '' : `<button class="uichip woodchip uiday" onclick="A.go('daily')"><span class="ci">${uip('p_calendar')}</span><span class="ct"><small>${left ? `Dienos užduotis · dar liko ${left} iš 3` : 'Visi šiandienos iššūkiai atlikti ✓'}</small><b>${ds.x ? '✓ ' : ''}${DAILY_X[ds.xi][0]}</b></span></button>`}
 ${candy ? '' : `<div class="uichips${mb ? ' mrow2' : ''}">${mb ? pb("A.go('games')", 'mb_games', 'Žaidimai') + pb("A.go('daily')", 'mb_challenges', 'Iššūkiai', left) + (xm ? pb("A.go('advent')", 'mb_advent', 'Advento kalendorius', aw) : pb("A.go('shop')", 'mb_shop', 'Parduotuvė')) : chips}</div>`}
 ${candy ? `<button class="hudeye" onclick="A.hud()" aria-label="${st.settings.nohud ? 'Rodyti mygtukus' : 'Paslėpti mygtukus – matysis visas kambarys'}"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#7a3d8f" stroke-width="2.2" stroke-linecap="round"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>${st.settings.nohud ? '' : '<path d="M4 20L20 4"/>'}</svg></button>` : ''}${candy ? `<div class="uichips mrow3 mrow4${[!got, lt, xm].filter(Boolean).length + 1 < 4 ? ' n3' : ''}">${(got ? '' : pb('A.gift()', 'mb_gift', 'Dovana', 1, 'new')) + (lt ? pb('A.letter()', 'mb_mail', 'Laiškelis', lt) : '') + (xm ? pb("A.go('advent')", 'mb_advent', 'Adventas', aw) : '') + pb("A.go('achs')", 'mb_ach', 'Pasiekimai')}</div>` /* 2.1.12: dovana ir laiškelis – tik kol neatsiimti / neperskaityti šiandien */ /* 2.0.206: Žaidimai ir Iššūkiai – tik apatinėje juostoje; dovana, laiškelis, adventas, pasiekimai – viena eilė su užrašais */ : mb ? `<div class="uichips mrow3">${(got ? '' : pb('A.gift()', 'mb_gift', 'Gauti dovaną', '', 'new')) + pb("A.go('achs')", 'mb_ach', 'Pasiekimai') + (lt ? pb('A.letter()', 'mb_mail', 'Laiškelis Tau', lt, 'round') : '')}</div>` : ''}
-</div>${candy && HS.sh === 'care' ? careSheet() : candy && HS.sh === 'int' ? `<div class="hsheet hshint" role="dialog" aria-label="Interjeras"><button class="hshx" onclick="A.sheet('')" aria-label="Uždaryti">✕</button>${SCREENS.interior(1)}</div>` : ''}${nav('home')}</div>${SS.fall ? snowHTML(SS.fall) : ''}`;
+</div>${candy && HS.sh === 'care' ? careSheet() : candy && HS.sh === 'int' ? intDock() : ''}${nav('home')}</div>${SS.fall ? snowHTML(SS.fall) : ''}`;
 };
 A.sheet = k => { HS.sh = HS.sh === k ? '' : k; if (HS.sh !== 'int' && A.r2Off) A.r2Off(); SFX.tap(); renderKeep(); };
 const intScr = () => scr === 'interior' || scr === 'home' && HS.sh === 'int';
@@ -7597,6 +7630,30 @@ ${groups.map(g => `<div class="card"><div class="label">${g}</div>${items.filter
 <div class="intp ip-rooms">${r2PresetCard()}<div class="card center"><button class="btn" onclick="A.r2Reset()">↩️ Kaip buvo iš pradžių</button></div></div></div>`;
   if (part) return body;
   return `${topbar('Interjeras')}<div class="intstick"><div class="scenebox r2box" id="sb">${r2On() && intGarden ? sceneSVG().replace('viewBox="0 -45 400 450"', `viewBox="0 ${f1(ROOM2.bg[1] + ROOM2.bg[3] - 450)} 400 450"`).replace('xMidYMin slice', 'xMidYMax slice') : sceneSVG()}${r2On() ? `<button class="btn intgdn" onclick="A.intGarden()">${intGarden ? 'Į kambarį' : 'Į sodą'}</button>` : ''}</div></div>${body}`;
+};
+// 2.0.386: interjeras namuose – žema juosta apačioje: kategorijos ir viena slenkama daiktų eilė; virš jos matosi visas kambarys ir sodas (fitHomeRoom)
+const IDK_SHORT = { 'Gėlės ir eglutės': 'Gėlės', 'Pagalvėlės, pledai ir meškiukas': 'Pagalvėlės', 'Žibintai ir šviesos': 'Šviesos', 'Kiti daiktai': 'Kiti' };
+A.intDk = k => { HS.dk = k; HS.sl = 0; SFX.tap(); renderKeep(); };
+const intDock = () => {
+  const items = ROOM2 ? ROOM2.items : [], cnt = {}; decoList().forEach(e => cnt[e[0]] = (cnt[e[0]] || 0) + 1);
+  const used = new Set(), grp = DECO_GRP.map(([t, f]) => [t, DECO.filter(d => !used.has(d) && f(d) && used.add(d)).filter(d => d.v.some(v => PETS[v[1]]))]);
+  const pic = n => PETS[n] ? `<img src="${PETS[n].d}" alt="" draggable="false">` : '';
+  const tile = (oc, n, l, cls, badge) => `<button class="idt${cls ? ' ' + cls : ''}" onclick="${oc}" aria-label="${esc(l)}">${pic(n)}${badge || ''}<small>${esc(l)}</small></button>`;
+  const vt = (oc, n, l, on, badge) => `<button class="idt idv${on ? ' on' : ''}" aria-pressed="${!!on}" onclick="${oc}" aria-label="${esc(l)}">${pic(n)}${badge || ''}</button>`;
+  const group = (l, tiles) => tiles.length ? `<div class="idg"><b>${esc(l)}</b><div>${tiles.join('')}</div></div>` : '';
+  const furn = items.filter(i => i.opt && PETS[r2Img(i.id)]), cols = items.filter(i => i.alt && r2Shown(i));
+  const cats = [['furn', 'Baldai', r2Img('sofa')], ['color', 'Spalvos', r2Img('rug')], ...grp.map(([t, ds], k) => ds.length ? ['g' + k, IDK_SHORT[t] || t, ds[0].v.find(v => PETS[v[1]])[1]] : null).filter(Boolean), ['rooms', 'Paruošti kambariai', (R2_PRESETS[1] || {}).pic]];
+  const K = cats.some(c => c[0] === HS.dk) ? HS.dk : 'furn';
+  const cn = n => cnt[n] ? `<i>${cnt[n]}</i>` : '';
+  const strip = K === 'furn' ? furn.map(i => { const on = r2Shown(i); return tile(`A.r2Show('${i.id}')`, r2Img(i.id), i.opt[0], on ? 'on' : 'off', on ? '<i class="ok">✓</i>' : '<i class="add">+</i>'); }).join('')
+    : K === 'color' ? cols.map(i => { const cur = ((st.r2 || {}).alt || {})[i.id] || i.img; return group(i.opt ? i.opt[0] : i.label || 'Guolis prie sofos', i.alt.filter(([n]) => PETS[n]).map(([n, l]) => vt(`A.r2Alt('${i.id}','${n}')`, n, l, n === cur))); }).join('')
+    : K === 'rooms' ? R2_PRESETS.map((P, k) => tile(`A.r2Preset(${k})`, P.pic, P.n, 'wide')).join('') + (st.r2prev ? '<button class="idt txt" onclick="A.r2PresetBack()"><b>↩</b><small>Grąžinti ankstesnį</small></button>' : '') + '<button class="idt txt" onclick="A.r2Reset()"><b>↺</b><small>Kaip buvo iš pradžių</small></button>' + (decoList().length ? '<button class="idt txt" onclick="A.decoClear()"><b>🧹</b><small>Išimti dekoracijas</small></button>' : '')
+    : (grp[+K.slice(1)] || [, []])[1].map(d => { const V = d.v.filter(v => PETS[v[1]]); return V.length > 1 ? group(d.name, V.map(v => vt(`A.decoAdd('${v[1]}')`, v[1], d.name, 0, cn(v[1])))) : tile(`A.decoAdd('${V[0][1]}')`, V[0][1], d.name, '', cn(V[0][1])); }).join('');
+  const sel = r2mv && r2SelName(r2sel);
+  return `${sel ? `<style>.r2box [data-r2="${r2sel}"]{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 5px #ff5fa2) drop-shadow(0 0 5px #ff5fa2)!important}</style>` : ''}<div class="hsheet idock" role="dialog" aria-label="Interjeras">
+<div class="idtop"><button class="idmv${r2mv ? ' on' : ''}" onclick="A.r2Move()">${r2mv ? '✓ Baigti perstatymą' : 'Perstatyti'}</button><span class="idhint">${r2mv ? 'Tempk daiktą pirštu. Paliesk – keisi dydį ir spalvą.' : K === 'furn' ? 'Paliesk – baldas atsiras arba pasislėps.' : K === 'color' || K === 'rooms' ? 'Paliesk – kambarys iškart pasikeis.' : 'Paliesk – daiktas atsiras kambaryje.'}</span>${r2mv ? '<button class="idq" onclick="A.r2Help()" aria-label="Kaip tai veikia?">?</button>' : ''}<button class="hshx" onclick="A.sheet('')" aria-label="Uždaryti">✕</button></div>
+${sel ? r2Panel() : `<div class="idcats" role="tablist">${cats.map(([k, l, n]) => `<button class="idc${k === K ? ' on' : ''}" role="tab" aria-selected="${k === K}" onclick="A.intDk('${k}')">${n ? pic(n) : ''}${l}</button>`).join('')}</div>
+<div class="idstrip" onscroll="HS.sl=this.scrollLeft">${strip}</div>`}</div>`;
 };
 const INT_TABS = [['deco', 'Dekoracijos'], ['furn', 'Baldai ir spalvos'], ['rooms', 'Paruošti kambariai']], INT = { tab: 'deco' };
 A.intTab = k => { INT.tab = k; SFX.tap(); renderKeep(); };
@@ -11509,7 +11566,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.385';
+const APP_VERSION = '2.0.386';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
