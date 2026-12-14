@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const REG = window.SODAS_ASSETS || {};
-  const imgs = {}, MIP = {};
+  const imgs = {}, MIP = new WeakMap(); // kopijos pagal paveikslo objektą – nauja sala (naujas drobės objektas) turi savo kopijas
   const A = {
     reg: REG, showIds: false, onLoad: null, pending: 0, // pending – kiek grafikų dar kraunasi (įkėlimo uždanga laukia 0)
     has(id) { return !!REG[id]; },
@@ -21,9 +21,9 @@
     preload(ids) { ids.forEach(id => A.img(id)); },
     // Iš anksto sumažinta kopija, kai piešiama gerokai mažiau nei šaltinis: 200 px augalas kas kadrą mažinamas iki ~18 px – lėtai, ypač nutolinus.
     // dev – plotis ekrane (ekrano taškais). Kopija – ketvirtadalio oktavos žingsniais, tad ekrane ≤19 % didesnė nei reikia; kiekvienam dydžiui – viena kopija.
-    mip(id, im, dev) {
+    mip(im, dev) {
       const ratio = im.width / dev; if (!(ratio >= 2)) return im;
-      const q = Math.floor(4 * Math.log2(ratio)), m = MIP[id] || (MIP[id] = []);
+      const q = Math.floor(4 * Math.log2(ratio)); let m = MIP.get(im); if (!m) MIP.set(im, m = []);
       if (m[q]) return m[q];
       const f = Math.pow(2, q / 4), cv = document.createElement('canvas'); cv.width = Math.max(1, Math.ceil(im.width / f)); cv.height = Math.max(1, Math.ceil(im.height / f));
       const g = cv.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, cv.width, cv.height);
@@ -49,7 +49,7 @@
       if (alpha != null) ctx.globalAlpha *= alpha;
       if (flip) { ctx.translate(x, 0); ctx.scale(-1, 1); ctx.translate(-x, 0); }
       const m = ctx.getTransform(); // m.a, m.b – ekrano mastelis (skersai nekeičia)
-      ctx.drawImage(A.mip(id, im, w * Math.hypot(m.a, m.b)), x0, y0, w, h);
+      ctx.drawImage(A.mip(im, w * Math.hypot(m.a, m.b)), x0, y0, w, h);
       ctx.restore();
       return [x0, y0, x0 + w, y0 + h];
     },

@@ -444,10 +444,10 @@
     const ui = this.under && A.img('world/terrain/underside');
     if (ui) ctx.drawImage(ui, this.under.x, this.under.y, this.under.w, this.under.w * ui.height / ui.width);
     const isl = this.islImg();
-    if (isl) { const k = this.N / 21; ctx.drawImage(isl, -820 * k, -80 * k, 1640 * k, 1560 * k); } // paveikslas 21 mastelio // tools: scratchpad island.py – drobė x -820..820, y -80..1480
+    if (isl) { const k = this.N / 21, m = ctx.getTransform(); ctx.drawImage(A.mip(isl, 1640 * k * Math.hypot(m.a, m.b)), -820 * k, -80 * k, 1640 * k, 1560 * k); } // nutolinus – sumažinta kopija (pilnas ~10 Mpx drobės piešimas kas kadrą stabdė) // paveikslas 21 mastelio // tools: scratchpad island.py – drobė x -820..820, y -80..1480
     // if (isl) this.drawFall(ctx); // 2026-12-08: mama prašė grąžinti nupieštą krioklį (island.webp su kriokliu)
     if (isl && this.anim) this.drawWater(ctx, isl, dt); // vanduo – tarp salos paveikslo ir reljefo podėlio: rūko debesys, kranto kuokštai ir lelijos lieka viršuje
-    ctx.drawImage(this.terrain, -this.tW / 2, -TM, this.tW, this.tH);
+    const tm = ctx.getTransform(); ctx.drawImage(A.mip(this.terrain, this.tW * Math.hypot(tm.a, tm.b)), -this.tW / 2, -TM, this.tW, this.tH);
     const wf = A.img('world/terrain/waterfall');
     if (wf) for (const f of this.falls || []) { // viršus – virš upės krašto, vanduo ištempiamas žemyn, puta – natūralaus dydžio
       const w = 46, cut = .72, top = f.m.y - 9, hTop = 210, hFoam = w * wf.height * (1 - cut) / wf.width;
