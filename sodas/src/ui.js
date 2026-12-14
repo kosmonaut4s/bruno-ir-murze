@@ -301,6 +301,7 @@
       dirbtuves: l => `gamyba ×${c.prod(1, Math.max(1, l)).toFixed(2)} greičiau`,
       bruno_namelis: l => `+${Math.floor(l / 3)} ❤️ už sąveiką`, murzes_namelis: l => `+${Math.floor(l / 3)} ❤️ už sąveiką`,
       verpykla: l => `mezgimas ×${c.prod(1, Math.max(1, l)).toFixed(2)} greičiau`, malunas: l => `kepimas ×${c.prod(1, Math.max(1, l)).toFixed(2)} greičiau`,
+      kompostine: l => `augalai auga ×${(1 + 0.02 * l).toFixed(2)} greičiau`, sekline: l => `${3 * l} % tikimybė gauti sėklą`, arbatine: l => `virimas ×${c.prod(1, Math.max(1, l)).toFixed(2)} greičiau`,
       prekystalis: l => `+${l ? 1 + Math.floor((l - 1) / 4) : 0} užsakymai turgelyje`,
       siltnamis: l => `lysvės ${Math.min(12, 4 + 2 * (Math.max(l, 1) - 1))}, augimas ×${c.prod(1, Math.max(1, l)).toFixed(2)}`
     }[id] || (b => l => `${l ? c.prod(b.make.rate, l).toFixed(1) : 0} ${c.itemInfo(b.make.item).name.toLowerCase()}/val., gyvūnų ${c.herdN(b.id, l)}`)(c.B[id]); // ūkio pastatai – iš buildings.json
@@ -714,7 +715,7 @@
     const coin = txt => { if (now - (this.coinT || 0) > 400) { this.coinT = now; w.floatText(e.x, e.y, txt); } }; // vedant pirštu – ne virš kiekvieno langelio
     switch (e.type) {
       case 'fail': this.toast(e.msg); break;
-      case 'harvest': w.floatText(e.x, e.y, `+${e.n} ${c.P[e.id].emoji}`); w.burst(e.x, e.y, 'particles/leaf', 5); break;
+      case 'harvest': w.floatText(e.x, e.y, `+${e.n} ${c.P[e.id].emoji}${e.seed ? ' +🌰' : ''}`); w.burst(e.x, e.y, 'particles/leaf', 5); break;
       case 'plant': w.burst(e.x, e.y, 'particles/blossom', 4); break;
       case 'water': w.floatText(e.x, e.y, '💧💧'); w.burst(e.x, e.y, 'particles/water', 4, .7); break; // purslai (be animacijų – ne)
       case 'fert': w.burst(e.x, e.y, 'particles/blossom', 3); coin('🧪'); break;

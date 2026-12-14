@@ -64,7 +64,7 @@
     const mig4 = !('lay4' in s), mig5 = !('lay5' in s), mig6 = !('lay6' in s), mig7 = !('lay7' in s), fresh = this.newState(wall);
     for (const f in fresh) if (!(f in s)) s[f] = fresh[f];
     s.settings = Object.assign({}, fresh.settings, s.settings); // nauji jungikliai (garsai) seniems išsaugojimams – kitaip pirmas „Išjungti“ nieko nedarytų
-    for (const b of this.D.buildings) if (!s.buildings[b.id]) s.buildings[b.id] = fresh.buildings[b.id];
+    const added = this.D.buildings.filter(b => !s.buildings[b.id]).map(b => b.id); for (const id of added) s.buildings[id] = fresh.buildings[id];
     if (!s.lay2) { // 2026-12-06: sandėlis ir vandens bokštas stovėjo vienas už kito – perkeliami, jei mama jų nejudino ir vieta laisva
       s.lay2 = 1; const OLD = { sandelis: [19, 15], vandens_bokstas: [20, 16] };
       for (const id in OLD) { const st = s.buildings[id], to = this.D.buildings.find(b => b.id === id).tile;
@@ -111,6 +111,7 @@
     }
     for (const p of ['bruno', 'murze']) s.pets[p] = Object.assign({ hearts: 0, cd: {}, rew: 1 }, s.pets[p]);
     this.s = s;
+    for (const id of added) { const o = s.buildings[id]; if (!this.canPlace(o.x, o.y, 'b:' + id)) { const p = this.nearest(o.x, o.y, (x, y) => this.zoneAt(x, y) === this.B[id].zone && this.canPlace(x, y)); if (p) [o.x, o.y] = p; } } // naujas pastatas sename sode – ne ant mamos lysvės, tako ar dekoracijos
     if (mig7) { s.lay7 = 1; this.moveIslands(LAY7); } // 2026-12-09: salos po vieną prie kiekvieno namų šono – jų lysvės, takai, daiktai ir pastatai keliauja kartu
     // 2026-12-07 salos: papildomas būvis; atliktas žingsnis su „opens“ – sala atverta (jei programėlė užsidarė); tilto galvos laisvos
     const I = s.isl = Object.assign({ done: {}, b: '', v: {}, r: {} }, s.isl);
@@ -360,6 +361,7 @@
   Core.prototype.speed = function (zone) {
     let m = 1 + 0.02 * (this.friend('bruno') - 1);
     if (zone === 'greenhouse') m *= this.prod(1, this.lv('siltnamis'));
+    m *= 1 + 0.02 * this.lv('kompostine'); // komposto dėžė – visame sode
     return m;
   };
   Core.prototype.progress = function (b) { if (!b.plant) return 0; return Math.min(1, Math.max(0, (this.s.gt - b.t0 + b.boost) / b.dur)); };
@@ -476,7 +478,8 @@
     this.count('harvest', p.id, n); this.countAt('harvest', this.bedDef(x, y).zone, n);
     this.gainXp(p.xp);
     if (p.zone === 'flower_garden') this.s.col.flower_atlas[p.id] = true;
-    this.emit('harvest', { x, y, id: p.id, n });
+    const seed = !p.regrowTime && this.rng() < 0.03 * this.lv('sekline'); if (seed) this.add('seed:' + p.id, 1); // sėklų namelis – sėkla dovanai
+    this.emit('harvest', { x, y, id: p.id, n, seed });
     if (p.regrowTime) { Object.assign(b, { t0: this.s.gt, dur: p.regrowTime / this.speed(this.bedDef(x, y).zone), boost: 0, water: 0, regrow: true, fert: 0 }); this.fxApply(x, y); }
     else unplant(b);
     return true;
