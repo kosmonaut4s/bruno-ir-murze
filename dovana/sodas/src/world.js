@@ -240,7 +240,7 @@
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (!void_(x, y)) { const L = iso(x, y + 1), R = iso(x + 1, y); if (L.x === x0 || R.x === x1) ySide = Math.max(ySide, L.x === x0 ? L.y : R.y); }
     this.under = !isl && x1 > x0 ? { x: x0 - 6, y: ySide + CLIFF * .4, w: x1 - x0 + 12 } : null;
     if (box) g.restore(); else { this.st = this.tileState(); this.sig = this.terrainSig(); } // nuo ko lyginama, kas pasikeitė
-    this.terrain = cv; this.tW = CW; this.tH = CH; this.dirty = false;
+    A.unmip(cv); this.terrain = cv; this.tW = CW; this.tH = CH; this.dirty = false;
     function diamond(g, x, y, ins) {
       const a = iso(x + ins, y + ins), b = iso(x + 1 - ins, y + ins), cc = iso(x + 1 - ins, y + 1 - ins), d = iso(x + ins, y + 1 - ins);
       g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.lineTo(cc.x, cc.y); g.lineTo(d.x, d.y); g.closePath();

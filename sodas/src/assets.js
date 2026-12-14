@@ -29,6 +29,7 @@
       const g = cv.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, cv.width, cv.height);
       return m[q] = cv;
     },
+    unmip(im) { MIP.delete(im); }, // perpieštai drobei (reljefo podėlis tas pats objektas) – senos kopijos nebetinka
     // Animationsbild zur Zeit t (ms). Nicht-Schleifen bleiben auf dem letzten Bild stehen.
     frame(r, t) {
       const f = r.fr; if (!f) return 0;

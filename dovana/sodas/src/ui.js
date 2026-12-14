@@ -90,6 +90,7 @@
     const tabs = out.tabs || [];
     if (tabs.length && !this.cur.tab) this.cur.tab = tabs[0][0];
     $('#sh-title').textContent = out.title;
+    if (out.icon && A.has(out.icon)) $('#sh-title').insertAdjacentHTML('afterbegin', `<img class="ei" src="${A.url(out.icon)}" alt=""> `); // tikra augalo piktograma vietoj jaustuko
     $('#sh-tabs').innerHTML = tabs.map(([k, t]) => `<button data-tab="${k}" class="${k === this.cur.tab ? 'on' : ''}">${A.has('ui/tab/' + k) ? `<img src="${A.url('ui/tab/' + k)}" alt="">` : ''}<span>${eic(t)}</span></button>`).join('');
     const body = $('#sh-body'), sc = body.scrollTop, focus = document.activeElement && document.activeElement.id;
     body.innerHTML = eic(out.tabs ? v.call(this, this.cur.opts, this.cur.tab).html : out.html);
@@ -138,7 +139,7 @@
     const p = c.P[b.plant], L = c.bedTiles(x, y), B = L.map(([a, q]) => s.beds[a + ',' + q]), n = B.filter(e => e.plant).length, wk = B.filter(e => c.needsWater(e)).length;
     const F = c.fertPlan(x, y), fc = c.fertCost(p), free = L.filter(([a, q]) => !s.beds[a + ',' + q].plant), near = free.sort((a, q) => Math.hypot(a[0] - x, a[1] - y) - Math.hypot(q[0] - x, q[1] - y))[0]; // visos sujungtos lysvės laisvos vietos – ir kitoje teritorijoje (rinkiklis rodo tos vietos augalus)
     const two = (act, one, all, d1, d2) => n > 1 ? `<span class="two">${btn(act, one, {}, '', d1)}${btn(act, all, { all: 1 }, 'alt', d2)}</span>` : btn(act, one, {}, '', d1);
-    return { title: `${p.emoji} ${p.name}`, html: `<div class="lysve"><p class="note">Liko ${fmtT(c.remaining(b))}${p.water ? b.water < p.water ? ' · 💧 reikia vandens' : ' · 💧 palaistyta' : ''}${b.fert ? ' · 🧪 patręšta' : ''}</p>` +
+    return { title: A.has(`plants/${p.id}/icon`) ? p.name : `${p.emoji} ${p.name}`, icon: `plants/${p.id}/icon`, html: `<div class="lysve"><p class="note">Liko ${fmtT(c.remaining(b))}${p.water ? b.water < p.water ? ' · 💧 reikia vandens' : ' · 💧 palaistyta' : ''}${b.fert ? ' · 🧪 patręšta' : ''}</p>` +
       (p.water ? row('<span class="emo">💧</span>', 'Palaistyti', 'Augalas užaugs greičiau', two('lwater', 'Šį', `Visą lysvę (${wk})`, !c.needsWater(b), !wk)) : '') +
       row('<span class="emo">🧪</span>', 'Patręšti', 'Likęs augimo laikas sutrumpėja perpus', two('lfert', `Šį · 🪙 ${fc}`, `Visą lysvę (${F.T.length})${F.T.length ? ' · 🪙 ' + F.cost : ''}`, !c.canFert(b) || s.coins < fc, !F.T.length || s.coins < F.cost)) +
       `<p>${near ? btn('lplant', `🌱 Sodinti (${free.length})`, { x: near[0], y: near[1] }) + ' ' : ''}${btn('bedmove', '✋ Perkelti lysvę', {}, 'alt')}</p>` + // virš retojo iškasimo, abu – vienoje eilutėje (trumpas užrašas): telefone (ir 390x770) matosi neslenkant
