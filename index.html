@@ -6635,7 +6635,7 @@ function fitHomeRoom() {
   const sh = HS.sh === 'int' && document.querySelector('.uihome .hsheet'), sv = sh && r.querySelector('svg.scene'); // interjero lapas: visas kambarys tarp ekrano viršaus ir lapo
   const b = sh ? innerHeight - parseFloat(getComputedStyle(sh).bottom) - sh.offsetHeight + 10 : [...document.querySelectorAll('.uihome .mbanner, .nav')].map(e => e.getBoundingClientRect()).filter(q => q.height && q.top > innerHeight / 2).reduce((m, q) => Math.min(m, q.top), innerHeight);
   r.style.setProperty('position', 'fixed', 'important'); Object.assign(r.style, { top: '0', left: '0', right: '0', bottom: Math.max(0, Math.round(innerHeight - b - 12)) + 'px' }); NAVG = {};
-  if (sv) { sv.setAttribute('viewBox', `0 ${ROOM2.bg[1]} 400 ${ROOM2.bg[3]}`); sv.setAttribute('preserveAspectRatio', 'xMidYMid meet'); } // visas kambarys ir sodas
+  if (sv) { sv.setAttribute('viewBox', `0 ${ROOM2.bg[1]} 400 ${ROOM2.bg[3]}`); sv.setAttribute('preserveAspectRatio', 'xMidYMax slice'); } // visas kambarys ir sodas
 }
 addEventListener('resize', () => { if (scr === 'home') fitHomeRoom(); if (scr === 'house') fitCareRoom(); if (scr === 'interior') fitIntRoom(); });
 // Priežiūra telefone: kambarys virš apatinės kortelės, per visą plotį; matoma juosta – nuo grindų priekio aukštyn (lubos nukerpamos pirmos)
@@ -11566,7 +11566,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.386';
+const APP_VERSION = '2.0.387';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
