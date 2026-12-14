@@ -11,6 +11,18 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Mamos namai – Bruno ir Murzė</title>
+<!-- nuorodos peržiūra (Messenger, WhatsApp, Facebook); dovanos versijai build.js pakeičia tekstus ir adresą -->
+<meta name="description" content="Jaukus žaidimas mamoms ir močiutėms: sudoku, domino, dėlionės, mahjongas, sodas ir kelionė po Lietuvą su Bruno ir Murze. Lietuviškai, be reklamų.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Mamos namai">
+<meta property="og:title" content="Mamos namai – Bruno ir Murzė">
+<meta property="og:description" content="Jaukus žaidimas mamoms ir močiutėms: sudoku, domino, dėlionės, mahjongas, sodas ir kelionė po Lietuvą. Lietuviškai, be reklamų.">
+<meta property="og:url" content="https://kosmonaut4s.github.io/bruno-ir-murze/">
+<meta property="og:image" content="https://kosmonaut4s.github.io/bruno-ir-murze/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="lt_LT">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon-192.png">
 <style>
 :root{
@@ -11569,7 +11581,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.393';
+const APP_VERSION = '2.0.394';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
