@@ -2588,6 +2588,9 @@ html[data-ui][data-ui][data-ui][data-ui][data-ui][data-ui][data-ui] .uihome.shud
 .smap{-webkit-mask-image:linear-gradient(#0000,#000 4%,#000 93%,#0000),linear-gradient(90deg,#0000,#000 5%,#000 95%,#0000);-webkit-mask-composite:source-in;mask-image:linear-gradient(#0000,#000 4%,#000 93%,#0000),linear-gradient(90deg,#0000,#000 5%,#000 95%,#0000);mask-composite:intersect}
 .hsub{display:flex;align-items:center;gap:10px;padding:6px 12px 2px;max-width:640px;margin:0 auto;box-sizing:border-box}
 .hsub .bk{flex:none;width:46px;height:46px}
+html[data-ui][data-ui][data-ui][data-ui] .hsub .bk{width:52px;height:52px;padding:0 !important;background:var(--gwback) center/contain no-repeat !important;border:0 !important;outline:0 !important;border-radius:50% !important;box-shadow:none !important;filter:drop-shadow(0 3px 3px rgba(30,20,60,.35))}
+html[data-ui][data-ui][data-ui][data-ui] .hsub .bk>*{display:none !important}html[data-ui][data-ui][data-ui][data-ui] .hsub .bk::before,html[data-ui][data-ui][data-ui][data-ui] .hsub .bk::after{display:none !important}
+.hsub .bk:active{transform:scale(.92)}
 .hsub>b{min-width:0;max-width:calc(100% - 60px);white-space:nowrap;overflow:visible;transform:scaleX(var(--fx,1));transform-origin:left center;padding:6px 16px;border-radius:999px;background:linear-gradient(#a45cf0,#6a26c0);color:#fff;font:900 1.15rem/1.1 var(--rf);border:2px solid #fff;box-shadow:0 3px 0 #4d1890,0 4px 8px rgba(0,0,0,.25);text-shadow:0 1px 0 #3a0d6e}
 /* 2.1.27: parduotuvės sala */
 .smscr{display:flex;flex-direction:column;height:100vh;height:max(560px,100dvh)} /* juosta visada telefono apačioje, sala užima likusią vietą */
@@ -12526,7 +12529,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.403';
+const APP_VERSION = '2.0.404';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
