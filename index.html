@@ -2803,6 +2803,8 @@ body.noanim .blkc.pop{animation:none}
 .difwrap{display:flex;flex-direction:column;align-items:center;gap:8px}
 #difb{display:flex;flex-direction:column;gap:10px;width:min(100%,440px,40dvh * 100 / 72)}
 @media (min-aspect-ratio:1/1){#difb{flex-direction:row;width:min(100%,900px)}}
+@media (min-width:900px) and (min-aspect-ratio:1/1){#app:has(#difb){max-width:min(1500px,calc((100dvh - 190px) * 200 / 72 + 60px))}html #difb{width:100%}#app:has(#solb){max-width:1140px}} /* PC: paveikslėliai ir kortos per visą aukštį, ne 760 px stulpelyje */
+@media (min-width:900px) and (min-aspect-ratio:1/1){html[data-ui] #app:has(>.intstick){max-width:1400px;display:grid;grid-template-columns:minmax(0,1fr) minmax(380px,560px);column-gap:24px;align-items:start}#app:has(>.intstick)>:not(.intstick,.intw){grid-column:1/-1}html[data-ui][data-ui][data-ui][data-ui][data-ui][data-ui] #app .intstick{grid-column:1;grid-row:span 1;top:10px !important;background:none}html[data-ui] #app .intstick #sb.r2box{max-width:min(100%,calc((100dvh - 60px) * 400 / 450))}#app:has(>.intstick)>.intw{grid-column:2}} /* PC interjeras: kambarys kairėje (lieka matomas), katalogas dešinėje */
 .difp{position:relative;flex:1;aspect-ratio:100/72;border-radius:16px;overflow:hidden;border:3px solid #fff;box-shadow:0 3px 8px rgba(60,20,80,.25);cursor:pointer;touch-action:manipulation}
 .difp>span{position:absolute;width:11%;pointer-events:none}
 .difp>span img.ei{width:100%!important;height:auto!important;display:block!important}
@@ -10863,7 +10865,7 @@ function solCard(c, up, attrs) {
 let solGeo = null;
 function solMount() {
   const b = document.getElementById('solb'); if (!b || !SOL) return;
-  const cs = getComputedStyle(b.parentElement), W = Math.min(b.parentElement.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 4, innerWidth - 12, 760), gap = Math.max(3, Math.round(W * .012)), w = Math.floor((W - gap * 6) / 7), h = Math.round(w * 1.42);
+  const cs = getComputedStyle(b.parentElement), W = Math.min(b.parentElement.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 4, innerWidth - 12, Math.max(760, Math.min(1100, innerHeight * .95))), gap = Math.max(3, Math.round(W * .012)), w = Math.floor((W - gap * 6) / 7), h = Math.round(w * 1.42);
   solGeo = { w, h, gap, W: w * 7 + gap * 6 };
   b.style.cssText = `--cw:${w}px;--ch:${h}px;width:${solGeo.W}px`;
   solDraw();
@@ -11141,7 +11143,7 @@ function wrdDraw() {
   const pl = g.parentNode, T = Math.max(0, pl.getBoundingClientRect().top + scrollY - (parseFloat(pl.style.marginTop) || 0)); // nuotrauka – iki pat ekrano viršaus, juosta permatoma virš jos
   pl.style.marginTop = -T + 'px'; pl.style.paddingTop = T + 'px'; pl.style.boxSizing = 'border-box'; pl.style.height = Math.max(420 + T, innerHeight) + 'px';
   // kryžiažodis – langelio dydis pagal laisvą plotą
-  const gw = g.clientWidth - 8, gh = g.clientHeight - 8, cs = Math.max(18, Math.min(58, Math.floor(Math.min(gw / WL.cols, gh / WL.rows)))), gap = Math.max(2, Math.round(cs * .07));
+  const gw = g.clientWidth - 8, gh = g.clientHeight - 8, cs = Math.max(18, Math.min(matchMedia(HOME_WIDE).matches ? 80 : 58, Math.floor(Math.min(gw / WL.cols, gh / WL.rows)))), gap = Math.max(2, Math.round(cs * .07));
   const fresh = WL.fresh || [], fc = WL.flyCells || fresh; WL.fresh = []; WL.flyCells = null;
   const pb = WL.fly && document.getElementById('wlp'); // raidės skrenda iš burbulo į savo langelius
   if (pb) setTimeout(() => { const r = pb.getBoundingClientRect(), cs0 = document.querySelector('#wlg [data-c]'), sz = cs0 ? cs0.offsetWidth : 40; fc.forEach((c, k) => { const el = document.querySelector(`#wlg [data-c="${c}"]`); if (el) jFly(WL.cells[c].ch.toUpperCase(), { getBoundingClientRect: () => ({ left: r.left + r.width / 2 - sz / 2 + (k - (fc.length - 1) / 2) * sz * 1.04, top: r.top + r.height / 2 - sz / 2, width: sz, height: sz }) }, el, k * 70); }); const mid = fc.length && document.querySelector(`#wlg [data-c="${fc[fc.length >> 1]}"]`); setTimeout(() => jAt(mid, 14, J_RAIN, 60), 420 + fc.length * 70); }, 0);
@@ -12584,7 +12586,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.409';
+const APP_VERSION = '2.0.410';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
