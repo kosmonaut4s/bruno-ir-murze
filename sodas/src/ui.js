@@ -201,7 +201,7 @@
       for (const e of c.questOpen()) {
         if (e.kind !== last) { html += `<h3>${K[e.kind]}</h3>`; last = e.kind; }
         const done = e.p[0] >= e.p[1], isl = e.kind === 'island', who = e.q.who; // salos žingsnis: augintinio portretas ir žodžiai, „Rodyk“ – kur tai daryti
-        html += row(isl && who ? port(who, 50) : `<span class="emo">${e.claimed ? '✅' : done ? '🎁' : who === 'bruno' ? '🐶' : who === 'murze' ? '🐱' : isl ? '🌴' : '🌱'}</span>`, esc(e.q.title),
+        html += row(isl && who ? port(who, 50) : `<span class="emo">${e.claimed ? '✅' : e.q.goal && e.q.goal.t === 'make' && c.B[e.q.goal.id] ? c.itemInfo(c.B[e.q.goal.id].make.item).emoji : done ? '🎁' : who === 'bruno' ? '🐶' : who === 'murze' ? '🐱' : isl ? '🌴' : '🌱'}</span>`, esc(e.q.title),
           `${e.q.text ? esc(e.q.text) + '<br>' : ''}${isl && who && e.q.say ? `<i>${esc(c.D.characters.pets[who].name)}: „${esc(e.q.say)}“</i><br>` : ''}${e.p[0]}/${e.p[1]} · ${rw(e.q.reward)}<div class="bar"><i style="width:${100 * e.p[0] / e.p[1]}%"></i></div>`,
           e.claimed ? '' : isl && !done ? btn('show', 'Rodyk', { id: e.q.id }, 'alt') : btn('claim', 'Atsiimti', { id: e.q.id }, '', !done), e.claimed);
       }
