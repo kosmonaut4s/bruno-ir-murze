@@ -509,7 +509,7 @@
   };
   UI.prototype.showStep = function (q) { // „Rodyk“ (§6): lysvė, sala, Murzės radinys, pastatas, langas, kur tai daroma, arba pagrindinis sodas; kasti ir tiesti – iškart su įrankiu
     const c = this.c, s = c.s, w = this.g.world, g = q.goal, t = g.t.split('@')[0], tr = t === 'find' && s.treasures.spots.find(o => o.q && o.item === g.id);
-    const bid = { upgrade: g.id, build: g.id, craft: 'dirbtuves', collect: 'avilys' }[t], b = bid && s.buildings[bid];
+    const bid = { upgrade: g.id, build: g.id, make: g.id, craft: 'dirbtuves', collect: 'avilys' }[t], b = bid && s.buildings[bid];
     const bed = (t === 'plant' || t === 'harvest') && Object.keys(s.beds).map(k => k.split(',').map(Number)).find(([x, y]) => c.area(x, y) === (q.at || 'home') && (t === 'plant' ? !s.beds[x + ',' + y].plant : c.progress(s.beds[x + ',' + y]) >= 1)); // tuščia ar subrendusi lysvė
     const sh = { sell: ['parduotuve', 'parduoti'], order: ['parduotuve', 'uzsakymai'], feed: ['gyvunai'], arrange: ['statyti', 'dekoracijos'], decorate: [Object.keys(s.inv).some(i => i.startsWith('deco:')) ? 'statyti' : 'parduotuve', 'dekoracijos'] }[t]; // dekoracija: iš sandėlio, o jei ten nėra – iš parduotuvės
     this.close();

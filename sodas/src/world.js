@@ -896,22 +896,23 @@
     if (t > L.nb) { L.nb = t + 25 + Math.random() * 35; const h = new Date().getHours(); if (L.birds.length < 2 && h >= 6 && h < 21) this.spawnBird(); } // tylūs svečiai dieną (kaip giesmės audio.js); giesmės – birdSong
     // ūkio gyvūnai (2 etapas): pastačius vištidę, karvidę ar ančių namelį – jų gyventojai vaikšto po savo salą prie namelio, lesa, ėda žolę, ilsisi
     const pondPts = () => L.pond || (L.pond = c.HC.filter(([x, y]) => c.zoneAt(x, y) === 'pond' && c.tileKind(x, y) === 'water').map(([x, y]) => iso(x + .5, y + .5))); // tvenkinio langelių vidurio taškai
+    const isPond = z => { const I = c.Z[z]; return I && I.pond; }, inPond = z => { const I = c.Z[z], [px, py, rx, ry] = I.pond, o = iso(I.o[0], I.o[1]), r = Math.sqrt(Math.random()), u = Math.random() * 6.283; return { x: o.x + px + rx * r * Math.cos(u), y: o.y + py + ry * r * Math.sin(u) }; }; // salos paveiksle nupieštas tvenkinėlis (zones.json "pond": centras nuo kilmės ir pusašės, pasaulio taškais)
     if (!(t < L.farmT)) { L.farmT = t + 2; const want = {};
       for (const b of c.D.buildings) { const id = b.id, st = s.buildings[id], lv = c.lv(id); if (!b.herd || !lv || !s.zones[b.zone] || b.zone === rv) continue; for (let i = 0, n = c.herdN(id, lv); i < n; i++) want[id + i] = [id, b.herd.kd, st]; }
       L.farm = (L.farm || []).filter(a => want[a.key]);
-      for (const key in want) if (!L.farm.some(a => a.key === key)) { const [id, kd, st] = want[key], sw = c.B[id].herd.swim && s.zones.pond && +key.slice(id.length) % 2 === 0 && pondPts().length ? any(pondPts()) : null, q = sw || iso(st.x + .5 + (Math.random() - .5) * 1.6, st.y + 1.3 + Math.random()); L.farm.push({ key, id, kd, h: c.B[id].herd, home: st, zone: c.B[id].zone, x: q.x, y: q.y, tx: q.x, ty: q.y, st: 1, left: Math.random() * 3, dir: Math.random() < .5 ? -1 : 1, eat: 0, ph: Math.random() * 6, sw: !!sw }); } // sw – plaukioja pagrindiniame tvenkinyje (salose vandens nėra)
+      for (const key in want) if (!L.farm.some(a => a.key === key)) { const [id, kd, st] = want[key], sw = c.B[id].herd.swim && isPond(c.B[id].zone) ? inPond(c.B[id].zone) : null, q = sw || iso(st.x + .5 + (Math.random() - .5) * 1.6, st.y + 1.3 + Math.random()); L.farm.push({ key, id, kd, h: c.B[id].herd, home: st, zone: c.B[id].zone, x: q.x, y: q.y, tx: q.x, ty: q.y, st: 1, left: Math.random() * 3, dir: Math.random() < .5 ? -1 : 1, eat: 0, ph: Math.random() * 6, sw: !!sw }); } // sw – antys plaukioja savo salos tvenkinėlyje
     }
     if (!(t < L.voiceT)) { L.voiceT = t + 25 + Math.random() * 35; const v = (L.farm || []).filter(a => a.on); if (v.length && t > 5 && window.SodasAudio) window.SodasAudio.farm(any(v).kd, .45); } // matomas ūkis kartais prabyla pats – tyliau
     for (const a of L.farm || []) {
       const [u, v] = T(a.x, a.y); a.d = u + v + .95; a.on = inV(a.x, a.y, 80);
       if (a.st) { // stovi: lesa / ėda / ilsisi, paskui eina kitur (±3 langeliai nuo namelio, tik savo salos žolė)
         if ((a.left -= dt) > 0) continue;
-        if (a.sw) { const P = pondPts().filter(p => Math.hypot(p.x - a.x, p.y - a.y) < 70); if (P.length) { const p = any(P); a.tx = p.x + (Math.random() - .5) * 14; a.ty = p.y + (Math.random() - .5) * 8; a.st = 0; } else a.left = 1; continue; } // plaukia trumpai – tarp gretimų vandens langelių
+        if (a.sw) { const p = inPond(a.zone); a.tx = p.x; a.ty = p.y; a.st = 0; continue; } // lėtai plaukia į kitą tvenkinėlio vietą (elipsė iškila – kelias neišeina į krantą)
         for (let n = 0; n < 6; n++) { const x = a.home.x + Math.floor(Math.random() * 7) - 3, y = a.home.y + Math.floor(Math.random() * 7) - 2;
           if (c.zoneAt(x, y) === a.zone && c.walkable(x, y) && !(x === a.home.x && y === a.home.y)) { const q = iso(x + .2 + Math.random() * .6, y + .2 + Math.random() * .6); a.tx = q.x; a.ty = q.y; a.st = 0; break; } }
         if (a.st) a.left = 1;
       } else {
-        const dx = a.tx - a.x, dy = a.ty - a.y, d = Math.hypot(dx, dy), sp = a.h.sp * dt;
+        const dx = a.tx - a.x, dy = a.ty - a.y, d = Math.hypot(dx, dy), sp = a.h.sp * (a.sw ? .5 : 1) * dt; // plaukia lėčiau nei vaikšto
         if (Math.abs(dx) > 1) a.dir = dx > 0 ? 1 : -1;
         if (d <= sp) { a.x = a.tx; a.y = a.ty; a.st = 1; a.eat = Math.random() < .6; a.left = (a.h.rt || 2.5) + Math.random() * 5; }
         else { a.x += dx / d * sp; a.y += dy / d * sp; }

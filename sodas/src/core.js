@@ -550,7 +550,7 @@
   Core.prototype.collectStock = function (id, silent) {
     const h = Math.floor(this.stock(id)), n = Math.min(h, this.space()), it = this.B[id].make.item;
     if (n <= 0) { if (h > 0 && !silent) this.fail('Sandėlis pilnas!'); return false; }
-    this.add(it, n); this.count('collect', it, n);
+    this.add(it, n); this.count('collect', it, n); this.count('make', id, n); // make:<pastatas> – salų užduotims „surink iš ančių namelio“
     this.s.made[id] = this.s.gt - (this.stock(id) - n) * 3600 / this.makeRate(id);
     this.emit('collect', { id: it, n });
     return true;
@@ -558,7 +558,7 @@
   Core.prototype.feedAnimal = function (id, key) { // paglostyti / pašerti ūkio gyvūną: kiekvienas kartą per 3 val. duoda 1 savo produkto
     const s = this.s, b = this.B[id], f = s.fed || (s.fed = {}); if (!b || !b.make || !this.lv(id)) return ''; this.count('farmpet', b.herd && b.herd.kd); // salų užduotis „paglostyk gyvūnus“
     if (this.space() < 1 || s.gt - (f[key] ?? -1e9) < 3 * 3600) return '';
-    f[key] = s.gt; this.add(b.make.item, 1); this.count('collect', b.make.item, 1); this.emit('farmFeed', { id: b.make.item, n: 1 }); return b.make.item;
+    f[key] = s.gt; this.add(b.make.item, 1); this.count('collect', b.make.item, 1); this.count('make', id, 1); this.emit('farmFeed', { id: b.make.item, n: 1 }); return b.make.item;
   };
   Core.prototype.makers = function () { return this.D.buildings.filter(b => b.make && this.makeRate(b.id)).map(b => b.id); };
   Core.prototype.craftTime = function (r) { const nb = this.REC[r].need, x = nb && !this.B[nb].make ? this.prod(1, this.lv(nb)) : 1; return this.REC[r].time / this.prod(1, Math.max(1, this.lv('dirbtuves'))) / x; }; // verpykla, malūnas – jų lygis greitina savo receptus
@@ -862,7 +862,7 @@
     const s = this.s, Q = this.D.quests;
     if (!Q.islands || s.level < Q.islandsStart.level || !this.mainDone()) return null;
     const st = Q.islands.find(q => !s.isl.done[q.id]); if (!st) return null;
-    if (s.isl.b !== st.id) { s.isl.b = st.id; this.questBase(st); }
+    if (s.isl.b !== st.id) { s.isl.b = st.id; if (s.q.base[st.id] == null) this.questBase(st); } // jau pradėto žingsnio bazė lieka: įterpus naujų žingsnių prieš jį, pažanga nedingsta
     const g = st.goal;
     if (g.t === 'find' && this.qItem(g.id) && this.questProgress(st)[0] < g.n && !s.treasures.spots.some(t => t.q && t.item === g.id)) {
       const ok = ([x, y]) => this.walkable(x, y) && !this.occupied(x, y) && !s.treasures.spots.some(t => t.x === x && t.y === y);

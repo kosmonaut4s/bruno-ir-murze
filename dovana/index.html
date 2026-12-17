@@ -12566,7 +12566,7 @@ ${it[2] ? petSVG(it[2].split('_')[0], 'happy', 'width="96" height="116"') : ''}<
   }, wait);
 };
 // Sniegas per visą ekraną (tik namų ekrane, Kalėdų laikotarpiu)
-const snowHTML = (kind = 'snow') => !st.settings.anim || !kind ? '' : `<div class="snow fl-${kind}" aria-hidden="true">${Array.from({ length: st.settings.ui === 'candy' ? 18 : 26 }, (_, i) => { const r = Engine.rng(i + 7), s = st.settings.ui === 'candy' ? 12 + r() * 16 : 3 + r() * 5; return `<i style="left:${(r() * 100).toFixed(1)}%;width:${s.toFixed(1)}px;height:${s.toFixed(1)}px;--dx:${(r() * 60 - 30).toFixed(0)}px;animation-duration:${(7 + r() * 8).toFixed(1)}s;animation-delay:-${(r() * 15).toFixed(1)}s;opacity:${(.55 + r() * .4).toFixed(2)}"></i>`; }).join('')}</div>`;
+const snowHTML = (kind = 'snow') => !st.settings.anim || !kind ? '' : `<div class="snow fl-${kind}" aria-hidden="true">${Array.from({ length: st.settings.ui === 'candy' ? (PHONE ? 10 : 18) : (PHONE ? 14 : 26) }, (_, i) => { const r = Engine.rng(i + 7), s = st.settings.ui === 'candy' ? 12 + r() * 16 : 3 + r() * 5; return `<i style="left:${(r() * 100).toFixed(1)}%;width:${s.toFixed(1)}px;height:${s.toFixed(1)}px;--dx:${(r() * 60 - 30).toFixed(0)}px;animation-duration:${(7 + r() * 8).toFixed(1)}s;animation-delay:-${(r() * 15).toFixed(1)}s;opacity:${(.55 + r() * .4).toFixed(2)}"></i>`; }).join('')}</div>`;
 const xmasBanner = () => {
   if (!nowInfo().hols.includes('xmas')) return '';
   const w = advWaiting();
@@ -12636,7 +12636,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.415';
+const APP_VERSION = '2.0.416';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
