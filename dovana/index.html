@@ -2766,8 +2766,8 @@ html[data-ui][data-ui][data-ui][data-ui][data-ui] .uilogo::before,html[data-ui][
 .blkc.pop{animation:blkpop .35s ease-out}
 .blkc.hov{background:rgba(255,215,90,.85);box-shadow:inset 0 0 0 2px #fff}
 @keyframes blkpop{from{background:#fff8c4;transform:scale(1.15)}}
-.blkp{display:flex;justify-content:space-around;align-items:center;width:min(100%,440px);min-height:120px;touch-action:none}
-.blkpc{--cs:22px;display:grid;grid-template-columns:repeat(var(--w),var(--cs));grid-template-rows:repeat(var(--h),var(--cs));gap:2px;padding:8px;border-radius:12px;cursor:grab;touch-action:none}
+.blkp{display:flex;justify-content:space-around;align-items:center;width:min(100%,440px);min-height:150px;touch-action:none;background:rgba(255,250,240,.75);border-radius:20px;box-shadow:inset 0 0 0 3px rgba(255,255,255,.9),0 3px 8px rgba(60,20,80,.2);margin-top:6px}
+.blkpc{--cs:min(32px,calc((min(100vw,440px) - 60px) / 3 / var(--w) - 4px));display:grid;grid-template-columns:repeat(var(--w),var(--cs));grid-template-rows:repeat(var(--h),var(--cs));gap:2px;padding:8px;border-radius:12px;cursor:grab;touch-action:none}
 .blkpc>i{border-radius:5px;pointer-events:none}
 .blkpc.sel{background:rgba(255,215,90,.55);outline:3px solid #ffcf3d}
 .blkpc.no{opacity:.4}
@@ -2845,7 +2845,7 @@ body.noanim .difp>i.difhint{animation:none}
 .memwrap{display:flex;flex-direction:column;align-items:center;gap:10px}
 .memb{display:grid;grid-template-columns:repeat(var(--mc),1fr);gap:min(2.4vw,12px);width:min(100%,calc(var(--mc) * 120px));margin:0 auto}
 .memc{aspect-ratio:3/4;border-radius:14px;border:3px solid #fff;padding:0;display:grid;grid-template-columns:100%;place-items:center;background:linear-gradient(135deg,#e2528f,#a23fd0);box-shadow:0 3px 6px rgba(60,20,80,.3);cursor:pointer}
-.memc>i{width:58%;height:58%;border-radius:50%;background:radial-gradient(circle,#ffd8e8 0 30%,transparent 32%) 0 0/50% 50%;opacity:.8}
+.memc:not(.up){background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.28) 0 2px,transparent 3px) 0 0/14px 14px,linear-gradient(135deg,#e2528f,#a23fd0)}.memc>i{width:62%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#fff6fb,#ffd3e7);box-shadow:0 0 0 3px rgba(255,255,255,.7),0 2px 4px rgba(80,10,60,.35)}.memc>i img.ei,.memc>i svg{width:62%!important;height:auto!important}
 .memc.up{background:linear-gradient(#fffefa,#fff1d6);border-color:#f0dcb6}
 .memb .memc.up img.ei{width:70%!important;height:auto!important;vertical-align:0}
 .memc.got{background:linear-gradient(#f3ffe9,#d8f5c4);border-color:#9ad67c}
@@ -2868,6 +2868,7 @@ body.noanim .difp>i.difhint{animation:none}
 .sc.up>.ss{position:absolute;right:6%;top:6%;width:30%;height:auto;fill:currentColor}
 .sc.up>.sb{position:absolute;left:50%;bottom:8%;width:46%;height:auto;translate:-50% 0;fill:currentColor;opacity:.92}
 .sc.up.face{background:linear-gradient(#fff8df,#ffe9b5)}
+.sc.up.face>.sb{display:none}.sc.up.face>em.fpic{opacity:1;width:74%;height:58%;translate:-50% -44%;border-radius:8px;background:radial-gradient(circle,#fff8e6,#f3dcb0);box-shadow:inset 0 0 0 2px #d9b46a;display:grid;place-items:end center;overflow:hidden}.sc.up.face>em.fpic img{width:100%;height:100%;object-fit:contain;object-position:50% 100%}
 .sc.up.face>em{position:absolute;left:50%;top:50%;translate:-50% -40%;font:900 calc(var(--cw,60px)*.52)/1 Georgia,serif;font-style:normal;opacity:.22}
 .sc.up.face>.sb{width:34%;bottom:10%}
 .sc[data-hint],.slot.hint{outline:3px solid #ffcf3d;outline-offset:1px;animation:solhint 1s ease-in-out infinite alternate}
@@ -10993,7 +10994,7 @@ SCREENS.solitaire = () => !SOL ? SCREENS.solSetup() : `${topbar('Pasjansas', `<d
 function solCard(c, up, attrs) {
   if (!up) return `<div class="sc dn" ${attrs}><i></i></div>`;
   const r = SOL_RANK[solRank(c) - 1], s = solSuit(c), face = solRank(c) > 10;
-  return `<div class="sc up${solRed(c) ? ' red' : ''}${face ? ' face' : ''}" ${attrs}><b class="raw">${r}</b>${solSvg(s, 'ss')}${face ? `<em class="raw">${r}</em>` : ''}${solSvg(s, 'sb')}</div>`;
+  return `<div class="sc up${solRed(c) ? ' red' : ''}${face ? ' face' : ''}" ${attrs}><b class="raw">${r}</b>${solSvg(s, 'ss')}${face ? (im => im ? `<em class="fpic"><img src="${im.d}" alt="" draggable="false"></em>` : `<em class="raw">${r}</em>`)(PETS[['fr_kiskis', 'murze_happy', 'bruno_happy'][solRank(c) - 11]]) : ''}${solSvg(s, 'sb')}</div>`;
 }
 let solGeo = null;
 function solMount() {
@@ -11083,7 +11084,7 @@ SCREENS.memory = () => !MEM ? SCREENS.memSetup() : `${topbar('Atminties kortelė
 <div id="memb" class="memb" style="--mc:${MEM_LV[MEM.lv][2]}"></div></div>`;
 function memDraw() {
   const b = document.getElementById('memb'); if (!b || !MEM) return;
-  b.innerHTML = MEM.deck.map((k, i) => { const up = MEM.got.includes(k) || MEM.open.includes(i); return `<button class="memc${up ? ' up' : ''}${MEM.got.includes(k) ? ' got' : ''}" onclick="A.memTap(${i})" aria-label="${up ? 'Atversta' : 'Užversta'} kortelė ${i + 1}">${up ? ic(k) : '<i></i>'}</button>`; }).join('');
+  b.innerHTML = MEM.deck.map((k, i) => { const up = MEM.got.includes(k) || MEM.open.includes(i); return `<button class="memc${up ? ' up' : ''}${MEM.got.includes(k) ? ' got' : ''}" onclick="A.memTap(${i})" aria-label="${up ? 'Atversta' : 'Užversta'} kortelė ${i + 1}">${up ? ic(k) : `<i>${ic('paw')}</i>`}</button>`; }).join('');
   const m = document.getElementById('memmv'); if (m) m.textContent = 'Ėjimai: ' + MEM.mv;
 }
 const memFlip = i => { const e = document.querySelectorAll('#memb .memc')[i]; if (e && e.animate && st.settings.anim) e.animate([{ transform: 'scaleX(0)' }, { transform: 'none' }], { duration: 180, easing: 'ease-out' }); };
@@ -11421,7 +11422,8 @@ SCREENS.diff = () => !DIF ? SCREENS.difSetup() : `${topbar('Rask skirtumus', `<d
 function difPanel(alt) {
   const [c1, c2] = DIF_BG[DIF.bg];
   const items = DIF.items.map((it, i) => { const d = alt && DIF.diff.find(x => x.i === i); return d ? d.b : it; });
-  return `<div class="difp" style="background:linear-gradient(${c1},${c2})" onclick="A.difTap(event,${alt ? 1 : 0})">${items.map((it, i) => it.gone ? '' : `<span style="left:${it.x}%;top:${it.y}%;transform:scale(${it.s}) rotate(${it.r}deg)${it.h ? `;filter:hue-rotate(${it.h}deg) saturate(1.6)` : ''}">${ic(it.p)}</span>`).join('')}
+  const sc = PETS[['pc_garden', 'room_bg', 'hud_garden', 'pc_garden'][DIF.bg % 4]]; // tikra scena fone, prigesinta – daiktai lieka ryškūs
+  return `<div class="difp" style="background:${sc ? `linear-gradient(rgba(255,255,255,.42),rgba(255,255,255,.42)),${cssU(sc.d)} center/cover` : `linear-gradient(${c1},${c2})`}" onclick="A.difTap(event,${alt ? 1 : 0})">${items.map((it, i) => it.gone ? '' : `<span style="left:${it.x}%;top:${it.y}%;transform:scale(${it.s}) rotate(${it.r}deg)${it.h ? `;filter:hue-rotate(${it.h}deg) saturate(1.6)` : ''}">${ic(it.p)}</span>`).join('')}
 ${DIF.found.map(i => { const it = DIF.items[i]; return `<i class="difok" style="left:${it.x + 5.5}%;top:${it.y + 7.5}%"></i>`; }).join('')}${DIF.hint !== undefined && !DIF.found.includes(DIF.hint) ? `<i class="difhint" style="left:${DIF.items[DIF.hint].x + 5.5}%;top:${DIF.items[DIF.hint].y + 7.5}%"></i>` : ''}</div>`;
 }
 function difDraw() {
@@ -11527,7 +11529,7 @@ SCREENS.chkSetup = () => `${topbar('Šaškės')}<div class="wrap">
 <div class="card center mjintro">${duoHTML('pose', 'duo_happy', 200, 120)}<h2>Šaškės su Bruno</h2><p>Tavo šaškės – šviesios, apačioje. Paliesk šaškę, tada langelį, į kurį ji eis. Kirsti <b>privaloma</b> – ir atgal. Pasiekusi paskutinę eilę šaškė tampa <b>dama</b> ir eina per visą įstrižainę.</p>
 <p class="muted">Bruno žaidžia tamsiomis. Lengvame lygyje jis kartais suklysta.</p></div>
 <div class="card"><div class="label">Sunkumas</div>${seg(CHK_LV.map((l, i) => [i, l[0]]), st.lastChk || 0, 'A.chkLv')}</div>
-${st.saves.checkers ? '<button class="btn big" onclick="A.chkResume()">▶ Tęsti partiją</button>' : ''}<button class="btn primary big" onclick="A.chkStart()">Pradėti ▶</button></div>`;
+<div class="sudmapbar">${st.saves.checkers ? '<button class="btn big" onclick="A.chkResume()">▶ Tęsti partiją</button>' : ''}<button class="btn primary big" onclick="A.chkStart()">Pradėti ▶</button></div></div>`;
 SCREENS.checkers = () => !CHK ? SCREENS.chkSetup() : `${topbar('Šaškės', `<div class="tcnt" id="chkn"></div>`)}<div class="wrap chkwrap">
 <div class="mjpets">${favatar('bruno', 'happy', 'width="52" height="62"')}<div id="say" class="saybar"></div>${favatar('murze', '', 'width="46" height="56"')}</div>
 <div id="chkb" class="chkb"></div><div class="mjacts"><button class="btn" onclick="A.chkUndo()">↶ Atšaukti</button><button class="btn" onclick="A.chkHint()">💡 Murzė padės</button></div></div>`;
@@ -12749,7 +12751,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.421';
+const APP_VERSION = '2.0.422';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
