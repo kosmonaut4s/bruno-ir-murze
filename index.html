@@ -7599,7 +7599,7 @@ ${PHONE ? `<div class="card"><div class="label">Išvaizda ir efektai</div><div c
 <div class="label" style="margin-top:10px">Gimtadienis (pasveikinsime!)</div><input type="date" value="${esc(st.bday)}" onchange="A.setBday(this.value)"></div>
 <div class="card"><div class="label">🎂 Artimųjų gimtadieniai</div><p class="muted" style="margin:2px 0 8px">Įrašyk vaikų, anūkų ar draugų gimtadienius – Bruno ir Murzė primins pasveikinti gimtadienio ir vardadienio proga.</p>${famList().map((f, i) => `<div class="fambd"><span>🎂 <b class="raw">${esc(f[0])}</b> · ${fmtMD(f[1])}</span><button class="btn icon" onclick="A.famDel(${i})" aria-label="Ištrinti ${esc(f[0])}">✕</button></div>`).join('')}
 <input id="famN" placeholder="Vardas" maxlength="30" autocomplete="off"><input id="famD" type="date" style="margin-top:6px"><button class="btn primary" style="width:100%;margin-top:8px" onclick="A.famAdd()">Pridėti gimtadienį</button></div>
-<div class="card"><div class="label">Teksto dydis</div>${seg([[0, 'Mažas'], [1, 'Įprastas'], [2, 'Didelis'], [3, 'Labai didelis']], st.settings.fs, 'A.setS.bind(null,\'fs\')')}</div>
+<button class="btn big" style="width:100%;margin-bottom:12px" onclick="A.news()">✨ Kas naujo?</button><div class="card"><div class="label">Teksto dydis</div>${seg([[0, 'Mažas'], [1, 'Įprastas'], [2, 'Didelis'], [3, 'Labai didelis']], st.settings.fs, 'A.setS.bind(null,\'fs\')')}</div>
 <div class="card">${tog('sound', 'Garsai')}${tog('music', 'Rami muzika')}${tog('vibra', 'Vibracija')}${tog('anim', 'Animacijos')}${tog('intro', 'Įžanga su nuotraukomis paleidžiant')}${tog('comments', 'Bruno ir Murzės komentarai')}</div>
 ${volCard()}
 <div class="card"><div class="label">Botų greitis</div>${seg([[0, 'Lėtai'], [1, 'Vidutiniškai'], [2, 'Greitai']], st.settings.botSpeed, 'A.setS.bind(null,\'botSpeed\')')}
@@ -12752,7 +12752,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.423';
+const APP_VERSION = '2.0.424';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
