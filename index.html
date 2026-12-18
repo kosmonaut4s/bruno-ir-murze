@@ -2471,7 +2471,7 @@ html:not([lang="lt"]) body{-webkit-hyphens:auto;hyphens:auto} /* DE ilgi žodži
 .nw{white-space:nowrap}
 :root[data-theme] .frpick .btn[aria-pressed=true]{background:linear-gradient(180deg,#22793a,#145a28);outline:3px solid #ffe066;outline-offset:-3px;color:#fff;position:relative}
 .frpick .btn[aria-pressed=true]::before{content:"✓";position:absolute;top:2px;right:6px;font-weight:900;color:#ffe066}
-.gift.off{opacity:1;filter:none}.gift.off :is(svg,span){filter:grayscale(1)}.gift.off small{color:#e6d3b3!important;opacity:1}.gift.off :is(svg,span){opacity:.55}
+.gift.off{opacity:1;filter:none}.gift.off :is(svg,span){filter:grayscale(1)}.gift.off small{color:var(--muted,#8a7560)!important;opacity:1} /* temos spalva: #e6d3b3 ant šviesios saldainių kortelės nesimatė */.gift.off :is(svg,span){opacity:.8}
 .dkb{background:linear-gradient(180deg,#f6ead2,#e4cfa8)}.dksing{margin:8px 0 4px;gap:12px 10px}.dkone{width:76px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}.dkone .dkb{width:68px;height:68px}.dkone small{font-size:.78rem;font-weight:700;line-height:1.15}
 
 .ptrl{margin:10px auto 8px;max-width:30em;padding:10px 14px;border-radius:14px;background:rgba(0,0,0,.18);box-shadow:inset 0 0 0 1px rgba(255,224,150,.35);font-family:var(--fh,inherit);font-style:italic;font-size:1.08rem;line-height:1.35}.ptrl small{display:block;margin-top:4px;font-style:normal;font-size:.86rem;opacity:.9}html:not([lang="lt"]) .ptrl small{display:none}
@@ -12836,7 +12836,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.452';
+const APP_VERSION = '2.0.453';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
