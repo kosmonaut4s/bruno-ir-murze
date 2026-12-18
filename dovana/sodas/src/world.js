@@ -996,7 +996,13 @@
     const wid = this.c.weather().id;
     if (wid !== this.skyW) {
       this.skyW = wid; const host = document.getElementById('sky'), im = new Image();
-      if (host) { im.onload = () => { if (this.skyW === wid) host.style.backgroundImage = `url(${im.src})`; }; im.src = 'assets/garden/world/' + (wid === 'saule' ? 'sky_bg' : 'sky_' + wid) + '.webp'; } // nėra failo – lieka sky_bg iš CSS
+      if (host) { im.onload = () => {
+        if (this.skyW !== wid) return;
+        const prev = this.skyUrl; this.skyUrl = im.src; host.style.backgroundImage = `url(${im.src})`;
+        if (!prev || prev === im.src || document.body.classList.contains('noanim')) return;
+        const o = document.createElement('b'); o.className = 'skyold'; o.style.backgroundImage = `url(${prev})`; host.appendChild(o); // senas dangus lėtai ištirpsta (sluoksnis – tik 20 s)
+        requestAnimationFrame(() => requestAnimationFrame(() => { o.style.opacity = 0; })); setTimeout(() => o.remove(), 20500);
+      }; im.src = 'assets/garden/world/' + (wid === 'saule' ? 'sky_bg' : 'sky_' + wid) + '.webp'; } // nėra failo – lieka sky_bg iš CSS
     }
     const cv = this.cv;
     if (!this.anim) { if (this.bob) { cv.style.transform = ''; this.bob = 0; } return; }

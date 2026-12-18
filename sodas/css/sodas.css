@@ -12,6 +12,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 #sky .c1{top:22%;left:-80px;animation:cloud 90s linear infinite}#sky .c2{top:62%;left:-300px;animation:cloud 130s linear infinite -40s}#sky .c3{top:85%;left:-200px;animation:cloud 110s linear infinite -70s;opacity:.6}
 @keyframes cloud{to{transform:translateX(130vw)}}
 body.noanim #sky .cl{animation:none}
+#sky .skyold{position:absolute;inset:0;background:center/cover no-repeat;transition:opacity 20s linear;pointer-events:none}
 #sky .cl{display:none} /* debesys jau nupiešti fone; judantys sluoksniai telefone mirga */
 #world{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
 
