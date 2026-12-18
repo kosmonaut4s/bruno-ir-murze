@@ -37,13 +37,14 @@
     } else if (e.type === 'bed' && e.dug) { m.fav = [e.x, e.y]; m.want = { k: 'soil', x: e.x, y: e.y, t }; if (this.c.islandOf(e.x, e.y)) b.want = { k: 'plant', x: e.x, y: e.y, t }; } // saloje atbėga ir Bruno – pauostyti (§10)
     else if (e.type === 'harvest' || e.type === 'plant' && Math.random() < .5) b.want = { k: e.type, x: e.x, y: e.y, t };
     else if (e.type === 'island') this.cross(e.id);
+    else if (e.type === 'decorate' && (this.c.DEC[e.id] || {}).fun) for (const p of this.list) p.want = { k: 'fun', x: e.x, y: e.y, t: t - CALM + (p === m ? 2.5 : 0) }; // Murzė – kiek vėliau
   };
   // Salos atvėrimas (§9–10): abu laukia prie tilto galvos, kol sudedamos lentos (~4 s); Bruno bėga pirmas, Murzė paskui – denio viduryje pažiūri, tada į salą.
   // plan: eilė {at | wait, x, y, a, f} – vykdoma update(), be setTimeout
   Pets.prototype.cross = function (id) {
     const c = this.c, I = c.Z[id], [b, m] = this.list, t = this.clock + (this.anim ? 4 : 0), [hx, hy] = I.head, [lx, ly] = I.land, mid = I.deck[I.deck.length >> 1] || I.land;
     const nb = D4.map(([dx, dy]) => [hx + dx, hy + dy]).find(([x, y]) => I.road.has(x + ',' + y) && c.walkable(x, y)) || I.head; // Murzė – kelio langelyje šalia galvos
-    for (const [p, [x, y]] of [[b, I.head], [m, nb]]) { p.x = x + .5; p.y = y + .5; p.path = []; p.want = null; p.next = null; p.busy = true; p.greet = false; p.hidden = false; this.set(p, 'sit', t - this.clock + 1); }
+    for (const [p, [x, y]] of [[b, I.head], [m, nb]]) { p.ride = null; p.x = x + .5; p.y = y + .5; p.path = []; p.want = null; p.next = null; p.busy = true; p.greet = false; p.hidden = false; this.set(p, 'sit', t - this.clock + 1); }
     b.plan = [{ at: t, x: lx, y: ly, a: 'happy', f: 3 }];
     m.plan = [{ at: t + .6, x: mid[0], y: mid[1], a: 'watch', f: 2 }, { wait: 2, x: lx, y: ly, a: A.has('characters/murze/sniff') ? 'sniff' : 'sit', f: 2 }];
   };
@@ -57,16 +58,17 @@
       // Garten-Reaktion: nie im Schlaf, bei der Begrüßung, während einer eigenen Reaktion oder Spielerin-Aktion
       const w = p.want;
       if (w && this.clock - w.t > 60) p.want = null;
-      else if (w && this.clock - w.t > CALM && !painting && !p.busy && !p.greet && !p.hidden && p.state !== 'sleep') { p.want = null; this.go(p, w); }
-      if (!this.c.walkable(Math.floor(p.x), Math.floor(p.y)) && p.state !== 'walk') { // z. B. Erde unter den Pfoten umgegraben – herunterlaufen, Angefangenes bleibt liegen
+      else if (w && this.clock - w.t > CALM && !painting && !p.busy && !p.greet && !p.hidden && p.state !== 'sleep') { p.want = null; if (w.k === 'fun') { const d = this.c.s.decos.find(d => d.x === w.x && d.y === w.y); if (d) this.fun(p, d, true); } else this.go(p, w); }
+      if (!p.ride && !this.c.walkable(Math.floor(p.x), Math.floor(p.y)) && p.state !== 'walk') { // z. B. Erde unter den Pfoten umgegraben – herunterlaufen, Angefangenes bleibt liegen
         const f = this.freeNear(Math.floor(p.x), Math.floor(p.y)); p.next = null; p.busy = false;
         if (f && !this.walkTo(p, f[0], f[1])) { p.x = f[0] + .5; p.y = f[1] + .5; }
       }
+      if (p.ride) p.ride.t += dt;
       if (p.state === 'walk') this.step(p, dt);
       else if ((p.left -= dt) <= 0) this.decide(p);
     }
     // Begegnung: stehen beide nah beieinander, begrüßen sie sich (gemeinsame Animation)
-    if (!m.greet && !b.hidden && !b.plan && !m.plan && b.state !== 'sleep' && m.state !== 'sleep' && b.state !== 'walk' && m.state !== 'walk' &&
+    if (!m.greet && !b.hidden && !b.ride && !m.ride && !b.plan && !m.plan && b.state !== 'sleep' && m.state !== 'sleep' && b.state !== 'walk' && m.state !== 'walk' &&
         Math.hypot(b.x - m.x, b.y - m.y) < 1.8 && Math.random() < dt * 0.15 && A.has('characters/murze/interact')) {
       m.greet = true; b.hidden = true; this.set(m, 'interact'); m.left = A.animLength('characters/murze/interact') * 2 / 1000;
       m.gx = (b.x + m.x) / 2; m.gy = (b.y + m.y) / 2;
@@ -74,6 +76,8 @@
     if (m.greet && m.state !== 'interact') { m.greet = false; b.hidden = false; this.set(b, 'happy'); }
   };
   Pets.prototype.set = function (p, st, secs) {
+    if (st === 'fun') return this.ride(p);
+    if (p.ride) this.unride(p);
     p.state = st; p.anim = st; p.t = 0; p.fast = 0;
     const AU = window.SodasAudio; // retkarčiais savaime: Bruno pauosto, Murzė pasisveikina – tik kai matosi ekrane
     if (AU && (st === 'sniff' && p.who === 'bruno' && Math.random() < .3 || st === 'interact' && p.who === 'murze') && AU.seen(p.x, p.y)) AU.play(st === 'sniff' ? 'sniffIdle' : 'meowIdle');
@@ -81,6 +85,7 @@
     p.left = secs || d[0] + Math.random() * (d[1] - d[0]);
   };
   Pets.prototype.decide = function (p) {
+    if (p.ride) this.unride(p);
     if (p.next) { const n = p.next; p.next = null; return this.set(p, n); } // zweiter Teil der Garten-Reaktion
     p.busy = false;
     const c = this.c, hr = new Date().getHours(), night = hr >= 21 || hr < 6;
@@ -89,6 +94,7 @@
       if (h && Math.hypot(h[0] + .5 - p.x, h[1] + .5 - p.y) > 1.2 && this.walkTo(p, h[0], h[1])) return;
       return this.set(p, 'sleep');
     }
+    if (Math.random() < .22 && this.fun(p)) return;
     const w = Object.assign({}, BEHAVIOR[p.who]);
     for (const k in NEEDS_FRIEND) if (w[k] && c.friend(p.who) < NEEDS_FRIEND[k]) delete w[k];
     let r = Math.random() * Object.values(w).reduce((a, b) => a + b, 0), pick = 'idle';
@@ -193,7 +199,63 @@
     const st = map[kind]; p.path = []; p.next = null; p.busy = true;
     this.set(p, st, Math.max(DUR[st] ? DUR[st][0] : 3, A.animLength(`characters/${who}/${st}`) / 1000 + .3));
   };
+  // Atrakcionai (decorations.json „fun“): baseinėlis – Bruno maudosi, Murzė tik žiūri nuo krašto (katė vandens nemėgsta);
+  // laipynė – kopetėlėmis aukštyn, aikštelėje pasidairo, čiuožykla žemyn. Taškai fun.* – dalimis nuo paveikslo (tools/attractions_pack.py).
+  const RIDE = { pool: 7, slide: 5 };
+  Pets.prototype.fun = function (p, d, now) {
+    const c = this.c, here = c.area(Math.floor(p.x), Math.floor(p.y));
+    if (!d) {
+      const L = c.s.decos.filter(d => (c.DEC[d.id] || {}).fun && Math.hypot(d.x - p.x, d.y - p.y) < 14 && c.area(d.x, d.y) === here);
+      if (!L.length) return false; d = L[Math.floor(Math.random() * L.length)];
+    }
+    const F = c.DEC[d.id].fun, front = F.kind === 'slide' ? (d.flip ? [1, 0] : [0, 1]) : null; // kopetėlės – kairėje ekrano pusėje
+    const N = (front ? [front] : []).concat(D4).map(([dx, dy]) => [d.x + dx, d.y + dy]).filter(([x, y]) => c.walkable(x, y));
+    const e = N.sort((a, b) => (front && b[0] === d.x + front[0] && b[1] === d.y + front[1]) - (front && a[0] === d.x + front[0] && a[1] === d.y + front[1]) || Math.hypot(a[0] + .5 - p.x, a[1] + .5 - p.y) - Math.hypot(b[0] + .5 - p.x, b[1] + .5 - p.y))[0];
+    if (!e) return false;
+    const after = F.kind === 'pool' && p.who === 'murze' ? 'watch' : 'fun';
+    p.funD = d;
+    if (Math.floor(p.x) === e[0] && Math.floor(p.y) === e[1]) { this.set(p, after); p.busy = true; return true; }
+    if (!this.walkTo(p, e[0], e[1], after, now ? TROT : 0)) return false;
+    if (now) { const far = c.area(d.x, d.y) !== here; p.fast = Math.min(far ? 20 : 3, Math.max(TROT, p.path.length / (5 * p.cfg.speed))); }
+    p.busy = true; return true;
+  };
+  Pets.prototype.ride = function (p) {
+    const d = p.funD, c = this.c;
+    if (!d || !c.s.decos.includes(d) || Math.hypot(d.x + .5 - p.x, d.y + .5 - p.y) > 1.6) return this.set(p, 'happy'); // nenuėjo iki galo (kelias ribotas 14 žingsnių)
+    const kind = c.DEC[d.id].fun.kind;
+    p.ride = { d, kind, t: 0, x: p.x, y: p.y }; p.state = 'fun'; p.left = RIDE[kind]; p.fast = 0;
+    p.x = d.x + .5 + (d.ox || 0); p.y = d.y + .5 + (d.oy || 0); // piešimo eilė – po atrakciono
+    const AU = window.SodasAudio; if (AU && p.who === 'bruno' && AU.seen(p.x, p.y)) AU.play('sniffIdle');
+  };
+  Pets.prototype.unride = function (p) {
+    const r = p.ride, d = r.d, c = this.c; p.ride = null;
+    const out = r.kind === 'slide' ? (d.flip ? [d.x, d.y + 1] : [d.x + 1, d.y]) : [Math.floor(r.x), Math.floor(r.y)]; // nuo čiuožyklos – į jos galo pusę
+    const f = c.walkable(out[0], out[1]) ? out : this.freeNear(Math.floor(r.x), Math.floor(r.y)) || [Math.floor(r.x), Math.floor(r.y)];
+    p.x = f[0] + .5; p.y = f[1] + .5;
+  };
+  // ekrano taškas atrakcione: deko piešiama ties at(d) + 6 px, inkaras [.5, .9], plotis wu
+  Pets.prototype.spot = function (d, k) {
+    const id = `decorations/${d.id}/world`, r = A.reg[id], F = this.c.DEC[d.id].fun, w = r && r.wu || 48, h = r ? w * r.h / r.w : w;
+    const o = iso(d.x + .5 + (d.ox || 0), d.y + .5 + (d.oy || 0)), fx = d.flip ? 1 - F[k][0] : F[k][0];
+    return { x: o.x + (fx - .5) * w, y: o.y + 6 + (F[k][1] - .9) * h };
+  };
+  // grąžina [x, y, anim, veidrodis, vanduo] arba null
+  Pets.prototype.rideAt = function (p) {
+    const r = p.ride, t = r.t, d = r.d, lerp = (a, b, k) => ({ x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k });
+    if (r.kind === 'slide') {
+      const foot = this.spot(d, 'foot'), top = this.spot(d, 'top'), end = this.spot(d, 'end');
+      if (t < 1.6) { const q = lerp(foot, top, t / 1.6); return [q.x, q.y, 'walk_up', foot.x > top.x]; }
+      if (t < 2.6) return [top.x, top.y, p.who === 'bruno' ? 'happy' : 'watch', end.x < top.x];
+      if (t < 3.3) { const k = (t - 2.6) / .7, q = lerp(top, end, k * k); return [q.x, q.y, 'sit', end.x < top.x]; }
+      return [end.x, end.y, p.who === 'bruno' ? 'happy' : 'jump', end.x < top.x];
+    }
+    const wa = this.spot(d, 'water'), edge = iso(r.x, r.y), k = Math.min(1, t / .45), j = Math.min(1, Math.max(0, (t - RIDE.pool + .5) / .45));
+    if (k < 1) { const q = lerp(edge, wa, k); return [q.x, q.y + k * 19 - Math.sin(k * Math.PI) * 22, 'happy', wa.x < edge.x, k > .55 ? wa.y + 1 : null]; }
+    if (j > 0) { const q = lerp(wa, edge, j); return [q.x, q.y + (1 - j) * 19 - Math.sin(j * Math.PI) * 22, 'happy', edge.x < wa.x, j < .45 ? wa.y + 1 : null]; }
+    return [wa.x + Math.sin(t * 1.3) * 7, wa.y + 19 + Math.sin(t * 5) * 1.5, t % 3 < 1.5 ? 'play' : 'happy', Math.cos(t * 1.3) < 0, wa.y + 1];
+  };
   Pets.prototype.draw = function (ctx, p, now) {
+    if (p.ride) return this.drawRide(ctx, p, now);
     let id = `characters/${p.who}/${p.anim}`;
     if (!A.has(id)) id = `characters/${p.who}/idle`;
     const x = p.greet ? p.gx : p.x, y = p.greet ? p.gy : p.y, w = iso(x, y), sc = p.cfg.scale;
@@ -204,5 +266,24 @@
     return r || A.placeholder(ctx, w.x, w.y, 30, 32, { emoji: p.who === 'bruno' ? '🐶' : '🐱', id });
   };
 
+  Pets.prototype.drawRide = function (ctx, p, now) {
+    const R = this.rideAt(p), [x, y, an, flip, water] = R, sc = p.cfg.scale;
+    let id = `characters/${p.who}/${an}`; if (!A.has(id)) id = `characters/${p.who}/${an === 'walk_up' ? 'walk' : 'idle'}`;
+    if (!A.has(id)) return A.placeholder(ctx, x, y, 30, 32, { emoji: p.who === 'bruno' ? '🐶' : '🐱', id });
+    if (water == null) { ctx.save(); ctx.fillStyle = 'rgba(40,60,20,.2)'; ctx.beginPath(); ctx.ellipse(x, y, 11, 4, 0, 0, 7); ctx.fill(); ctx.restore(); }
+    ctx.save();
+    if (water != null) { ctx.beginPath(); ctx.rect(x - 200, y - 400, 400, water - y + 400); ctx.clip(); } // po vandeniu – nesimato
+    const r = A.drawAnim(ctx, id, this.anim ? p.t : 0, x, y + 2, sc, !!flip !== /left/.test(A.reg[id].faces || ''));
+    ctx.restore();
+    if (water != null) { // ratilai ir purslai
+      const ph = (p.ride.t * 1.2) % 1;
+      ctx.save(); ctx.strokeStyle = `rgba(255,255,255,${.75 * (1 - ph)})`; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.ellipse(x, water, 10 + ph * 14, 3 + ph * 4, 0, 0, 7); ctx.stroke();
+      ctx.fillStyle = 'rgba(230,248,255,.9)';
+      for (let i = 0; i < 4; i++) { const a = p.ride.t * 3 + i * 1.7, u = (p.ride.t * 2 + i * .25) % 1; ctx.beginPath(); ctx.arc(x + Math.cos(a) * (8 + u * 10), water - Math.sin(u * Math.PI) * 12, 1.6, 0, 7); ctx.fill(); }
+      ctx.restore();
+    }
+    return r;
+  };
   window.SodasPets = Pets;
 })();
