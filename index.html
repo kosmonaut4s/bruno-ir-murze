@@ -2149,7 +2149,8 @@ html[data-ui="candy"][data-ui][data-ui][data-ui] .mbtn img.uip,html[data-ui="can
 html[data-ui="candy"][data-ui][data-ui][data-ui] .mbtn .mlbl{position:relative !important;z-index:1;width:auto !important;height:auto !important;clip:auto !important;overflow:visible !important;white-space:normal !important;background:none !important;box-shadow:none !important;padding:0 !important;font-family:var(--rf);font-weight:900;font-size:.98rem;line-height:1;color:#fff;-webkit-text-stroke:4px var(--c3);paint-order:stroke fill;text-shadow:0 2px 0 var(--c3)}
 html[data-ui="candy"][data-ui][data-ui][data-ui] .mbtn.cb0{--c1:#ffa6da;--c2:#f0409e;--c3:#a8146a}html[data-ui="candy"][data-ui][data-ui][data-ui] .mbtn.cb1{--c1:#d09bff;--c2:#8b3df0;--c3:#531aa8}html[data-ui="candy"][data-ui][data-ui][data-ui] .mbtn.cb2{--c1:#74efdf;--c2:#12b3a6;--c3:#08716a}html[data-ui="candy"][data-ui][data-ui][data-ui] .mbtn.cb3{--c1:#ffa6da;--c2:#f0409e;--c3:#a8146a}html[data-ui="candy"][data-ui][data-ui][data-ui] .mbtn.cb4{--c1:#74efdf;--c2:#12b3a6;--c3:#08716a}html[data-ui="candy"][data-ui][data-ui][data-ui] .mbtn.cb5{--c1:#d09bff;--c2:#8b3df0;--c3:#531aa8}html[data-ui="candy"][data-ui][data-ui][data-ui] .mbtn.cb6{--c1:#ffa6da;--c2:#f0409e;--c3:#a8146a}
 html[data-ui="candy"][data-ui][data-ui][data-ui] .mrow4{grid-template-columns:repeat(4,minmax(0,1fr)) !important;gap:16px 8px}html[data-ui="candy"][data-ui][data-ui][data-ui] .mrow4.n3{grid-template-columns:repeat(3,minmax(0,1fr)) !important}
-html[data-ui="candy"][data-ui][data-ui][data-ui] .mrow4 .mbtn{height:78px !important}html[data-ui="candy"][data-ui][data-ui][data-ui] .mrow4 .mbtn img{height:42px !important;margin-top:-10px}html[data-ui="candy"][data-ui][data-ui][data-ui] .mrow4 .mbtn .mlbl{font-size:.8rem;-webkit-text-stroke-width:3px}html:not([lang="lt"])[data-ui="candy"][data-ui][data-ui][data-ui] .mrow4 .mbtn .mlbl{font-size:.62rem;-webkit-text-stroke-width:2.5px}
+html[data-ui="candy"][data-ui][data-ui][data-ui] .mrow4 .mbtn{height:78px !important}html[data-ui="candy"][data-ui][data-ui][data-ui] .mrow4 .mbtn img{height:42px !important;margin-top:-10px}html[data-ui="candy"][data-ui][data-ui][data-ui] .mrow4 .mbtn .mlbl{font-size:.8rem;-webkit-text-stroke-width:3px}
+html[data-ui="candy"][data-ui][data-ui][data-ui][data-fs="3"] .uihome :is(.hsrow.mrow,.mrow4) .mbtn .mlbl{font-size:.56rem !important} /* didžiausias šriftas: „Pasiekimai“ netilpo į pilulę */html:not([lang="lt"])[data-ui="candy"][data-ui][data-ui][data-ui] .mrow4 .mbtn .mlbl{font-size:.62rem;-webkit-text-stroke-width:2.5px}
 html[data-ui="candy"][data-ui][data-ui][data-ui] .mbtn .nb{top:-10px !important;right:-4px !important}
 html[data-ui="candy"][data-ui][data-ui][data-ui] .uiwrap{padding:0 !important;margin:0 !important}
 html[data-ui="candy"][data-ui][data-ui][data-ui] .mbanner{display:flex !important;align-items:center;gap:10px;width:auto !important;height:auto !important;aspect-ratio:auto !important;margin:18px 12px 0 !important;padding:8px 54px 8px 10px !important;position:relative;text-align:left;
@@ -12840,7 +12841,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.454';
+const APP_VERSION = '2.0.455';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
