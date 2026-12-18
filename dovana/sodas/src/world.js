@@ -990,57 +990,18 @@
     const it = this.c.feedAnimal(a.id, a.key); if (it) this.fx.push({ x: a.x, y: a.y - a.h.w - 28, txt: '+1 ' + this.c.itemInfo(it).emoji, size: 15, t: 0, life: 1.8 }); // dovanėlė – kartą per 3 val.
     if (window.SodasAudio) window.SodasAudio.farm(a.kd); // ir balsas – ne tik užrašas
   };
-  // Skrydis (2026-12-08): sala lėtai sklando – visa sodo drobė pakyla ir nusileidžia keliais taškais (CSS poslinkis: podėliai nepersipiešia, bakstelėjimai skaičiuojami nuo drobės vietos);
-  // danguje pro šalį plaukia tolimos salos ir debesys – lyg sala skristų. Atskira drobė #sky viduje, 30 k/s, vienas sluoksnis (telefone daug sluoksnių mirga)
-  // Skrydis (2026-12-08): sala sklando (CSS poslinkis drobei – podėliai nepersipiešia) ir skrenda į priekį: visas dangus artėja į mus iš horizonto ekrano viduryje.
-  // Atskira drobė #sky viduje, 30 k/s, vienas sluoksnis (telefone daug sluoksnių mirga)
-  const SKY = []; // 2026-12-10 mama: skraidančios salos ir debesys horizonte labai stringa – išimta, dangus nejuda (buvo [['world/far/isl_', 10, 5, 260, .25, .9], ['world/terrain/cloud_', 8, 11, 420, -.9, .9]]) // [paveikslai, kiek rūšių, kiek vienu metu, plotis arti, aukštis nuo–iki (− virš horizonto)]
-  const ZF = 7, ZN = .55, SKY_V = .32, BG_P = 34; // tolimiausias ir artimiausias gylis; artėjimo greitis (gylio/s); fono ciklas, s
+  // Skrydis (2026-12-08): sala lėtai sklando – visa sodo drobė pakyla ir nusileidžia keliais taškais (CSS poslinkis: podėliai nepersipiešia).
+  // Dangus (2026-12-18) – #sky CSS fonas pagal orą; anksčiau atskira viso ekrano drobė su tuo pačiu paveikslu: telefone +1 GPU sluoksnis ~38 MB, mirgėjo
   World.prototype.skyStep = function (dt) {
+    const wid = this.c.weather().id;
+    if (wid !== this.skyW) {
+      this.skyW = wid; const host = document.getElementById('sky'), im = new Image();
+      if (host) { im.onload = () => { if (this.skyW === wid) host.style.backgroundImage = `url(${im.src})`; }; im.src = 'assets/garden/world/' + (wid === 'saule' ? 'sky_bg' : 'sky_' + wid) + '.webp'; } // nėra failo – lieka sky_bg iš CSS
+    }
     const cv = this.cv;
     if (!this.anim) { if (this.bob) { cv.style.transform = ''; this.bob = 0; } return; }
     const t = this.t; this.bob = Math.sin(t * .55) * 3.2 + Math.sin(t * .21 + 1) * 2.2;
     cv.style.transform = `translate3d(0,${this.bob.toFixed(1)}px,0)`;
-    const F = this.fly || (this.fly = { acc: 1, L: null });
-    if (!F.cv) {
-      const host = document.getElementById('sky'); if (!host) return;
-      F.cv = document.createElement('canvas'); F.cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none'; host.appendChild(F.cv);
-      F.bgs = {};
-    }
-    F.acc += dt; if (F.acc < (this.calm ? 1 / 15 : 1 / 30)) return; // ramybėje – 15 k/s (lėti debesys)
-    const ft = Math.min(F.acc, .5), W = this.W, H = this.H, d = Math.min(1, this.dpr), vx = W / 2, vy = H * .42; F.acc = 0; // dangus – minkštas fonas: 1× raiška (anksčiau 2×, keturgubai daugiau taškų)
-    const Rn = Math.random, spawn = (o, S, z) => { o.id = S[0] + (1 + Math.floor(Rn() * S[1])); o.z = z; o.w = S[3] * (.7 + Rn() * .6); o.f = Rn() < .5;
-      o.y = S[4] + Rn() * (S[5] - S[4]); o.x = (Rn() < .5 ? -1 : 1) * (.25 + Rn() * .95); }; // ne tiesiai prieš mus – pro šonus
-    if (!F.L) F.L = SKY.map(S => Array.from({ length: S[2] }, (_, i) => { const o = {}; spawn(o, S, ZN + (ZF - ZN) * (i + Rn() * .8) / S[2]); return o; }));
-    if (F.cv.width !== Math.round(W * d) || F.cv.height !== Math.round(H * d)) { F.cv.width = Math.round(W * d); F.cv.height = Math.round(H * d); }
-    const g = F.cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.imageSmoothingQuality = 'high';
-    const img = id => { const B = F.bgs; if (!B[id]) { const im = B[id] = new Image(); im.src = 'assets/garden/world/' + (id === 'saule' ? 'sky_bg' : 'sky_' + id) + '.webp'; im.onerror = () => { B[id] = B.saule || img('saule'); }; im.decode().then(() => window.createImageBitmap ? createImageBitmap(im) : im).then(bm => { bm.ok = 1; if (B[id] === im) B[id] = bm; }, () => { im.ok = 1; }); } return B[id]; }; // ImageBitmap – iššifruota vieną kartą (Image naršyklė vis išmesdavo ir iššifruodavo kadre ~25 ms)
-    const wid = this.c.weather().id; if (!F.wid) F.wid = wid;
-    if (wid !== F.wid && !F.from) { F.from = F.wid; F.wid = wid; F.mix = 0; } // oras pasikeitė – senas fonas lėtai užleidžia vietą
-    if (F.from) { F.mix += ft / 20; if (F.mix >= 1) F.from = null; }
-    const q = t / BG_P % 1, p2 = (q + .5) % 1, a1 = 1 - Math.abs(2 * q - 1), a2 = 1 - a1;
-    const sky = (bg, al) => { // fonas artėja: du to paties paveikslo sluoksniai, pusę ciklo vienas nuo kito – kai vienas išauga, kitas jau perėmęs
-      if (!bg.ok) return false;
-      const c0 = Math.max(W / bg.width, H / bg.height);
-      const lay = (ph, a) => { ph = 0; const s = c0 * (1 + .35 * ph), w = bg.width * s, h = bg.height * s; g.globalAlpha = a; g.drawImage(bg, vx - w / 2, vy - h * .42, w, h); };
-      if (a1 >= a2) { lay(q, al); lay(p2, a2 * al); } else { lay(p2, al); lay(q, a1 * al); }
-      return true;
-    };
-    const key = [W, H, F.wid, F.from, F.from && F.mix.toFixed(2), (F.bgs[F.wid] || {}).ok].join();
-    if (F.key === key) return; F.key = key; // dangus stovi – perpiešiamas tik pasikeitus orui, dydžiui ar užsikrovus paveikslui
-    g.clearRect(0, 0, W, H);
-    const old = F.from && sky(img(F.from), 1); sky(img(F.wid), old ? F.mix : 1);
-    const all = [];
-    SKY.forEach((S, li) => { for (const o of F.L[li]) { o.z -= SKY_V * ft * (1 + (ZF - o.z) * .04); if (o.z < ZN) spawn(o, S, ZF); all.push(o); } });
-    all.sort((a, b) => b.z - a.z); // tolimiausi – pirmi
-    for (const o of all) {
-      const im = A.img(o.id); if (!im) continue;
-      const s = 1 / o.z, w = o.w * s, h = w * im.height / im.width, x = vx + o.x * W * .5 * s - w / 2, y = vy + o.y * H * .5 * s - h / 2;
-      if (x > W || x + w < 0 || y > H || y + h < 0) { o.z = Math.min(o.z, ZN + .01); continue; } // išskrido pro kraštą – greit atsinaujins
-      g.globalAlpha = Math.min(1, (ZF - o.z) / 1.5) * Math.min(1, (o.z - ZN) / .4) * (o.id.includes('far') ? .9 : .8); // iš toli išryškėja, prieš pat mus – ištirpsta
-      if (o.f) { g.save(); g.translate(x + w / 2, 0); g.scale(-1, 1); g.drawImage(im, -w / 2, y, w, h); g.restore(); } else g.drawImage(im, x, y, w, h);
-    }
-    g.globalAlpha = 1;
   };
   World.prototype.rainDraw = function (ctx) { // lietus – įstrižos brūkšniai ekrane (be sluoksnių, vienas kelias)
     const wx = this.c.weather(), D = this.dz, storm = D && D.kind === 'storm' && D.hp > 0;
