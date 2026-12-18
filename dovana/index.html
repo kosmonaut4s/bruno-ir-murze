@@ -2605,7 +2605,7 @@ html[data-ui="candy"][data-ui][data-ui][data-ui][data-ui][data-ui][data-ui] .hto
 html[data-ui="candy"][data-ui][data-ui][data-ui][data-ui][data-ui][data-ui] .htop .uinxp{left:66.5% !important}
 html[data-ui="candy"][data-ui][data-ui][data-ui][data-ui][data-ui][data-ui] .htop .uicounter>b{left:68.5% !important;max-width:10cqw !important;font-size:3.9cqw !important}
 html[data-ui="candy"][data-ui][data-ui][data-ui][data-ui][data-ui][data-ui] .htop .uicounter+.uicounter>b{left:73% !important;max-width:8.5cqw !important}
-html[data-ui] .nav .nvl{font-style:normal;display:block;max-width:100%;white-space:nowrap;overflow:visible;transform:scaleX(var(--fx,1));transform-origin:center}
+html[data-ui] .nav .nvl{font-style:normal;display:block;max-width:88%;margin-left:auto;margin-right:auto;white-space:nowrap;overflow:visible;transform:scaleX(var(--fx,1));transform-origin:center}
 html[data-ui] .nav button{min-width:0}
 /* parduotuvė: ta pati juosta, fonas – išplautas salos paveikslas, kraštai sulieti */
 html[data-ui][data-ui][data-ui][data-ui][data-ui][data-ui][data-ui] .uihome.shud{height:auto !important;min-height:0 !important;display:block !important;overflow:visible !important;grid-template-columns:none !important;position:relative;z-index:3}
@@ -6847,7 +6847,8 @@ function go(name, arg, noPush) {
 // „Atgal“ grįžta į logišką vietą, o ne visada į namus. Sąrašas – kai į ekraną patenkama iš kelių vietų: grįžtame ten, iš kur atėjome (jei ta vieta sąraše), kitaip – į pirmą.
 const GAME_SCR = ['sudoku', 'domino', 'puzzle', 'mahjong', 'solitaire', 'memory', 'blocks', 'words', 'diff', 'checkers'], cameFrom = {};
 // 2.0.251: apačios meniu kortelės keičiamos ir braukiant pirštu į šoną (ne nuo slenkamų juostų, laukelių ir augintinių)
-const NAVS = ['home', 'games', 'daily', 'shop', 'more'];
+// Apatinis meniu ir braukimas – vienas sąrašas: eilė čia = eilė ekrane = braukimo eilė (2.0.442: buvo du sąrašai ir išsiskyrė)
+const NAV_DEF = { home: ['p_home', 'Namai'], daily: ['p_calendar', 'Iššūkiai'], games: ['p_games', 'Žaidimai'], shop: ['p_shop', 'Parduotuvė'], more: ['p_more', 'Daugiau'] }, NAVS = Object.keys(NAV_DEF);
 { let sw = null; const hScroll = el => { for (; el && el !== document.body; el = el.parentElement) if (el.scrollWidth > el.clientWidth + 4 && /auto|scroll/.test(getComputedStyle(el).overflowX)) return true; return false; };
   document.addEventListener('touchstart', e => { const t = e.touches[0]; sw = e.touches.length === 1 && NAVS.includes(scr) && !modalOpen() && !e.target.closest('input,textarea,select,canvas,.pw,.pet,[data-noswipe]') && !hScroll(e.target) ? [t.clientX, t.clientY, Date.now()] : null; }, { passive: true });
   document.addEventListener('touchend', e => { if (!sw) return; const t = e.changedTouches[0], dx = t.clientX - sw[0], dy = t.clientY - sw[1], ok = Math.abs(dx) > 70 && Math.abs(dx) > 1.8 * Math.abs(dy) && Date.now() - sw[2] < 700; sw = null; if (!ok || !NAVS.includes(scr) || modalOpen()) return; const n = NAVS[NAVS.indexOf(scr) + (dx < 0 ? 1 : -1)]; if (n) A.go(n); }, { passive: true }); }
@@ -6872,7 +6873,11 @@ window.addEventListener('popstate', () => {
   modal('<p style="font-size:1.15rem"><b>Ar tikrai nori išeiti iš žaidimo?</b></p><p>Jei taip – paspausk „atgal“ dar kartą.</p>', [{ label: 'Ne, likti', value: false, cls: 'primary' }]).then(homeGuard);
 }); // atidarytą didelę nuotrauką uždaro jos pačios klausytojas
 // 2.1.28: .fit tekstas, kuris netelpa į savo max-width, suspaudžiamas į plotį (--fx), o ne išlenda už ribų
-function fitTxt() { document.querySelectorAll('#app .fit').forEach(e => { const k = e.clientWidth / e.scrollWidth; e.style.setProperty('--fx', k < 1 ? k.toFixed(3) : 1); }); }
+function fitTxt() { document.querySelectorAll('#app .fit').forEach(e => { const k = e.clientWidth / e.scrollWidth; e.style.setProperty('--fx', k < 1 ? k.toFixed(3) : 1); });
+  // salų lentelės: ilgas pavadinimas (pvz. „Išgelbėk Bruno ir Murzę!“ telefono šriftu – 3 eilutės) mažinamas, kol telpa į lentelę
+  document.querySelectorAll('#app .gw2s').forEach(e => { const t = e.firstChild; if (!t || t.nodeType !== 3) return; e.style.fontSize = ''; const r = document.createRange(); r.selectNodeContents(t);
+    for (let i = 0, f = parseFloat(getComputedStyle(e).fontSize); i < 8; i++) { const b = r.getBoundingClientRect(); if (b.height <= e.clientHeight * .52 && b.width <= e.clientWidth * .84) break; e.style.fontSize = (f *= .9) + 'px'; } });
+}
 addEventListener('resize', () => setTimeout(fitTxt, 100));
 function render() {
   trPendCheck();
@@ -6985,7 +6990,7 @@ A.back = () => { SFX.tap(); goBack(); };
 const dailyLeft = () => { const d = dailyState(); return ['s', 'd', 'x'].filter(k => !d[k]).length; };
 // Apatinė navigacija – penkios pagrindinės vietos; rodoma tik jose (žaidimų lentų neuždengia)
 const nav = on => { const left = dailyLeft(), b = (to, ico, name, extra) => `<button class="${on === to ? 'on' : ''}" onclick="A.go('${to}')"${on === to ? ' aria-current="page"' : ''}>${st.settings.ui === 'candy' && PETS['hud_' + to] ? `<img class="navt" src="${PETS['hud_' + to].d}" alt="" draggable="false">` : ''}<span>${ico}</span><em class="nvl fit">${name}</em>${extra || ''}</button>`;
-  return `<nav class="nav" aria-label="Meniu">${b('home', uip('p_home'), 'Namai')}${b('daily', uip('p_calendar'), 'Iššūkiai', left ? `<i class="nb">${left}</i>` : '')}${b('games', uip('p_games'), 'Žaidimai')}${b('shop', uip('p_shop'), 'Parduotuvė')}${b('more', uip('p_more'), 'Daugiau')}</nav>`; };
+  return `<nav class="nav" aria-label="Meniu">${NAVS.map(k => b(k, uip(NAV_DEF[k][0]), NAV_DEF[k][1], k === 'daily' && left ? `<i class="nb">${left}</i>` : '')).join('')}</nav>`; };
 A.go = (s, a) => { SFX.tap(); go(s, a); };
 
 // ================= Ekranai =================
@@ -12808,7 +12813,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.441';
+const APP_VERSION = '2.0.442';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
