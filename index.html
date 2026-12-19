@@ -14439,7 +14439,7 @@ function kauEnd() {
   const a = kauTotal(KAU.card[0]), b = kauTotal(KAU.card[1]), won = a > b, el = Math.round((Date.now() - KAU.t0) / 1000);
   let paws = 0; if (won) { st.stats.kau.won++; paws = reward(ECON.kau.win); dailyEvent({ t: 'kau' }); memo('kau1', '🎲 Pirmą kartą aplošei Bruno kauliukais'); SFX.win(); const t = document.getElementById('kautab'); if (t) jAt(t, 30, J_RAIN, 90); } else { paws = reward(ECON.kau.play); SFX.soft(); }
   save(); checkAch();
-  setTimeout(() => modal(`<div class="center"${won ? ' data-confetti' : ''}><div class="ribbon">${won ? 'Laimėjai!' : a === b ? 'Lygiosios!' : 'Šįkart laimėjo Bruno'}</div>${duoHTML('pose', won ? 'duo_celebrate' : 'duo_happy', 220, 140)}<p><b>${a}</b> : <b>${b}</b> · ⏱️ ${fmtTime(el)}</p>${rewardHTML(paws)}</div>`,
+  const sc0 = scr; setTimeout(() => scr === sc0 && modal(`<div class="center"${won ? ' data-confetti' : ''}><div class="ribbon">${won ? 'Laimėjai!' : a === b ? 'Lygiosios!' : 'Šįkart laimėjo Bruno'}</div>${duoHTML('pose', won ? 'duo_celebrate' : 'duo_happy', 220, 140)}<p><b>${a}</b> : <b>${b}</b> · ⏱️ ${fmtTime(el)}</p>${rewardHTML(paws)}</div>`,
     [{ label: '🏠 Į pradžią', fn: () => { KAU = null; go('home'); } }, { label: won ? 'Dar partiją ▶' : 'Revanšas ▶', cls: 'primary', fn: () => { kauNew(); render(); } }]), 700);
 }
 GW_NEW.push({ id: 'dice', go: "A.go('kauSetup')", name: 'Kauliukai', get isNew() { return !(st.stats.kau && st.stats.kau.played); }, ok: () => true, cont: () => st.saves.dice && ['A.kauResume()', 'Kauliukus'] });
@@ -14565,7 +14565,7 @@ function pyrWin() {
   st.stats.pyr = st.stats.pyr || { played: 1, won: 0 }; st.stats.pyr.won++; st.pyr = st.pyr || { lv: 1 }; if (PYR.lv >= st.pyr.lv) st.pyr.lv = PYR.lv + 1;
   delete st.saves.pyramid; save(); checkAch(); SFX.win();
   const b = document.getElementById('pyrb'); if (b) jAt(b, 30, J_RAIN, 90);
-  setTimeout(() => modal(`<div class="center" data-confetti><div class="ribbon">Piramidė išardyta!</div><div class="trjstars">${[1, 2, 3].map(j => `<span class="${j <= s ? 'on' : ''}" style="--d:${j * .18}s">${ic('star')}</span>`).join('')}</div>${duoHTML('pose', 'duo_celebrate', 220, 140)}<p><b>${PYR.lv} lygis</b> · ⏱️ ${fmtTime(el)}</p>${rewardHTML(paws)}</div>`,
+  const sc0 = scr; setTimeout(() => scr === sc0 && modal(`<div class="center" data-confetti><div class="ribbon">Piramidė išardyta!</div><div class="trjstars">${[1, 2, 3].map(j => `<span class="${j <= s ? 'on' : ''}" style="--d:${j * .18}s">${ic('star')}</span>`).join('')}</div>${duoHTML('pose', 'duo_celebrate', 220, 140)}<p><b>${PYR.lv} lygis</b> · ⏱️ ${fmtTime(el)}</p>${rewardHTML(paws)}</div>`,
     [{ label: '🏠 Į pradžią', fn: () => { PYR = null; go('home'); } }, { label: `Toliau: ${st.pyr.lv} lygis ▶`, cls: 'primary', fn: () => { pyrNew(st.pyr.lv); render(); } }]), 600);
 }
 GW_NEW.push({ id: 'pyramid', go: "A.go('pyrSetup')", name: 'Piramidė', get isNew() { return !(st.stats.pyr && st.stats.pyr.won); }, ok: () => true, cont: () => st.saves.pyramid && ['A.pyrResume()', 'Piramidę'] });
@@ -14658,7 +14658,7 @@ function rvsEnd() {
   const won = a > c; let paws;
   if (won) { st.stats.rvs.won++; paws = reward(ECON.rvs.win[RVS.lvl]); dailyEvent({ t: 'rvs' }); memo('rvs1', '🍪 Pirmą kartą aplošei Murzę sausainiais'); SFX.win(); const bd = document.getElementById('rvsb'); if (bd) jAt(bd, 30, J_RAIN, 90); } else { paws = reward(ECON.rvs.play); SFX.soft(); }
   save(); checkAch();
-  setTimeout(() => modal(`<div class="center"${won ? ' data-confetti' : ''}><div class="ribbon">${won ? 'Laimėjai!' : a === c ? 'Lygiosios!' : 'Šįkart laimėjo Murzė'}</div>${duoHTML('pose', won ? 'duo_celebrate' : 'duo_happy', 220, 140)}<p>${rvsDisc(1, ' sm')} <b>${a}</b> : <b>${c}</b> ${rvsDisc(2, ' sm')}</p>${rewardHTML(paws)}</div>`,
+  const sc0 = scr; setTimeout(() => scr === sc0 && modal(`<div class="center"${won ? ' data-confetti' : ''}><div class="ribbon">${won ? 'Laimėjai!' : a === c ? 'Lygiosios!' : 'Šįkart laimėjo Murzė'}</div>${duoHTML('pose', won ? 'duo_celebrate' : 'duo_happy', 220, 140)}<p>${rvsDisc(1, ' sm')} <b>${a}</b> : <b>${c}</b> ${rvsDisc(2, ' sm')}</p>${rewardHTML(paws)}</div>`,
     [{ label: '🏠 Į pradžią', fn: () => { RVS = null; go('home'); } }, { label: won ? 'Dar partiją ▶' : 'Revanšas ▶', cls: 'primary', fn: () => { rvsNew(RVS.lvl); render(); } }]), 800);
 }
 GW_NEW.push({ id: 'reversi', go: "A.go('rvsSetup')", name: 'Sausainiai', get isNew() { return !(st.stats.rvs && st.stats.rvs.played); }, ok: () => true, cont: () => st.saves.reversi && ['A.rvsResume()', 'Sausainius'] });
@@ -14749,13 +14749,13 @@ function grwBest() { st.grw = st.grw || {}; const top = Math.max(...GRW.t.filter
 function grwWin() {
   GRW.won = 1; const top = grwBest(); st.stats.grw.won++; const paws = reward(ECON.grw.win); dailyEvent({ t: 'grw' }); memo('grw1', '🎂 Užaugintas pirmasis tortas'); grwSave(); checkAch(); SFX.win();
   const b = document.getElementById('grwb'); if (b) jAt(b, 30, J_RAIN, 90);
-  setTimeout(() => modal(`<div class="center" data-confetti><div class="ribbon">Užauginai tortą!</div>${grwTile(top, ' big')}${duoHTML('pose', 'duo_celebrate', 220, 140)}<p>Taškai: <b>${GRW.score}</b></p>${rewardHTML(paws)}</div>`,
+  const sc0 = scr; setTimeout(() => scr === sc0 && modal(`<div class="center" data-confetti><div class="ribbon">Užauginai tortą!</div>${grwTile(top, ' big')}${duoHTML('pose', 'duo_celebrate', 220, 140)}<p>Taškai: <b>${GRW.score}</b></p>${rewardHTML(paws)}</div>`,
     [{ label: '🏠 Į pradžią', fn: () => go('home') }, { label: 'Auginti toliau ▶', cls: 'primary', fn: () => { if (!grwCanMove()) grwOver(); } }]), 500);
 }
 function grwOver() {
   GRW.over = 1; const top = grwBest(), paws = GRW.paid ? 0 : reward(Math.max(1, grwLv(top) - 3) * ECON.grw.step); GRW.paid = 1; delete st.saves.grow; // po atšaukimo antrą kartą nemokama
   save(); checkAch(); SFX.soft();
-  setTimeout(() => modal(`<div class="center"><div class="ribbon">Lenta pilna</div>${grwTile(top, ' big')}<p>Taškai: <b>${GRW.score}</b>${GRW.score >= (st.grw.best | 0) ? ' – naujas rekordas!' : ''}</p>${paws ? rewardHTML(paws) : ''}</div>`,
+  const sc0 = scr; setTimeout(() => scr === sc0 && modal(`<div class="center"><div class="ribbon">Lenta pilna</div>${grwTile(top, ' big')}<p>Taškai: <b>${GRW.score}</b>${GRW.score >= (st.grw.best | 0) ? ' – naujas rekordas!' : ''}</p>${paws ? rewardHTML(paws) : ''}</div>`,
     [{ label: '↶ Atšaukti', fn: () => { GRW.over = 0; A.grwUndo(); } }, { label: 'Iš naujo ▶', cls: 'primary', fn: () => { grwNew(); render(); } }]), 600);
 }
 GW_NEW.push({ id: 'grow', go: "A.go('grwSetup')", name: 'Augink derlių', get isNew() { return !(st.stats.grw && st.stats.grw.played); }, ok: () => true, cont: () => st.saves.grow && ['A.grwResume()', 'Auginti derlių'] });
@@ -14843,7 +14843,7 @@ function mncEndGame() {
   const a = MNC.b[6], c = MNC.b[13], won = a > c; let paws;
   if (won) { st.stats.mnc.won++; paws = reward(ECON.mnc.win[MNC.lvl]); dailyEvent({ t: 'mnc' }); memo('mnc1', '🌰 Pirmą kartą aplošei Bruno pupelėmis'); SFX.win(); const bd = document.getElementById('mncb'); if (bd) jAt(bd, 30, J_RAIN, 90); } else { paws = reward(ECON.mnc.play); SFX.soft(); }
   save(); checkAch();
-  setTimeout(() => modal(`<div class="center"${won ? ' data-confetti' : ''}><div class="ribbon">${won ? 'Laimėjai!' : a === c ? 'Lygiosios!' : 'Šįkart laimėjo Bruno'}</div>${duoHTML('pose', won ? 'duo_celebrate' : 'duo_happy', 220, 140)}<p>Tavo aruode <b>${a}</b> · Bruno aruode <b>${c}</b></p>${rewardHTML(paws)}</div>`,
+  const sc0 = scr; setTimeout(() => scr === sc0 && modal(`<div class="center"${won ? ' data-confetti' : ''}><div class="ribbon">${won ? 'Laimėjai!' : a === c ? 'Lygiosios!' : 'Šįkart laimėjo Bruno'}</div>${duoHTML('pose', won ? 'duo_celebrate' : 'duo_happy', 220, 140)}<p>Tavo aruode <b>${a}</b> · Bruno aruode <b>${c}</b></p>${rewardHTML(paws)}</div>`,
     [{ label: '🏠 Į pradžią', fn: () => { MNC = null; go('home'); } }, { label: won ? 'Dar partiją ▶' : 'Revanšas ▶', cls: 'primary', fn: () => { mncNew(MNC.lvl); render(); } }]), 800);
 }
 GW_NEW.push({ id: 'mancala', go: "A.go('mncSetup')", name: 'Pupelės', get isNew() { return !(st.stats.mnc && st.stats.mnc.played); }, ok: () => true, cont: () => st.saves.mancala && ['A.mncResume()', 'Pupeles'] });
@@ -14922,7 +14922,7 @@ function ltoEnd(who) {
   const won = !who; let paws;
   if (won) { st.stats.lto.won++; paws = reward(ECON.lto.win); dailyEvent({ t: 'lto' }); memo('lto1', '🔢 Pirmą kartą laimėjai Loto'); SFX.win(); const c = document.getElementById('ltocards'); if (c) jAt(c, 30, J_RAIN, 90); } else { paws = reward(ECON.lto.play); SFX.soft(); say(who === 'Murzė' ? 'murze' : 'bruno', who === 'Murzė' ? 'Murr! Loto! Visa kortelė!' : 'Vau! Loto! Visa kortelė!', true); }
   save(); checkAch();
-  setTimeout(() => modal(`<div class="center"${won ? ' data-confetti' : ''}><div class="ribbon">${won ? 'Loto! Laimėjai!' : `Laimėjo ${who}`}</div>${duoHTML('pose', won ? 'duo_celebrate' : 'duo_happy', 220, 140)}<p>Ištraukta skaičių: <b>${LTO.drawn.length}</b>${LTO.row === 'mama' ? ' · eilutės prizas – tavo!' : ''}</p>${rewardHTML(paws)}</div>`,
+  const sc0 = scr; setTimeout(() => scr === sc0 && modal(`<div class="center"${won ? ' data-confetti' : ''}><div class="ribbon">${won ? 'Loto! Laimėjai!' : `Laimėjo ${who}`}</div>${duoHTML('pose', won ? 'duo_celebrate' : 'duo_happy', 220, 140)}<p>Ištraukta skaičių: <b>${LTO.drawn.length}</b>${LTO.row === 'mama' ? ' · eilutės prizas – tavo!' : ''}</p>${rewardHTML(paws)}</div>`,
     [{ label: '🏠 Į pradžią', fn: () => { LTO = null; go('home'); } }, { label: 'Dar partiją ▶', cls: 'primary', fn: () => { ltoNew(LTO.cards.length); render(); } }]), won ? 900 : 1500);
 }
 GW_NEW.push({ id: 'loto', go: "A.go('ltoSetup')", name: 'Loto', get isNew() { return !(st.stats.lto && st.stats.lto.played); }, ok: () => true, cont: () => st.saves.loto && ['A.ltoResume()', 'Loto'] });
@@ -15077,7 +15077,7 @@ function nrdCheckEnd() {
   const won = s.o[0] === 15, mars = won ? !s.o[1] : !s.o[0]; let paws;
   if (won) { st.stats.nrd.won++; paws = reward(ECON.nrd.win[NRD.lvl] + (mars ? ECON.nrd.mars : 0)); dailyEvent({ t: 'nrd' }); memo('nrd1', '🎲 Pirmą kartą aplošei Bruno nardais'); SFX.win(); const bd = document.getElementById('nrdb'); if (bd) jAt(bd, 30, J_RAIN, 90); } else { paws = reward(ECON.nrd.play); SFX.soft(); }
   save(); checkAch();
-  setTimeout(() => modal(`<div class="center"${won ? ' data-confetti' : ''}><div class="ribbon">${won ? (mars ? 'Marsas! Laimėjai!' : 'Laimėjai!') : 'Šįkart laimėjo Bruno'}</div>${duoHTML('pose', won ? 'duo_celebrate' : 'duo_happy', 220, 140)}<p>Tavo išneštos <b>${s.o[0]}</b> · Bruno <b>${s.o[1]}</b>${won && mars ? '<br>Bruno neišnešė nė vienos – dvigubas džiaugsmas!' : ''}</p>${rewardHTML(paws)}</div>`,
+  const sc0 = scr; setTimeout(() => scr === sc0 && modal(`<div class="center"${won ? ' data-confetti' : ''}><div class="ribbon">${won ? (mars ? 'Marsas! Laimėjai!' : 'Laimėjai!') : 'Šįkart laimėjo Bruno'}</div>${duoHTML('pose', won ? 'duo_celebrate' : 'duo_happy', 220, 140)}<p>Tavo išneštos <b>${s.o[0]}</b> · Bruno <b>${s.o[1]}</b>${won && mars ? '<br>Bruno neišnešė nė vienos – dvigubas džiaugsmas!' : ''}</p>${rewardHTML(paws)}</div>`,
     [{ label: '🏠 Į pradžią', fn: () => { NRD = null; go('home'); } }, { label: won ? 'Dar partiją ▶' : 'Revanšas ▶', cls: 'primary', fn: () => { nrdNew(NRD.lvl); render(); } }]), 900);
   return true;
 }
@@ -15183,7 +15183,7 @@ function btsCheck() {
   if (won) { st.stats.bts.won++; paws = reward(ECON.bts.win[BTS.lvl]); dailyEvent({ t: 'bts' }); memo('bts1', '⚓ Pirmą kartą laimėjai jūrų mūšį'); SFX.win(); const el = document.getElementById('btsbr'); if (el) jAt(el, 30, J_RAIN, 90); }
   else { paws = reward(ECON.bts.play); SFX.soft(); BTS.br.ships.forEach((_, i) => { if (!BTS.br.sunk.includes(i)) BTS.br.sunk.push(i); }); btsDraw(); } // pralaimėjus parodomi Bruno laivai
   save(); checkAch();
-  setTimeout(() => modal(`<div class="center"${won ? ' data-confetti' : ''}><div class="ribbon">${won ? 'Pergalė jūroje!' : 'Šįkart laimėjo Bruno'}</div>${duoHTML('pose', won ? 'duo_celebrate' : 'duo_happy', 220, 140)}<p>${won ? `Tavo laivų liko: <b>${btsLeft(BTS.me)}</b>` : 'Bruno laivai dabar matomi viršuje.'}</p>${rewardHTML(paws)}</div>`,
+  const sc0 = scr; setTimeout(() => scr === sc0 && modal(`<div class="center"${won ? ' data-confetti' : ''}><div class="ribbon">${won ? 'Pergalė jūroje!' : 'Šįkart laimėjo Bruno'}</div>${duoHTML('pose', won ? 'duo_celebrate' : 'duo_happy', 220, 140)}<p>${won ? `Tavo laivų liko: <b>${btsLeft(BTS.me)}</b>` : 'Bruno laivai dabar matomi viršuje.'}</p>${rewardHTML(paws)}</div>`,
     [{ label: '🏠 Į pradžią', fn: () => { BTS = null; go('home'); } }, { label: won ? 'Naujas mūšis ▶' : 'Revanšas ▶', cls: 'primary', fn: () => { btsNew(BTS.lvl); render(); } }]), 1000);
   return true;
 }
@@ -15388,7 +15388,7 @@ function mluEnd(w) {
   if (won) { st.stats.mlu.won++; paws = reward(ECON.mlu.win[MLU.lvl]); dailyEvent({ t: 'mlu' }); memo('mlu1', '🪵 Pirmą kartą aplošei Bruno malūnu'); SFX.win(); const bd = document.getElementById('mlub'); if (bd) jAt(bd, 30, J_RAIN, 90); }
   else { paws = reward(ECON.mlu.play); SFX.soft(); }
   save(); checkAch();
-  setTimeout(() => modal(`<div class="center"${won ? ' data-confetti' : ''}><div class="ribbon">${won ? 'Laimėjai!' : w ? 'Šįkart laimėjo Bruno' : 'Lygiosios!'}</div>${duoHTML('pose', won ? 'duo_celebrate' : 'duo_happy', 220, 140)}<p>${w ? `${won ? 'Bruno' : 'Tau'} liko akmenukų: <b>${mluCount(MLU.s.b, 3 - w) + MLU.s.hand[3 - w]}</b>` : 'Ilgai niekas nesudėjo malūno.'}</p>${rewardHTML(paws)}</div>`,
+  const sc0 = scr; setTimeout(() => scr === sc0 && modal(`<div class="center"${won ? ' data-confetti' : ''}><div class="ribbon">${won ? 'Laimėjai!' : w ? 'Šįkart laimėjo Bruno' : 'Lygiosios!'}</div>${duoHTML('pose', won ? 'duo_celebrate' : 'duo_happy', 220, 140)}<p>${w ? `${won ? 'Bruno' : 'Tau'} liko akmenukų: <b>${mluCount(MLU.s.b, 3 - w) + MLU.s.hand[3 - w]}</b>` : 'Ilgai niekas nesudėjo malūno.'}</p>${rewardHTML(paws)}</div>`,
     [{ label: '🏠 Į pradžią', fn: () => { MLU = null; go('home'); } }, { label: won ? 'Dar partiją ▶' : 'Revanšas ▶', cls: 'primary', fn: () => { mluNew(MLU.lvl); render(); } }]), 1000);
 }
 GW_NEW.push({ id: 'mill', go: "A.go('mluSetup')", name: 'Malūnas', get isNew() { return !(st.stats.mlu && st.stats.mlu.played); }, ok: () => true, cont: () => st.saves.mill && ['A.mluResume()', 'Malūną'] });
@@ -17393,7 +17393,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.484';
+const APP_VERSION = '2.0.485';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
