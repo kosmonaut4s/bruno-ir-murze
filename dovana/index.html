@@ -2619,7 +2619,7 @@ html[data-ui="candy"][data-ui][data-ui][data-ui][data-ui][data-ui][data-ui] .hto
 html[data-ui="candy"][data-ui][data-ui][data-ui][data-ui][data-ui][data-ui][data-ui] .htop .uixp{left:31% !important;width:64.3% !important;top:34% !important;height:10.6% !important;z-index:1 !important;border-radius:2px 999px 999px 2px !important;background:none !important;box-shadow:none !important;overflow:hidden !important} /* lizdas išmatuotas nuo fono: kairysis kraštas po žvaigžde (status), dešinysis apvalus; takelis – pats violetinis lizdas */.uihead>.hstar{display:none}html[data-ui="candy"][data-ui][data-ui][data-ui][data-ui][data-ui][data-ui][data-ui] .htop .uihead>.hstar{display:block !important;position:absolute !important;left:3.286% !important;top:23.31% !important;width:10.929% !important;height:33.566% !important;margin:0 !important;padding:0 !important;background:var(--hud-star) 0 0/100% 100% no-repeat !important;z-index:2 !important;pointer-events:none} /* žvaigždė (fono dalis) virš XP juostos: tas pats fonas, apkirptas apskritimu */html[data-ui="candy"][data-ui][data-ui][data-ui][data-ui][data-ui][data-ui][data-ui] .htop .uinxp{z-index:3 !important}html[data-ui="candy"][data-ui][data-ui][data-ui][data-ui][data-ui][data-ui][data-ui] .htop .uilv{z-index:3 !important}html[data-ui="candy"][data-ui][data-ui][data-ui][data-ui][data-ui][data-ui][data-ui][data-ui] .htop .uixp i{min-width:0 !important;width:calc(15.4% + var(--p) * .846%) !important} /* juostos priekis po žvaigžde (31%–40.9% = 15.4% juostos), likusi dalis = progresas lizde */html[data-ui="candy"][data-ui][data-ui][data-ui][data-ui][data-ui][data-ui][data-ui] .htop .uixp i{border-radius:0 999px 999px 0 !important;min-width:9% !important;box-shadow:inset 0 2px 0 rgba(255,255,255,.45),inset 0 -2px 0 rgba(0,80,0,.25) !important}html[data-ui="candy"][data-ui][data-ui][data-ui][data-ui][data-ui][data-ui] .htop .uixp i{border-radius:999px !important;min-width:14%}html[data-ui="candy"][data-ui][data-ui][data-ui][data-ui][data-ui][data-ui] .htop .uinxp small{font-size:.72em;opacity:.9}html[data-ui="candy"][data-ui][data-ui][data-ui][data-ui][data-ui][data-ui] .htop .uinxp{left:70.5% !important;max-width:16.5cqw !important;font-size:2.7cqw !important;letter-spacing:-.01em;text-shadow:0 0 2px #1d4d00,0 1px 2px rgba(0,0,0,.7) !important} /* 2.0.487: XP juosta prasideda už žvaigždės – nebėra nukirpta */
 html[data-ui="candy"][data-ui][data-ui][data-ui][data-ui][data-ui][data-ui] .htop .uicounter>b{left:68.5% !important;max-width:10cqw !important;font-size:3.9cqw !important}
 html[data-ui="candy"][data-ui][data-ui][data-ui][data-ui][data-ui][data-ui] .htop .uicounter+.uicounter>b{left:73% !important;max-width:8.5cqw !important}
-html[data-ui] .nav .nvl{font-style:normal;display:block;max-width:88%;margin-left:auto;margin-right:auto;white-space:nowrap;overflow:visible;transform:scaleX(var(--fx,1));transform-origin:center}
+html[data-ui] .nav .nvl{font-style:normal;display:block;max-width:100%;margin-left:auto;margin-right:auto;white-space:nowrap;overflow:visible;transform:scaleX(var(--fx,1));transform-origin:center}
 html[data-ui] .nav button{min-width:0}
 /* parduotuvė: ta pati juosta, fonas – išplautas salos paveikslas, kraštai sulieti */
 html[data-ui][data-ui][data-ui][data-ui][data-ui][data-ui][data-ui] .uihome.shud{height:auto !important;min-height:0 !important;display:block !important;overflow:visible !important;grid-template-columns:none !important;position:relative;z-index:3}
@@ -2661,7 +2661,7 @@ html[data-ui][data-ui][data-ui][data-ui][data-ui][data-ui] .uihome.htop :is(.uil
 html .memb{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))!important;width:min(100%,780px)}
 html .blkb{width:min(100%,600px,58dvh)}html .chkb{width:min(100%,640px,60dvh)}} /* html – šios taisyklės aukščiau už bazines */
 .smapw{display:flex;justify-content:center;overflow:hidden;flex:1 1 0;min-height:0;margin:0 -12px} /* sala per visą aukštį iki juostos; šonuose kerpamas tik dangus */
-.smap{position:relative;flex:none;height:100%;aspect-ratio:941/1330;max-width:none}
+.smap{position:relative;flex:none;height:100%;aspect-ratio:941/1330;max-width:none}.smapw{container-type:size;align-items:center}html[data-ui][data-ui][data-ui][data-ui][data-ui] .nav .nvl.nvlong{font-size:.86em !important;letter-spacing:-.03em !important;margin-top:2px !important} /* ilgas užrašas (Parduotuvė) – mažesnis šriftas, ne suspaustos raidės */.smapw>.smap{height:auto;width:min(100cqw,100cqh * 941 / 1330)} /* visas žemėlapis matomas: siauruose ekranuose kraštuose nebenukerpa namelių */
 .smap>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .smh{position:absolute;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:18px}
 .smh:active{background:rgba(255,255,255,.25)}
@@ -7711,7 +7711,7 @@ const topbar = (title, extra = '') => !extra && st.settings.ui === 'candy' && PE
 A.back = () => { SFX.tap(); goBack(); };
 const dailyLeft = () => { const d = dailyState(); return ['s', 'd', 'x'].filter(k => !d[k]).length; };
 // Apatinė navigacija – penkios pagrindinės vietos; rodoma tik jose (žaidimų lentų neuždengia)
-const nav = on => { const left = dailyLeft(), b = (to, ico, name, extra) => `<button class="${on === to ? 'on' : ''}" onclick="A.go('${to}')"${on === to ? ' aria-current="page"' : ''}>${st.settings.ui === 'candy' && PETS['hud_' + to] ? `<img class="navt" src="${PETS['hud_' + to].d}" alt="" draggable="false">` : ''}<span>${ico}</span><em class="nvl fit">${name}</em>${extra || ''}</button>`;
+const nav = on => { const left = dailyLeft(), b = (to, ico, name, extra) => `<button class="${on === to ? 'on' : ''}" onclick="A.go('${to}')"${on === to ? ' aria-current="page"' : ''}>${st.settings.ui === 'candy' && PETS['hud_' + to] ? `<img class="navt" src="${PETS['hud_' + to].d}" alt="" draggable="false">` : ''}<span>${ico}</span><em class="nvl fit${name.length > 8 ? ' nvlong' : ''}">${name}</em>${extra || ''}</button>`;
   return `<nav class="nav" aria-label="Meniu">${NAVS.map(k => b(k, uip(NAV_DEF[k][0]), NAV_DEF[k][1], k === 'daily' && left ? `<i class="nb">${left}</i>` : '')).join('')}</nav>`; };
 A.go = (s, a) => { SFX.tap(); if (s === 'home' && scr === 'home' && eggTap('home', 5) && eggFind('home')) return; go(s, a); };
 
@@ -9605,7 +9605,7 @@ function smFit() { const f = () => document.querySelectorAll('.smp').forEach(b =
 A.bankGo = () => { go('shop'); A.shopGo('bank'); };
 A.shopMapOn = () => { shopMap = true; SFX.tap(); render(); };
 SCREENS.shop = () => {
-  if (shopMap && st.settings.ui === 'candy' && PETS.shop_map) return `<div class="smscr"><div class="uihome htop shud">${hudHead()}</div>${PETS.shop_map_bg ? `<div class="smbg" style="background-image:${cssU(PETS.shop_map_bg.d)}"></div>` : ''}<div class="smapw"><div class="smap"><img src="${PETS.shop_map.d}" alt="" draggable="false" onload="smFit()">${SHOP_MAP.map(([k, l, [x, y, w, h], [px, py, pw, ph]]) => `<button class="smh" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%" onclick="A.shopGo('${k}')" aria-label="${l}"></button><b class="smp" style="left:${px}%;top:${py}%;width:${pw}%;height:${ph}%"><span>${l}</span></b>`).join('')}</div></div>${nav('shop')}</div>`;
+  if (shopMap && st.settings.ui === 'candy' && PETS.shop_map) return `<div class="smscr"><div class="uihome htop shud">${hudHead()}</div>${PETS.shop_map_bg ? `<div class="smbg" style="background:linear-gradient(#7fc6f6,#b9e0fb 40%,#e6f2fd 75%,#d9d3f4)"></div>` : ''}<div class="smapw"><div class="smap"><img src="${PETS.shop_map.d}" alt="" draggable="false" onload="smFit()">${SHOP_MAP.map(([k, l, [x, y, w, h], [px, py, pw, ph]]) => `<button class="smh" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%" onclick="A.shopGo('${k}')" aria-label="${l}"></button><b class="smp" style="left:${px}%;top:${py}%;width:${pw}%;height:${ph}%"><span>${l}</span></b>`).join('')}</div></div>${nav('shop')}</div>`;
   const buyable = SHOP.length, got = SHOP.filter(i => owns(i[0], i[1])).length;
   let main = '';
   const cats = shopCat === 'domino' ? ['table', 'tiles'] : [shopCat];
@@ -17661,7 +17661,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.491';
+const APP_VERSION = '2.0.492';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
