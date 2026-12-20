@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#8fd0f0">
+<meta name="color-scheme" content="light dark"><!-- kaip Mamos namuose: tada Edge/Chrome priverstinai netamsina sodo („only light“ nepadeda) -->
+<title>Bruno ir Murzės sodas</title>
+<link rel="stylesheet" href="css/sodas.css">
+</head>
+<body>
+<div id="sky"><i class="cl c1"></i><i class="cl c2"></i><i class="cl c3"></i></div>
+<canvas id="world" aria-label="Sodas"></canvas>
+
+<header id="hud">
+  <div id="topbar">
+    <button class="tb-lvl" data-open="statistika" aria-label="Lygis"><span id="h-lvl">1</span></button>
+    <div class="tb-mid">
+      <div class="tb-xpbox"><span class="tb-xp"><i id="h-xp"></i></span><b class="tb-xpt" id="h-xpt">0 / 20 XP</b></div>
+      <div class="tb-stats">
+        <div class="tb-chip tb-coins" aria-label="Monetos"><img data-asset="ui/coin" alt=""><b id="h-coins">0</b></div>
+        <div class="tb-chip tb-stars" aria-label="Žvaigždutės"><img src="assets/garden/ui/tb_staric.png" alt=""><b id="h-stars">0</b></div>
+        <button class="tb-chip tb-wx" id="h-wx" aria-label="Oras"><img id="h-wxi" alt=""><b id="h-wxt">20°</b></button>
+      </div>
+    </div>
+    <button class="tb-home" onclick="location.href='../'" aria-label="Atgal į Mamos namus">Namai</button>
+  </div>
+  <div class="hrow">
+    <button id="quest" class="pill" data-open="uzduotys" aria-label="Užduotis"><span class="qt" id="q-title"></span><span class="qn" id="q-name"></span><span class="qp"><span class="qb"><i id="q-bar"></i></span><span class="qc" id="q-count"></span></span></button>
+    <button class="pill" data-open="inventorius" id="p-store">📦 0/0</button>
+  </div>
+  <button class="pill go hidden" id="p-collect">🧺 Surinkti viską</button>
+</header>
+<div id="side">
+  <button class="round" id="b-build" data-open="statyti"><img data-asset="ui/btn_build" alt=""><small>Statyti</small></button>
+  <button class="round" id="b-dig"><img data-asset="ui/btn_dig" alt=""><span class="emo fb">⛏️</span><small>Kasti</small></button>
+</div>
+
+<nav id="nav">
+  <button data-open="sodas" class="on"><img data-asset="ui/nav2_garden" alt=""><span>Sodas</span></button>
+  <button data-open="augalai"><img data-asset="ui/nav2_plants" alt=""><span>Augalai</span></button>
+  <button data-open="parduotuve"><img data-asset="ui/nav2_shop" alt=""><span>Parduotuvė</span></button>
+  <button data-open="gyvunai"><img data-asset="ui/nav2_animals" alt=""><span>Gyvūnai</span></button>
+  <button data-open="uzduotys"><img data-asset="ui/nav2_gifts" alt=""><span>Dovanos</span><em id="n-badge" class="hidden">0</em></button>
+  <button data-open="nustatymai"><img data-asset="ui/nav2_more" alt=""><span>Daugiau</span></button>
+</nav>
+
+<section id="sheet" class="hidden" role="dialog" aria-modal="false">
+  <header><h2 id="sh-title"></h2><button id="sh-close" aria-label="Uždaryti">✕</button></header>
+  <div id="sh-tabs"></div>
+  <div id="sh-body"></div>
+</section>
+<div id="placebar" class="hidden">
+  <span id="pb-text"></span>
+  <button id="pb-flip">↔ Pasukti</button><button id="pb-store">📦</button><button id="pb-ok" class="go">✔ Padėti</button><button id="pb-no">✕</button>
+</div>
+<div id="toolbar" class="hidden">
+  <span id="tb-hint"></span>
+  <button data-tool="dig"><b class="emo">⛏️</b><span>Kasti · 🪙<i id="tb-cost">5</i></span></button><button data-tool="path"><b class="emo">🧱</b>Takas</button><button data-tool="grass"><b class="emo">🌿</b>Žolė</button><button id="tb-done"><b>✔</b>Baigti</button>
+</div>
+<div id="modal" class="hidden"><div class="box" id="md-box"></div></div>
+<div id="toast"></div>
+<div id="boot">Kraunamas sodas…</div>
+
+<script src="gen/game.js"></script>
+<script src="src/core.js"></script>
+<script src="src/assets.js"></script>
+<script src="src/world.js"></script>
+<script src="src/pets.js"></script>
+<script src="src/ui.js"></script>
+<script src="src/audio.js"></script>
+<script src="src/main.js"></script>
+<script>(function(){var V='2.0.493',n=function(v){return String(v||0).split('.').reduce(function(a,x){return a*1000+(+x||0)},0)},busy=0,ready=0,sw=navigator.serviceWorker;
+function go(){try{window.SodasGame&&SodasGame.save()}catch(e){}location.reload()}
+function show(){if(ready)return;ready=1;var b=document.createElement('button');b.id='bm-upd';b.textContent='✨ Nauja versija – 🔄 Atnaujinti';b.onclick=go;
+b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 118px);z-index:40;height:48px;padding:0 18px;border:3px solid #c98f4f;border-radius:24px;background:linear-gradient(#8fdc5a,#4c9e2a);color:#fff;font:800 18px Baloo,sans-serif;text-shadow:0 1px 0 #2f6b17;box-shadow:0 3px 0 #a3713a,0 4px 10px rgba(0,0,0,.3);white-space:nowrap';document.body.appendChild(b)}
+function check(){if(busy||ready||!navigator.onLine)return;busy=1;fetch('../version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
+if(n(j.version)<=n(V)){busy=0;return}if(!sw||!sw.controller){busy=0;show();return}
+var t=setTimeout(show,15000);sw.addEventListener('controllerchange',function(){clearTimeout(t);show()},{once:true});sw.getRegistration('../').then(function(r){r&&r.update()})}).catch(function(){busy=0})}
+setTimeout(check,3000);setInterval(function(){if(!document.hidden)check()},60000);addEventListener('online',check);
+document.addEventListener('visibilitychange',function(){if(document.hidden){if(ready)go()}else check()})})()</script>
+</body>
+</html>

@@ -1,0 +1,295 @@
+@font-face{font-family:Baloo;src:url(../assets/fonts/baloo2-extrabold.woff2) format('woff2');font-weight:800}
+@font-face{font-family:Baloo;src:url(../assets/fonts/baloo2-medium.woff2) format('woff2');font-weight:500}
+:root{--ink:#5a3517;--wood:#8a5a2b;--wood2:#c98f4f;--cream:#fff8ea;--green:#5fb236;--green2:#3f8a1f;--line:#e2cfa9;--safe-b:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;font-family:Baloo,"Segoe UI",system-ui,sans-serif;color:var(--ink);user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+.hidden{display:none!important}
+.emo{font-family:"Segoe UI Emoji","Noto Color Emoji",sans-serif;font-weight:400}
+@media (prefers-color-scheme:dark){:root{color-scheme:light dark}} /* sodas pats valdo spalvas – naršyklė jo netamsina */
+#sky{position:fixed;inset:0;background:url(../assets/garden/world/sky_bg.webp) center/cover no-repeat,linear-gradient(#8fd0f0 0%,#c6ebf7 55%,#eaf7e2 100%);overflow:hidden}
+#sky .cl{position:absolute;width:260px;height:80px;border-radius:50px;background:#fff;opacity:.75;filter:blur(2px);box-shadow:60px -26px 0 8px #fff,140px -6px 0 -4px #fff}
+#sky .c1{top:22%;left:-80px;animation:cloud 90s linear infinite}#sky .c2{top:62%;left:-300px;animation:cloud 130s linear infinite -40s}#sky .c3{top:85%;left:-200px;animation:cloud 110s linear infinite -70s;opacity:.6}
+@keyframes cloud{to{transform:translateX(130vw)}}
+body.noanim #sky .cl{animation:none}
+#sky .skyold{position:absolute;inset:0;background:center/cover no-repeat;transition:opacity 20s linear;pointer-events:none}
+#sky .cl{display:none} /* debesys jau nupiešti fone; judantys sluoksniai telefone mirga */
+#world{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+
+/* Viršus: 2 eilutės po 48px, bendra 8px paraštė; kreminės lentelės kaip apatinis meniu */
+#hud{position:fixed;left:0;right:0;top:0;display:flex;flex-direction:column;gap:6px;padding:calc(env(safe-area-inset-top,0px) + 8px) 8px 0;pointer-events:none;z-index:2}
+.hrow{display:flex;align-items:center;gap:6px;pointer-events:none}
+.hrow>*,#p-collect{pointer-events:auto}
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:48px;padding:0 12px;border:3px solid #c98f4f;border-radius:24px;background:linear-gradient(#fffaf0,#f3e3c3);color:#4a2a10;font-weight:800;font-size:20px;line-height:1;white-space:nowrap;box-shadow:0 3px 0 #a3713a,0 4px 8px rgba(0,0,0,.25)}
+.hrow>.pill:not(#quest){min-width:96px;flex:none}
+.pill .ic{width:28px;height:28px;object-fit:contain;flex:none;font-size:24px;line-height:28px;text-align:center}
+.pill b{flex:1;text-align:right}
+.pill.go{background:linear-gradient(#8fdc5a,#4c9e2a);border-color:#3f8a1f;color:#fff;text-shadow:0 1px 1px #1f4a0c,0 0 3px #1f4a0c;box-shadow:0 3px 0 #2f6b17,0 4px 8px rgba(0,0,0,.25)}
+.lvl{flex:1;min-width:0;display:flex;align-items:center;height:48px}
+.lvl>b{position:relative;z-index:1;flex:none;width:52px;height:52px;border-radius:50%;border:3px solid #c98f4f;background:radial-gradient(circle at 50% 30%,#8fdc5a,#3f8a1f);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;line-height:1;text-shadow:0 1px 1px #1f4a0c,0 0 3px #1f4a0c;box-shadow:0 3px 0 #a3713a,0 4px 8px rgba(0,0,0,.25)}
+.lvl small{font-size:10px}
+.lvl span#h-lvl{font-size:22px}
+.lvl .xp{flex:1;min-width:30px;max-width:150px;height:22px;margin-left:-8px;border:3px solid #c98f4f;border-left:0;border-radius:0 12px 12px 0;background:#e9d2a8;overflow:hidden;box-shadow:inset 0 2px 2px rgba(0,0,0,.2)}
+.lvl .xp i{display:block;height:100%;width:0;background:linear-gradient(#a9ec6f,#4c9e2a);transition:width .4s}
+#quest{flex:1;min-width:0;flex-direction:column;align-items:stretch;gap:4px;padding:0 14px;text-align:left}
+#quest .qn,#quest .qt{font-size:16px;overflow:hidden;text-overflow:ellipsis}
+#quest .qt{display:none}
+#quest .qp{display:flex;align-items:center;gap:8px}
+#quest .qb{flex:1;height:10px;border-radius:6px;background:#e2cfa9;overflow:hidden;box-shadow:inset 0 1px 2px rgba(0,0,0,.3)}
+#quest .qb i{display:block;height:100%;width:0;background:linear-gradient(#a9ec6f,#4c9e2a)}
+#quest .qc{font-size:15px}
+#quest.done{background:linear-gradient(#8fdc5a,#4c9e2a);border-color:#3f8a1f;color:#fff;text-shadow:0 1px 1px #1f4a0c,0 0 3px #1f4a0c;animation:pulse 1.2s ease-in-out infinite}
+#quest.done .qt{display:block}
+#quest.done .qn{display:none}
+@keyframes pulse{50%{transform:scale(1.03)}}
+#p-store{font-size:18px;margin-left:auto}
+#p-collect{align-self:flex-end;font-size:18px}
+/* šoniniai mygtukai – tokios pat kreminės kortelės kaip viršaus juostos, užrašas kortelės viduje */
+#side{position:fixed;right:8px;bottom:calc(96px + var(--safe-b));display:flex;flex-direction:column;gap:8px;z-index:1}
+.round{width:64px;height:66px;border:3px solid #c98f4f;border-radius:18px;background:linear-gradient(#fffaf0,#f3e3c3);box-shadow:0 3px 0 #a3713a,0 4px 8px rgba(0,0,0,.25);position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:2px 0 0}
+.round:active{transform:translateY(2px);box-shadow:0 1px 0 #a3713a,0 2px 4px rgba(0,0,0,.25)}
+.round img{width:36px;height:36px;object-fit:contain}
+.round .emo{font-size:28px;line-height:36px;height:36px}
+.round img[src]+.fb{display:none}
+.round small{font-weight:800;font-size:11px;line-height:1;color:#4a2a10;white-space:nowrap}
+
+#nav{position:fixed;left:6px;right:6px;bottom:calc(6px + var(--safe-b));display:flex;gap:4px;background:linear-gradient(#fffaf0,#f3e3c3);border:3px solid #c98f4f;border-radius:26px;padding:4px;box-shadow:0 3px 0 #a3713a,0 6px 14px rgba(0,0,0,.3);max-width:640px;margin:0 auto}
+#nav button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 1px 5px;border-radius:20px;position:relative;min-height:64px;font-weight:800;font-size:min(3.1vw,14px);color:#4a2a10;overflow:hidden;text-overflow:ellipsis}
+#nav button img{width:38px;height:38px;object-fit:contain}
+#nav button.on{background:linear-gradient(#8fdc5a,#4c9e2a);color:#fff;text-shadow:0 1px 0 #2f6b17;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+#nav em{position:absolute;top:0;right:12%;min-width:22px;height:22px;border-radius:11px;background:#e5463a;color:#fff;font-style:normal;font-size:13px;line-height:22px;box-shadow:0 0 0 2px #fff}
+
+/* Bottom-Sheet: deckt höchstens gut die Hälfte – der Garten bleibt sichtbar */
+#sheet{position:fixed;left:0;right:0;bottom:calc(84px + var(--safe-b));max-height:56vh;max-width:640px;margin:0 auto;display:flex;flex-direction:column;background:var(--cream);border-radius:22px 22px 18px 18px;box-shadow:0 0 0 3px #c98f4f,0 -6px 20px rgba(0,0,0,.25);z-index:5}
+#sheet>header{display:flex;flex-shrink:0;align-items:center;padding:8px 10px 4px 16px}
+#sheet h2{flex:1;margin:0;font-size:20px;font-weight:800}
+#sh-close{width:44px;height:44px;border-radius:50%;background:#f0dfbf;font-size:20px;font-weight:800}
+#sh-tabs{display:flex;flex-shrink:0;gap:6px;padding:0 10px 6px;overflow-x:auto}
+#sh-tabs:empty{display:none}
+#sh-tabs button{padding:6px 14px;border-radius:14px;background:#f0dfbf;font-weight:800;font-size:15px;white-space:nowrap;min-height:40px}
+#sh-tabs button.on{background:var(--green);color:#fff}
+#sh-body{overflow-y:auto;padding:4px 10px 12px;-webkit-overflow-scrolling:touch}
+#sh-body{background:linear-gradient(var(--cream) 30%,transparent) top/100% 24px no-repeat local,linear-gradient(transparent,var(--cream) 70%) bottom/100% 24px no-repeat local,radial-gradient(farthest-side at 50% 0,rgba(90,53,23,.5),transparent) top/100% 16px no-repeat scroll,radial-gradient(farthest-side at 50% 100%,rgba(90,53,23,.5),transparent) bottom/100% 16px no-repeat scroll} /* šešėlis krašte: žemiau (ar aukščiau) dar yra mygtukų */
+body:has(#sheet:not(.hidden)) #toast{top:20%} /* pranešimas virš kortelės, ne ant jos antraštės */
+.row{display:flex;align-items:center;gap:10px;padding:8px;border-radius:14px;background:#fff;margin-bottom:6px;box-shadow:0 1px 0 var(--line)}
+.row.dim{opacity:.55}
+.row .ico{width:52px;height:52px;flex:none;display:grid;place-items:center;font-size:34px;border-radius:12px;background:#f7ecd5}
+.row .ico img{width:48px;height:48px;object-fit:contain}
+.row .txt{flex:1;min-width:0}
+.row .txt b{display:block;font-size:16px;line-height:1.15}
+.row .txt small{display:block;font-size:13.5px;color:#8a6a48;line-height:1.25}
+.btn{min-height:48px;min-width:48px;padding:4px 14px;border-radius:14px;background:linear-gradient(#8fdc5a,#4c9e2a);color:#fff;font-weight:800;font-size:15px;text-shadow:0 1px 0 #2f6b17;box-shadow:0 3px 0 #2f6b17;white-space:nowrap}
+.btn.alt{background:linear-gradient(#ffd27a,#e2a23a);text-shadow:0 1px 0 #8a5a10;box-shadow:0 3px 0 #9a6a20}
+.btn.gray,.btn:disabled{background:#d8cbb4;box-shadow:0 3px 0 #b09a7a;text-shadow:none;color:#7a6650;cursor:default}
+.btn.small{padding:2px 10px;font-size:14px}
+.bar{height:10px;border-radius:6px;background:#e9d2a8;overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;background:linear-gradient(#a9ec6f,#5bb52e)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px}
+.cell{background:#fff;border-radius:12px;padding:4px;text-align:center;font-size:12px;line-height:1.1;box-shadow:0 1px 0 var(--line)}
+.cell .e{font-size:30px;display:block;height:40px;line-height:40px}
+.cell img{width:40px;height:40px;object-fit:contain;display:block;margin:0 auto}
+.cell.no{filter:grayscale(1);opacity:.45}
+h3{margin:10px 2px 6px;font-size:16px}
+.note{font-size:14px;color:#8a6a48;margin:4px 2px 8px}
+.warn{background:#ffe3dc;color:#8a2b1a;border-radius:12px;padding:8px 10px;font-weight:800;margin-bottom:8px}
+.pet{display:flex;gap:10px;align-items:flex-start;background:#fff;border-radius:16px;padding:10px;margin-bottom:8px}
+.pet img.port{width:96px;height:96px;object-fit:contain;flex:none}
+.pet .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+input[type=search]{width:100%;min-height:44px;border-radius:12px;border:2px solid var(--line);padding:6px 12px;font:inherit;font-size:16px;margin-bottom:8px;background:#fff}
+
+#placebar{position:fixed;left:6px;right:6px;bottom:calc(84px + var(--safe-b));display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;background:var(--cream);border-radius:18px;padding:8px;box-shadow:0 0 0 3px #c98f4f;max-width:640px;margin:0 auto;z-index:6}
+#placebar button{min-height:46px;padding:4px 14px;border-radius:14px;background:#f0dfbf;font-weight:800;font-size:15px}
+#placebar .go{background:var(--green);color:#fff}
+#placebar span{width:100%;text-align:center;font-weight:800}
+#modal{position:fixed;inset:0;background:rgba(40,25,10,.45);display:grid;place-items:center;z-index:10;padding:16px}
+#modal .box{background:var(--cream);border-radius:22px;box-shadow:0 0 0 4px #c98f4f,0 10px 30px rgba(0,0,0,.4);padding:16px;max-width:440px;width:100%;max-height:86vh;overflow:auto;text-align:center}
+#modal h2{margin:0 0 6px;font-size:22px}
+#modal .lines{text-align:left;font-size:16px;margin:10px 0;display:grid;gap:6px}
+#modal .lines div{background:#fff;border-radius:12px;padding:8px 10px}
+#modal .acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+#modal img.hero{width:150px;height:110px;object-fit:contain}
+#toast{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none;z-index:20;width:90%}
+#toast div{background:rgba(60,35,15,.9);color:#fff;border-radius:16px;padding:8px 16px;font-weight:800;font-size:16px;text-align:center;animation:tin .25s ease-out;max-width:420px}
+@keyframes tin{from{opacity:0;transform:translateY(8px)}}
+#boot{position:fixed;inset:0;display:grid;place-items:center;background:#c6ebf7;font-weight:800;font-size:20px;z-index:30}
+
+/* Desktop: Panels rechts, mehr Platz für den Garten */
+@media (min-width:900px){
+  #sheet{left:auto;right:16px;bottom:96px;width:480px;max-height:70vh}
+  #hud{max-width:720px;margin:0 auto}
+  #side{left:16px;right:auto}
+}
+@media (max-height:640px){#quest{display:none}}
+
+/* ===== ChatGPT sodo UI rinkinys (g_721 -> assets/garden/ui/kit): mediniai rėmai su lapais ir gėlytėmis. 9-slice per border-image (border-style būtinas, kitaip Chromium nepiešia) ===== */
+.pill,#placebar button{border:3px solid transparent;border-image:url(../assets/garden/ui/kit/pill.webp) 67 75 67 130 fill/24px 27px 24px 46px;border-radius:0;background:none;box-shadow:none;padding:0 20px 0 26px}
+#quest{height:58px;padding:6px 22px 2px 26px;gap:2px}
+#sh-tabs{scrollbar-width:none}
+#sheet,#placebar{bottom:calc(94px + var(--safe-b))}
+.pill.go,#quest.done,#placebar .go,.btn{border:3px solid transparent;border-image:url(../assets/garden/ui/kit/btn_green.webp) 94 101 94 55 fill/24px 26px 24px 14px;border-radius:0;background:none;box-shadow:none;color:#fff;text-shadow:0 1px 1px #1f4a0c,0 0 3px #1f4a0c}
+/* viršus ir apačia po 50 %: 48 px (ar didesniu šriftu aukštesniame) mygtuke neištempiama vidurinė paveikslo juosta */
+.btn{display:inline-flex;align-items:center;justify-content:center;border-image-width:50% 24px 50% 13px;padding:2px 22px 4px 15px}
+.btn.alt{border-image:url(../assets/garden/ui/kit/btn_gold.webp) 63 60 63 85 fill/50% 21px 50% 30px;background:none;box-shadow:none;padding:2px 15px 4px 24px;text-shadow:0 1px 1px #7a4a08,0 0 3px #7a4a08}
+.btn.gray,.btn:disabled{border-image:url(../assets/garden/ui/kit/btn_gray.webp) 67 70 67 80 fill/50% 23px 50% 26px;background:none;box-shadow:none;color:#5d4a36;text-shadow:0 1px 0 rgba(255,255,255,.7);padding:2px 20px 4px 22px}
+.btn:active:not(:disabled){transform:translateY(2px)}
+.lvl>b{width:62px;height:58px;border:0;border-radius:0;background:url(../assets/garden/ui/kit/badge.webp) center/contain no-repeat;box-shadow:none}
+.lvl small{font-size:9px}
+.lvl span#h-lvl{font-size:20px}
+.lvl .xp{position:relative;height:26px;max-width:160px;margin-left:-12px;border:3px solid transparent;border-image:url(../assets/garden/ui/kit/bar.webp) 51 50 51 100 fill/13px 13px 13px 26px;border-radius:0;background:none;box-shadow:none;overflow:visible;container-type:inline-size}
+.lvl .xp i{position:absolute;left:-3px;top:-3px;bottom:-3px;height:auto;overflow:hidden;background:none;width:calc(24px + (100% - 18px) * var(--p,0))}
+.lvl .xp i::before{content:'';position:absolute;left:0;top:0;bottom:0;width:120px;width:calc(100cqw + 6px);border:3px solid transparent;border-image:url(../assets/garden/ui/kit/bar_fill.webp) 51 50 51 100 fill/13px 13px 13px 26px}
+#quest .qb,.bar{height:12px;border:2px solid #c98f4f;border-radius:7px;background:#fff3d6;box-shadow:inset 0 1px 2px rgba(0,0,0,.2)}
+#quest .qb i,.bar i{background:linear-gradient(#b5f070,#5aa82a)}
+#side{gap:6px}
+.round{width:68px;height:78px;border:0;border-radius:0;background:url(../assets/garden/ui/kit/round.webp) center top/68px 68px no-repeat;box-shadow:none;justify-content:flex-start;padding:17px 0 0}
+.round:active{transform:translateY(2px);box-shadow:none}
+.round img{width:34px;height:34px}
+.round .emo{font-size:26px;line-height:34px;height:34px}
+.round small{position:absolute;left:50%;bottom:0;transform:translateX(-50%);padding:2px 6px 1px;border-radius:9px;background:linear-gradient(#fffaf0,#f3e3c3);border:2px solid #c98f4f;box-shadow:0 2px 0 #a3713a}
+#nav{left:8px;right:8px;border:3px solid transparent;border-image:url(../assets/garden/ui/kit/nav.webp) 72 140 72 140 fill/36px 69px 36px 69px/0 14px;border-radius:0;background:none;box-shadow:none;padding:6px 6px 8px}
+#nav button{color:#fff;text-shadow:0 1px 0 #5a3010,0 0 3px #5a3010,0 0 2px #5a3010}
+#nav button.on{border:3px solid transparent;border-image:url(../assets/garden/ui/kit/btn_green.webp) 94 101 94 55 fill/18px 20px 18px 11px;border-radius:0;background:none;box-shadow:none}
+#sheet,#modal .box,#placebar{border:3px solid transparent;border-image:url(../assets/garden/ui/kit/panel.webp) 220 240 220 200/48px 53px 48px 44px/8px;border-radius:0;box-shadow:none;background:linear-gradient(#fdeab8,#fdeab8) center/calc(100% - 24px) calc(100% - 24px) no-repeat}
+#sheet>header{padding:10px 8px 4px 40px}
+#sh-body{padding:4px 10px 18px}
+#modal .box{padding:22px 20px 20px}
+#placebar{padding:14px 16px 12px}
+#placebar button{color:#4a2a10;padding:0 18px 0 26px}
+#placebar .go{color:#fff;padding:0 24px 0 16px}
+#sh-close{width:46px;height:46px;border-radius:0;background:url(../assets/garden/ui/kit/close.webp) center/contain no-repeat;font-size:0;color:transparent}
+#sh-tabs button{border:3px solid transparent;border-image:url(../assets/garden/ui/kit/tab_off.webp) 58 85 58 110 fill/20px 25px 20px 33px;border-radius:0;background:none;padding:2px 16px 0 28px}
+#sh-tabs button.on{border-image:url(../assets/garden/ui/kit/tab_on.webp) 58 70 58 120 fill/20px 21px 20px 36px;background:none;color:#fff;text-shadow:0 1px 1px #1f4a0c,0 0 3px #1f4a0c}
+.row,.cell,.pet,#modal .lines div{background:linear-gradient(#fffdf5,#fcf0d6);border:2px solid #e3c28a;box-shadow:0 2px 0 #d1a865}
+.row .ico{background:radial-gradient(circle at 50% 40%,#fff8e6,#f1dcb0);box-shadow:inset 0 0 0 2px #ead2a2}
+/* skirtukai be slinkimo: tinklelis, ilgas užrašas lūžta į 2 eilutes; 4 skirtukai – 2×2 */
+#sh-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:4px 6px;overflow:visible;padding:0 8px 6px}
+#sh-tabs:has(>:nth-child(4):last-child){grid-template-columns:1fr 1fr}
+#sh-tabs button{min-width:0;min-height:40px;padding:2px 6px 0 24px;font-size:14px;line-height:1.05;white-space:normal;text-align:center;border-image-width:18px 19px 18px 28px}
+#sh-tabs button.on{border-image-width:18px 19px 18px 30px}
+/* 2026-12-06: didesni apatinės juostos mygtukai su naujomis ChatGPT piktogramomis (g_732) */
+#nav button{min-height:80px;gap:0;padding:0 1px 4px}
+#nav button img{width:58px;height:58px;margin-top:-2px}
+#sheet,#placebar{bottom:calc(110px + var(--safe-b))}
+#side{bottom:calc(112px + var(--safe-b))}
+/* 2026-12-07 sodo darbai: įrankių juosta (kaip #placebar), aktyvus įrankis žalias, „Baigti“ auksinis */
+#toolbar{position:fixed;left:6px;right:6px;bottom:calc(110px + var(--safe-b));max-width:640px;margin:0 auto;z-index:6;display:grid;grid-template-columns:1.35fr 1fr 1fr 1fr;gap:6px;padding:12px 14px;border:3px solid transparent;border-image:url(../assets/garden/ui/kit/panel.webp) 220 240 220 200/48px 53px 48px 44px/8px;background:linear-gradient(#fdeab8,#fdeab8) center/calc(100% - 24px) calc(100% - 24px) no-repeat}
+#tb-hint{grid-column:1/-1;text-align:center;font-weight:800;font-size:15px;line-height:1.2}
+#tb-hint small{display:block;font-size:13px;color:#8a6a48}
+#toolbar button{min-height:62px;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:14px;background:linear-gradient(#fffdf5,#fcf0d6);border:2px solid #e3c28a;box-shadow:0 2px 0 #d1a865;font-weight:800;font-size:15px;line-height:1.1;white-space:nowrap;color:#4a2a10}
+#toolbar button b{font-size:24px;line-height:28px;font-weight:400}
+#toolbar button i{font-style:normal}
+#toolbar button:active{transform:translateY(2px)}
+#toolbar button.on,#toolbar #tb-done{border:3px solid transparent;border-image:url(../assets/garden/ui/kit/btn_green.webp) 94 101 94 55 fill/18px 20px 18px 11px;border-radius:0;background:none;box-shadow:none;color:#fff;text-shadow:0 1px 1px #1f4a0c,0 0 3px #1f4a0c}
+#toolbar #tb-done{border-image:url(../assets/garden/ui/kit/btn_gold.webp) 63 60 63 85 fill/50% 30px 50% 42px;text-shadow:0 1px 1px #7a4a08,0 0 3px #7a4a08} /* btn_gold be vidurio juostos: viršus+apačia dengia visą aukštį */
+#tb-done{padding-left:12px}
+#tb-done b{font-weight:800}
+.row .two{display:flex;flex-direction:column;gap:6px}
+/* 2026-12-07 salos: augintinio portretas – pirmas idle kadras (<img> apkirptas, ne CSS url()); jo žodžiai languose */
+.pt{display:inline-block;flex:none;overflow:hidden;vertical-align:middle}
+.pt img{display:block;max-width:none}
+#modal .lines .say{display:flex;align-items:center;gap:10px}
+/* lysvės lapas: „Šį“ ir „Visą lysvę (5) · 🪙 29“ – po tekstu, per visą eilutę (dešinėje stulpelyje tekstas suspaudžiamas) */
+.lysve .row{flex-wrap:wrap;row-gap:6px}.lysve .row>.two{flex-flow:row wrap;flex-basis:100%}.lysve .two .btn{flex:1;min-width:max-content}
+/* 📷 sodo nuotrauka: blykstė ir peržiūra */
+.snapfl{position:fixed;inset:0;background:#fff;pointer-events:none;z-index:60;animation:snapfl .6s ease-out forwards}
+@keyframes snapfl{from{opacity:.85}to{opacity:0}}
+.snapimg{display:block;width:100%;max-height:46vh;object-fit:contain;border-radius:12px;margin:6px 0 8px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+
+.rchips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}.rchips .btn{margin:0;opacity:.72}.rchips .btn.on{opacity:1;outline:3px solid #2f8a2f;outline-offset:1px}
+
+/* 2026-12-08: nauja viršutinė juosta (ui/topbar.png 2091×286 – skaičiai ant jos, vietos procentais), 6 apatiniai mygtukai, Statyti kairėje, Kasti dešinėje */
+#topbar{display:flex;align-items:center;gap:4px;width:100%;height:72px;pointer-events:auto;color:#4a2a10;font-weight:800;line-height:1}
+#topbar button{border:0;padding:0;font:inherit;color:inherit;cursor:pointer;background-color:transparent}
+.tb-lvl{position:relative;flex:none;height:100%;aspect-ratio:360/286;background:url(../assets/garden/ui/tb_lvl.png) center/100% 100% no-repeat}
+.tb-lvl span{position:absolute;left:26.9%;width:48.9%;top:18%;height:62%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:28px;text-shadow:0 2px 0 #2f6b17,0 0 4px #1f4a0c}
+.tb-home{flex:none;height:62px;aspect-ratio:390/286;margin:0 -6px 0 -10px;background:url(../assets/garden/ui/tb_home.png) center/100% 100% no-repeat!important;font-size:0!important;border-radius:50%}
+.tb-mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.tb-xpbox{position:relative;height:24px;border-radius:12px;background:linear-gradient(#5a2e0c,#7a4318);border:2px solid #c98f4f;box-shadow:0 2px 0 #a3713a,inset 0 2px 3px rgba(0,0,0,.4);overflow:hidden}
+.tb-xp{position:absolute;inset:0}
+.tb-xp i{position:absolute;left:0;top:0;bottom:0;width:calc(100% * var(--p,0));min-width:12px;border-radius:10px;background:linear-gradient(#b9f27a,#5cb82e 60%,#3f8a1f);box-shadow:inset 0 2px 0 rgba(255,255,255,.5);transition:width .4s}
+.tb-xpt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;white-space:nowrap;text-shadow:0 1px 2px #2a1404,0 0 3px #2a1404}
+.tb-stats{display:flex;gap:5px}
+#topbar .tb-chip{flex:1;min-width:0;height:34px;display:flex;align-items:center;gap:3px;padding:0 8px 0 2px;border:2px solid #c98f4f;border-radius:17px;background:linear-gradient(#fffaf0,#f3e3c3);box-shadow:0 2px 0 #a3713a,0 3px 6px rgba(0,0,0,.2);white-space:nowrap}
+#topbar .tb-coins{flex:1 1 0}#topbar .tb-stars,#topbar .tb-wx{flex:0 1 auto}
+@media (max-width:420px){#topbar .tb-chip{gap:2px;padding:0 6px 0 2px}.tb-chip img{width:24px;height:24px}.tb-wx img{width:26px;height:26px;margin:0}.tb-stars b,.tb-wx b{font-size:16px}}
+@media (max-width:380px){#h-wxt{display:none}#topbar .tb-wx{padding-right:2px}} /* siauras telefonas: oras – tik piktograma, kad tilptų letenėlės */ /* letenėlėms – visa likusi vieta (didelis skaičius), žvaigždutėms ir orui – kiek reikia */
+.tb-chip img{width:28px;height:28px;flex:none;object-fit:contain}
+.tb-chip b{flex:1;text-align:center;font-size:18px}#topbar .tb-coins{container-type:inline-size}.tb-coins b{min-width:0;overflow:hidden;font-size:clamp(10px,calc((100cqi - 33px) / var(--n,3) * 2),18px)}
+.tb-wx img{width:32px;height:32px;margin:-2px 0}
+.tb-wx img:not([src]),.tb-wx img[src=""]{display:none}
+#hud{gap:4px;padding-left:4px;padding-right:4px}
+#side{display:contents}
+#side .round{position:fixed;bottom:calc(var(--navh,96px) + 10px + var(--safe-b));z-index:1}
+#b-build{left:10px}
+#b-dig{right:10px}
+#nav{left:4px;right:4px;padding:4px 2px 5px;gap:0;align-items:flex-end}
+#nav button,#nav button.on{flex:1;min-height:0;padding:0;border:0;border-image:none;background:none;box-shadow:none}
+#nav button img{width:118%;height:auto;max-width:none;margin:0 -9%;transition:transform .15s,filter .15s;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
+#nav button.on img{transform:translateY(-4px) scale(1.08);filter:drop-shadow(0 0 4px #fff7b0) drop-shadow(0 3px 3px rgba(0,0,0,.3))}
+#nav button img[src]+span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#nav em{top:2px;right:4%}
+@media (min-width:700px){#side .round{left:auto}#b-build{left:calc(50% - 350px)}#b-dig{right:calc(50% - 350px)}}
+
+/* 2026-12-08 v4: užduotis/sandėlis/surinkti – kompaktiški žetonai */
+#hud .hrow{gap:5px}
+#hud #quest,#hud #p-store,#hud #p-collect{height:38px;border:2px solid #c98f4f;border-image:none;border-radius:19px;background:linear-gradient(#fffaf0,#f3e3c3);box-shadow:0 2px 0 #a3713a,0 3px 6px rgba(0,0,0,.2)}
+#hud #quest{padding:3px 14px;gap:3px;justify-content:center}
+#hud #quest .qn,#hud #quest .qt{font-size:14px;line-height:1.1}
+#hud #quest .qb{height:8px;border-width:1px}
+#hud #quest .qc{font-size:13px}
+#hud #p-store{min-width:0;padding:0 12px;font-size:16px}
+#hud #p-store,#hud #p-store *{white-space:nowrap}
+#hud #quest.done,#hud #p-collect{background:linear-gradient(#8fdc5a,#4c9e2a);border-color:#3f8a1f;box-shadow:0 2px 0 #2f6b17,0 3px 6px rgba(0,0,0,.25);color:#fff;text-shadow:0 1px 1px #1f4a0c}
+#hud #p-collect{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--navh,96px) + 22px + var(--safe-b,0px));padding:0 16px;font-size:16px;z-index:1}
+
+#tb-hint .pk{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+#toolbar #tb-hint .pk button{min-height:0;height:auto;min-width:0;width:auto;flex:none;box-shadow:none;margin:0;display:inline-block;font:inherit;font-size:13px;font-weight:800;padding:5px 10px;border-radius:14px;border:2px solid #c9a46a;background:#fff8e8;color:#6b4a2a}
+#toolbar #tb-hint .pk button.on{background:#7cc04a;border-color:#4f8a2a;color:#fff}
+
+/* ===== 2026-12-09 UI rinkinys v2 (ChatGPT g_71–g_75 -> ui/kit2, ui/ic): kaip apatinė juosta – medus, riešutmedžio kontūras, auksinis vidinis apvadas, lapai tik galuose ===== */
+#sheet,#modal .box,#placebar,#toolbar{border:3px solid transparent;border-image:url(../assets/garden/ui/kit2/panel.webp) 165 135 165 135 fill/54px 44px 54px 44px/6px;background:none;box-shadow:none;border-radius:0}
+#sheet>header{position:relative;margin:12px 16px 4px;padding:4px 44px 6px 42px;min-height:50px;border:3px solid transparent;border-image:url(../assets/garden/ui/kit2/header.webp) 86 130 87 130 fill/50% 38px 50% 38px}
+#sheet h2{text-align:center;font-size:19px;color:#5a3010;text-shadow:0 1px 0 #fff8e0}
+#sh-close{position:absolute;right:-12px;top:50%;margin-top:-25px;width:50px;height:50px;background:url(../assets/garden/ui/kit2/close.webp) center/contain no-repeat}
+#sh-close:active{transform:translateY(2px)}
+#sh-body{padding:4px 18px 22px;margin-bottom:6px}
+#modal .box{padding:26px 24px 24px}
+#placebar{padding:18px 20px 16px}
+#toolbar{padding:16px 18px}
+.btn,.pill.go,#quest.done,#placebar .go,#toolbar button.on,#nav button.on{border-image:url(../assets/garden/ui/kit2/btn_green.webp) 84 80 85 125 fill/50% 22px 50% 34px}
+.btn{padding:2px 18px 4px 32px}
+.btn.alt,#toolbar #tb-done{border-image:url(../assets/garden/ui/kit2/btn_gold.webp) 84 80 84 125 fill/50% 22px 50% 34px;padding:2px 18px 4px 32px}
+.btn.gray{border-image:url(../assets/garden/ui/kit2/btn_cream.webp) 75 70 76 70 fill/50% 20px 50% 20px;color:#5a3010;text-shadow:0 1px 0 #fff8e0;padding:2px 18px 4px}
+.btn:disabled{border-image:url(../assets/garden/ui/kit2/btn_gray.webp) 74 70 75 70 fill/50% 20px 50% 20px;color:#5d5248;text-shadow:0 1px 0 rgba(255,255,255,.6);padding:2px 18px 4px}
+.btn.small{border-image-width:50% 17px 50% 27px;padding:2px 12px 3px 25px}
+.btn.gray.small,.btn.small:disabled{border-image-width:50% 16px 50% 16px;padding:2px 12px 3px}
+#sh-tabs{padding:0 14px 6px}
+#sh-tabs button{border-image:url(../assets/garden/ui/kit2/tab_off.webp) 74 65 75 65 fill/50% 17px 50% 17px;padding:2px 10px 2px;color:#5a3010}
+#sh-tabs button.on{border-image:url(../assets/garden/ui/kit2/tab_on.webp) 75 65 76 110 fill/50% 17px 50% 29px;padding:2px 10px 2px 26px}
+.row,.cell,.pet,#modal .lines div{border:3px solid transparent;border-image:url(../assets/garden/ui/kit2/card.webp) 50 fill/16px;background:none;box-shadow:none;border-radius:0}
+.row{padding:9px}
+.cell{border-image-width:12px;padding:6px 4px}
+.row.dim,.cell.no{border-image-source:url(../assets/garden/ui/kit2/card_lock.webp)}
+.row .ico{border-radius:12px;background:#f5dfae;box-shadow:inset 0 2px 4px rgba(110,60,15,.35),inset 0 0 0 2px #dfb874}
+#sh-body h3{display:flex;align-items:center;gap:6px;color:#5a3010}
+#sh-body h3::after{content:'';flex:1;min-width:30px;height:16px;border:0 solid transparent;border-image:url(../assets/garden/ui/kit2/line.webp) 0 150 0 60 fill/0 28px 0 11px}
+.ei{height:1.2em;width:auto;vertical-align:-.24em;margin:0 .05em}
+.row .ico .ei,.cell .e .ei{height:.9em;vertical-align:middle}
+#sh-body{background:none}
+.pet .acts .btn{padding-right:14px}
+
+/* 2026-12-10: nauji Statyti/Kasti ženkliukai patys yra apvalus rėmelis – senas fonas nereikalingas */
+#side .round:has(img[src]){width:76px;height:auto;background:none;padding:0;gap:0}
+#side .round img[src]{width:76px;height:76px;filter:drop-shadow(0 3px 3px rgba(0,0,0,.3))}
+#side .round:has(img[src]) small{margin-top:-6px;padding:2px 8px;border-radius:10px;background:#fff8e8;border:2px solid #c98f4f;font-size:12px}
+
+/* 2026-12-10: švarūs kategorijų skirtukai – be gėlyčių ornamento, su piešta ikonėle */
+#sh-tabs{gap:6px 8px}
+#sh-tabs button,#sh-tabs button.on{display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:3px 10px;border:2px solid #d9b27a;border-image:none;border-radius:16px;background:linear-gradient(#fffbf2,#f6e6c4);box-shadow:0 3px 0 #c9a06a;color:#5a3010;text-shadow:none;font-size:15px;line-height:1.1}
+#sh-tabs button.on{border-color:#3f7f1f;background:linear-gradient(#93d65e,#4f9a2b);box-shadow:0 3px 0 #2f6b17;color:#fff;text-shadow:0 1px 1px #1f4a0c}
+#sh-tabs button:active{transform:translateY(2px);box-shadow:0 1px 0 #c9a06a}
+#sh-tabs button img{width:30px;height:30px;flex:none;object-fit:contain;margin:-4px 0}
+#sh-tabs button span{min-width:0}
+#sh-tabs:not(:has(>:nth-child(4):last-child)){grid-template-columns:repeat(auto-fit,minmax(92px,1fr))}
+#sh-tabs:not(:has(>:nth-child(4):last-child)) button{flex-direction:column;gap:1px;padding:5px 4px 4px;font-size:14px}
+#sh-tabs:not(:has(>:nth-child(4):last-child)) button img{margin:0}
