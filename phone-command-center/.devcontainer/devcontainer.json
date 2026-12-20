@@ -1,0 +1,7 @@
+{
+  "name": "Phone Command Center",
+  "image": "mcr.microsoft.com/devcontainers/typescript-node:22",
+  "postCreateCommand": "npm ci",
+  "forwardPorts": [8081],
+  "customizations": { "vscode": { "extensions": ["expo.vscode-expo-tools", "dbaeumer.vscode-eslint"] } }
+}
