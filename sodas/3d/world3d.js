@@ -22,7 +22,8 @@ function World3D(core, canvas) {
   this.gl.shadowMap.enabled = true; this.gl.shadowMap.type = T.PCFShadowMap; this.gl.shadowMap.autoUpdate = false;
   this.scene = new T.Scene(); this.cm = new T.PerspectiveCamera(35, 1, 1, 900); this.ray = new T.Raycaster();
   this.scene.add(new T.HemisphereLight('#dcecff', '#8a9a68', 1.2));
-  const sun = this.sun = new T.DirectionalLight('#ffe2b0', 3.5); sun.castShadow = true; sun.shadow.mapSize.setScalar(LOW ? 2048 : 4096); sun.shadow.bias = -.0004; this.scene.add(sun, sun.target);
+  const sun = this.sun = new T.DirectionalLight('#ffe2b0', 3.5); sun.castShadow = true; sun.shadow.mapSize.setScalar(LOW ? 2048 : 4096); sun.shadow.bias = -.0004; this.scene.add(sun, sun.target); const fill = new T.DirectionalLight('#fff0d8', .9); fill.position.set(-2, 7, 16); this.scene.add(fill); // švelni šviesa pastatų priekiui – šešėlio nemeta
+ 
   this.terr = new Terrain(core, this.scene); this.nat = new Nature(core, this.scene, this.terr); this.nat.done = () => { this.shade = true; }; this.scene.fog = new T.Fog('#cfe8f8', 60, 160); this.obj = new Map(); this.inst = new Map(); this.bridges = {}; this.models = {}; this.plantG = {}; this.life = { farm: [] };
   this.ov = document.createElement('canvas'); this.ov.id = 'world3d-ui'; this.ov.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none'; canvas.after(this.ov); this.ctx = this.ov.getContext('2d'); // užrašai virš 3D
   this.ghost = new T.Group(); this.tiles = new T.Group(); this.scene.add(this.ghost, this.tiles);

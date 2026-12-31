@@ -81,18 +81,20 @@
   "status": "INTEGRATED",
   "level": 1,
   "zone": "flower_garden",
-  "polygons": 6296,
-  "materials": 2,
-  "textures": [],
+  "polygons": 6580,
+  "materials": 3,
+  "textures": [
+   "../../materials/leaf.png"
+  ],
   "uv": false,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.555,
-   1.13,
-   1.429
+   1.812,
+   1.379,
+   1.495
   ],
-  "bytes": 365764
+  "bytes": 388084
  },
  {
   "id": "sandelis",
@@ -102,7 +104,7 @@
   "status": "INTEGRATED",
   "level": 4,
   "zone": "flower_garden",
-  "polygons": 6742,
+  "polygons": 7632,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -111,11 +113,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.573,
-   1.159,
-   1.527
+   1.818,
+   1.374,
+   1.495
   ],
-  "bytes": 398760
+  "bytes": 463852
  },
  {
   "id": "sandelis",
@@ -125,7 +127,7 @@
   "status": "INTEGRATED",
   "level": 7,
   "zone": "flower_garden",
-  "polygons": 8380,
+  "polygons": 7859,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -134,11 +136,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.899,
-   1.159,
-   1.529
+   1.818,
+   1.374,
+   1.495
   ],
-  "bytes": 498356
+  "bytes": 479104
  },
  {
   "id": "sandelis",
@@ -148,7 +150,7 @@
   "status": "INTEGRATED",
   "level": 10,
   "zone": "flower_garden",
-  "polygons": 8579,
+  "polygons": 8058,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -157,11 +159,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.921,
-   1.384,
-   1.556
+   1.853,
+   1.489,
+   1.495
   ],
-  "bytes": 511512
+  "bytes": 492724
  },
  {
   "id": "turgelis",
@@ -171,18 +173,20 @@
   "status": "INTEGRATED",
   "level": 1,
   "zone": "flower_garden",
-  "polygons": 2206,
-  "materials": 1,
-  "textures": [],
+  "polygons": 2980,
+  "materials": 2,
+  "textures": [
+   "../../materials/leaf.png"
+  ],
   "uv": true,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.36,
-   1.06,
+   1.707,
+   1.125,
    1.0
   ],
-  "bytes": 143268
+  "bytes": 197336
  },
  {
   "id": "turgelis",
@@ -192,18 +196,20 @@
   "status": "INTEGRATED",
   "level": 4,
   "zone": "flower_garden",
-  "polygons": 3726,
-  "materials": 1,
-  "textures": [],
+  "polygons": 4564,
+  "materials": 2,
+  "textures": [
+   "../../materials/leaf.png"
+  ],
   "uv": true,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.472,
-   1.06,
+   1.758,
+   1.125,
    1.0
   ],
-  "bytes": 246080
+  "bytes": 305220
  },
  {
   "id": "turgelis",
@@ -213,7 +219,7 @@
   "status": "INTEGRATED",
   "level": 7,
   "zone": "flower_garden",
-  "polygons": 4273,
+  "polygons": 5111,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -222,11 +228,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.635,
-   1.257,
-   1.066
+   1.758,
+   1.295,
+   1.068
   ],
-  "bytes": 286068
+  "bytes": 343404
  },
  {
   "id": "turgelis",
@@ -236,7 +242,7 @@
   "status": "INTEGRATED",
   "level": 10,
   "zone": "flower_garden",
-  "polygons": 4853,
+  "polygons": 5691,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -245,11 +251,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.675,
-   1.257,
-   1.095
+   1.758,
+   1.295,
+   1.08
   ],
-  "bytes": 327348
+  "bytes": 385016
  },
  {
   "id": "vandens_bokstas",
@@ -259,18 +265,20 @@
   "status": "INTEGRATED",
   "level": 1,
   "zone": "flower_garden",
-  "polygons": 1630,
-  "materials": 2,
-  "textures": [],
+  "polygons": 1834,
+  "materials": 4,
+  "textures": [
+   "../../materials/leaf.png"
+  ],
   "uv": false,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.081,
-   1.885,
+   1.192,
+   1.937,
    1.053
   ],
-  "bytes": 86556
+  "bytes": 100088
  },
  {
   "id": "vandens_bokstas",
@@ -280,8 +288,8 @@
   "status": "INTEGRATED",
   "level": 4,
   "zone": "flower_garden",
-  "polygons": 2126,
-  "materials": 3,
+  "polygons": 2394,
+  "materials": 4,
   "textures": [
    "../../materials/leaf.png"
   ],
@@ -289,11 +297,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.081,
-   1.885,
-   1.165
+   1.249,
+   1.958,
+   1.16
   ],
-  "bytes": 121908
+  "bytes": 138416
  },
  {
   "id": "vandens_bokstas",
@@ -303,8 +311,8 @@
   "status": "INTEGRATED",
   "level": 7,
   "zone": "flower_garden",
-  "polygons": 2298,
-  "materials": 3,
+  "polygons": 2566,
+  "materials": 4,
   "textures": [
    "../../materials/leaf.png"
   ],
@@ -312,11 +320,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.188,
-   1.926,
-   1.206
+   1.249,
+   1.958,
+   1.188
   ],
-  "bytes": 132688
+  "bytes": 149492
  },
  {
   "id": "vandens_bokstas",
@@ -326,8 +334,8 @@
   "status": "INTEGRATED",
   "level": 10,
   "zone": "flower_garden",
-  "polygons": 2561,
-  "materials": 4,
+  "polygons": 2829,
+  "materials": 5,
   "textures": [
    "../../materials/leaf.png"
   ],
@@ -335,11 +343,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.299,
-   2.172,
-   1.257
+   1.325,
+   2.188,
+   1.222
   ],
-  "bytes": 150196
+  "bytes": 166912
  },
  {
   "id": "avilys",
@@ -349,18 +357,20 @@
   "status": "INTEGRATED",
   "level": 1,
   "zone": "flower_garden",
-  "polygons": 1932,
-  "materials": 1,
-  "textures": [],
+  "polygons": 2164,
+  "materials": 2,
+  "textures": [
+   "../../materials/leaf.png"
+  ],
   "uv": true,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.031,
-   0.871,
+   1.213,
+   0.925,
    0.75
   ],
-  "bytes": 118608
+  "bytes": 133328
  },
  {
   "id": "avilys",
@@ -370,7 +380,7 @@
   "status": "INTEGRATED",
   "level": 4,
   "zone": "flower_garden",
-  "polygons": 2514,
+  "polygons": 2810,
   "materials": 2,
   "textures": [
    "../../materials/leaf.png"
@@ -379,11 +389,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.146,
-   0.903,
+   1.314,
+   0.933,
    0.779
   ],
-  "bytes": 159796
+  "bytes": 177276
  },
  {
   "id": "avilys",
@@ -393,7 +403,7 @@
   "status": "INTEGRATED",
   "level": 7,
   "zone": "flower_garden",
-  "polygons": 3510,
+  "polygons": 3806,
   "materials": 2,
   "textures": [
    "../../materials/leaf.png"
@@ -402,11 +412,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.162,
-   0.917,
+   1.311,
+   0.938,
    0.927
   ],
-  "bytes": 220320
+  "bytes": 237992
  },
  {
   "id": "avilys",
@@ -416,7 +426,7 @@
   "status": "INTEGRATED",
   "level": 10,
   "zone": "flower_garden",
-  "polygons": 4148,
+  "polygons": 4444,
   "materials": 2,
   "textures": [
    "../../materials/leaf.png"
@@ -425,11 +435,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.29,
-   1.008,
+   1.345,
+   1.033,
    1.045
   ],
-  "bytes": 260744
+  "bytes": 278696
  },
  {
   "id": "dirbtuves",
@@ -439,18 +449,20 @@
   "status": "INTEGRATED",
   "level": 1,
   "zone": "flower_garden",
-  "polygons": 5954,
-  "materials": 2,
-  "textures": [],
+  "polygons": 8398,
+  "materials": 3,
+  "textures": [
+   "../../materials/leaf.png"
+  ],
   "uv": false,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.441,
-   1.41,
-   1.361
+   1.795,
+   1.46,
+   1.115
   ],
-  "bytes": 356440
+  "bytes": 501032
  },
  {
   "id": "dirbtuves",
@@ -460,7 +472,7 @@
   "status": "INTEGRATED",
   "level": 4,
   "zone": "flower_garden",
-  "polygons": 6322,
+  "polygons": 8990,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -469,11 +481,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.441,
-   1.41,
-   1.361
+   1.893,
+   1.466,
+   1.249
   ],
-  "bytes": 384388
+  "bytes": 539400
  },
  {
   "id": "dirbtuves",
@@ -483,7 +495,7 @@
   "status": "INTEGRATED",
   "level": 7,
   "zone": "flower_garden",
-  "polygons": 7370,
+  "polygons": 9399,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -492,11 +504,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.485,
-   1.428,
-   1.361
+   1.893,
+   1.466,
+   1.303
   ],
-  "bytes": 448576
+  "bytes": 568988
  },
  {
   "id": "dirbtuves",
@@ -506,7 +518,7 @@
   "status": "INTEGRATED",
   "level": 10,
   "zone": "flower_garden",
-  "polygons": 7550,
+  "polygons": 9545,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -515,11 +527,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.561,
-   1.428,
-   1.361
+   1.893,
+   1.466,
+   1.303
   ],
-  "bytes": 459824
+  "bytes": 578972
  },
  {
   "id": "bruno_namelis",
@@ -529,18 +541,20 @@
   "status": "INTEGRATED",
   "level": 1,
   "zone": "bruno_playground",
-  "polygons": 4090,
-  "materials": 2,
-  "textures": [],
+  "polygons": 8757,
+  "materials": 4,
+  "textures": [
+   "../../materials/leaf.png"
+  ],
   "uv": false,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.175,
-   0.99,
-   1.172
+   1.683,
+   1.415,
+   1.603
   ],
-  "bytes": 239936
+  "bytes": 498316
  },
  {
   "id": "bruno_namelis",
@@ -550,8 +564,8 @@
   "status": "INTEGRATED",
   "level": 4,
   "zone": "bruno_playground",
-  "polygons": 5700,
-  "materials": 3,
+  "polygons": 9281,
+  "materials": 4,
   "textures": [
    "../../materials/leaf.png"
   ],
@@ -559,11 +573,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.175,
-   1.27,
-   1.172
+   1.769,
+   1.422,
+   1.632
   ],
-  "bytes": 352916
+  "bytes": 537064
  },
  {
   "id": "bruno_namelis",
@@ -573,8 +587,8 @@
   "status": "INTEGRATED",
   "level": 7,
   "zone": "bruno_playground",
-  "polygons": 6996,
-  "materials": 3,
+  "polygons": 9515,
+  "materials": 4,
   "textures": [
    "../../materials/leaf.png"
   ],
@@ -582,11 +596,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.27,
-   1.295,
-   1.263
+   1.784,
+   1.422,
+   1.632
   ],
-  "bytes": 431964
+  "bytes": 552076
  },
  {
   "id": "bruno_namelis",
@@ -596,8 +610,8 @@
   "status": "INTEGRATED",
   "level": 10,
   "zone": "bruno_playground",
-  "polygons": 7233,
-  "materials": 3,
+  "polygons": 9919,
+  "materials": 4,
   "textures": [
    "../../materials/leaf.png"
   ],
@@ -605,11 +619,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.367,
-   1.295,
-   1.263
+   1.834,
+   1.422,
+   1.632
   ],
-  "bytes": 447168
+  "bytes": 578668
  },
  {
   "id": "murzes_namelis",
@@ -619,18 +633,20 @@
   "status": "INTEGRATED",
   "level": 1,
   "zone": "murze_corner",
-  "polygons": 3394,
-  "materials": 2,
-  "textures": [],
+  "polygons": 9427,
+  "materials": 4,
+  "textures": [
+   "../../materials/leaf.png"
+  ],
   "uv": false,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.095,
-   1.08,
-   1.011
+   1.8,
+   1.367,
+   1.38
   ],
-  "bytes": 198536
+  "bytes": 522592
  },
  {
   "id": "murzes_namelis",
@@ -640,8 +656,8 @@
   "status": "INTEGRATED",
   "level": 4,
   "zone": "murze_corner",
-  "polygons": 3890,
-  "materials": 3,
+  "polygons": 10313,
+  "materials": 4,
   "textures": [
    "../../materials/leaf.png"
   ],
@@ -649,11 +665,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.254,
-   1.08,
-   1.136
+   1.794,
+   1.4,
+   1.414
   ],
-  "bytes": 234060
+  "bytes": 577296
  },
  {
   "id": "murzes_namelis",
@@ -663,8 +679,8 @@
   "status": "INTEGRATED",
   "level": 7,
   "zone": "murze_corner",
-  "polygons": 6736,
-  "materials": 3,
+  "polygons": 10488,
+  "materials": 4,
   "textures": [
    "../../materials/leaf.png"
   ],
@@ -672,11 +688,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.404,
-   1.107,
-   1.104
+   1.794,
+   1.4,
+   1.706
   ],
-  "bytes": 425132
+  "bytes": 588100
  },
  {
   "id": "murzes_namelis",
@@ -686,8 +702,8 @@
   "status": "INTEGRATED",
   "level": 10,
   "zone": "murze_corner",
-  "polygons": 6916,
-  "materials": 3,
+  "polygons": 10860,
+  "materials": 4,
   "textures": [
    "../../materials/leaf.png"
   ],
@@ -695,11 +711,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.404,
-   1.126,
-   1.104
+   1.964,
+   1.4,
+   1.706
   ],
-  "bytes": 436392
+  "bytes": 613048
  },
  {
   "id": "siltnamis",
@@ -801,18 +817,20 @@
   "status": "INTEGRATED",
   "level": 1,
   "zone": "sala_ukis",
-  "polygons": 2498,
+  "polygons": 4335,
   "materials": 2,
-  "textures": [],
-  "uv": false,
+  "textures": [
+   "../../materials/leaf.png"
+  ],
+  "uv": true,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.055,
-   1.067,
-   1.22
+   1.399,
+   1.208,
+   1.28
   ],
-  "bytes": 142044
+  "bytes": 264516
  },
  {
   "id": "vistide",
@@ -822,20 +840,20 @@
   "status": "INTEGRATED",
   "level": 4,
   "zone": "sala_ukis",
-  "polygons": 2936,
-  "materials": 3,
+  "polygons": 4787,
+  "materials": 2,
   "textures": [
    "../../materials/leaf.png"
   ],
-  "uv": false,
+  "uv": true,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.335,
-   1.067,
-   1.22
+   1.462,
+   1.208,
+   1.308
   ],
-  "bytes": 174192
+  "bytes": 293476
  },
  {
   "id": "vistide",
@@ -845,20 +863,20 @@
   "status": "INTEGRATED",
   "level": 7,
   "zone": "sala_ukis",
-  "polygons": 3108,
-  "materials": 3,
+  "polygons": 5017,
+  "materials": 2,
   "textures": [
    "../../materials/leaf.png"
   ],
-  "uv": false,
+  "uv": true,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.335,
-   1.067,
-   1.22
+   1.462,
+   1.208,
+   1.308
   ],
-  "bytes": 183764
+  "bytes": 311740
  },
  {
   "id": "vistide",
@@ -868,7 +886,7 @@
   "status": "INTEGRATED",
   "level": 10,
   "zone": "sala_ukis",
-  "polygons": 3307,
+  "polygons": 5216,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -877,11 +895,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.424,
-   1.292,
-   1.22
+   1.591,
+   1.463,
+   1.308
   ],
-  "bytes": 196984
+  "bytes": 325936
  },
  {
   "id": "karvide",
@@ -891,18 +909,20 @@
   "status": "INTEGRATED",
   "level": 1,
   "zone": "sala_ukis",
-  "polygons": 3716,
-  "materials": 2,
-  "textures": [],
+  "polygons": 4440,
+  "materials": 3,
+  "textures": [
+   "../../materials/leaf.png"
+  ],
   "uv": false,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.372,
-   1.194,
-   1.599
+   1.652,
+   1.243,
+   1.55
   ],
-  "bytes": 224304
+  "bytes": 270204
  },
  {
   "id": "karvide",
@@ -912,7 +932,7 @@
   "status": "INTEGRATED",
   "level": 4,
   "zone": "sala_ukis",
-  "polygons": 4076,
+  "polygons": 4772,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -921,11 +941,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.372,
-   1.194,
-   1.621
+   1.687,
+   1.243,
+   1.575
   ],
-  "bytes": 248648
+  "bytes": 293120
  },
  {
   "id": "karvide",
@@ -935,7 +955,7 @@
   "status": "INTEGRATED",
   "level": 7,
   "zone": "sala_ukis",
-  "polygons": 4594,
+  "polygons": 5364,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -944,11 +964,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.789,
-   1.49,
-   1.621
+   1.915,
+   1.573,
+   1.575
   ],
-  "bytes": 274804
+  "bytes": 321316
  },
  {
   "id": "karvide",
@@ -958,7 +978,7 @@
   "status": "INTEGRATED",
   "level": 10,
   "zone": "sala_ukis",
-  "polygons": 4909,
+  "polygons": 5605,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -968,10 +988,10 @@
   "skins": 0,
   "dimensions": [
    1.964,
-   1.49,
-   1.621
+   1.573,
+   1.575
   ],
-  "bytes": 294480
+  "bytes": 336076
  },
  {
   "id": "anciu_namelis",
@@ -981,18 +1001,20 @@
   "status": "INTEGRATED",
   "level": 1,
   "zone": "sala_vaismedziai",
-  "polygons": 3480,
-  "materials": 3,
-  "textures": [],
+  "polygons": 3919,
+  "materials": 4,
+  "textures": [
+   "../../materials/leaf.png"
+  ],
   "uv": false,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.055,
-   0.87,
-   1.42
+   1.338,
+   1.137,
+   1.409
   ],
-  "bytes": 208264
+  "bytes": 233232
  },
  {
   "id": "anciu_namelis",
@@ -1002,7 +1024,7 @@
   "status": "INTEGRATED",
   "level": 4,
   "zone": "sala_vaismedziai",
-  "polygons": 3848,
+  "polygons": 4231,
   "materials": 4,
   "textures": [
    "../../materials/leaf.png"
@@ -1011,11 +1033,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.055,
-   0.87,
-   1.42
+   1.417,
+   1.149,
+   1.409
   ],
-  "bytes": 236104
+  "bytes": 254324
  },
  {
   "id": "anciu_namelis",
@@ -1025,7 +1047,7 @@
   "status": "INTEGRATED",
   "level": 7,
   "zone": "sala_vaismedziai",
-  "polygons": 4152,
+  "polygons": 4359,
   "materials": 4,
   "textures": [
    "../../materials/leaf.png"
@@ -1034,11 +1056,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.152,
-   0.889,
-   1.42
+   1.435,
+   1.149,
+   1.409
   ],
-  "bytes": 256536
+  "bytes": 262820
  },
  {
   "id": "anciu_namelis",
@@ -1048,7 +1070,7 @@
   "status": "INTEGRATED",
   "level": 10,
   "zone": "sala_vaismedziai",
-  "polygons": 4332,
+  "polygons": 4540,
   "materials": 4,
   "textures": [
    "../../materials/leaf.png"
@@ -1057,11 +1079,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.239,
-   0.889,
-   1.42
+   1.441,
+   1.404,
+   1.409
   ],
-  "bytes": 268060
+  "bytes": 274552
  },
  {
   "id": "prekystalis",
@@ -1071,18 +1093,20 @@
   "status": "INTEGRATED",
   "level": 1,
   "zone": "sala_turgus",
-  "polygons": 2206,
-  "materials": 1,
-  "textures": [],
+  "polygons": 3022,
+  "materials": 2,
+  "textures": [
+   "../../materials/leaf.png"
+  ],
   "uv": true,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.36,
-   1.06,
+   1.704,
+   1.119,
    1.0
   ],
-  "bytes": 144308
+  "bytes": 202852
  },
  {
   "id": "prekystalis",
@@ -1092,18 +1116,20 @@
   "status": "INTEGRATED",
   "level": 4,
   "zone": "sala_turgus",
-  "polygons": 3726,
-  "materials": 1,
-  "textures": [],
+  "polygons": 4606,
+  "materials": 2,
+  "textures": [
+   "../../materials/leaf.png"
+  ],
   "uv": true,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.472,
-   1.06,
+   1.797,
+   1.129,
    1.0
   ],
-  "bytes": 247676
+  "bytes": 310932
  },
  {
   "id": "prekystalis",
@@ -1113,7 +1139,7 @@
   "status": "INTEGRATED",
   "level": 7,
   "zone": "sala_turgus",
-  "polygons": 4273,
+  "polygons": 5153,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -1122,11 +1148,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.635,
-   1.257,
-   1.066
+   1.797,
+   1.299,
+   1.078
   ],
-  "bytes": 287612
+  "bytes": 349792
  },
  {
   "id": "prekystalis",
@@ -1136,7 +1162,7 @@
   "status": "INTEGRATED",
   "level": 10,
   "zone": "sala_turgus",
-  "polygons": 4853,
+  "polygons": 5733,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -1145,11 +1171,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.675,
-   1.257,
-   1.095
+   1.797,
+   1.299,
+   1.089
   ],
-  "bytes": 328920
+  "bytes": 391348
  },
  {
   "id": "avide",
@@ -1159,18 +1185,20 @@
   "status": "INTEGRATED",
   "level": 1,
   "zone": "sala_ukis",
-  "polygons": 3618,
-  "materials": 2,
-  "textures": [],
+  "polygons": 5664,
+  "materials": 3,
+  "textures": [
+   "../../materials/leaf.png"
+  ],
   "uv": false,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.405,
-   1.011,
-   1.309
+   1.576,
+   1.072,
+   1.311
   ],
-  "bytes": 218620
+  "bytes": 341352
  },
  {
   "id": "avide",
@@ -1180,7 +1208,7 @@
   "status": "INTEGRATED",
   "level": 4,
   "zone": "sala_ukis",
-  "polygons": 3986,
+  "polygons": 5976,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -1189,11 +1217,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.405,
-   1.019,
-   1.309
+   1.638,
+   1.072,
+   1.311
   ],
-  "bytes": 246540
+  "bytes": 362528
  },
  {
   "id": "avide",
@@ -1203,7 +1231,7 @@
   "status": "INTEGRATED",
   "level": 7,
   "zone": "sala_ukis",
-  "polygons": 4290,
+  "polygons": 6104,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -1212,11 +1240,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.492,
-   1.032,
-   1.309
+   1.638,
+   1.072,
+   1.311
   ],
-  "bytes": 267316
+  "bytes": 370964
  },
  {
   "id": "avide",
@@ -1226,7 +1254,7 @@
   "status": "INTEGRATED",
   "level": 10,
   "zone": "sala_ukis",
-  "polygons": 4470,
+  "polygons": 6285,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -1235,11 +1263,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.582,
-   1.032,
-   1.309
+   1.638,
+   1.327,
+   1.311
   ],
-  "bytes": 278672
+  "bytes": 382592
  },
  {
   "id": "kiaulide",
@@ -1249,18 +1277,20 @@
   "status": "INTEGRATED",
   "level": 1,
   "zone": "sala_ukis",
-  "polygons": 4414,
-  "materials": 2,
-  "textures": [],
+  "polygons": 4802,
+  "materials": 3,
+  "textures": [
+   "../../materials/leaf.png"
+  ],
   "uv": false,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.405,
-   0.85,
-   1.64
+   1.644,
+   0.989,
+   1.587
   ],
-  "bytes": 258716
+  "bytes": 283032
  },
  {
   "id": "kiaulide",
@@ -1270,7 +1300,7 @@
   "status": "INTEGRATED",
   "level": 4,
   "zone": "sala_ukis",
-  "polygons": 4782,
+  "polygons": 5114,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -1279,11 +1309,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.405,
-   0.85,
-   1.64
+   1.689,
+   0.989,
+   1.587
   ],
-  "bytes": 287060
+  "bytes": 304148
  },
  {
   "id": "kiaulide",
@@ -1293,7 +1323,7 @@
   "status": "INTEGRATED",
   "level": 7,
   "zone": "sala_ukis",
-  "polygons": 5086,
+  "polygons": 5242,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -1302,11 +1332,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.495,
-   0.875,
-   1.64
+   1.689,
+   0.989,
+   1.587
   ],
-  "bytes": 307768
+  "bytes": 312420
  },
  {
   "id": "kiaulide",
@@ -1316,7 +1346,7 @@
   "status": "INTEGRATED",
   "level": 10,
   "zone": "sala_ukis",
-  "polygons": 5266,
+  "polygons": 5423,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -1325,11 +1355,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.581,
-   0.875,
-   1.64
+   1.691,
+   1.244,
+   1.587
   ],
-  "bytes": 319072
+  "bytes": 324100
  },
  {
   "id": "ozkide",
@@ -1339,18 +1369,20 @@
   "status": "INTEGRATED",
   "level": 1,
   "zone": "sala_vaismedziai",
-  "polygons": 3172,
-  "materials": 2,
-  "textures": [],
+  "polygons": 3872,
+  "materials": 3,
+  "textures": [
+   "../../materials/leaf.png"
+  ],
   "uv": false,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.305,
-   0.97,
-   1.291
+   1.537,
+   1.037,
+   1.336
   ],
-  "bytes": 191200
+  "bytes": 241016
  },
  {
   "id": "ozkide",
@@ -1360,7 +1392,7 @@
   "status": "INTEGRATED",
   "level": 4,
   "zone": "sala_vaismedziai",
-  "polygons": 3540,
+  "polygons": 4184,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -1369,11 +1401,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.305,
-   0.97,
-   1.291
+   1.598,
+   1.048,
+   1.336
   ],
-  "bytes": 219428
+  "bytes": 261412
  },
  {
   "id": "ozkide",
@@ -1383,7 +1415,7 @@
   "status": "INTEGRATED",
   "level": 7,
   "zone": "sala_vaismedziai",
-  "polygons": 3844,
+  "polygons": 4312,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -1392,11 +1424,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.418,
-   1.01,
-   1.291
+   1.598,
+   1.048,
+   1.336
   ],
-  "bytes": 240252
+  "bytes": 269768
  },
  {
   "id": "ozkide",
@@ -1406,7 +1438,7 @@
   "status": "INTEGRATED",
   "level": 10,
   "zone": "sala_vaismedziai",
-  "polygons": 4024,
+  "polygons": 4493,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -1415,11 +1447,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.513,
-   1.01,
-   1.291
+   1.598,
+   1.303,
+   1.336
   ],
-  "bytes": 251552
+  "bytes": 281364
  },
  {
   "id": "zasu_namelis",
@@ -1429,18 +1461,20 @@
   "status": "INTEGRATED",
   "level": 1,
   "zone": "sala_siltnamis",
-  "polygons": 3550,
-  "materials": 2,
-  "textures": [],
+  "polygons": 5223,
+  "materials": 4,
+  "textures": [
+   "../../materials/leaf.png"
+  ],
   "uv": false,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.155,
-   0.91,
-   1.209
+   1.443,
+   1.111,
+   1.502
   ],
-  "bytes": 211172
+  "bytes": 319892
  },
  {
   "id": "zasu_namelis",
@@ -1450,8 +1484,8 @@
   "status": "INTEGRATED",
   "level": 4,
   "zone": "sala_siltnamis",
-  "polygons": 3918,
-  "materials": 3,
+  "polygons": 5535,
+  "materials": 4,
   "textures": [
    "../../materials/leaf.png"
   ],
@@ -1459,11 +1493,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.155,
-   0.91,
-   1.209
+   1.485,
+   1.116,
+   1.502
   ],
-  "bytes": 239316
+  "bytes": 341128
  },
  {
   "id": "zasu_namelis",
@@ -1473,8 +1507,8 @@
   "status": "INTEGRATED",
   "level": 7,
   "zone": "sala_siltnamis",
-  "polygons": 4222,
-  "materials": 3,
+  "polygons": 5663,
+  "materials": 4,
   "textures": [
    "../../materials/leaf.png"
   ],
@@ -1482,11 +1516,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.252,
-   0.931,
-   1.209
+   1.485,
+   1.116,
+   1.502
   ],
-  "bytes": 260000
+  "bytes": 349484
  },
  {
   "id": "zasu_namelis",
@@ -1496,8 +1530,8 @@
   "status": "INTEGRATED",
   "level": 10,
   "zone": "sala_siltnamis",
-  "polygons": 4402,
-  "materials": 3,
+  "polygons": 5844,
+  "materials": 4,
   "textures": [
    "../../materials/leaf.png"
   ],
@@ -1505,11 +1539,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.328,
-   0.934,
-   1.209
+   1.491,
+   1.371,
+   1.502
   ],
-  "bytes": 271440
+  "bytes": 361324
  },
  {
   "id": "triuside",
@@ -1519,18 +1553,20 @@
   "status": "INTEGRATED",
   "level": 1,
   "zone": "sala_siltnamis",
-  "polygons": 1424,
-  "materials": 1,
-  "textures": [],
-  "uv": true,
+  "polygons": 4032,
+  "materials": 3,
+  "textures": [
+   "../../materials/leaf.png"
+  ],
+  "uv": false,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.236,
-   0.813,
-   0.949
+   1.561,
+   1.151,
+   1.237
   ],
-  "bytes": 88780
+  "bytes": 240196
  },
  {
   "id": "triuside",
@@ -1540,20 +1576,20 @@
   "status": "INTEGRATED",
   "level": 4,
   "zone": "sala_siltnamis",
-  "polygons": 1672,
-  "materials": 2,
+  "polygons": 4344,
+  "materials": 3,
   "textures": [
    "../../materials/leaf.png"
   ],
-  "uv": true,
+  "uv": false,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.236,
-   0.813,
-   0.949
+   1.571,
+   1.151,
+   1.237
   ],
-  "bytes": 107008
+  "bytes": 261312
  },
  {
   "id": "triuside",
@@ -1563,20 +1599,20 @@
   "status": "INTEGRATED",
   "level": 7,
   "zone": "sala_siltnamis",
-  "polygons": 2536,
-  "materials": 2,
+  "polygons": 4472,
+  "materials": 3,
   "textures": [
    "../../materials/leaf.png"
   ],
-  "uv": true,
+  "uv": false,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.345,
-   1.197,
-   0.949
+   1.571,
+   1.151,
+   1.237
   ],
-  "bytes": 161752
+  "bytes": 269892
  },
  {
   "id": "triuside",
@@ -1586,7 +1622,7 @@
   "status": "INTEGRATED",
   "level": 10,
   "zone": "sala_siltnamis",
-  "polygons": 2716,
+  "polygons": 4653,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -1595,11 +1631,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.434,
-   1.197,
-   0.949
+   1.571,
+   1.406,
+   1.237
   ],
-  "bytes": 174092
+  "bytes": 281348
  },
  {
   "id": "verpykla",
@@ -1609,18 +1645,20 @@
   "status": "INTEGRATED",
   "level": 1,
   "zone": "sala_turgus",
-  "polygons": 6262,
-  "materials": 2,
-  "textures": [],
+  "polygons": 7588,
+  "materials": 3,
+  "textures": [
+   "../../materials/leaf.png"
+  ],
   "uv": false,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.355,
-   1.355,
-   1.322
+   1.556,
+   1.42,
+   1.428
   ],
-  "bytes": 381152
+  "bytes": 467156
  },
  {
   "id": "verpykla",
@@ -1630,7 +1668,7 @@
   "status": "INTEGRATED",
   "level": 4,
   "zone": "sala_turgus",
-  "polygons": 6630,
+  "polygons": 7900,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -1639,11 +1677,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.355,
-   1.355,
-   1.322
+   1.618,
+   1.425,
+   1.428
   ],
-  "bytes": 409524
+  "bytes": 488668
  },
  {
   "id": "verpykla",
@@ -1653,7 +1691,7 @@
   "status": "INTEGRATED",
   "level": 7,
   "zone": "sala_turgus",
-  "polygons": 6934,
+  "polygons": 8060,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -1662,11 +1700,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.459,
-   1.382,
-   1.322
+   1.618,
+   1.425,
+   1.428
   ],
-  "bytes": 430352
+  "bytes": 500152
  },
  {
   "id": "verpykla",
@@ -1676,7 +1714,7 @@
   "status": "INTEGRATED",
   "level": 10,
   "zone": "sala_turgus",
-  "polygons": 7114,
+  "polygons": 8202,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -1685,11 +1723,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.535,
-   1.393,
-   1.322
+   1.724,
+   1.425,
+   1.428
   ],
-  "bytes": 441652
+  "bytes": 509332
  },
  {
   "id": "malunas",
@@ -1699,9 +1737,11 @@
   "status": "INTEGRATED",
   "level": 1,
   "zone": "sala_turgus",
-  "polygons": 6494,
-  "materials": 2,
-  "textures": [],
+  "polygons": 6746,
+  "materials": 3,
+  "textures": [
+   "../../materials/leaf.png"
+  ],
   "uv": false,
   "animations": [],
   "skins": 0,
@@ -1710,7 +1750,7 @@
    2.88,
    1.365
   ],
-  "bytes": 407976
+  "bytes": 423592
  },
  {
   "id": "malunas",
@@ -1720,7 +1760,7 @@
   "status": "INTEGRATED",
   "level": 4,
   "zone": "sala_turgus",
-  "polygons": 7020,
+  "polygons": 7336,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -1733,7 +1773,7 @@
    2.93,
    1.368
   ],
-  "bytes": 443584
+  "bytes": 462448
  },
  {
   "id": "malunas",
@@ -1743,7 +1783,7 @@
   "status": "INTEGRATED",
   "level": 7,
   "zone": "sala_turgus",
-  "polygons": 7244,
+  "polygons": 7560,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -1754,9 +1794,9 @@
   "dimensions": [
    1.84,
    2.98,
-   1.499
+   1.481
   ],
-  "bytes": 457784
+  "bytes": 476468
  },
  {
   "id": "malunas",
@@ -1766,7 +1806,7 @@
   "status": "INTEGRATED",
   "level": 10,
   "zone": "sala_turgus",
-  "polygons": 7386,
+  "polygons": 7702,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -1777,9 +1817,9 @@
   "dimensions": [
    1.84,
    3.03,
-   1.499
+   1.481
   ],
-  "bytes": 467508
+  "bytes": 486332
  },
  {
   "id": "kompostine",
@@ -1789,7 +1829,7 @@
   "status": "INTEGRATED",
   "level": 1,
   "zone": "flower_garden",
-  "polygons": 534,
+  "polygons": 762,
   "materials": 2,
   "textures": [
    "../../materials/leaf.png"
@@ -1798,11 +1838,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.823,
-   0.642,
-   0.591
+   1.13,
+   0.695,
+   0.713
   ],
-  "bytes": 33340
+  "bytes": 48588
  },
  {
   "id": "kompostine",
@@ -1812,7 +1852,7 @@
   "status": "INTEGRATED",
   "level": 4,
   "zone": "flower_garden",
-  "polygons": 1086,
+  "polygons": 1378,
   "materials": 2,
   "textures": [
    "../../materials/leaf.png"
@@ -1821,11 +1861,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.514,
-   0.667,
-   0.631
+   1.513,
+   0.679,
+   0.742
   ],
-  "bytes": 65276
+  "bytes": 84380
  },
  {
   "id": "kompostine",
@@ -1835,7 +1875,7 @@
   "status": "INTEGRATED",
   "level": 7,
   "zone": "flower_garden",
-  "polygons": 1514,
+  "polygons": 1806,
   "materials": 2,
   "textures": [
    "../../materials/leaf.png"
@@ -1844,11 +1884,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.714,
-   0.667,
-   0.854
+   1.713,
+   0.679,
+   0.955
   ],
-  "bytes": 91952
+  "bytes": 111060
  },
  {
   "id": "kompostine",
@@ -1858,7 +1898,7 @@
   "status": "INTEGRATED",
   "level": 10,
   "zone": "flower_garden",
-  "polygons": 1992,
+  "polygons": 2284,
   "materials": 2,
   "textures": [
    "../../materials/leaf.png"
@@ -1868,10 +1908,10 @@
   "skins": 0,
   "dimensions": [
    1.963,
-   0.647,
-   0.864
+   0.694,
+   0.945
   ],
-  "bytes": 119024
+  "bytes": 137928
  },
  {
   "id": "sekline",
@@ -1881,18 +1921,20 @@
   "status": "INTEGRATED",
   "level": 1,
   "zone": "flower_garden",
-  "polygons": 4894,
-  "materials": 2,
-  "textures": [],
+  "polygons": 6825,
+  "materials": 3,
+  "textures": [
+   "../../materials/leaf.png"
+  ],
   "uv": false,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.255,
-   1.057,
-   1.305
+   1.531,
+   1.206,
+   1.149
   ],
-  "bytes": 297620
+  "bytes": 432828
  },
  {
   "id": "sekline",
@@ -1902,7 +1944,7 @@
   "status": "INTEGRATED",
   "level": 4,
   "zone": "flower_garden",
-  "polygons": 5262,
+  "polygons": 7007,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -1911,11 +1953,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.262,
-   1.054,
-   1.305
+   1.587,
+   1.223,
+   1.149
   ],
-  "bytes": 324988
+  "bytes": 444456
  },
  {
   "id": "sekline",
@@ -1925,7 +1967,7 @@
   "status": "INTEGRATED",
   "level": 7,
   "zone": "flower_garden",
-  "polygons": 5679,
+  "polygons": 7435,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -1934,11 +1976,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.361,
-   1.066,
-   1.305
+   1.587,
+   1.223,
+   1.199
   ],
-  "bytes": 353640
+  "bytes": 475216
  },
  {
   "id": "sekline",
@@ -1948,7 +1990,7 @@
   "status": "INTEGRATED",
   "level": 10,
   "zone": "flower_garden",
-  "polygons": 5859,
+  "polygons": 7695,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -1957,11 +1999,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.393,
-   1.066,
-   1.305
+   1.587,
+   1.223,
+   1.199
   ],
-  "bytes": 365220
+  "bytes": 491920
  },
  {
   "id": "arbatine",
@@ -1971,18 +2013,20 @@
   "status": "INTEGRATED",
   "level": 1,
   "zone": "flower_garden",
-  "polygons": 6028,
-  "materials": 2,
-  "textures": [],
+  "polygons": 8794,
+  "materials": 4,
+  "textures": [
+   "../../materials/leaf.png"
+  ],
   "uv": false,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.355,
-   1.35,
-   1.522
+   1.601,
+   1.462,
+   1.733
   ],
-  "bytes": 362536
+  "bytes": 517952
  },
  {
   "id": "arbatine",
@@ -1992,8 +2036,8 @@
   "status": "INTEGRATED",
   "level": 4,
   "zone": "flower_garden",
-  "polygons": 6396,
-  "materials": 3,
+  "polygons": 9286,
+  "materials": 4,
   "textures": [
    "../../materials/leaf.png"
   ],
@@ -2001,11 +2045,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.355,
-   1.35,
-   1.522
+   1.659,
+   1.462,
+   1.733
   ],
-  "bytes": 390544
+  "bytes": 548140
  },
  {
   "id": "arbatine",
@@ -2015,8 +2059,8 @@
   "status": "INTEGRATED",
   "level": 7,
   "zone": "flower_garden",
-  "polygons": 6737,
-  "materials": 3,
+  "polygons": 9326,
+  "materials": 4,
   "textures": [
    "../../materials/leaf.png"
   ],
@@ -2024,11 +2068,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.438,
-   1.358,
-   1.692
+   1.659,
+   1.462,
+   1.748
   ],
-  "bytes": 414500
+  "bytes": 551164
  },
  {
   "id": "arbatine",
@@ -2038,8 +2082,8 @@
   "status": "INTEGRATED",
   "level": 10,
   "zone": "flower_garden",
-  "polygons": 6917,
-  "materials": 3,
+  "polygons": 9468,
+  "materials": 4,
   "textures": [
    "../../materials/leaf.png"
   ],
@@ -2047,11 +2091,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.524,
-   1.365,
-   1.692
+   1.741,
+   1.462,
+   1.748
   ],
-  "bytes": 425832
+  "bytes": 560560
  },
  {
   "id": "flower_daisy",
