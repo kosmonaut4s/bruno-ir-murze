@@ -161,8 +161,8 @@ export class Terrain {
   }
 }
 function ground(map) { // žemė: nupieštas paveikslas + smulki žolės ar dirvos tekstūra ir reljefas iš arti
-  const m = new T.MeshLambertMaterial({ map }); m.onBeforeCompile = s => { Object.assign(s.uniforms, det); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 dUv;').replace('#include <begin_vertex>', '#include <begin_vertex>\ndUv = position.xz;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + HEAD).replace('#include <color_fragment>', '#include <color_fragment>\nfloat gk = smoothstep(.0, .12, diffuseColor.g - diffuseColor.r); vec3 du = vec3(dUv * .55, gk > .5 ? 6. : 7.); diffuseColor.rgb *= mix(vec3(1.), 2. * texture(dc, du).rgb, .75);').replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = bump(normal, -vViewPosition, dUv, texture(dn, du).xyz * 2. - 1.);'); }; return m;
+  const m = new T.MeshLambertMaterial({ map }); m.onBeforeCompile = s => { Object.assign(s.uniforms, det); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 dUv; varying vec3 dPos;').replace('#include <begin_vertex>', '#include <begin_vertex>\ndUv = position.xz; dPos = position;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + HEAD).replace('#include <color_fragment>', '#include <color_fragment>\nfloat gk = smoothstep(.0, .12, diffuseColor.g - diffuseColor.r); vec3 du = vec3(dUv * .55, gk > .5 ? 6. : 7.); vec2 rt = vec2(dUv.x * .8 - dUv.y * .6, dUv.x * .6 + dUv.y * .8) * .23; float near = smoothstep(46., 10., length(vViewPosition)); diffuseColor.rgb *= mix(vec3(1.), 2. * texture(dc, du).rgb, .5 + .4 * near) * mix(vec3(1.), 2. * texture(dc, vec3(rt, du.z)).rgb, .3);').replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = bump(normal, -vViewPosition, dUv, texture(dn, du).xyz * 2. - 1.);'); }; return m;
 }
 function geo(p, i) { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setIndex(i); return g; }
 

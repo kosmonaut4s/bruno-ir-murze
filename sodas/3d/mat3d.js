@@ -2,7 +2,7 @@
 import * as T from 'three';
 import { GLTFLoader } from './vendor/loaders/GLTFLoader.js';
 
-const LOW = matchMedia('(pointer:coarse)').matches, S = LOW ? 256 : 512, N = 10, px = () => new T.DataArrayTexture(new Uint8Array(N * 4).fill(128), 1, 1, N);
+const LOW = matchMedia('(pointer:coarse)').matches, S = LOW ? 256 : 512, N = 12, px = () => new T.DataArrayTexture(new Uint8Array(N * 4).fill(128), 1, 1, N);
 export const time = { value: 0 };
 const det = { dc: { value: px() }, dn: { value: px() } };
 function strip(url, key) { // juosta su sluoksniais žemyn → tekstūrų masyvas
@@ -12,14 +12,16 @@ function strip(url, key) { // juosta su sluoksniais žemyn → tekstūrų masyva
   }; im.src = url;
 }
 strip('assets3d/materials/detail_c.webp', 'dc'); strip('assets3d/materials/detail_n.webp', 'dn');
-const HEAD = 'uniform mediump sampler2DArray dc, dn; varying vec2 dUv;\nvec3 bump(vec3 n, vec3 q, vec2 uv, vec3 m) { vec3 a = dFdx(q), b = dFdy(q); vec2 s = dFdx(uv), t = dFdy(uv); vec3 A = cross(b, n), B = cross(n, a), X = A * s.x + B * t.x, Y = A * s.y + B * t.y; float k = max(dot(X, X), dot(Y, Y)); return k < 1e-12 ? n : normalize(mat3(X / sqrt(k), Y / sqrt(k), n) * m); }\n';
-// sluoksnis – viršūnės spalvos alfoje (0 – be tekstūros); detail(i, uv) padaugina spalvą ir palinksta normalę
+const HEAD = 'uniform mediump sampler2DArray dc, dn; varying vec2 dUv; varying vec3 dPos;\nvec3 bump(vec3 n, vec3 q, vec2 uv, vec3 m) { vec3 a = dFdx(q), b = dFdy(q); vec2 s = dFdx(uv), t = dFdy(uv); vec3 A = cross(b, n), B = cross(n, a), X = A * s.x + B * t.x, Y = A * s.y + B * t.y; float k = max(dot(X, X), dot(Y, Y)); return k < 1e-12 ? n : normalize(mat3(X / sqrt(k), Y / sqrt(k), n) * m); }\n';
+// iš arti – antras, smulkesnis tos pačios tekstūros sluoksnis (telefone ne: taupo šilumą)
+const FINE = LOW ? '' : '\n diffuseColor.rgb *= mix(vec3(1.), .4 + 1.2 * texture(dc, vec3(dq * 3.7 + .37, dl)).rgb, .7 * smoothstep(22., 6., length(vViewPosition)));';
+// sluoksnis – viršūnės spalvos alfoje (0 – dažų ir glazūros potėpiai, koordinatės – iš padėties); detail(i, uv) padaugina spalvą ir palinksta normalę
 export function detail(m) {
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, det); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 dUv;').replace('#include <begin_vertex>', '#include <begin_vertex>\ndUv = uv;');
+    Object.assign(s.uniforms, det); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 dUv; varying vec3 dPos;').replace('#include <begin_vertex>', '#include <begin_vertex>\ndUv = uv; dPos = position;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + HEAD)
-      .replace('#include <color_fragment>', 'float dl = -1.;\n#ifdef USE_COLOR_ALPHA\n dl = floor(vColor.a * 255. + .5) - 1.; diffuseColor.rgb *= vColor.rgb;\n if (dl >= 0.) diffuseColor.rgb *= 2. * texture(dc, vec3(dUv, dl)).rgb;\n#else\n#include <color_fragment>\n#endif')
-      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nif (dl >= 0.) normal = bump(normal, -vViewPosition, dUv, texture(dn, vec3(dUv, dl)).xyz * 2. - 1.);');
+      .replace('#include <color_fragment>', 'float dl = -1.; vec2 dq = dUv;\n#ifdef USE_COLOR_ALPHA\n dl = floor(vColor.a * 255. + .5) - 1.; diffuseColor.rgb *= vColor.rgb;\n if (dl < 0.) { vec3 fn = abs(cross(dFdx(dPos), dFdy(dPos))); dq = (fn.y > fn.x && fn.y > fn.z ? dPos.xz : fn.x > fn.z ? dPos.zy : dPos.xy) * 1.6; dl = 11.; }\n diffuseColor.rgb *= 2. * texture(dc, vec3(dq, dl)).rgb;' + FINE + '\n#else\n#include <color_fragment>\n#endif')
+      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nif (dl >= 0.) normal = bump(normal, -vViewPosition, dq, texture(dn, vec3(dq, dl)).xyz * 2. - 1.);');
   }; return m;
 }
 export { det, HEAD };
@@ -47,7 +49,7 @@ vec3 sway(vec3 p, mat4 im, float leafy) {
   vec3 o = im[3].xyz; float sc = dot(im[0].xyz, im[0].xyz), age = wt - grow.x, ph = o.x * 1.7 + o.z * 2.3; vRipe = grow.y * (.5 + .5 * sin(wt * 2.2 + ph));
   if (wt == 0.) return p;
   if (grow.x > 0. && age < 1.4) { float a = max(age, 0.), e = exp(-4.6 * a) * grow.z; p.y *= 1. - e * cos(a * 10.); p.xz *= 1. - e * cos(a * 8.); }
-  float h = max(p.y, 0.) * sqrt(sc), k = h * h / (h * 1.6 + .5), gust = .5 + .5 * sin(wt * .9 - o.x * .32 - o.z * .21); gust *= gust;
+  float h = max(p.y, 0.) * sqrt(sc), k = min(h * h / (h * 1.6 + .5), .45 + h * .06), gust = .5 + .5 * sin(wt * .9 - o.x * .32 - o.z * .21); gust *= gust;
   vec2 f = k * (vec2(.07, .03) * gust + (.035 + .09 * gust) * vec2(sin(wt * 1.8 + ph), .7 * cos(wt * 1.45 + ph)));
   f += leafy * min(h, .5) * (.012 + .02 * gust) * vec2(sin(wt * 5.2 + p.x * 11. + p.y * 8. + ph), cos(wt * 4.6 + p.z * 11. + ph));
   vec3 w = (im * vec4(p, 1.)).xyz; float down = 0.;
