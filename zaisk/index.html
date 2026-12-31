@@ -7569,8 +7569,10 @@ window.addEventListener('popstate', () => {
   if (scr !== 'home') { goBack(true); if (scr === 'home') homeGuard(); return; }
   if (hadModal) { homeGuard(); return; }
   save(); // naršyklė neleidžia puslapiui pačiam užsidaryti – išeinama tik antru gestu
-  modal('<p style="font-size:1.15rem"><b>Ar tikrai nori išeiti iš žaidimo?</b></p><p>Jei taip – paspausk „atgal“ dar kartą.</p>', [{ label: 'Ne, likti', value: false, cls: 'primary' }]).then(homeGuard);
+  modal('<p class="exitq" style="font-size:1.15rem"><b>Ar tikrai nori išeiti iš žaidimo?</b></p><p>Jei taip – paspausk „atgal“ dar kartą.</p>', [{ label: 'Ne, likti', value: false, cls: 'primary' }]).then(homeGuard);
 }); // atidarytą didelę nuotrauką uždaro jos pačios klausytojas
+// Android programėlė (Capacitor): sisteminis „atgal“ eina per tą pačią logiką; antras „atgal“ išėjimo klausime – suskleidžia programėlę
+try { const CA = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.App; if (CA) CA.addListener('backButton', () => { if (scr === 'home' && document.querySelector('#modalbox .exitq')) { closeModal(); CA.minimizeApp(); return; } dispatchEvent(new PopStateEvent('popstate')); }); } catch (e) { }
 // 2.1.28: .fit tekstas, kuris netelpa į savo max-width, suspaudžiamas į plotį (--fx), o ne išlenda už ribų
 function fitTxt() { document.querySelectorAll('#app .fit').forEach(e => { const k = e.clientWidth / e.scrollWidth; e.style.setProperty('--fx', k < 1 ? k.toFixed(3) : 1); });
   // salų lentelės: ilgas pavadinimas (pvz. „Išgelbėk Bruno ir Murzę!“ telefono šriftu – 3 eilutės) mažinamas, kol telpa į lentelę
@@ -10329,7 +10331,7 @@ function sudCheck() {
   checkAch(); SFX.win();
   const who = S.helper || (race ? S.bots[0].who : 'bruno');
   S.wave = [...Array(S.n * S.n).keys()]; render();
-  setTimeout(() => modal(`<div class="center" data-confetti ${stars === 3 ? 'data-fireworks' : ''}><div class="ribbon">${race ? (won ? 'Varžybos laimėtos!' : 'Lenta išspręsta!') : 'Šaunuolė, ' + nm() + '!'}</div>${starsHTML(stars)}${duoHTML('pose', 'duo_happy', 220, 150)}
+  setTimeout(() => modal(`<div class="center" data-confetti ${stars === 3 ? 'data-fireworks' : ''}><div class="ribbon">${race ? (won ? 'Varžybos laimėtos!' : 'Lenta išspręsta!') : 'Šaunuolė, ' + esc(vName()) + '!'}</div>${starsHTML(stars)}${duoHTML('pose', 'duo_happy', 220, 150)}
 ${[st.equip.bacc, st.equip.macc].some(a => a && (typeof a === 'string' || Object.values(a).some(Boolean))) ? brunoSVG('happy', st.equip.bacc, 'width="80" height="96"') + murzeSVG('happy', st.equip.macc, 'width="68" height="82"') : '' /* mažoji pora – tik kai yra ką parodyti (aksesuarai); kitaip tai būtų tie patys augintiniai du kartus */}
 ${(l => /^Šaunuolė/i.test(l) && !race ? '' : `<p><b>${esc(l)}</b></p>`)(fline(who, race && !won ? 'botwin' : 'win').replace('{v}', vName()))}
 <p>${st.settings.timer ? `⏱️ ${fmtTime(S.elapsed)}${newBest ? ' · <b>Naujas rekordas!</b>' : ''} · ` : ''}Klaidos: ${S.mistakes} · Užuominos: ${S.hints}</p>${S.vsc ? `<p><b>${S.elapsed <= S.vsc.t ? 'Tu greitesnė! 🏆' : 'Beveik pavyko!'}</b> Tavo laikas ${fmtTime(S.elapsed)}, <span class="raw">${esc(S.vsc.who)}</span> – ${fmtTime(S.vsc.t)}.</p>` : ''}${!race && S.n >= 6 && S.seed !== undefined ? ((chLast = { n: S.n, level: S.level, seed: S.seed, t: Math.round(S.elapsed) }), '<button class="btn" style="margin:6px auto" onclick="A.chShare()">📤 Iššūkis anūkams – ta pati lenta</button>') : ''}
@@ -17687,7 +17689,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.493';
+const APP_VERSION = '2.0.494';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
@@ -17730,7 +17732,8 @@ async function checkVersion(manual) {
     else if (manual) toast(`✅ Turi naujausią versiją (${APP_VERSION}).`);
   } catch (e) { if (manual) toast('Nėra interneto – žaidimas veikia su turima versija.'); }
 }
-if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+if (window.Capacitor && navigator.serviceWorker) navigator.serviceWorker.getRegistrations().then(r => r.forEach(x => x.unregister())).catch(() => { }); // programėlėje failai jau telefone – podėlis tik rodytų seną versiją po atnaujinimo
+else if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   let hadController = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (!hadController) { hadController = true; return; } swUpdated = true; applyUpdate(); });
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
