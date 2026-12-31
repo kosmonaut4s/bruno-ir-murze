@@ -46,10 +46,11 @@ P.resize = function () {
   this.gl.setPixelRatio(this.dpr); this.gl.setSize(this.W, this.H, false); this.ov.width = Math.round(this.W * this.dpr); this.ov.height = Math.round(this.H * this.dpr); this.cm.aspect = this.W / this.H; this.clamp();
 };
 P.clamp = function () { Base.prototype.clamp.call(this); this.cam.pitch = Math.max(.3, Math.min(UP, this.cam.pitch)); this.aim(); };
+P.gardenPose = function (c) { const t = this.toTile(c.x, c.y); return { x: t.x, z: t.y, yaw: c.yaw, pitch: c.pitch, d: this.H / (2 * TAN * UNIT * c.z) }; };
 P.aim = function () { // kamera iš cam: atstumas toks, kad langelis centre būtų tokio dydžio kaip 2D
-  if (this.ex) return this.exAim();
+  if (this.ex) return this.exAim(); if (this.fly) return this.flyAim(this.fly.w, this.cam);
   const c = this.cam, t = this.toTile(c.x, c.y), d = this.H / (2 * TAN * UNIT * c.z), h = Math.cos(c.pitch) * d;
-  this.cm.position.set(t.x + Math.sin(c.yaw) * h, Math.sin(c.pitch) * d, t.y + Math.cos(c.yaw) * h); this.cm.near = Math.max(.1, d * .05); this.cm.far = d * 3 + 200; this.scene.fog.near = d + 22; this.scene.fog.far = d + 150; this.cm.lookAt(t.x, 0, t.y); this.cm.updateProjectionMatrix(); this.cm.updateMatrixWorld();
+  this.cm.position.set(t.x + Math.sin(c.yaw) * h, Math.sin(c.pitch) * d, t.y + Math.cos(c.yaw) * h); this.cm.fov = 35; this.cm.near = Math.max(.1, d * .05); this.cm.far = d * 3 + 200; this.scene.fog.near = d + 22; this.scene.fog.far = d + 150; this.cm.lookAt(t.x, 0, t.y); this.cm.updateProjectionMatrix(); this.cm.updateMatrixWorld();
 };
 const V = new T.Vector3(), V2 = new T.Vector2();
 P.castAt = function (sx, sy) { V2.set(sx / this.W * 2 - 1, 1 - sy / this.H * 2); this.ray.setFromCamera(V2, this.cm); return this.ray; };
@@ -206,10 +207,10 @@ P.render = function (dt) {
   if (this.tw) { const w = this.tw, q = Math.min(1, (w.t += dt) / w.d), e = q * q * (3 - 2 * q); cam.x = w.a.x + (w.b.x - w.a.x) * e; cam.y = w.a.y + (w.b.y - w.a.y) * e; cam.z = w.a.z * Math.pow(w.b.z / w.a.z, e); this.clamp(); if (q >= 1) this.tw = null; }
   if (this.tv) { const v = this.tv, q = Math.min(1, v.t += dt * 2.4), e = q * q * (3 - 2 * q); cam.yaw = v.a + (v.b - v.a) * e; cam.pitch = v.p + (v.q - v.p) * e; this.clamp(); if (q >= 1) this.tv = null; }
   if (this.dirty || (this.syT = (this.syT || 0) + dt) > .25) { this.dirty = false; this.syT = 0; this.sync(); }
-  if (this.ex) this.exStep(dt); this.marks(); this.petStep(dt); this.farmStep(dt); if (this.anim) this.lifeStep(dt); this.aim(); this.nat.cull(this.cm.position, cam.z);
+  if (this.ex) this.exStep(dt); this.flyStep(dt); const cz = this.ex && this.fly ? this.ex.old.z : cam.z; this.marks(); this.petStep(dt); this.farmStep(dt); if (this.anim) this.lifeStep(dt); this.aim(); this.nat.cull(this.cm.position, cz);
   for (const id in this.bridges) { const b = this.bridges[id]; b.count = this.rv && this.rv.I.id === id ? Math.round(b.userData.n * Math.max(0, Math.min(1, (this.rv.t - 1.6) / 2.4))) : b.userData.n; for (const m of b.children) m.count = b.count; }
   const mill = this.obj.get('b:malunas'), sp = mill && mill.getObjectByName('sparnai'); if (sp && this.anim) sp.rotation.z -= dt * .8;
-  const t = this.toTile(cam.x, cam.y), R = Math.min(46, Math.max(9, 14 / cam.z)), s = this.sun; // šešėlis – tik matomai vietai, perskaičiuojamas pasikeitus
+  const t = this.toTile(cam.x, cam.y), R = Math.min(46, Math.max(9, 14 / cz)), s = this.sun; // šešėlis – tik matomai vietai, perskaičiuojamas pasikeitus
   if (this.shade || !this.sh || Math.hypot(t.x - this.sh[0], t.y - this.sh[1]) > R * .25 || Math.abs(R / this.sh[2] - 1) > .25) { this.sh = [t.x, t.y, R]; s.position.set(t.x + 7, 27, t.y + 17); s.target.position.set(t.x, 0, t.y); s.target.updateMatrixWorld(); Object.assign(s.shadow.camera, { left: -R * 1.3, right: R * 1.3, top: R * 1.3, bottom: -R * 1.3, near: 1, far: 90 }); s.shadow.camera.updateProjectionMatrix(); this.gl.shadowMap.needsUpdate = true; this.shade = false; }
   this.gl.render(this.scene, this.cm); this.labels(dt);
 };

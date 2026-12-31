@@ -2,20 +2,22 @@
 // Kol vaikštoma, gyvūno elgesys (src/pets.js) sustabdytas: ride – kad nebūtų stumiamas nuo lysvių, busy ir left – kad nieko nesugalvotų pats.
 const P = window.SodasWorld.prototype, A = Math.atan2, turn = d => A(Math.sin(d), Math.cos(d)), $ = id => document.getElementById(id);
 const NAME = { bruno: 'Bruno', murze: 'Murzė' }, SPD = { bruno: 3.1, murze: 3.3 }, JUMP = { bruno: 3.1, murze: 4.7 }, GR = 11;
+const FLIGHT = 1.8, ease = (x, a, b) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * x * (x * (x * 6 - 15) + 10); }, mix = (a, b, k) => a + (b - a) * k; // kameros skrydis sodas ↔ gyvūnas (kaip „Political Kombat“ žemėlapyje)
 const open = () => ['sheet', 'modal'].some(i => $(i) && !$(i).classList.contains('hidden')), say = k => window.SodasAudio && window.SodasAudio.play(k);
 
 P.exStart = function (who) {
   const e = this.ex, L = this.pets.list, b = L[0], m = L[1], p = L.find(q => q.who === who); if (!p || !this.models[who] || this.rv || this.place) return;
-  const old = e ? e.old : { ...this.cam }, yaw = e ? e.yaw : this.cam.yaw; if (e) this.exFree(e.p); else { this.exUI(); this.tw = this.tv = null; }
+  const old = e ? e.old : { ...this.cam }, yaw = e ? e.yaw : this.fly ? this.fly.w.yaw : this.cam.yaw; if (e) this.exFree(e.p); else { this.exUI(); this.tw = this.tv = null; }
   m.greet = false; b.hidden = false; if (p.ride) this.pets.unride(p); const f = this.exOpen(p.x, p.y) ? [p.x - .5, p.y - .5] : this.pets.freeNear(Math.floor(p.x), Math.floor(p.y)); if (f) { p.x = f[0] + .5; p.y = f[1] + .5; }
   Object.assign(p, { path: [], plan: null, want: null, next: null, busy: true, left: 1e9, state: 'sit', ride: { t: 0 } });
   this.ex = { p, who, old, yaw, pitch: .3, dist: 4.6, d: 4.6, h: this.terr.height(p.x, p.y), vy: 0, jx: 0, jy: 0, v: 0, clip: 'look', still: 0, free: 0, key: {}, tt: 0, ft: 0, look: [p.x, p.y] };
+  if (!e && this.anim) this.fly = { u: 1, pace: 0, ...this.fly }; // apsigalvojus pakeliui – skrydis tęsiamas iš tos pačios vietos
   document.body.classList.add('walk3d'); $('w3-who').innerHTML = `<b>${who === 'bruno' ? '🐱' : '🐶'}</b>${NAME[who === 'bruno' ? 'murze' : 'bruno']}`; this.exTarget();
 };
 P.exFree = function (p) { // elgesys grįžta gyvūnui
   p.ride = null; p.busy = false; p.left = .5 + Math.random(); p.state = 'sit'; if (!this.c.walkable(Math.floor(p.x), Math.floor(p.y))) { const f = this.pets.freeNear(Math.floor(p.x), Math.floor(p.y)); if (f) { p.x = f[0] + .5; p.y = f[1] + .5; } }
 };
-P.exEnd = function () { const e = this.ex; if (!e) return; this.ex = null; const w = window.SodasWorld.iso(e.p.x, e.p.y); this.exFree(e.p); Object.assign(this.cam, e.old, w); document.body.classList.remove('walk3d'); this.cm.fov = 35; this.clamp(); this.dirty = true; };
+P.exEnd = function () { const e = this.ex; if (!e) return; this.ex = null; if (this.anim && e.w) this.fly = { u: 0, pace: 0, ...this.fly, w: e.w }; else this.fly = null; const w = window.SodasWorld.iso(e.p.x, e.p.y); this.exFree(e.p); Object.assign(this.cam, e.old, w); document.body.classList.remove('walk3d'); this.clamp(); this.dirty = true; };
 for (const n of ['glide', 'fitZone', 'focus', 'reveal', 'finale']) { const f = P[n]; P[n] = function (...a) { this.exEnd(); return f.apply(this, a); }; } // meniu nuveda kitur – grįžtama į įprastą vaizdą
 
 // ---------- Kur galima eiti ----------
@@ -55,7 +57,18 @@ P.exAim = function () { // kamera iš nugaros; jei tarp jos ir gyvūno pastatas 
   const e = this.ex, C = this.cm, [x, y] = e.look, h = e.lh == null ? e.h : e.lh, cp = Math.cos(e.pitch), dir = [Math.sin(e.yaw) * cp, Math.sin(e.pitch), Math.cos(e.yaw) * cp], R = e.ride && this.obj.get(e.ride.d.uid); let w = e.ride ? Math.max(e.dist, 5.5) : e.dist;
   if (!((e.ry = (e.ry || 0) - 1) > 0)) { e.ry = 4; const r = this.ray, L = [...this.obj.values(), ...this.nat.g.children.filter(m => m.userData.tree)].filter(o => o !== R && (o.isInstancedMesh || Math.hypot(o.position.x - x, o.position.z - y) < e.dist + 2)); r.ray.origin.set(x, h + .5, y); r.ray.direction.set(...dir); r.camera = C; r.far = w; const i = r.intersectObjects(L, true)[0]; r.far = Infinity; e.hit = i ? Math.max(1.3, i.distance * .9) : null; }
   if (e.hit) w = Math.min(w, e.hit); e.d += (w - e.d) * (w < e.d ? .35 : .06);
-  const cx = x + dir[0] * e.d, cy = y + dir[2] * e.d; C.position.set(cx, Math.max(h + .5 + dir[1] * e.d, this.terr.height(cx, cy) + .35), cy); C.fov = this.W < this.H ? 58 : 46; C.near = .1; C.far = 320; C.lookAt(x, h + .55, y); C.updateProjectionMatrix(); C.updateMatrixWorld(); this.scene.fog.near = 30; this.scene.fog.far = 170;
+  const fov = this.W < this.H ? 58 : 46; e.w = { x, y: h + .5, z: y, yaw: e.yaw, pitch: e.pitch, d: e.d, fov }; if (this.fly) return this.flyAim(e.w, e.old);
+  const cx = x + dir[0] * e.d, cy = y + dir[2] * e.d; C.position.set(cx, Math.max(h + .5 + dir[1] * e.d, this.terr.height(cx, cy) + .35), cy); C.fov = fov; C.near = .1; C.far = 320; C.lookAt(x, h + .55, y); C.updateProjectionMatrix(); C.updateMatrixWorld(); this.scene.fog.near = 30; this.scene.fog.far = 170;
+};
+
+// ---------- Skrydis tarp sodo ir gyvūno ----------
+P.flyStep = function (dt) { // tolygus greitis, niekada nepasikeičia staiga
+  const f = this.fly; if (!f) return; f.pace += ((this.ex ? -1 : 1) / FLIGHT - f.pace) * (1 - Math.exp(-dt * 9)); f.u += f.pace * dt; if (this.ex ? f.u <= 0 : f.u >= 1) this.fly = null;
+  else if (!((f.wk = (f.wk || 0) - dt) > 0)) { f.wk = .5; dispatchEvent(new Event('pointermove')); } // main.js tuo metu nemažina kadrų
+};
+P.flyAim = function (w, cam) { // w – vaizdas iš nugaros, cam – sodo vaizdas; pirma pakrypsta virš gyvūno, tada kyla (kad nekliudytų namelių); atstumas kinta kartais, ne metrais
+  const u = this.fly.u, tilt = ease(u, 0, .5), rise = ease(u, .14, 1), g = this.gardenPose(cam), C = this.cm, d = w.d * Math.pow(g.d / w.d, rise), yaw = w.yaw + turn(g.yaw - w.yaw) * ease(u, 0, .7), pitch = Math.min(1.5, mix(w.pitch, g.pitch, tilt) + .3 * Math.sin(Math.PI * tilt) * (1 - rise)), x = mix(w.x, g.x, rise), y = mix(w.y, 0, rise), z = mix(w.z, g.z, rise), q = Math.cos(pitch) * d, cx = x + Math.sin(yaw) * q, cz = z + Math.cos(yaw) * q;
+  C.position.set(cx, Math.max(y + Math.sin(pitch) * d, this.terr.height(cx, cz) + .35), cz); C.fov = mix(w.fov, 35, rise); C.near = Math.max(.1, d * .03); C.far = Math.max(320, g.d * 3 + 200); C.lookAt(x, y + .05 * (1 - rise), z); C.updateProjectionMatrix(); C.updateMatrixWorld(); this.scene.fog.near = mix(30, g.d + 22, rise); this.scene.fog.far = mix(170, g.d + 150, rise);
 };
 
 // ---------- Letenėlė: kas arčiausiai ----------
@@ -79,7 +92,7 @@ P.exPaw = function () { const e = this.ex; if (e && !e.ride && !open()) { this.e
 P.exSnap = function () { if (this.ex && !open()) window.SodasGame.ui.snap(); }; // nuotrauka į Mamos namų albumą
 P.exUI = function () {
   if ($('walk3d')) return; const w = document.createElement('div'); w.id = 'walk3d';
-  w.innerHTML = `<style>#walk3d{display:none;position:fixed;inset:0;z-index:4;touch-action:none;user-select:none;-webkit-user-select:none}body.walk3d #walk3d{display:block}body.walk3d :is(#hud,#side,#nav,#cam3d,#p-collect){visibility:hidden!important}
+  w.innerHTML = `<style>#walk3d{display:none;position:fixed;inset:0;z-index:4;touch-action:none;user-select:none;-webkit-user-select:none}body.walk3d #walk3d{display:block;animation:w3in .5s .9s both}body.noanim #walk3d{animation:none!important}@keyframes w3in{from{opacity:0}}body.walk3d :is(#hud,#side,#nav,#cam3d,#p-collect){visibility:hidden!important}
 #walk3d button{position:absolute;border-radius:50%;border:3px solid #a3713a;background:linear-gradient(#fffaf0,#f3e3c3);color:#5a3517;font:800 14px/1.05 Baloo,sans-serif;box-shadow:0 4px 10px #0005;padding:4px;touch-action:none}#walk3d button:active{transform:scale(.94)}#walk3d b{display:block;font-size:30px;line-height:1.1}
 #w3-joy{position:absolute;left:max(18px,env(safe-area-inset-left));bottom:calc(26px + env(safe-area-inset-bottom));width:146px;height:146px;border-radius:50%;background:#fff6;border:4px solid #fffb;box-shadow:0 3px 14px #0004;touch-action:none}#w3-nub{position:absolute;left:50%;top:50%;width:68px;height:68px;margin:-34px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fffdf6,#e9cf9c);border:3px solid #a3713a}
 #w3-paw{right:20px;bottom:calc(30px + env(safe-area-inset-bottom));width:118px;height:118px;background:linear-gradient(#8fd14f,#4f9a2a)!important;color:#fff!important;border-color:#3b7a1f!important;font-size:16px!important;text-shadow:0 1px 2px #0007}#w3-paw b{font-size:42px}#w3-jump{right:146px;bottom:calc(36px + env(safe-area-inset-bottom));width:80px;height:80px}#w3-who{right:20px;top:calc(16px + env(safe-area-inset-top));width:84px;height:84px}#w3-cam{right:26px;top:calc(110px + env(safe-area-inset-top));width:72px;height:72px;font-size:12px!important}#w3-cam b{font-size:24px!important}#w3-back{left:16px;top:calc(16px + env(safe-area-inset-top));width:84px;height:84px}
