@@ -358,11 +358,12 @@
    "plants/**",
    "decorations/*",
    "environment/**",
+   "characters/sveciai/*",
    "materials/leaf.webp",
    "materials/augalai.webp"
   ],
   "name": "Sodo modelių rinkinys",
-  "author": "projekto nuosavi – tools/kit3d.py, pastatai3d.py, augalai3d.py, dekor3d.py, gamta3d.py, lapai3d.py",
+  "author": "projekto nuosavi – tools/kit3d.py, pastatai3d.py, augalai3d.py, dekor3d.py, gamta3d.py, lapai3d.py, sveciai3d.py",
   "source": "šis projektas",
   "download": null,
   "license": "projekto nuosavi",
