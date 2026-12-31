@@ -1,0 +1,186 @@
+// 3D žemė: salos viršus (kauburėliai, krantai, lysvės), uolėta apačia, vanduo ir kriokliai – iš core būsenos (tileKind, beds, tiles), nieko nesaugo.
+// Ašys: langelis (x, y) → three (x, aukštis, y). Viskas skaičiuojama iš tų pačių langelių, kuriuos naudoja core.
+import * as T from 'three';
+import { flat as rockFlat, det, HEAD } from './mat3d.js';
+
+const G = 112, OFF = 36, SUB = 3; // pagalbinis tinklelis (visi namų ir salų langeliai), padalos langelyje
+export const WATER_Y = -.13;
+const gi = (x, y) => (y + OFF) * G + x + OFF;
+const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
+const sm = t => t * t * (3 - 2 * t), clamp = (v, a, b) => v < a ? a : v > b ? b : v, step = (a, b, v) => sm(clamp((v - a) / (b - a), 0, 1));
+export function noise(x, y) {
+  const i = Math.floor(x), j = Math.floor(y), u = sm(x - i), v = sm(y - j);
+  return (hash(i, j) * (1 - u) + hash(i + 1, j) * u) * (1 - v) + (hash(i, j + 1) * (1 - u) + hash(i + 1, j + 1) * u) * v;
+}
+
+// Papildoma žemė salų pakraščiuose – tik vaizdas (core jos nežino, statyti ir kasti čia negalima): orientyrų vietos ir natūralus namų krantas
+const LAND = { // [eilutė, nuo x, iki x, rūšis] nuo salos kilmės taško
+  sala_siltnamis: [[8, 0, 2], [9, 0, 3], [10, -1, 3], [11, 0, 6], [12, 1, 4]], sala_ukis: [[9, 0, 1], [10, 0, 2], [11, 0, 5], [12, 0, 4]], sala_turgus: [[7, 0, 1], [8, -1, 2], [9, -1, 3], [10, -1, 3], [11, 0, 6], [12, 1, 5]],
+  sala_vaismedziai: [[-3, 3, 7], [-2, 2, 8], [-1, 2, 8], [0, 2, 9], [1, 2, 8], [2, 2, 6], [9, 0, 4], [10, -1, 4], [11, 0, 5], [12, 1, 4], [-2, 4, 6, 'water'], [-1, 3, 7, 'water'], [0, 3, 7, 'water'], [1, 4, 6, 'water']]
+};
+export const MARKS = [ // [sala, modelis, x, y, sukimas, mastelis, kliūties spindulys, užrašas, piktograma, judesys]
+  ['sala_siltnamis', 'senas_siltnamis', 2, 10.6, .15, 1.15, 1.3, 'Pauostyti', '🌿', 'sniff'], ['sala_ukis', 'sieno_kampas', 2, 11.6, .2, 1.1, 1.15, 'Kapstyti', '🌾', 'dig'], ['sala_vaismedziai', 'senolis', 2.5, 11, .4, 1.05, .6, 'Pauostyti', '🌳', 'sniff'],
+  ['sala_turgus', 'sulinys', 1.2, 9.6, .3, 1.1, .6, 'Atsigerti', '💧', 'eat'], ['sala_turgus', 'ratelis', 3.9, 12, -.4, 1.1, .5, 'Žaisti', '🧶', 'play'], ['sala_turgus', 'arka', 6.5, .42, 0, 1.1, 0], ['sala_turgus', 'girlianda', 2.1, 12.4, .1, 1.05, 0], ['sala_turgus', 'girlianda', .1, 9.9, 1.75, 1.05, 0]
+];
+export class Terrain {
+  constructor(core, scene) {
+    this.c = core; this.scene = scene; this.areas = {}; this.tex = {}; this.time = { value: 0 };
+    this.water = new Float32Array(G * G); this.near = new Float32Array(G * G); this.bed = new Float32Array(G * G);
+    for (const [k, f] of [['lawn', 'lawn'], ['soil', 'soil'], ...['pa', 'pc', 'pg', 'ps', 'pw'].map(p => [p, 'path_' + p])]) {
+      const im = new Image(); im.onload = () => { this.tex[k] = im; this.stale = true; }; im.src = `assets/garden/world/terrain/${f}.webp`;
+    }
+    this.rockMat = rockFlat; this.spread();
+    this.waterMat = waterMaterial(this.time); this.fallMat = fallMaterial(this.time);
+  }
+  cellsOf(id) { return (id === 'home' ? this.c.HC : this.c.Z[id].cells.filter(([x, y]) => !this.c.Z[id].deck.some(d => d[0] === x && d[1] === y))).concat(this.xl.filter(e => e[2] === id)); }
+  kind(x, y) { return this.c.tileKind(x, y) || this.extra.get(x + ',' + y) || null; }
+  wet(x, y) { return this.kind(x, y) === 'water'; }
+  extraCells() { const s = this.c.s; return this.xl.filter(e => e[2] === 'home' || s.zones[e[2]]); }
+  spread() { // namų krantas: gylis nuo krašto – banguotas, viduryje platesnis; ne prie tiltų ir ne ten, kur krenta upė
+    const c = this.c, X = this.extra = new Map(), L = this.xl = [], put = (x, y, k, id) => { const q = x + ',' + y; if (c.tileKind(x, y) || X.has(q)) { if (k === 'water' && X.has(q)) X.set(q, k); return; } X.set(q, k); L.push([x, y, id]); };
+    for (const I of c.ISL) for (const [r, a, b, k] of LAND[I.id] || []) for (let x = a; x <= b; x++) put(I.o[0] + x, I.o[1] + r, k || 'grass', I.id);
+    const home = new Set(c.HC.map(q => q.join())), no = [...c.ISL.flatMap(I => [...I.deck, I.land]), ...c.HC.filter(([x, y]) => c.tileKind(x, y) === 'water' && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([i, j]) => !home.has((x + i) + ',' + (y + j))))], xs = c.HC.map(q => q[0]), ys = c.HC.map(q => q[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    for (const [x, y] of c.HC) for (const [i, j, s] of [[1, 0, 1], [-1, 0, 2], [0, 1, 3], [0, -1, 4]]) if (!home.has((x + i) + ',' + (y + j))) { const u = i ? (y - y0) / (y1 - y0) : (x - x0) / (x1 - x0), n = Math.round(Math.sin(Math.max(.02, Math.min(.98, u)) * Math.PI) ** .6 * 1.7 + (noise((i ? y : x) * .23 + s * 9, s * 5) - .42) * 3.6); for (let k = 1; k <= n; k++) { const a = x + i * k, b = y + j * k; if (no.some(q => Math.abs(q[0] - a) < 3 && Math.abs(q[1] - b) < 3)) break; put(a, b, 'grass', 'home'); } }
+  }
+  sig(id) { // kas keičia šio ploto išvaizdą
+    const s = this.c.s, a = this.ar || (this.ar = {}), of = k => a[k] || (a[k] = this.c.area(...k.split(',').map(Number)) || '-');
+    let r = this.stale ? Math.random() + '' : '';
+    for (const k in s.beds) if (of(k) === id) r += k + (s.beds[k].fence ? 'f;' : ';');
+    for (const k in s.tiles) if (of(k) === id) r += k + s.tiles[k];
+    if (id === 'home') for (const z in s.zones) if (s.zones[z]) r += '|' + z;
+    return r;
+  }
+  update(ids) { // perstato tik pasikeitusius plotus; true – kas nors pasikeitė
+    let ch = false;
+    for (const id of ids) { const g = this.sig(id), A = this.areas[id]; if (!A || A.sig !== g) { this.build(id, g); ch = true; } }
+    for (const id in this.areas) if (!ids.includes(id)) { this.drop(id); ch = true; }
+    if (Object.keys(this.tex).length === 7) this.stale = false;
+    return ch;
+  }
+  drop(id) { const A = this.areas[id]; if (!A) return; this.scene.remove(A.group); A.group.traverse(o => { if (o.geometry) o.geometry.dispose(); }); if (A.map) A.map.dispose(); if (A.top) A.top.material.dispose(); delete this.areas[id]; }
+
+  lerp(F, x, y) { // reikšmė taške – tarp langelių centrų
+    const u = x - .5, v = y - .5, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, k = gi(i, j);
+    return (F[k] * (1 - a) + F[k + 1] * a) * (1 - b) + (F[k + G] * (1 - a) + F[k + G + 1] * a) * b;
+  }
+  height(x, y) {
+    if (x < -OFF + 2 || y < -OFF + 2 || x > G - OFF - 3 || y > G - OFF - 3) return 0;
+    const hill = (noise(x * .17 + 3, y * .17 + 8) * .8 + noise(x * .45, y * .45) * .2) * .62, w = this.lerp(this.water, x, y);
+    return hill * (1 - step(0, .55, this.lerp(this.near, x, y))) + this.lerp(this.bed, x, y) * .07 - step(.28, .8, w) * .55;
+  }
+  fields(id, cells) { // vandens ir lysvių laukai šiam plotui; už krašto – artimiausio langelio reikšmė (upė teka iki pat krašto)
+    const c = this.c, own = new Set(cells.map(([x, y]) => gi(x, y)));
+    const wet = (x, y) => this.wet(x, y) ? 1 : 0;
+    for (const [x, y] of cells) { const k = gi(x, y), b = c.s.beds[x + ',' + y]; this.water[k] = wet(x, y); this.bed[k] = b && !this.water[k] ? 1 : 0; }
+    for (const [x, y] of cells) for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const k = gi(x + i, y + j); if (!own.has(k)) { this.water[k] = wet(x, y); this.bed[k] = 0; } }
+    for (const [x, y] of cells) for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) {
+      let n = 0; for (let q = -2; q <= 2; q++) for (let p = -2; p <= 2; p++) n += this.water[gi(x + i + p, y + j + q)];
+      this.near[gi(x + i, y + j)] = Math.min(1, n / 8);
+    }
+    return own;
+  }
+  build(id, sig) {
+    const old = this.areas[id], cells = this.cellsOf(id), own = this.fields(id, cells), has = (x, y) => own.has(gi(x, y));
+    const group = new T.Group(); group.name = 'plotas_' + id;
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const [x, y] of cells) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x + 1); y1 = Math.max(y1, y + 1); }
+    const box = [x0 - 1, y0 - 1, x1 + 1, y1 + 1], W = box[2] - box[0], H = box[3] - box[1];
+    // atstumas iki krašto (langeliais) – uolos gyliui
+    const dist = {}; let q = cells.filter(([x, y]) => !has(x + 1, y) || !has(x - 1, y) || !has(x, y + 1) || !has(x, y - 1)), dm = 1; q.forEach(([x, y]) => dist[gi(x, y)] = 1);
+    while (q.length) { const n = []; for (const [x, y] of q) for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = gi(x + i, y + j); if (own.has(k) && !dist[k]) { dm = Math.max(dm, dist[k] = dist[gi(x, y)] + 1); n.push([x + i, y + j]); } } q = n; }
+    const S = SUB, V = new Map(), top = { p: [], uv: [], i: [] }, bot = { p: [], c: [], i: [] };
+    const deep = id === 'home' ? 9 : 6.5, C1 = new T.Color('#a9825c'), C2 = new T.Color('#6d5470'), C3 = new T.Color('#5f9a3c'), col = new T.Color();
+    const isl = (u, v) => { let d = 0, n = 0; for (const [i, j] of [[-1, -1], [0, -1], [-1, 0], [0, 0]]) { const k = gi(Math.floor(u + i + (Number.isInteger(u) ? 0 : i ? 1 : 0)), Math.floor(v + j + (Number.isInteger(v) ? 0 : j ? 1 : 0))); d += dist[k] || 0; n++; } return d / n; };
+    const vert = (a, b) => { // viršūnė (a, b) – padalomis; krašte pastumiama į išorę, kad kontūras būtų natūralus
+      const k = a + ',' + b; let r = V.get(k); if (r) return r;
+      const x = a / S, y = b / S, ax = a % S === 0, by = b % S === 0;
+      const L = has(Math.floor(x - (ax ? 1 : 0)), Math.floor(y)) || by && has(Math.floor(x - (ax ? 1 : 0)), y - 1), R = has(Math.floor(x), Math.floor(y)) || by && has(Math.floor(x), y - 1), U = has(Math.floor(x), Math.floor(y - (by ? 1 : 0))) || ax && has(x - 1, Math.floor(y - (by ? 1 : 0))), D = has(Math.floor(x), Math.floor(y)) || ax && has(x - 1, Math.floor(y));
+      let nx = (R ? 0 : 1) - (L ? 0 : 1), ny = (D ? 0 : 1) - (U ? 0 : 1);
+      const four = [[-1, -1], [0, -1], [-1, 0], [0, 0]].map(([i, j]) => has(ax ? x + i : Math.floor(x), by ? y + j : Math.floor(y))), edge = four.includes(false);
+      if (edge && !nx && !ny) { [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([i, j], n) => { if (!four[n]) { nx += i; ny += j; } }); }
+      const l = Math.hypot(nx, ny) || 1, o = edge ? .12 + .5 * noise(x * .8 + 40, y * .8 + 9) : 0, px = x + nx / l * o, py = y + ny / l * o, h = this.height(x, y) - (edge ? .1 : 0);
+      const d = edge ? 0 : clamp((isl(x, y) - .5) / dm, 0, 1), ro = noise(x * .55 + 7, y * .55 + 2), depth = .9 + (edge ? ro * .7 : 1 + Math.pow(d, .75) * deep * (.55 + .75 * ro) + noise(x * 1.7, y * 1.7) * .7);
+      top.p.push(px, h, py); top.uv.push((px - box[0]) / W, 1 - (py - box[1]) / H);
+      const j = edge ? .1 : .35; bot.p.push(px + (hash(a, b) - .5) * j - nx / l * (edge ? .18 : 0), -depth, py + (hash(b, a) - .5) * j - ny / l * (edge ? .18 : 0));
+      col.copy(C1).lerp(C2, clamp(depth / deep + (hash(a + 3, b) - .5) * .25, 0, 1)); bot.c.push(col.r, col.g, col.b, 5 / 255);
+      V.set(k, r = { n: V.size, edge }); return r;
+    };
+    const rim = [], edge = [];
+    for (const [cx, cy] of cells) for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) {
+      const a = cx * S + i, b = cy * S + j, v = [vert(a, b), vert(a + 1, b), vert(a + 1, b + 1), vert(a, b + 1)].map(o => o.n);
+      top.i.push(v[0], v[3], v[1], v[1], v[3], v[2]); bot.i.push(v[0], v[1], v[3], v[1], v[2], v[3]);
+      if (j === 0 && !has(cx, cy - 1)) rim.push([v[0], v[1], 0, -1, cx, cy, i]); if (i === S - 1 && !has(cx + 1, cy)) rim.push([v[1], v[2], 1, 0, cx, cy, j]);
+      if (j === S - 1 && !has(cx, cy + 1)) rim.push([v[2], v[3], 0, 1, cx, cy, S - 1 - i]); if (i === 0 && !has(cx - 1, cy)) rim.push([v[3], v[0], -1, 0, cx, cy, S - 1 - j]);
+    }
+    const at = q => [top.p[q * 3], top.p[q * 3 + 2]], ends = {}; for (const [a, b, nx, ny, cx, cy, i] of rim) { const k = [nx, ny, cx, cy], q = ends[k] = ends[k] || {}; if (!i) q.a = at(a); if (i === S - 1) q.b = at(b); }
+    for (const [a, b, nx, ny, cx, cy, i] of rim) { const p = at(a), q = at(b), l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, e = ends[[nx, ny, cx, cy]]; edge.push({ x: (p[0] + q[0]) / 2, y: (p[1] + q[1]) / 2, nx: (q[1] - p[1]) / l, ny: -(q[0] - p[0]) / l, cx, cy, i, ax: e.a[0], ay: e.a[1], bx: e.b[0], by: e.b[1] }); }
+    const n = V.size; // uolos siena: žolės kraštas → tarpinė juosta → apačia
+    for (let i = 0; i < n; i++) { bot.p.push(top.p[i * 3], top.p[i * 3 + 1], top.p[i * 3 + 2]); col.copy(C3).multiplyScalar(.9); bot.c.push(col.r, col.g, col.b, 5 / 255); }
+    for (let i = 0; i < n; i++) { bot.p.push(top.p[i * 3], Math.min(top.p[i * 3 + 1] - .16, -.05) - hash(i, 5) * .16, top.p[i * 3 + 2]); col.copy(C1).multiplyScalar(1.05); bot.c.push(col.r, col.g, col.b, 5 / 255); }
+    for (const [a, b] of rim) bot.i.push(a + n, b + n, a + 2 * n, b + n, b + 2 * n, a + 2 * n, a + 2 * n, b + 2 * n, a, b + 2 * n, b, a);
+    const gt = geo(top.p, top.i); gt.setAttribute('uv', new T.Float32BufferAttribute(top.uv, 2)); gt.computeVertexNormals();
+    const gb = geo(bot.p, bot.i); gb.setAttribute('color', new T.Float32BufferAttribute(bot.c, 4)); gb.setAttribute('uv', new T.Float32BufferAttribute(Array.from({ length: bot.p.length / 3 }, (_, i) => [(bot.p[i * 3] + bot.p[i * 3 + 2] * .8) * .5, (bot.p[i * 3 + 1] + bot.p[i * 3 + 2] * .3) * .5]).flat(), 2)); gb.computeVertexNormals();
+    const map = new T.CanvasTexture(this.paint(id, cells, box)); map.colorSpace = T.SRGBColorSpace; map.anisotropy = 4;
+    const mt = new T.Mesh(gt, ground(map)), mb = new T.Mesh(gb, this.rockMat);
+    mt.receiveShadow = true; mt.castShadow = false; group.add(mt, mb);
+    this.addWater(group, cells, has); this.scene.add(group);
+    if (old) this.drop(id);
+    this.areas[id] = { group, sig, rim: edge, map, top: mt, box, cells };
+  }
+  paint(id, cells, box) { // žemės paveikslas iš viršaus: žolė, takai, dirva, krantai, užrakintos teritorijos
+    const c = this.c, s = c.s, P = 44, cv = document.createElement('canvas'), g = cv.getContext('2d'), tx = this.tex; cv.width = (box[2] - box[0]) * P; cv.height = (box[3] - box[1]) * P;
+    g.setTransform(P, 0, 0, P, -box[0] * P, -box[1] * P);
+    const pat = (k, tiles, fb) => { const im = tx[k]; if (!im) return fb; const p = g.createPattern(im, 'repeat'); p.setTransform(new DOMMatrix().scale(tiles / im.width)); return p; };
+    g.fillStyle = '#6fa23a'; g.fillRect(box[0], box[1], box[2] - box[0], box[3] - box[1]); g.globalAlpha = .3; g.fillStyle = pat('lawn', 6, '#83c145'); g.fillRect(box[0], box[1], box[2] - box[0], box[3] - box[1]); g.globalAlpha = 1;
+    for (let y = box[1]; y < box[3]; y += .5) for (let x = box[0]; x < box[2]; x += .5) { const v = noise(x * .3 + 20, y * .3) - .5; g.fillStyle = v > 0 ? `rgba(214,214,96,${v * .3})` : `rgba(20,110,60,${-v * .3})`; g.fillRect(x, y, .52, .52); }
+    const blob = (L, grow, r) => { // gretimi langeliai susilieja į vieną dėmę apvaliais kampais
+      const S = new Set(L.map(([x, y]) => x + ',' + y)), p = new Path2D();
+      for (const [x, y] of L) {
+        p.roundRect(x - grow, y - grow, 1 + 2 * grow, 1 + 2 * grow, r);
+        if (S.has((x + 1) + ',' + y)) p.rect(x + .5, y - grow, 1, 1 + 2 * grow); if (S.has(x + ',' + (y + 1))) p.rect(x - grow, y + .5, 1 + 2 * grow, 1);
+      } return p;
+    };
+    const by = {}, wet = [], soil = []; for (const [x, y] of cells) { const k = this.kind(x, y); if (k === 'water') wet.push([x, y]); else if (k === 'path') { const v = c.pathOf(x, y); (by[v] = by[v] || []).push([x, y]); } if (s.beds[x + ',' + y] && k !== 'water') soil.push([x, y]); }
+    g.fillStyle = '#d9bd83'; g.fill(blob(wet, .2, .5)); g.fillStyle = '#5f8f84'; g.fill(blob(wet, -.12, .35)); // krantas ir dugnas
+    for (const v in by) { g.fillStyle = 'rgba(92,70,36,.45)'; g.fill(blob(by[v], .06, .34)); g.fillStyle = v === 'pg' || v === 'pw' ? pat(v, 2, '#d8c49a') : '#a89a5c'; g.fill(blob(by[v], 0, .3)); }
+    g.fillStyle = 'rgba(70,42,18,.5)'; g.fill(blob(soil, .07, .26)); g.fillStyle = pat('soil', 1.5, '#7a4b28'); g.fill(blob(soil, -.01, .2));
+    if (id === 'home') { g.fillStyle = 'rgba(214,226,226,.42)'; g.fill(blob(cells.filter(([x, y]) => { const z = c.zoneAt(x, y); return z && !s.zones[z]; }), .12, .55)); } // dar neatkurta – blyški
+    return cv;
+  }
+  addWater(group, cells, has) {
+    const p = [], sh = [], i = [], fp = [], fu = [], fi = [], wetc = cells.filter(([x, y]) => this.water[gi(x, y)]); if (!wetc.length) return;
+    const V = new Map(), S = 2, v = (a, b) => { const k = a + ',' + b; if (V.has(k)) return V.get(k); const x = a / S, y = b / S; p.push(x, WATER_Y, y); sh.push(this.lerp(this.water, x, y)); V.set(k, V.size); return V.size - 1; };
+    const near = new Set(); for (const [x, y] of wetc) for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) if (has(x + a, y + b)) near.add((x + a) + ',' + (y + b)); // pusė langelio po krantu – kad nesimatytų vandens krašto
+    for (const k of near) { const [x, y] = k.split(',').map(Number); for (let b = 0; b < S; b++) for (let a = 0; a < S; a++) { const q = [v(x * S + a, y * S + b), v(x * S + a + 1, y * S + b), v(x * S + a + 1, y * S + b + 1), v(x * S + a, y * S + b + 1)]; i.push(q[0], q[3], q[1], q[1], q[3], q[2]); } }
+    for (const [x, y] of wetc) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (!has(x + dx, y + dy)) { // vanduo ties kraštu – krioklys
+      const mx = x + .5 + dx * .5, my = y + .5 + dy * .5, N = 12, b0 = fp.length / 3;
+      for (let k = 0; k <= N; k++) { const t = k / N, o = t < .15 ? t * 4.2 : .63 + (t - .15) * .55, h = WATER_Y - Math.pow(Math.max(0, t - .07), 1.35) * 11; for (const sd of [-.5, .5]) { fp.push(mx + dx * o - dy * sd, h, my + dy * o + dx * sd); fu.push((dx ? y : x) + sd + .5, t); } }
+      for (let k = 0; k < N; k++) { const a = b0 + k * 2; fi.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
+    }
+    const g = geo(p, i); g.setAttribute('sh', new T.Float32BufferAttribute(sh, 1)); const m = new T.Mesh(g, this.waterMat); m.renderOrder = 1; group.add(m);
+    if (fp.length) { const f = geo(fp, fi); f.setAttribute('uv', new T.Float32BufferAttribute(fu, 2)); const w = new T.Mesh(f, this.fallMat); w.renderOrder = 2; group.add(w); }
+  }
+}
+function ground(map) { // žemė: nupieštas paveikslas + smulki žolės ar dirvos tekstūra ir reljefas iš arti
+  const m = new T.MeshLambertMaterial({ map }); m.onBeforeCompile = s => { Object.assign(s.uniforms, det); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 dUv;').replace('#include <begin_vertex>', '#include <begin_vertex>\ndUv = position.xz;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + HEAD).replace('#include <color_fragment>', '#include <color_fragment>\nfloat gk = smoothstep(.0, .12, diffuseColor.g - diffuseColor.r); vec3 du = vec3(dUv * .55, gk > .5 ? 6. : 7.); diffuseColor.rgb *= mix(vec3(1.), 2. * texture(dc, du).rgb, .75);').replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = bump(normal, -vViewPosition, dUv, texture(dn, du).xyz * 2. - 1.);'); }; return m;
+}
+function geo(p, i) { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setIndex(i); return g; }
+
+const NOISE = `float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);} float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}`;
+function waterMaterial(time) {
+  return new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { t: time },
+    vertexShader: `attribute float sh; varying vec3 w; varying float s; uniform float t; void main(){ vec3 p=position; p.y+=sin(p.x*2.3+t*1.4)*.012+cos(p.z*2.9-t*1.1)*.012; w=p; s=sh; gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.); }`,
+    fragmentShader: `varying vec3 w; varying float s; uniform float t; ${NOISE}
+      void main(){ vec2 p=w.xz; float a=n2(p*2.2+vec2(t*.25,t*.5)),b=n2(p*3.1-vec2(t*.3,-t*.35)); vec3 c=mix(vec3(.36,.78,.80),vec3(.05,.40,.62),smoothstep(.45,1.,s)); float r=abs(n2(p*1.6+vec2(a*.9-t*.12,b*.9+t*.1))-.5); c+=smoothstep(.09,.0,r)*.16*vec3(.8,1.,1.); c+=pow(a*b,3.)*.7;
+      float f=smoothstep(.6,.5,s+(a-.5)*.2)*(.55+.45*sin(s*46.-t*1.6)); c=mix(c,vec3(.93,1.,1.),max(f*.55,smoothstep(.56,.47,s+(a-.5)*.12)*.8)); gl_FragColor=vec4(c,mix(.72,.86,s));
+      #include <colorspace_fragment>
+      }` });
+}
+function fallMaterial(time) {
+  return new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, uniforms: { t: time },
+    vertexShader: `varying vec2 u; void main(){ u=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+    fragmentShader: `varying vec2 u; uniform float t; ${NOISE}
+      void main(){ float n=n2(vec2(u.x*7.,u.y*7.-t*2.6)),m=n2(vec2(u.x*15.,u.y*13.-t*4.)); vec3 c=mix(vec3(.3,.7,.83),vec3(1.),smoothstep(.35,.8,n*.6+m*.5+u.y*.25)); gl_FragColor=vec4(c,.92*smoothstep(1.,.45,u.y+(n-.5)*.35));
+      #include <colorspace_fragment>
+      }` });
+}

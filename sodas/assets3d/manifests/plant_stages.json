@@ -1,0 +1,512 @@
+{
+ "flower_daisy": [
+  "assets3d/plants/flowers/flower_daisy_s1.glb",
+  "assets3d/plants/flowers/flower_daisy_s2.glb",
+  "assets3d/plants/flowers/flower_daisy_s3.glb",
+  "assets3d/plants/flowers/flower_daisy_s4.glb"
+ ],
+ "flower_tulip": [
+  "assets3d/plants/flowers/flower_tulip_s1.glb",
+  "assets3d/plants/flowers/flower_tulip_s2.glb",
+  "assets3d/plants/flowers/flower_tulip_s3.glb",
+  "assets3d/plants/flowers/flower_tulip_s4.glb"
+ ],
+ "veg_radish": [
+  "assets3d/plants/vegetables/veg_radish_s1.glb",
+  "assets3d/plants/vegetables/veg_radish_s2.glb",
+  "assets3d/plants/vegetables/veg_radish_s3.glb",
+  "assets3d/plants/vegetables/veg_radish_s4.glb"
+ ],
+ "flower_cornflower": [
+  "assets3d/plants/flowers/flower_cornflower_s1.glb",
+  "assets3d/plants/flowers/flower_cornflower_s2.glb",
+  "assets3d/plants/flowers/flower_cornflower_s3.glb",
+  "assets3d/plants/flowers/flower_cornflower_s4.glb"
+ ],
+ "veg_onion": [
+  "assets3d/plants/vegetables/veg_onion_s1.glb",
+  "assets3d/plants/vegetables/veg_onion_s2.glb",
+  "assets3d/plants/vegetables/veg_onion_s3.glb",
+  "assets3d/plants/vegetables/veg_onion_s4.glb"
+ ],
+ "veg_peas": [
+  "assets3d/plants/vegetables/veg_peas_s1.glb",
+  "assets3d/plants/vegetables/veg_peas_s2.glb",
+  "assets3d/plants/vegetables/veg_peas_s3.glb",
+  "assets3d/plants/vegetables/veg_peas_s4.glb"
+ ],
+ "veg_carrot": [
+  "assets3d/plants/vegetables/veg_carrot_s1.glb",
+  "assets3d/plants/vegetables/veg_carrot_s2.glb",
+  "assets3d/plants/vegetables/veg_carrot_s3.glb",
+  "assets3d/plants/vegetables/veg_carrot_s4.glb"
+ ],
+ "veg_lettuce": [
+  "assets3d/plants/vegetables/veg_lettuce_s1.glb",
+  "assets3d/plants/vegetables/veg_lettuce_s2.glb",
+  "assets3d/plants/vegetables/veg_lettuce_s3.glb",
+  "assets3d/plants/vegetables/veg_lettuce_s4.glb"
+ ],
+ "herb_dill": [
+  "assets3d/plants/herbs/herb_dill_s1.glb",
+  "assets3d/plants/herbs/herb_dill_s2.glb",
+  "assets3d/plants/herbs/herb_dill_s3.glb",
+  "assets3d/plants/herbs/herb_dill_s4.glb"
+ ],
+ "flower_poppy": [
+  "assets3d/plants/flowers/flower_poppy_s1.glb",
+  "assets3d/plants/flowers/flower_poppy_s2.glb",
+  "assets3d/plants/flowers/flower_poppy_s3.glb",
+  "assets3d/plants/flowers/flower_poppy_s4.glb"
+ ],
+ "flower_daffodil": [
+  "assets3d/plants/flowers/flower_daffodil_s1.glb",
+  "assets3d/plants/flowers/flower_daffodil_s2.glb",
+  "assets3d/plants/flowers/flower_daffodil_s3.glb",
+  "assets3d/plants/flowers/flower_daffodil_s4.glb"
+ ],
+ "veg_beet": [
+  "assets3d/plants/vegetables/veg_beet_s1.glb",
+  "assets3d/plants/vegetables/veg_beet_s2.glb",
+  "assets3d/plants/vegetables/veg_beet_s3.glb",
+  "assets3d/plants/vegetables/veg_beet_s4.glb"
+ ],
+ "flower_calendula": [
+  "assets3d/plants/flowers/flower_calendula_s1.glb",
+  "assets3d/plants/flowers/flower_calendula_s2.glb",
+  "assets3d/plants/flowers/flower_calendula_s3.glb",
+  "assets3d/plants/flowers/flower_calendula_s4.glb"
+ ],
+ "veg_tomato": [
+  "assets3d/plants/vegetables/veg_tomato_s1.glb",
+  "assets3d/plants/vegetables/veg_tomato_s2.glb",
+  "assets3d/plants/vegetables/veg_tomato_s3.glb",
+  "assets3d/plants/vegetables/veg_tomato_s4.glb"
+ ],
+ "flower_rose": [
+  "assets3d/plants/flowers/flower_rose_s1.glb",
+  "assets3d/plants/flowers/flower_rose_s2.glb",
+  "assets3d/plants/flowers/flower_rose_s3.glb",
+  "assets3d/plants/flowers/flower_rose_s4.glb"
+ ],
+ "herb_mint": [
+  "assets3d/plants/herbs/herb_mint_s1.glb",
+  "assets3d/plants/herbs/herb_mint_s2.glb",
+  "assets3d/plants/herbs/herb_mint_s3.glb",
+  "assets3d/plants/herbs/herb_mint_s4.glb"
+ ],
+ "veg_garlic": [
+  "assets3d/plants/vegetables/veg_garlic_s1.glb",
+  "assets3d/plants/vegetables/veg_garlic_s2.glb",
+  "assets3d/plants/vegetables/veg_garlic_s3.glb",
+  "assets3d/plants/vegetables/veg_garlic_s4.glb"
+ ],
+ "veg_broccoli": [
+  "assets3d/plants/vegetables/veg_broccoli_s1.glb",
+  "assets3d/plants/vegetables/veg_broccoli_s2.glb",
+  "assets3d/plants/vegetables/veg_broccoli_s3.glb",
+  "assets3d/plants/vegetables/veg_broccoli_s4.glb"
+ ],
+ "veg_cabbage": [
+  "assets3d/plants/vegetables/veg_cabbage_s1.glb",
+  "assets3d/plants/vegetables/veg_cabbage_s2.glb",
+  "assets3d/plants/vegetables/veg_cabbage_s3.glb",
+  "assets3d/plants/vegetables/veg_cabbage_s4.glb"
+ ],
+ "berry_strawberry": [
+  "assets3d/plants/berries/berry_strawberry_s1.glb",
+  "assets3d/plants/berries/berry_strawberry_s2.glb",
+  "assets3d/plants/berries/berry_strawberry_s3.glb",
+  "assets3d/plants/berries/berry_strawberry_s4.glb"
+ ],
+ "herb_basil": [
+  "assets3d/plants/herbs/herb_basil_s1.glb",
+  "assets3d/plants/herbs/herb_basil_s2.glb",
+  "assets3d/plants/herbs/herb_basil_s3.glb",
+  "assets3d/plants/herbs/herb_basil_s4.glb"
+ ],
+ "veg_zucchini": [
+  "assets3d/plants/vegetables/veg_zucchini_s1.glb",
+  "assets3d/plants/vegetables/veg_zucchini_s2.glb",
+  "assets3d/plants/vegetables/veg_zucchini_s3.glb",
+  "assets3d/plants/vegetables/veg_zucchini_s4.glb"
+ ],
+ "flower_peony": [
+  "assets3d/plants/flowers/flower_peony_s1.glb",
+  "assets3d/plants/flowers/flower_peony_s2.glb",
+  "assets3d/plants/flowers/flower_peony_s3.glb",
+  "assets3d/plants/flowers/flower_peony_s4.glb"
+ ],
+ "berry_raspberry": [
+  "assets3d/plants/berries/berry_raspberry_s1.glb",
+  "assets3d/plants/berries/berry_raspberry_s2.glb",
+  "assets3d/plants/berries/berry_raspberry_s3.glb",
+  "assets3d/plants/berries/berry_raspberry_s4.glb"
+ ],
+ "flower_lavender": [
+  "assets3d/plants/herbs/flower_lavender_s1.glb",
+  "assets3d/plants/herbs/flower_lavender_s2.glb",
+  "assets3d/plants/herbs/flower_lavender_s3.glb",
+  "assets3d/plants/herbs/flower_lavender_s4.glb"
+ ],
+ "herb_rue": [
+  "assets3d/plants/herbs/herb_rue_s1.glb",
+  "assets3d/plants/herbs/herb_rue_s2.glb",
+  "assets3d/plants/herbs/herb_rue_s3.glb",
+  "assets3d/plants/herbs/herb_rue_s4.glb"
+ ],
+ "flower_dahlia": [
+  "assets3d/plants/flowers/flower_dahlia_s1.glb",
+  "assets3d/plants/flowers/flower_dahlia_s2.glb",
+  "assets3d/plants/flowers/flower_dahlia_s3.glb",
+  "assets3d/plants/flowers/flower_dahlia_s4.glb"
+ ],
+ "berry_currant": [
+  "assets3d/plants/berries/berry_currant_s1.glb",
+  "assets3d/plants/berries/berry_currant_s2.glb",
+  "assets3d/plants/berries/berry_currant_s3.glb",
+  "assets3d/plants/berries/berry_currant_s4.glb"
+ ],
+ "flower_sunflower": [
+  "assets3d/plants/flowers/flower_sunflower_s1.glb",
+  "assets3d/plants/flowers/flower_sunflower_s2.glb",
+  "assets3d/plants/flowers/flower_sunflower_s3.glb",
+  "assets3d/plants/flowers/flower_sunflower_s4.glb"
+ ],
+ "flower_lily": [
+  "assets3d/plants/flowers/flower_lily_s1.glb",
+  "assets3d/plants/flowers/flower_lily_s2.glb",
+  "assets3d/plants/flowers/flower_lily_s3.glb",
+  "assets3d/plants/flowers/flower_lily_s4.glb"
+ ],
+ "tree_apple": [
+  "assets3d/plants/trees/tree_apple_s1.glb",
+  "assets3d/plants/trees/tree_apple_s2.glb",
+  "assets3d/plants/trees/tree_apple_s3.glb",
+  "assets3d/plants/trees/tree_apple_s4.glb"
+ ],
+ "berry_grapes": [
+  "assets3d/plants/berries/berry_grapes_s1.glb",
+  "assets3d/plants/berries/berry_grapes_s2.glb",
+  "assets3d/plants/berries/berry_grapes_s3.glb",
+  "assets3d/plants/berries/berry_grapes_s4.glb"
+ ],
+ "tree_pear": [
+  "assets3d/plants/trees/tree_pear_s1.glb",
+  "assets3d/plants/trees/tree_pear_s2.glb",
+  "assets3d/plants/trees/tree_pear_s3.glb",
+  "assets3d/plants/trees/tree_pear_s4.glb"
+ ],
+ "tree_cherry": [
+  "assets3d/plants/trees/tree_cherry_s1.glb",
+  "assets3d/plants/trees/tree_cherry_s2.glb",
+  "assets3d/plants/trees/tree_cherry_s3.glb",
+  "assets3d/plants/trees/tree_cherry_s4.glb"
+ ],
+ "berry_blueberry": [
+  "assets3d/plants/berries/berry_blueberry_s1.glb",
+  "assets3d/plants/berries/berry_blueberry_s2.glb",
+  "assets3d/plants/berries/berry_blueberry_s3.glb",
+  "assets3d/plants/berries/berry_blueberry_s4.glb"
+ ],
+ "tree_plum": [
+  "assets3d/plants/trees/tree_plum_s1.glb",
+  "assets3d/plants/trees/tree_plum_s2.glb",
+  "assets3d/plants/trees/tree_plum_s3.glb",
+  "assets3d/plants/trees/tree_plum_s4.glb"
+ ],
+ "veg_pumpkin": [
+  "assets3d/plants/vegetables/veg_pumpkin_s1.glb",
+  "assets3d/plants/vegetables/veg_pumpkin_s2.glb",
+  "assets3d/plants/vegetables/veg_pumpkin_s3.glb",
+  "assets3d/plants/vegetables/veg_pumpkin_s4.glb"
+ ],
+ "veg_potato": [
+  "assets3d/plants/vegetables/veg_potato_s1.glb",
+  "assets3d/plants/vegetables/veg_potato_s2.glb",
+  "assets3d/plants/vegetables/veg_potato_s3.glb",
+  "assets3d/plants/vegetables/veg_potato_s4.glb"
+ ],
+ "veg_corn": [
+  "assets3d/plants/vegetables/veg_corn_s1.glb",
+  "assets3d/plants/vegetables/veg_corn_s2.glb",
+  "assets3d/plants/vegetables/veg_corn_s3.glb",
+  "assets3d/plants/vegetables/veg_corn_s4.glb"
+ ],
+ "veg_watermelon": [
+  "assets3d/plants/vegetables/veg_watermelon_s1.glb",
+  "assets3d/plants/vegetables/veg_watermelon_s2.glb",
+  "assets3d/plants/vegetables/veg_watermelon_s3.glb",
+  "assets3d/plants/vegetables/veg_watermelon_s4.glb"
+ ],
+ "flower_catnip": [
+  "assets3d/plants/herbs/flower_catnip_s1.glb",
+  "assets3d/plants/herbs/flower_catnip_s2.glb",
+  "assets3d/plants/herbs/flower_catnip_s3.glb",
+  "assets3d/plants/herbs/flower_catnip_s4.glb"
+ ],
+ "flower_waterlily": [
+  "assets3d/plants/flowers/flower_waterlily_s1.glb",
+  "assets3d/plants/flowers/flower_waterlily_s2.glb",
+  "assets3d/plants/flowers/flower_waterlily_s3.glb",
+  "assets3d/plants/flowers/flower_waterlily_s4.glb"
+ ],
+ "flower_orchid": [
+  "assets3d/plants/flowers/flower_orchid_s1.glb",
+  "assets3d/plants/flowers/flower_orchid_s2.glb",
+  "assets3d/plants/flowers/flower_orchid_s3.glb",
+  "assets3d/plants/flowers/flower_orchid_s4.glb"
+ ],
+ "forest_mushroom": [
+  "assets3d/plants/mushrooms/forest_mushroom_s1.glb",
+  "assets3d/plants/mushrooms/forest_mushroom_s2.glb",
+  "assets3d/plants/mushrooms/forest_mushroom_s3.glb",
+  "assets3d/plants/mushrooms/forest_mushroom_s4.glb"
+ ],
+ "flower_moonlily": [
+  "assets3d/plants/flowers/flower_moonlily_s1.glb",
+  "assets3d/plants/flowers/flower_moonlily_s2.glb",
+  "assets3d/plants/flowers/flower_moonlily_s3.glb",
+  "assets3d/plants/flowers/flower_moonlily_s4.glb"
+ ],
+ "sky_cloudberry": [
+  "assets3d/plants/berries/sky_cloudberry_s1.glb",
+  "assets3d/plants/berries/sky_cloudberry_s2.glb",
+  "assets3d/plants/berries/sky_cloudberry_s3.glb",
+  "assets3d/plants/berries/sky_cloudberry_s4.glb"
+ ],
+ "veg_cucumber": [
+  "assets3d/plants/vegetables/veg_cucumber_s1.glb",
+  "assets3d/plants/vegetables/veg_cucumber_s2.glb",
+  "assets3d/plants/vegetables/veg_cucumber_s3.glb",
+  "assets3d/plants/vegetables/veg_cucumber_s4.glb"
+ ],
+ "veg_pepper": [
+  "assets3d/plants/vegetables/veg_pepper_s1.glb",
+  "assets3d/plants/vegetables/veg_pepper_s2.glb",
+  "assets3d/plants/vegetables/veg_pepper_s3.glb",
+  "assets3d/plants/vegetables/veg_pepper_s4.glb"
+ ],
+ "veg_eggplant": [
+  "assets3d/plants/vegetables/veg_eggplant_s1.glb",
+  "assets3d/plants/vegetables/veg_eggplant_s2.glb",
+  "assets3d/plants/vegetables/veg_eggplant_s3.glb",
+  "assets3d/plants/vegetables/veg_eggplant_s4.glb"
+ ],
+ "grain_wheat": [
+  "assets3d/plants/grains/grain_wheat_s1.glb",
+  "assets3d/plants/grains/grain_wheat_s2.glb",
+  "assets3d/plants/grains/grain_wheat_s3.glb",
+  "assets3d/plants/grains/grain_wheat_s4.glb"
+ ],
+ "flower_clover": [
+  "assets3d/plants/flowers/flower_clover_s1.glb",
+  "assets3d/plants/flowers/flower_clover_s2.glb",
+  "assets3d/plants/flowers/flower_clover_s3.glb",
+  "assets3d/plants/flowers/flower_clover_s4.glb"
+ ],
+ "veg_bean": [
+  "assets3d/plants/vegetables/veg_bean_s1.glb",
+  "assets3d/plants/vegetables/veg_bean_s2.glb",
+  "assets3d/plants/vegetables/veg_bean_s3.glb",
+  "assets3d/plants/vegetables/veg_bean_s4.glb"
+ ],
+ "herb_parsley": [
+  "assets3d/plants/herbs/herb_parsley_s1.glb",
+  "assets3d/plants/herbs/herb_parsley_s2.glb",
+  "assets3d/plants/herbs/herb_parsley_s3.glb",
+  "assets3d/plants/herbs/herb_parsley_s4.glb"
+ ],
+ "veg_spinach": [
+  "assets3d/plants/vegetables/veg_spinach_s1.glb",
+  "assets3d/plants/vegetables/veg_spinach_s2.glb",
+  "assets3d/plants/vegetables/veg_spinach_s3.glb",
+  "assets3d/plants/vegetables/veg_spinach_s4.glb"
+ ],
+ "veg_rhubarb": [
+  "assets3d/plants/vegetables/veg_rhubarb_s1.glb",
+  "assets3d/plants/vegetables/veg_rhubarb_s2.glb",
+  "assets3d/plants/vegetables/veg_rhubarb_s3.glb",
+  "assets3d/plants/vegetables/veg_rhubarb_s4.glb"
+ ],
+ "veg_leek": [
+  "assets3d/plants/vegetables/veg_leek_s1.glb",
+  "assets3d/plants/vegetables/veg_leek_s2.glb",
+  "assets3d/plants/vegetables/veg_leek_s3.glb",
+  "assets3d/plants/vegetables/veg_leek_s4.glb"
+ ],
+ "herb_thyme": [
+  "assets3d/plants/herbs/herb_thyme_s1.glb",
+  "assets3d/plants/herbs/herb_thyme_s2.glb",
+  "assets3d/plants/herbs/herb_thyme_s3.glb",
+  "assets3d/plants/herbs/herb_thyme_s4.glb"
+ ],
+ "berry_gooseberry": [
+  "assets3d/plants/berries/berry_gooseberry_s1.glb",
+  "assets3d/plants/berries/berry_gooseberry_s2.glb",
+  "assets3d/plants/berries/berry_gooseberry_s3.glb",
+  "assets3d/plants/berries/berry_gooseberry_s4.glb"
+ ],
+ "flower_nasturtium": [
+  "assets3d/plants/flowers/flower_nasturtium_s1.glb",
+  "assets3d/plants/flowers/flower_nasturtium_s2.glb",
+  "assets3d/plants/flowers/flower_nasturtium_s3.glb",
+  "assets3d/plants/flowers/flower_nasturtium_s4.glb"
+ ],
+ "flower_iris": [
+  "assets3d/plants/flowers/flower_iris_s1.glb",
+  "assets3d/plants/flowers/flower_iris_s2.glb",
+  "assets3d/plants/flowers/flower_iris_s3.glb",
+  "assets3d/plants/flowers/flower_iris_s4.glb"
+ ],
+ "berry_blackberry": [
+  "assets3d/plants/berries/berry_blackberry_s1.glb",
+  "assets3d/plants/berries/berry_blackberry_s2.glb",
+  "assets3d/plants/berries/berry_blackberry_s3.glb",
+  "assets3d/plants/berries/berry_blackberry_s4.glb"
+ ],
+ "tree_apricot": [
+  "assets3d/plants/trees/tree_apricot_s1.glb",
+  "assets3d/plants/trees/tree_apricot_s2.glb",
+  "assets3d/plants/trees/tree_apricot_s3.glb",
+  "assets3d/plants/trees/tree_apricot_s4.glb"
+ ],
+ "tree_linden": [
+  "assets3d/plants/trees/tree_linden_s1.glb",
+  "assets3d/plants/trees/tree_linden_s2.glb",
+  "assets3d/plants/trees/tree_linden_s3.glb",
+  "assets3d/plants/trees/tree_linden_s4.glb"
+ ],
+ "berry_seabuckthorn": [
+  "assets3d/plants/berries/berry_seabuckthorn_s1.glb",
+  "assets3d/plants/berries/berry_seabuckthorn_s2.glb",
+  "assets3d/plants/berries/berry_seabuckthorn_s3.glb",
+  "assets3d/plants/berries/berry_seabuckthorn_s4.glb"
+ ],
+ "berry_hazel": [
+  "assets3d/plants/berries/berry_hazel_s1.glb",
+  "assets3d/plants/berries/berry_hazel_s2.glb",
+  "assets3d/plants/berries/berry_hazel_s3.glb",
+  "assets3d/plants/berries/berry_hazel_s4.glb"
+ ],
+ "tree_walnut": [
+  "assets3d/plants/trees/tree_walnut_s1.glb",
+  "assets3d/plants/trees/tree_walnut_s2.glb",
+  "assets3d/plants/trees/tree_walnut_s3.glb",
+  "assets3d/plants/trees/tree_walnut_s4.glb"
+ ],
+ "veg_chili": [
+  "assets3d/plants/vegetables/veg_chili_s1.glb",
+  "assets3d/plants/vegetables/veg_chili_s2.glb",
+  "assets3d/plants/vegetables/veg_chili_s3.glb",
+  "assets3d/plants/vegetables/veg_chili_s4.glb"
+ ],
+ "veg_kale": [
+  "assets3d/plants/vegetables/veg_kale_s1.glb",
+  "assets3d/plants/vegetables/veg_kale_s2.glb",
+  "assets3d/plants/vegetables/veg_kale_s3.glb",
+  "assets3d/plants/vegetables/veg_kale_s4.glb"
+ ],
+ "veg_celery": [
+  "assets3d/plants/vegetables/veg_celery_s1.glb",
+  "assets3d/plants/vegetables/veg_celery_s2.glb",
+  "assets3d/plants/vegetables/veg_celery_s3.glb",
+  "assets3d/plants/vegetables/veg_celery_s4.glb"
+ ],
+ "veg_melon": [
+  "assets3d/plants/vegetables/veg_melon_s1.glb",
+  "assets3d/plants/vegetables/veg_melon_s2.glb",
+  "assets3d/plants/vegetables/veg_melon_s3.glb",
+  "assets3d/plants/vegetables/veg_melon_s4.glb"
+ ],
+ "veg_artichoke": [
+  "assets3d/plants/vegetables/veg_artichoke_s1.glb",
+  "assets3d/plants/vegetables/veg_artichoke_s2.glb",
+  "assets3d/plants/vegetables/veg_artichoke_s3.glb",
+  "assets3d/plants/vegetables/veg_artichoke_s4.glb"
+ ],
+ "herb_chamomile": [
+  "assets3d/plants/herbs/herb_chamomile_s1.glb",
+  "assets3d/plants/herbs/herb_chamomile_s2.glb",
+  "assets3d/plants/herbs/herb_chamomile_s3.glb",
+  "assets3d/plants/herbs/herb_chamomile_s4.glb"
+ ],
+ "herb_oregano": [
+  "assets3d/plants/herbs/herb_oregano_s1.glb",
+  "assets3d/plants/herbs/herb_oregano_s2.glb",
+  "assets3d/plants/herbs/herb_oregano_s3.glb",
+  "assets3d/plants/herbs/herb_oregano_s4.glb"
+ ],
+ "herb_sage": [
+  "assets3d/plants/herbs/herb_sage_s1.glb",
+  "assets3d/plants/herbs/herb_sage_s2.glb",
+  "assets3d/plants/herbs/herb_sage_s3.glb",
+  "assets3d/plants/herbs/herb_sage_s4.glb"
+ ],
+ "flower_pansy": [
+  "assets3d/plants/flowers/flower_pansy_s1.glb",
+  "assets3d/plants/flowers/flower_pansy_s2.glb",
+  "assets3d/plants/flowers/flower_pansy_s3.glb",
+  "assets3d/plants/flowers/flower_pansy_s4.glb"
+ ],
+ "flower_hyacinth": [
+  "assets3d/plants/flowers/flower_hyacinth_s1.glb",
+  "assets3d/plants/flowers/flower_hyacinth_s2.glb",
+  "assets3d/plants/flowers/flower_hyacinth_s3.glb",
+  "assets3d/plants/flowers/flower_hyacinth_s4.glb"
+ ],
+ "berry_cranberry": [
+  "assets3d/plants/berries/berry_cranberry_s1.glb",
+  "assets3d/plants/berries/berry_cranberry_s2.glb",
+  "assets3d/plants/berries/berry_cranberry_s3.glb",
+  "assets3d/plants/berries/berry_cranberry_s4.glb"
+ ],
+ "tree_quince": [
+  "assets3d/plants/trees/tree_quince_s1.glb",
+  "assets3d/plants/trees/tree_quince_s2.glb",
+  "assets3d/plants/trees/tree_quince_s3.glb",
+  "assets3d/plants/trees/tree_quince_s4.glb"
+ ],
+ "tree_mulberry": [
+  "assets3d/plants/trees/tree_mulberry_s1.glb",
+  "assets3d/plants/trees/tree_mulberry_s2.glb",
+  "assets3d/plants/trees/tree_mulberry_s3.glb",
+  "assets3d/plants/trees/tree_mulberry_s4.glb"
+ ],
+ "tree_rowan": [
+  "assets3d/plants/trees/tree_rowan_s1.glb",
+  "assets3d/plants/trees/tree_rowan_s2.glb",
+  "assets3d/plants/trees/tree_rowan_s3.glb",
+  "assets3d/plants/trees/tree_rowan_s4.glb"
+ ],
+ "tree_maple": [
+  "assets3d/plants/trees/tree_maple_s1.glb",
+  "assets3d/plants/trees/tree_maple_s2.glb",
+  "assets3d/plants/trees/tree_maple_s3.glb",
+  "assets3d/plants/trees/tree_maple_s4.glb"
+ ],
+ "tree_spruce": [
+  "assets3d/plants/trees/tree_spruce_s1.glb",
+  "assets3d/plants/trees/tree_spruce_s2.glb",
+  "assets3d/plants/trees/tree_spruce_s3.glb",
+  "assets3d/plants/trees/tree_spruce_s4.glb"
+ ],
+ "berry_lingonberry": [
+  "assets3d/plants/berries/berry_lingonberry_s1.glb",
+  "assets3d/plants/berries/berry_lingonberry_s2.glb",
+  "assets3d/plants/berries/berry_lingonberry_s3.glb",
+  "assets3d/plants/berries/berry_lingonberry_s4.glb"
+ ],
+ "forest_chanterelle": [
+  "assets3d/plants/mushrooms/forest_chanterelle_s1.glb",
+  "assets3d/plants/mushrooms/forest_chanterelle_s2.glb",
+  "assets3d/plants/mushrooms/forest_chanterelle_s3.glb",
+  "assets3d/plants/mushrooms/forest_chanterelle_s4.glb"
+ ],
+ "forest_boletus": [
+  "assets3d/plants/mushrooms/forest_boletus_s1.glb",
+  "assets3d/plants/mushrooms/forest_boletus_s2.glb",
+  "assets3d/plants/mushrooms/forest_boletus_s3.glb",
+  "assets3d/plants/mushrooms/forest_boletus_s4.glb"
+ ]
+}

@@ -1,0 +1,134 @@
+{
+ "sandelis": {
+  "1": "assets3d/buildings/main/sandelis_lv1.glb",
+  "4": "assets3d/buildings/main/sandelis_lv4.glb",
+  "7": "assets3d/buildings/main/sandelis_lv7.glb",
+  "10": "assets3d/buildings/main/sandelis_lv10.glb"
+ },
+ "turgelis": {
+  "1": "assets3d/buildings/production/turgelis_lv1.glb",
+  "4": "assets3d/buildings/production/turgelis_lv4.glb",
+  "7": "assets3d/buildings/production/turgelis_lv7.glb",
+  "10": "assets3d/buildings/production/turgelis_lv10.glb"
+ },
+ "vandens_bokstas": {
+  "1": "assets3d/buildings/main/vandens_bokstas_lv1.glb",
+  "4": "assets3d/buildings/main/vandens_bokstas_lv4.glb",
+  "7": "assets3d/buildings/main/vandens_bokstas_lv7.glb",
+  "10": "assets3d/buildings/main/vandens_bokstas_lv10.glb"
+ },
+ "avilys": {
+  "1": "assets3d/buildings/animals/avilys_lv1.glb",
+  "4": "assets3d/buildings/animals/avilys_lv4.glb",
+  "7": "assets3d/buildings/animals/avilys_lv7.glb",
+  "10": "assets3d/buildings/animals/avilys_lv10.glb"
+ },
+ "dirbtuves": {
+  "1": "assets3d/buildings/production/dirbtuves_lv1.glb",
+  "4": "assets3d/buildings/production/dirbtuves_lv4.glb",
+  "7": "assets3d/buildings/production/dirbtuves_lv7.glb",
+  "10": "assets3d/buildings/production/dirbtuves_lv10.glb"
+ },
+ "bruno_namelis": {
+  "1": "assets3d/buildings/main/bruno_namelis_lv1.glb",
+  "4": "assets3d/buildings/main/bruno_namelis_lv4.glb",
+  "7": "assets3d/buildings/main/bruno_namelis_lv7.glb",
+  "10": "assets3d/buildings/main/bruno_namelis_lv10.glb"
+ },
+ "murzes_namelis": {
+  "1": "assets3d/buildings/main/murzes_namelis_lv1.glb",
+  "4": "assets3d/buildings/main/murzes_namelis_lv4.glb",
+  "7": "assets3d/buildings/main/murzes_namelis_lv7.glb",
+  "10": "assets3d/buildings/main/murzes_namelis_lv10.glb"
+ },
+ "siltnamis": {
+  "1": "assets3d/buildings/main/siltnamis_lv1.glb",
+  "4": "assets3d/buildings/main/siltnamis_lv4.glb",
+  "7": "assets3d/buildings/main/siltnamis_lv7.glb",
+  "10": "assets3d/buildings/main/siltnamis_lv10.glb"
+ },
+ "vistide": {
+  "1": "assets3d/buildings/animals/vistide_lv1.glb",
+  "4": "assets3d/buildings/animals/vistide_lv4.glb",
+  "7": "assets3d/buildings/animals/vistide_lv7.glb",
+  "10": "assets3d/buildings/animals/vistide_lv10.glb"
+ },
+ "karvide": {
+  "1": "assets3d/buildings/animals/karvide_lv1.glb",
+  "4": "assets3d/buildings/animals/karvide_lv4.glb",
+  "7": "assets3d/buildings/animals/karvide_lv7.glb",
+  "10": "assets3d/buildings/animals/karvide_lv10.glb"
+ },
+ "anciu_namelis": {
+  "1": "assets3d/buildings/animals/anciu_namelis_lv1.glb",
+  "4": "assets3d/buildings/animals/anciu_namelis_lv4.glb",
+  "7": "assets3d/buildings/animals/anciu_namelis_lv7.glb",
+  "10": "assets3d/buildings/animals/anciu_namelis_lv10.glb"
+ },
+ "prekystalis": {
+  "1": "assets3d/buildings/production/prekystalis_lv1.glb",
+  "4": "assets3d/buildings/production/prekystalis_lv4.glb",
+  "7": "assets3d/buildings/production/prekystalis_lv7.glb",
+  "10": "assets3d/buildings/production/prekystalis_lv10.glb"
+ },
+ "avide": {
+  "1": "assets3d/buildings/animals/avide_lv1.glb",
+  "4": "assets3d/buildings/animals/avide_lv4.glb",
+  "7": "assets3d/buildings/animals/avide_lv7.glb",
+  "10": "assets3d/buildings/animals/avide_lv10.glb"
+ },
+ "kiaulide": {
+  "1": "assets3d/buildings/animals/kiaulide_lv1.glb",
+  "4": "assets3d/buildings/animals/kiaulide_lv4.glb",
+  "7": "assets3d/buildings/animals/kiaulide_lv7.glb",
+  "10": "assets3d/buildings/animals/kiaulide_lv10.glb"
+ },
+ "ozkide": {
+  "1": "assets3d/buildings/animals/ozkide_lv1.glb",
+  "4": "assets3d/buildings/animals/ozkide_lv4.glb",
+  "7": "assets3d/buildings/animals/ozkide_lv7.glb",
+  "10": "assets3d/buildings/animals/ozkide_lv10.glb"
+ },
+ "zasu_namelis": {
+  "1": "assets3d/buildings/animals/zasu_namelis_lv1.glb",
+  "4": "assets3d/buildings/animals/zasu_namelis_lv4.glb",
+  "7": "assets3d/buildings/animals/zasu_namelis_lv7.glb",
+  "10": "assets3d/buildings/animals/zasu_namelis_lv10.glb"
+ },
+ "triuside": {
+  "1": "assets3d/buildings/animals/triuside_lv1.glb",
+  "4": "assets3d/buildings/animals/triuside_lv4.glb",
+  "7": "assets3d/buildings/animals/triuside_lv7.glb",
+  "10": "assets3d/buildings/animals/triuside_lv10.glb"
+ },
+ "verpykla": {
+  "1": "assets3d/buildings/production/verpykla_lv1.glb",
+  "4": "assets3d/buildings/production/verpykla_lv4.glb",
+  "7": "assets3d/buildings/production/verpykla_lv7.glb",
+  "10": "assets3d/buildings/production/verpykla_lv10.glb"
+ },
+ "malunas": {
+  "1": "assets3d/buildings/production/malunas_lv1.glb",
+  "4": "assets3d/buildings/production/malunas_lv4.glb",
+  "7": "assets3d/buildings/production/malunas_lv7.glb",
+  "10": "assets3d/buildings/production/malunas_lv10.glb"
+ },
+ "kompostine": {
+  "1": "assets3d/buildings/production/kompostine_lv1.glb",
+  "4": "assets3d/buildings/production/kompostine_lv4.glb",
+  "7": "assets3d/buildings/production/kompostine_lv7.glb",
+  "10": "assets3d/buildings/production/kompostine_lv10.glb"
+ },
+ "sekline": {
+  "1": "assets3d/buildings/production/sekline_lv1.glb",
+  "4": "assets3d/buildings/production/sekline_lv4.glb",
+  "7": "assets3d/buildings/production/sekline_lv7.glb",
+  "10": "assets3d/buildings/production/sekline_lv10.glb"
+ },
+ "arbatine": {
+  "1": "assets3d/buildings/production/arbatine_lv1.glb",
+  "4": "assets3d/buildings/production/arbatine_lv4.glb",
+  "7": "assets3d/buildings/production/arbatine_lv7.glb",
+  "10": "assets3d/buildings/production/arbatine_lv10.glb"
+ }
+}

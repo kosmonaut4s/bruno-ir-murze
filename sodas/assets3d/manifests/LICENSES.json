@@ -1,0 +1,372 @@
+[
+ {
+  "files": [
+   "3d/vendor/*"
+  ],
+  "name": "three.js 0.188.0",
+  "author": "three.js authors",
+  "source": "https://github.com/mrdoob/three.js",
+  "download": "https://registry.npmjs.org/three/-/three-0.188.0.tgz",
+  "license": "MIT",
+  "attribution": "LICENSE failas šalia",
+  "date": "2026-12-31",
+  "changes": "nekeista, tik atrinkti failai"
+ },
+ {
+  "files": [
+   "bruno",
+   "murze"
+  ],
+  "name": "Bruno ir Murzė",
+  "author": "projekto modeliai (Meshy 3D, 2026-12-19), skeletas – tools/blender/cut/rig.py",
+  "source": "Mamos-namai/out/meshy",
+  "download": null,
+  "license": "projekto nuosavi; Meshy plano sąlygas pasitikslinti prieš komercinį naudojimą",
+  "attribution": null,
+  "date": "2026-12-31",
+  "changes": "sumažinta iki 14 tūkst. trikampių, tekstūra 1024 px WebP"
+ },
+ {
+  "files": [
+   "animals/cows/cow.glb"
+  ],
+  "name": "Cow",
+  "author": "Poly by Google",
+  "source": "https://poly.pizza/m/0OToIgkcVM7",
+  "download": "https://static.poly.pizza/61736f55-5c58-402d-9a4e-7e52fcd7e387.glb",
+  "license": "CC-BY",
+  "attribution": "„Cow“ – Poly by Google, CC-BY, per Poly Pizza (https://poly.pizza/m/0OToIgkcVM7)",
+  "date": "2026-12-31",
+  "changes": "sumažinta iki 4 tūkst. trikampių, tekstūros iki 256 px WebP, dydis pritaikytas"
+ },
+ {
+  "files": [
+   "animals/sheep/sheep.glb"
+  ],
+  "name": "Sheep",
+  "author": "Poly by Google",
+  "source": "https://poly.pizza/m/9nvBoaVZuX2",
+  "download": "https://static.poly.pizza/72d7392d-16e8-4567-a768-963576f5aaca.glb",
+  "license": "CC-BY",
+  "attribution": "„Sheep“ – Poly by Google, CC-BY, per Poly Pizza (https://poly.pizza/m/9nvBoaVZuX2)",
+  "date": "2026-12-31",
+  "changes": "sumažinta iki 4 tūkst. trikampių, tekstūros iki 256 px WebP, dydis pritaikytas"
+ },
+ {
+  "files": [
+   "animals/pigs/pig.glb"
+  ],
+  "name": "Pig",
+  "author": "Poly by Google",
+  "source": "https://poly.pizza/m/6yc3isbjZST",
+  "download": "https://static.poly.pizza/ccb61b1c-854d-42a1-b16f-04a433f3b359.glb",
+  "license": "CC-BY",
+  "attribution": "„Pig“ – Poly by Google, CC-BY, per Poly Pizza (https://poly.pizza/m/6yc3isbjZST)",
+  "date": "2026-12-31",
+  "changes": "sumažinta iki 4 tūkst. trikampių, tekstūros iki 256 px WebP, dydis pritaikytas"
+ },
+ {
+  "files": [
+   "animals/chickens/hen.glb"
+  ],
+  "name": "Hen",
+  "author": "Poly by Google",
+  "source": "https://poly.pizza/m/8Unya0rw9tR",
+  "download": "https://static.poly.pizza/622d2b3d-e280-48fd-9a82-b0e60443def5.glb",
+  "license": "CC-BY",
+  "attribution": "„Hen“ – Poly by Google, CC-BY, per Poly Pizza (https://poly.pizza/m/8Unya0rw9tR)",
+  "date": "2026-12-31",
+  "changes": "sumažinta iki 4 tūkst. trikampių, tekstūros iki 256 px WebP, dydis pritaikytas"
+ },
+ {
+  "files": [
+   "animals/chickens/rooster.glb"
+  ],
+  "name": "Rooster",
+  "author": "Poly by Google",
+  "source": "https://poly.pizza/m/6NTegstc5Jy",
+  "download": "https://static.poly.pizza/f7a2debe-4c82-4f39-a5b2-3b3a3d521f2d.glb",
+  "license": "CC-BY",
+  "attribution": "„Rooster“ – Poly by Google, CC-BY, per Poly Pizza (https://poly.pizza/m/6NTegstc5Jy)",
+  "date": "2026-12-31",
+  "changes": "sumažinta iki 4 tūkst. trikampių, tekstūros iki 256 px WebP, dydis pritaikytas"
+ },
+ {
+  "files": [
+   "animals/ducks/duck.glb"
+  ],
+  "name": "Mallard duck",
+  "author": "Poly by Google",
+  "source": "https://poly.pizza/m/frSLi6b6Vid",
+  "download": "https://static.poly.pizza/b5b79a83-4dc0-4d6d-94ae-fb618129e1f7.glb",
+  "license": "CC-BY",
+  "attribution": "„Mallard duck“ – Poly by Google, CC-BY, per Poly Pizza (https://poly.pizza/m/frSLi6b6Vid)",
+  "date": "2026-12-31",
+  "changes": "sumažinta iki 4 tūkst. trikampių, tekstūros iki 256 px WebP, dydis pritaikytas"
+ },
+ {
+  "files": [
+   "animals/goats/goat.glb"
+  ],
+  "name": "Goat",
+  "author": "Poly by Google",
+  "source": "https://poly.pizza/m/bNYS7ETDNCt",
+  "download": "https://static.poly.pizza/401a6a8d-4e8f-460e-8618-84978721df55.glb",
+  "license": "CC-BY",
+  "attribution": "„Goat“ – Poly by Google, CC-BY, per Poly Pizza (https://poly.pizza/m/bNYS7ETDNCt)",
+  "date": "2026-12-31",
+  "changes": "sumažinta iki 4 tūkst. trikampių, tekstūros iki 256 px WebP, dydis pritaikytas"
+ },
+ {
+  "files": [
+   "animals/geese/goose.glb"
+  ],
+  "name": "Lesser snow goose",
+  "author": "Poly by Google",
+  "source": "https://poly.pizza/m/5d10ZQ9QzuS",
+  "download": "https://static.poly.pizza/a01116d0-9d53-4640-8579-e490f80144d9.glb",
+  "license": "CC-BY",
+  "attribution": "„Lesser snow goose“ – Poly by Google, CC-BY, per Poly Pizza (https://poly.pizza/m/5d10ZQ9QzuS)",
+  "date": "2026-12-31",
+  "changes": "sumažinta iki 4 tūkst. trikampių, tekstūros iki 256 px WebP, dydis pritaikytas"
+ },
+ {
+  "files": [
+   "animals/rabbits/rabbit.glb"
+  ],
+  "name": "Rabbit",
+  "author": "Poly by Google",
+  "source": "https://poly.pizza/m/dyeBDJxhDwP",
+  "download": "https://static.poly.pizza/321c031a-ff6e-4cdb-9497-f386e41ed68f.glb",
+  "license": "CC-BY",
+  "attribution": "„Rabbit“ – Poly by Google, CC-BY, per Poly Pizza (https://poly.pizza/m/dyeBDJxhDwP)",
+  "date": "2026-12-31",
+  "changes": "sumažinta iki 4 tūkst. trikampių, tekstūros iki 256 px WebP, dydis pritaikytas"
+ },
+ {
+  "files": [
+   "animals/rabbits/rabbit2.glb"
+  ],
+  "name": "Rabbit",
+  "author": "Poly by Google",
+  "source": "https://poly.pizza/m/8_ZF1ZGRpk5",
+  "download": "https://static.poly.pizza/3d1a8206-367c-4b31-992d-5d8e18c56a9f.glb",
+  "license": "CC-BY",
+  "attribution": "„Rabbit“ – Poly by Google, CC-BY, per Poly Pizza (https://poly.pizza/m/8_ZF1ZGRpk5)",
+  "date": "2026-12-31",
+  "changes": "sumažinta iki 4 tūkst. trikampių, tekstūros iki 256 px WebP, dydis pritaikytas"
+ },
+ {
+  "files": [
+   "environment/clouds/balionas.glb"
+  ],
+  "name": "Hot air balloon",
+  "author": "Poly by Google",
+  "source": "https://poly.pizza/m/8azSIUgP0ow",
+  "download": "https://static.poly.pizza/4feb9a6e-8399-47f5-864b-b48516ec7c0f.glb",
+  "license": "CC-BY",
+  "attribution": "„Hot air balloon“ – Poly by Google, CC-BY, per Poly Pizza (https://poly.pizza/m/8azSIUgP0ow)",
+  "date": "2026-12-31",
+  "changes": "sumažinta iki 4 tūkst. trikampių, tekstūros iki 256 px WebP, dydis pritaikytas"
+ },
+ {
+  "files": [
+   "environment/water/lelijos.glb"
+  ],
+  "name": "Water lilies",
+  "author": "Poly by Google",
+  "source": "https://poly.pizza/m/birD7XV2A44",
+  "download": "https://static.poly.pizza/f10bbac9-bb48-4b19-a8f7-0642cc7190ee.glb",
+  "license": "CC-BY",
+  "attribution": "„Water lilies“ – Poly by Google, CC-BY, per Poly Pizza (https://poly.pizza/m/birD7XV2A44)",
+  "date": "2026-12-31",
+  "changes": "sumažinta iki 4 tūkst. trikampių, tekstūros iki 256 px WebP, dydis pritaikytas"
+ },
+ {
+  "files": [
+   "materials/detail_c.webp",
+   "materials/detail_n.webp"
+  ],
+  "name": "Rough Wood",
+  "author": "Rob Tuytel",
+  "source": "https://polyhaven.com/a/rough_wood",
+  "download": {
+   "d": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rough_wood/rough_wood_diff_1k.jpg",
+   "n": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rough_wood/rough_wood_nor_gl_1k.jpg"
+  },
+  "license": "CC0",
+  "attribution": null,
+  "date": "2026-12-31",
+  "changes": "pilko reljefo sluoksnis 512 px (tools/tekst3d.py)"
+ },
+ {
+  "files": [
+   "materials/detail_c.webp",
+   "materials/detail_n.webp"
+  ],
+  "name": "White Plaster 02",
+  "author": "Rob Tuytel",
+  "source": "https://polyhaven.com/a/white_plaster_02",
+  "download": {
+   "d": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/white_plaster_02/white_plaster_02_diff_1k.jpg",
+   "n": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/white_plaster_02/white_plaster_02_nor_gl_1k.jpg"
+  },
+  "license": "CC0",
+  "attribution": null,
+  "date": "2026-12-31",
+  "changes": "pilko reljefo sluoksnis 512 px (tools/tekst3d.py)"
+ },
+ {
+  "files": [
+   "materials/detail_c.webp",
+   "materials/detail_n.webp"
+  ],
+  "name": "Rock Boulder Dry",
+  "author": "Dimitrios Savva, Rico Cilliers",
+  "source": "https://polyhaven.com/a/rock_boulder_dry",
+  "download": {
+   "d": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_boulder_dry/rock_boulder_dry_diff_1k.jpg",
+   "n": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_boulder_dry/rock_boulder_dry_nor_gl_1k.jpg"
+  },
+  "license": "CC0",
+  "attribution": null,
+  "date": "2026-12-31",
+  "changes": "pilko reljefo sluoksnis 512 px (tools/tekst3d.py)"
+ },
+ {
+  "files": [
+   "materials/detail_c.webp",
+   "materials/detail_n.webp"
+  ],
+  "name": "Sandstone Cracks",
+  "author": "Rob Tuytel",
+  "source": "https://polyhaven.com/a/sandstone_cracks",
+  "download": {
+   "d": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/sandstone_cracks/sandstone_cracks_diff_1k.jpg",
+   "n": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/sandstone_cracks/sandstone_cracks_nor_gl_1k.jpg"
+  },
+  "license": "CC0",
+  "attribution": null,
+  "date": "2026-12-31",
+  "changes": "pilko reljefo sluoksnis 512 px (tools/tekst3d.py)"
+ },
+ {
+  "files": [
+   "materials/detail_c.webp",
+   "materials/detail_n.webp"
+  ],
+  "name": "Rock Face 03",
+  "author": "Dario Barresi, Rico Cilliers",
+  "source": "https://polyhaven.com/a/rock_face_03",
+  "download": {
+   "d": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_face_03/rock_face_03_diff_1k.jpg",
+   "n": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_face_03/rock_face_03_nor_gl_1k.jpg"
+  },
+  "license": "CC0",
+  "attribution": null,
+  "date": "2026-12-31",
+  "changes": "pilko reljefo sluoksnis 512 px (tools/tekst3d.py)"
+ },
+ {
+  "files": [
+   "materials/detail_c.webp",
+   "materials/detail_n.webp"
+  ],
+  "name": "Bark Brown 01",
+  "author": "Rob Tuytel",
+  "source": "https://polyhaven.com/a/bark_brown_01",
+  "download": {
+   "d": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/bark_brown_01/bark_brown_01_diff_1k.jpg",
+   "n": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/bark_brown_01/bark_brown_01_nor_gl_1k.jpg"
+  },
+  "license": "CC0",
+  "attribution": null,
+  "date": "2026-12-31",
+  "changes": "pilko reljefo sluoksnis 512 px (tools/tekst3d.py)"
+ },
+ {
+  "files": [
+   "materials/detail_c.webp",
+   "materials/detail_n.webp"
+  ],
+  "name": "Leafy Grass",
+  "author": "Charlotte Baglioni",
+  "source": "https://polyhaven.com/a/leafy_grass",
+  "download": {
+   "d": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/leafy_grass/leafy_grass_diff_1k.jpg",
+   "n": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/leafy_grass/leafy_grass_nor_gl_1k.jpg"
+  },
+  "license": "CC0",
+  "attribution": null,
+  "date": "2026-12-31",
+  "changes": "pilko reljefo sluoksnis 512 px (tools/tekst3d.py)"
+ },
+ {
+  "files": [
+   "materials/detail_c.webp",
+   "materials/detail_n.webp"
+  ],
+  "name": "Brown Mud Dry",
+  "author": "Rob Tuytel",
+  "source": "https://polyhaven.com/a/brown_mud_dry",
+  "download": {
+   "d": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brown_mud_dry/brown_mud_dry_diff_1k.jpg",
+   "n": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brown_mud_dry/brown_mud_dry_nor_gl_1k.jpg"
+  },
+  "license": "CC0",
+  "attribution": null,
+  "date": "2026-12-31",
+  "changes": "pilko reljefo sluoksnis 512 px (tools/tekst3d.py)"
+ },
+ {
+  "files": [
+   "materials/detail_c.webp",
+   "materials/detail_n.webp"
+  ],
+  "name": "Thatch Roof Angled",
+  "author": "Rob Tuytel, Dimitrios Savva",
+  "source": "https://polyhaven.com/a/thatch_roof_angled",
+  "download": {
+   "d": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/thatch_roof_angled/thatch_roof_angled_diff_1k.jpg",
+   "n": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/thatch_roof_angled/thatch_roof_angled_nor_gl_1k.jpg"
+  },
+  "license": "CC0",
+  "attribution": null,
+  "date": "2026-12-31",
+  "changes": "pilko reljefo sluoksnis 512 px (tools/tekst3d.py)"
+ },
+ {
+  "files": [
+   "materials/detail_c.webp",
+   "materials/detail_n.webp"
+  ],
+  "name": "Wood Table Worn",
+  "author": "Dimitrios Savva, Rico Cilliers",
+  "source": "https://polyhaven.com/a/wood_table_worn",
+  "download": {
+   "d": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wood_table_worn/wood_table_worn_diff_1k.jpg",
+   "n": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wood_table_worn/wood_table_worn_nor_gl_1k.jpg"
+  },
+  "license": "CC0",
+  "attribution": null,
+  "date": "2026-12-31",
+  "changes": "pilko reljefo sluoksnis 512 px (tools/tekst3d.py)"
+ },
+ {
+  "files": [
+   "buildings/**",
+   "plants/**",
+   "decorations/*",
+   "environment/**",
+   "materials/leaf.png"
+  ],
+  "name": "Sodo modelių rinkinys",
+  "author": "projekto nuosavi – tools/kit3d.py, pastatai3d.py, augalai3d.py, dekor3d.py, gamta3d.py, lapai3d.py",
+  "source": "šis projektas",
+  "download": null,
+  "license": "projekto nuosavi",
+  "attribution": null,
+  "date": "2026-12-31",
+  "changes": null
+ }
+]
