@@ -2098,6 +2098,550 @@
   "bytes": 560560
  },
  {
+  "id": "pastas",
+  "category": "building",
+  "path": "assets3d/buildings/production/pastas_lv1.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "level": 1,
+  "zone": "sala_draugu",
+  "polygons": 5118,
+  "materials": 3,
+  "textures": [
+   "../../materials/leaf.png"
+  ],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.439,
+   1.324,
+   1.209
+  ],
+  "bytes": 284708
+ },
+ {
+  "id": "pastas",
+  "category": "building",
+  "path": "assets3d/buildings/production/pastas_lv4.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "level": 4,
+  "zone": "sala_draugu",
+  "polygons": 5962,
+  "materials": 3,
+  "textures": [
+   "../../materials/leaf.png"
+  ],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.543,
+   1.323,
+   1.21
+  ],
+  "bytes": 339324
+ },
+ {
+  "id": "pastas",
+  "category": "building",
+  "path": "assets3d/buildings/production/pastas_lv7.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "level": 7,
+  "zone": "sala_draugu",
+  "polygons": 7048,
+  "materials": 3,
+  "textures": [
+   "../../materials/leaf.png"
+  ],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.615,
+   1.406,
+   1.21
+  ],
+  "bytes": 408540
+ },
+ {
+  "id": "pastas",
+  "category": "building",
+  "path": "assets3d/buildings/production/pastas_lv10.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "level": 10,
+  "zone": "sala_draugu",
+  "polygons": 7275,
+  "materials": 3,
+  "textures": [
+   "../../materials/leaf.png"
+  ],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.665,
+   1.406,
+   1.21
+  ],
+  "bytes": 422036
+ },
+ {
+  "id": "svetaine",
+  "category": "building",
+  "path": "assets3d/buildings/production/svetaine_lv1.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "level": 1,
+  "zone": "sala_draugu",
+  "polygons": 7330,
+  "materials": 3,
+  "textures": [
+   "../../materials/leaf.png"
+  ],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.521,
+   1.354,
+   1.349
+  ],
+  "bytes": 420048
+ },
+ {
+  "id": "svetaine",
+  "category": "building",
+  "path": "assets3d/buildings/production/svetaine_lv4.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "level": 4,
+  "zone": "sala_draugu",
+  "polygons": 7752,
+  "materials": 3,
+  "textures": [
+   "../../materials/leaf.png"
+  ],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.559,
+   1.354,
+   1.349
+  ],
+  "bytes": 442308
+ },
+ {
+  "id": "svetaine",
+  "category": "building",
+  "path": "assets3d/buildings/production/svetaine_lv7.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "level": 7,
+  "zone": "sala_draugu",
+  "polygons": 8466,
+  "materials": 3,
+  "textures": [
+   "../../materials/leaf.png"
+  ],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.559,
+   1.354,
+   1.349
+  ],
+  "bytes": 495808
+ },
+ {
+  "id": "svetaine",
+  "category": "building",
+  "path": "assets3d/buildings/production/svetaine_lv10.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "level": 10,
+  "zone": "sala_draugu",
+  "polygons": 8771,
+  "materials": 3,
+  "textures": [
+   "../../materials/leaf.png"
+  ],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.559,
+   1.389,
+   1.453
+  ],
+  "bytes": 514880
+ },
+ {
+  "id": "lieptas",
+  "category": "building",
+  "path": "assets3d/buildings/production/lieptas_lv1.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "level": 1,
+  "zone": "sala_zveju",
+  "polygons": 1036,
+  "materials": 1,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   2.27,
+   1.255,
+   0.813
+  ],
+  "bytes": 57704
+ },
+ {
+  "id": "lieptas",
+  "category": "building",
+  "path": "assets3d/buildings/production/lieptas_lv4.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "level": 4,
+  "zone": "sala_zveju",
+  "polygons": 1514,
+  "materials": 1,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   2.49,
+   1.255,
+   0.813
+  ],
+  "bytes": 87900
+ },
+ {
+  "id": "lieptas",
+  "category": "building",
+  "path": "assets3d/buildings/production/lieptas_lv7.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "level": 7,
+  "zone": "sala_zveju",
+  "polygons": 1782,
+  "materials": 2,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   2.71,
+   1.3,
+   1.224
+  ],
+  "bytes": 103152
+ },
+ {
+  "id": "lieptas",
+  "category": "building",
+  "path": "assets3d/buildings/production/lieptas_lv10.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "level": 10,
+  "zone": "sala_zveju",
+  "polygons": 2062,
+  "materials": 2,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   2.93,
+   1.3,
+   1.224
+  ],
+  "bytes": 120040
+ },
+ {
+  "id": "rukykla",
+  "category": "building",
+  "path": "assets3d/buildings/production/rukykla_lv1.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "level": 1,
+  "zone": "sala_zveju",
+  "polygons": 6018,
+  "materials": 3,
+  "textures": [
+   "../../materials/leaf.png"
+  ],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.52,
+   1.58,
+   1.033
+  ],
+  "bytes": 352936
+ },
+ {
+  "id": "rukykla",
+  "category": "building",
+  "path": "assets3d/buildings/production/rukykla_lv4.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "level": 4,
+  "zone": "sala_zveju",
+  "polygons": 6588,
+  "materials": 3,
+  "textures": [
+   "../../materials/leaf.png"
+  ],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.58,
+   1.603,
+   1.085
+  ],
+  "bytes": 384704
+ },
+ {
+  "id": "rukykla",
+  "category": "building",
+  "path": "assets3d/buildings/production/rukykla_lv7.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "level": 7,
+  "zone": "sala_zveju",
+  "polygons": 7388,
+  "materials": 3,
+  "textures": [
+   "../../materials/leaf.png"
+  ],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.64,
+   1.585,
+   1.16
+  ],
+  "bytes": 426828
+ },
+ {
+  "id": "rukykla",
+  "category": "building",
+  "path": "assets3d/buildings/production/rukykla_lv10.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "level": 10,
+  "zone": "sala_zveju",
+  "polygons": 7598,
+  "materials": 3,
+  "textures": [
+   "../../materials/leaf.png"
+  ],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.7,
+   1.585,
+   1.16
+  ],
+  "bytes": 441184
+ },
+ {
+  "id": "studija",
+  "category": "building",
+  "path": "assets3d/buildings/production/studija_lv1.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "level": 1,
+  "zone": "sala_stiliu",
+  "polygons": 6214,
+  "materials": 3,
+  "textures": [
+   "../../materials/leaf.png"
+  ],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.486,
+   1.45,
+   1.189
+  ],
+  "bytes": 344980
+ },
+ {
+  "id": "studija",
+  "category": "building",
+  "path": "assets3d/buildings/production/studija_lv4.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "level": 4,
+  "zone": "sala_stiliu",
+  "polygons": 6740,
+  "materials": 3,
+  "textures": [
+   "../../materials/leaf.png"
+  ],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.602,
+   1.45,
+   1.209
+  ],
+  "bytes": 369652
+ },
+ {
+  "id": "studija",
+  "category": "building",
+  "path": "assets3d/buildings/production/studija_lv7.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "level": 7,
+  "zone": "sala_stiliu",
+  "polygons": 7352,
+  "materials": 3,
+  "textures": [
+   "../../materials/leaf.png"
+  ],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.621,
+   1.431,
+   1.292
+  ],
+  "bytes": 408992
+ },
+ {
+  "id": "studija",
+  "category": "building",
+  "path": "assets3d/buildings/production/studija_lv10.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "level": 10,
+  "zone": "sala_stiliu",
+  "polygons": 7678,
+  "materials": 3,
+  "textures": [
+   "../../materials/leaf.png"
+  ],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.687,
+   1.419,
+   1.283
+  ],
+  "bytes": 429220
+ },
+ {
+  "id": "observatorija",
+  "category": "building",
+  "path": "assets3d/buildings/production/observatorija_lv1.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "level": 1,
+  "zone": "sala_zvaigzdziu",
+  "polygons": 2870,
+  "materials": 3,
+  "textures": [
+   "../../materials/leaf.png"
+  ],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.454,
+   1.484,
+   1.295
+  ],
+  "bytes": 167276
+ },
+ {
+  "id": "observatorija",
+  "category": "building",
+  "path": "assets3d/buildings/production/observatorija_lv4.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "level": 4,
+  "zone": "sala_zvaigzdziu",
+  "polygons": 3684,
+  "materials": 3,
+  "textures": [
+   "../../materials/leaf.png"
+  ],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.536,
+   1.604,
+   1.295
+  ],
+  "bytes": 218712
+ },
+ {
+  "id": "observatorija",
+  "category": "building",
+  "path": "assets3d/buildings/production/observatorija_lv7.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "level": 7,
+  "zone": "sala_zvaigzdziu",
+  "polygons": 4148,
+  "materials": 3,
+  "textures": [
+   "../../materials/leaf.png"
+  ],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.536,
+   1.724,
+   1.348
+  ],
+  "bytes": 249296
+ },
+ {
+  "id": "observatorija",
+  "category": "building",
+  "path": "assets3d/buildings/production/observatorija_lv10.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "level": 10,
+  "zone": "sala_zvaigzdziu",
+  "polygons": 4461,
+  "materials": 3,
+  "textures": [
+   "../../materials/leaf.png"
+  ],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.536,
+   1.87,
+   1.348
+  ],
+  "bytes": 270756
+ },
+ {
   "id": "flower_daisy",
   "category": "plant",
   "path": "assets3d/plants/flowers/flower_daisy_s1.glb",
@@ -10040,6 +10584,248 @@
   "bytes": 106784
  },
  {
+  "id": "st_automatas",
+  "category": "decoration",
+  "path": "assets3d/decorations/st_automatas.glb",
+  "priority": 3,
+  "status": "VALIDATED",
+  "wu": 60,
+  "polygons": 1278,
+  "materials": 2,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.68,
+   0.93,
+   0.44
+  ],
+  "bytes": 51512
+ },
+ {
+  "id": "st_flamingas",
+  "category": "decoration",
+  "path": "assets3d/decorations/st_flamingas.glb",
+  "priority": 3,
+  "status": "VALIDATED",
+  "wu": 44,
+  "polygons": 1100,
+  "materials": 2,
+  "textures": [
+   "../materials/leaf.png"
+  ],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.371,
+   1.0,
+   0.689
+  ],
+  "bytes": 68168
+ },
+ {
+  "id": "st_kasete",
+  "category": "decoration",
+  "path": "assets3d/decorations/st_kasete.glb",
+  "priority": 3,
+  "status": "VALIDATED",
+  "wu": 64,
+  "polygons": 582,
+  "materials": 1,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.137,
+   0.702,
+   0.444
+  ],
+  "bytes": 23252
+ },
+ {
+  "id": "st_disko",
+  "category": "decoration",
+  "path": "assets3d/decorations/st_disko.glb",
+  "priority": 3,
+  "status": "VALIDATED",
+  "wu": 50,
+  "polygons": 5360,
+  "materials": 1,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.563,
+   1.0,
+   0.56
+  ],
+  "bytes": 264908
+ },
+ {
+  "id": "st_ledinukas",
+  "category": "decoration",
+  "path": "assets3d/decorations/st_ledinukas.glb",
+  "priority": 3,
+  "status": "VALIDATED",
+  "wu": 60,
+  "polygons": 3152,
+  "materials": 1,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.807,
+   1.24,
+   0.498
+  ],
+  "bytes": 148656
+ },
+ {
+  "id": "st_keksas",
+  "category": "decoration",
+  "path": "assets3d/decorations/st_keksas.glb",
+  "priority": 3,
+  "status": "VALIDATED",
+  "wu": 64,
+  "polygons": 1100,
+  "materials": 1,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.732,
+   1.023,
+   0.74
+  ],
+  "bytes": 45520
+ },
+ {
+  "id": "st_robotas",
+  "category": "decoration",
+  "path": "assets3d/decorations/st_robotas.glb",
+  "priority": 3,
+  "status": "VALIDATED",
+  "wu": 48,
+  "polygons": 930,
+  "materials": 1,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.631,
+   0.852,
+   0.626
+  ],
+  "bytes": 42120
+ },
+ {
+  "id": "st_holo",
+  "category": "decoration",
+  "path": "assets3d/decorations/st_holo.glb",
+  "priority": 3,
+  "status": "VALIDATED",
+  "wu": 50,
+  "polygons": 488,
+  "materials": 2,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.495,
+   0.75,
+   0.527
+  ],
+  "bytes": 20656
+ },
+ {
+  "id": "st_vartai",
+  "category": "decoration",
+  "path": "assets3d/decorations/st_vartai.glb",
+  "priority": 3,
+  "status": "VALIDATED",
+  "wu": 84,
+  "polygons": 464,
+  "materials": 1,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.524,
+   1.437,
+   0.2
+  ],
+  "bytes": 26544
+ },
+ {
+  "id": "st_zibintas",
+  "category": "decoration",
+  "path": "assets3d/decorations/st_zibintas.glb",
+  "priority": 3,
+  "status": "VALIDATED",
+  "wu": 44,
+  "polygons": 386,
+  "materials": 2,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.48,
+   0.91,
+   0.54
+  ],
+  "bytes": 25524
+ },
+ {
+  "id": "st_raketa",
+  "category": "decoration",
+  "path": "assets3d/decorations/st_raketa.glb",
+  "priority": 3,
+  "status": "VALIDATED",
+  "wu": 60,
+  "polygons": 770,
+  "materials": 2,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.637,
+   1.3,
+   0.624
+  ],
+  "bytes": 30204
+ },
+ {
+  "id": "st_planeta",
+  "category": "decoration",
+  "path": "assets3d/decorations/st_planeta.glb",
+  "priority": 3,
+  "status": "VALIDATED",
+  "wu": 60,
+  "polygons": 1000,
+  "materials": 2,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.867,
+   0.942,
+   0.825
+  ],
+  "bytes": 36988
+ },
+ {
   "id": "atkarpa",
   "category": "environment",
   "path": "assets3d/environment/bridges/atkarpa.glb",
@@ -10505,6 +11291,25 @@
   "bytes": 31880
  },
  {
+  "id": "ilgas_stalas",
+  "category": "environment",
+  "path": "assets3d/environment/orientyrai/ilgas_stalas.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 2032,
+  "materials": 2,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.9,
+   0.775,
+   1.2
+  ],
+  "bytes": 104804
+ },
+ {
   "id": "levandos",
   "category": "environment",
   "path": "assets3d/environment/orientyrai/levandos.glb",
@@ -10524,6 +11329,25 @@
    0.894
   ],
   "bytes": 14492
+ },
+ {
+  "id": "molbertas",
+  "category": "environment",
+  "path": "assets3d/environment/orientyrai/molbertas.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 1181,
+  "materials": 1,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.59,
+   1.409,
+   1.191
+  ],
+  "bytes": 64020
  },
  {
   "id": "ratelis",
@@ -10627,6 +11451,44 @@
    1.514
   ],
   "bytes": 298904
+ },
+ {
+  "id": "tinklai",
+  "category": "environment",
+  "path": "assets3d/environment/orientyrai/tinklai.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 2588,
+  "materials": 1,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   2.167,
+   1.008,
+   0.612
+  ],
+  "bytes": 169584
+ },
+ {
+  "id": "zvaigzde",
+  "category": "environment",
+  "path": "assets3d/environment/orientyrai/zvaigzde.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 342,
+  "materials": 2,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.64,
+   0.906,
+   1.64
+  ],
+  "bytes": 23892
  },
  {
   "id": "akmuo1",

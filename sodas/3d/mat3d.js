@@ -79,6 +79,34 @@ export const fruit = lively(named(new T.MeshPhongMaterial({ vertexColors: true, 
 });
 const MAT = { flat, leaf, glass, glow, water, stem, plant, fruit };
 
+// ---------- Stiliai: tas pats modelis, kita paletė. Dalys: isl (augmenija, uolos, tiltai), gnd (žemė), bld (pastatai), dec (dekoracijos). tk 0 – įprasta išvaizda, 1 – visa tema ----------
+// tp: 0 šviesūs ir pilki, 1 raudoni (stogai), 2 rudi (mediena, dirva), 3 geltoni, 4 žali, 5 mėlyni ir violetiniai, 6 kraštų švytėjimas; tf: x – švytėjimas, y – raštas (1 taškai, 2 juostos, 3 bėganti šviesa)
+const looks = {}; for (const p of ['isl', 'gnd', 'bld', 'dec']) looks[p] = { tk: { value: 0 }, tf: { value: new T.Vector2() }, tp: { value: Array.from({ length: 7 }, () => new T.Color()) }, wt: time };
+export { looks };
+const THEME = `uniform float tk; uniform vec2 tf; uniform vec3 tp[7]; varying vec3 tW;
+vec3 theme(vec3 c) { if (tk <= 0.) return c; float a = max(c.r, max(c.g, c.b)), i = min(c.r, min(c.g, c.b)), d = a - i, s = d / (a + 1e-4), l = dot(c, vec3(.3, .59, .11));
+  float h = d < 1e-4 ? 0. : a == c.r ? (c.g - c.b) / d : a == c.g ? 2. + (c.b - c.r) / d : 4. + (c.r - c.g) / d; // −1…5
+  vec3 t = tp[5]; float r = .22; float k = smoothstep(2.9, 2.5, h); t = mix(t, tp[4], k); r = mix(r, .17, k); k = smoothstep(1.2, .95, h); t = mix(t, tp[3], k); r = mix(r, .5, k); k = smoothstep(.72, .5, h); t = mix(t, tp[2], k); r = mix(r, .16, k); k = smoothstep(.2, .08, h) * smoothstep(-1.1, -.7, h); t = mix(t, tp[1], k); r = mix(r, .16, k);
+  k = smoothstep(.42, .2, s); t = mix(t, tp[0], k); r = mix(r, .6, k); float q = l / r; q = .45 + .55 * min(q, 1.9); return mix(c, t * q, tk); }
+vec3 motif(vec3 c) { if (tf.y == 1.) { vec2 q = fract(vec2(tW.x + tW.z, tW.y * 1.4) * 3.2) - .5; c = mix(c, tp[0], smoothstep(.17, .13, length(q)) * .55 * tk); } if (tf.y == 2.) { float q = fract((tW.x + tW.y + tW.z) * 1.7); c = mix(c, tp[3], smoothstep(.02, .0, abs(q - .5) - .05) * .5 * tk); } return c; }
+`;
+const VAR = new WeakMap();
+export function themed(m, part) { // medžiagos variantas daliai (programa bendra, skiriasi tik spalvos); stiklas, švytėjimas ir vanduo – savi
+  if (!looks[part] || m === glass || m === water || !m.isMeshLambertMaterial && !m.isMeshPhongMaterial) return m; let P = VAR.get(m); if (!P) VAR.set(m, P = {}); if (P[part]) return P[part];
+  const v = P[part] = m.clone(), b = m.onBeforeCompile, key = 'tema' + (m === flat ? 'f' : m === leaf ? 'l' : m.name + b.toString().length + !!m.map); v.name = m.name;
+  v.onBeforeCompile = s => { b.call(v, s); Object.assign(s.uniforms, looks[part]); s.vertexShader = 'varying vec3 tW;\n' + s.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+    { vec4 q = vec4(transformed, 1.);
+    #ifdef USE_INSTANCING
+    q = instanceMatrix * q;
+    #endif
+    tW = (modelMatrix * q).xyz; }`);
+    s.fragmentShader = (/uniform float wt;/.test(s.fragmentShader) ? '' : 'uniform float wt;\n') + THEME + s.fragmentShader.replace('#include <alphatest_fragment>', `diffuseColor.rgb = ${part === 'bld' || part === 'dec' ? 'motif(theme(diffuseColor.rgb))' : 'theme(diffuseColor.rgb)'};\n#include <alphatest_fragment>`)
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+    if (tf.x > 0.) { float r = pow(1. - abs(dot(normalize(vViewPosition), normal)), 2.6); totalEmissiveRadiance += tp[6] * tf.x * tk * (r${part === 'gnd' ? ' * .15' : ''}${part === 'gnd' ? '' : ' + (tf.y == 3. ? .9 * smoothstep(.985, 1., sin(tW.y * 2.2 - wt * 1.3 + tW.x * .15)) : 0.)'}); }`); };
+  v.customProgramCacheKey = () => key + (part === 'bld' || part === 'dec' ? 1 : part === 'gnd' ? 2 : 3); return v;
+}
+export const dress = (o, part) => { o.traverse(m => { if (m.isMesh) m.material = themed(m.material, part); }); return o; };
+
 const mgr = new T.LoadingManager(); mgr.setURLModifier(u => u.endsWith('leaf.png') ? 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4//8/AAX+Av4N70a4AAAAAElFTkSuQmCC' : u); // lapų atlasas jau įkeltas kartą visiems
 const L = new GLTFLoader(mgr), cache = {};
 const read = async (url, l) => { // leidimui .glb gali būti suspaustas gzip (tools/pack3d.js) – atpažįstama iš pirmų baitų, nes ne kiekvienas serveris suspaudžia pats

@@ -117,7 +117,7 @@
     const I = s.isl = Object.assign({ done: {}, b: '', v: {}, r: {} }, s.isl);
     if (!this.mainDone()) { // 2.0.288 salas pradėjo nuo 3 lygio: kol ne visi sodai – atvertos salos vėl užrakinamos (jų lysvės, takai, dekoracijos – I.st, grįš atsivėrus), pristatymas ir butelis – iš naujo vėliau
       delete I.i; s.treasures.spots = s.treasures.spots.filter(t => !t.q && !this.IC[k(t.x, t.y)]);
-      for (const L of this.ISL) if (s.zones[L.id]) this.stash(L.id); const PZ = {}; for (const pl of this.D.plants) PZ[pl.id] = pl.zone;
+      for (const L of this.ISL) if (s.zones[L.id] && !L.nb) this.stash(L.id); const PZ = {}; for (const pl of this.D.plants) PZ[pl.id] = pl.zone;
       s.orders = s.orders.filter(o => Object.keys(o.items).every(i => !PZ[i] || s.zones[PZ[i]]));  this.refreshOrders(); // užsakymas su užrakintos salos augalu – neįvykdomas, vietoj jo naujas
     } else this.reopen();
     this.freeB(); this.undressZones();
@@ -682,7 +682,7 @@
     return !!z && this.s.zones[z] && (kind === 'grass' || kind === 'path') && !this.occupied(x, y, ignoreUid) && !this.HEAD[k(x, y)];
   };
   Core.prototype.buyDeco = function (id) {
-    const d = this.DEC[id];
+    const d = this.DEC[id]; if (d.style) return false; // stilių dekoracijos – už karmą (draugai.js)
     if (this.s.level < d.unlockLevel) return this.fail('Reikia ' + d.unlockLevel + ' lygio');
     if (this.s.coins < d.cost) return this.fail('Trūksta monetų');
     this.s.coins -= d.cost; this.add('deco:' + id, 1);

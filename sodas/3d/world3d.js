@@ -4,7 +4,7 @@ import * as T from 'three';
 import { GLTFLoader } from './vendor/loaders/GLTFLoader.js';
 import { Terrain } from './terrain3d.js';
 import { Nature } from './nature3d.js';
-import { glb, load, parts, time, alive } from './mat3d.js';
+import { glb, load, parts, time, alive, themed, dress } from './mat3d.js';
 import { Bloom } from './bloom3d.js';
 
 const Base = window.SodasWorld, iso = Base.iso, A = window.SodasAssets;
@@ -124,14 +124,14 @@ P.pick = function (sx, sy, movable) { // kas po pirštu; lysvė laimi prieš ant
 
 // ---------- Vaizdas iš core būsenos ----------
 P.drop = function (k) { const o = this.obj.get(k); if (!o) return; this.scene.remove(o); if (!o.userData.glb) o.traverse(m => m.geometry && m.geometry.dispose()); this.obj.delete(k); };
-P.async = function (path, id) { // tuščia grupė, kurioje modelis atsiranda įkeltas; geometrija bendra – drop() jos netrina
-  const r = new T.Group(); r.userData = { glb: true }; glb(path).then(o => { r.add(o.clone()); r.userData.top = null; this.shade = this.dirty = true; }).catch(e => console.warn('3D modelis neįkeltas:', id, e.message || e)); return r;
+P.async = function (path, id, part) { // tuščia grupė, kurioje modelis atsiranda įkeltas; geometrija bendra – drop() jos netrina
+  const r = new T.Group(); r.userData = { glb: true }; glb(path).then(o => { r.add(part ? dress(o.clone(), part) : o.clone()); r.userData.top = null; this.dressSig = ''; this.shade = this.dirty = true; }).catch(e => console.warn('3D modelis neįkeltas:', id, e.message || e)); return r;
 };
 P.decoModel = function (id) { // dydis – kaip 2D paveikslo (wu), kad mamos išdėliotos dekoracijos nesikeistų
-  const r = this.async('decorations/' + id, id), a = A.reg[`decorations/${id}/world`] || {}, w = (this.c.DEC[id].wu || a.wu || 48) * Math.max(1, a.h / a.w || 1) / UNIT; glb('decorations/' + id).then(o => { const s = o.userData.sz || (o.userData.sz = new T.Box3().setFromObject(o).getSize(new T.Vector3())); r.children.forEach(m => m.scale.setScalar(w / Math.max(s.x, s.y, s.z))); }).catch(() => { }); return r;
+  const r = this.async('decorations/' + id, id, 'dec'), a = A.reg[`decorations/${id}/world`] || {}, w = (this.c.DEC[id].wu || a.wu || 48) * Math.max(1, a.h / a.w || 1) / UNIT; glb('decorations/' + id).then(o => { const s = o.userData.sz || (o.userData.sz = new T.Box3().setFromObject(o).getSize(new T.Vector3())); r.children.forEach(m => m.scale.setScalar(w / Math.max(s.x, s.y, s.z))); }).catch(() => { }); return r;
 };
 const KIND = { main: ['bruno_namelis', 'murzes_namelis', 'siltnamis', 'sandelis', 'vandens_bokstas'], animals: ['vistide', 'karvide', 'avide', 'kiaulide', 'ozkide', 'anciu_namelis', 'zasu_namelis', 'triuside', 'avilys'] };
-P.buildModel = function (id, lv) { const r = this.async(lv ? `buildings/${KIND.main.includes(id) ? 'main' : KIND.animals.includes(id) ? 'animals' : 'production'}/${id}_lv${lv >= 10 ? 10 : lv >= 7 ? 7 : lv >= 4 ? 4 : 1}` : 'buildings/statybviete', id); r.userData.big = 1.3; return r; };
+P.buildModel = function (id, lv) { const r = this.async(lv ? `buildings/${KIND.main.includes(id) ? 'main' : KIND.animals.includes(id) ? 'animals' : 'production'}/${id}_lv${lv >= 10 ? 10 : lv >= 7 ? 7 : lv >= 4 ? 4 : 1}` : 'buildings/statybviete', id, 'bld'); r.userData.big = id === 'observatorija' || id === 'studija' || id === 'pastas' ? 1.7 : 1.3; return r; };
 P.box = function (o) { const b = new T.Box3().setFromObject(o), s = b.getSize(new T.Vector3()); s.top = b.max.y; return s; };
 P.put = function (o, d) { const [x, y] = centre(d); o.position.set(x, this.terr.height(x, y), y); o.rotation.y = d.flip ? Math.PI / 2 : 0; o.scale.setScalar((d.sc || 1) * (o.userData.big || 1)); };
 P.sync = function () {
@@ -160,7 +160,7 @@ P.sync = function () {
 };
 const quad = new T.PlaneGeometry(.96, .96).rotateX(-Math.PI / 2), matOf = {}; const tint = c => matOf[c] || (matOf[c] = new T.MeshBasicMaterial({ color: c, transparent: true, opacity: .55, depthTest: false }));
 P.bridgeModel = function (n) { // atkarpos išilgai x; userData.n – kiek jų, count – kiek jau sudėta
-  const g = new T.Group(), N = Math.ceil(n / .46), X = new T.Matrix4(); g.userData.n = N; g.count = N; parts('environment/bridges/atkarpa').then(L => { for (const [geo, mat] of L) { const m = new T.InstancedMesh(geo, mat, N); for (let i = 0; i < N; i++) m.setMatrixAt(i, X.makeTranslation(i * .46, -Math.sin((i + .5) / N * Math.PI) * .0, 0)); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; g.add(m); } this.shade = true; }); return g;
+  const g = new T.Group(), N = Math.ceil(n / .46), X = new T.Matrix4(); g.userData.n = N; g.count = N; parts('environment/bridges/atkarpa').then(L => { for (const [geo, mat] of L) { const m = new T.InstancedMesh(geo, themed(mat, 'isl'), N); for (let i = 0; i < N; i++) m.setMatrixAt(i, X.makeTranslation(i * .46, -Math.sin((i + .5) / N * Math.PI) * .0, 0)); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; g.add(m); } this.shade = true; }); return g;
 };
 P.marks = function () { // langelio spalva po įrankiu ir statomas daiktas
   const c = this.c, pl = this.place, L = []; this.tiles.clear();
@@ -219,7 +219,7 @@ P.render = function (dt) {
 // Lysvės ženklelis: derliaus paveikslas matomas nuo pasėjimo – mama žino, kas auga ir kiek nuims. Iš toli – tik paveikslas, arčiau – laikas, iš arti – ir pavadinimas.
 const BADGE = new Map(), BQ = 4;
 P.bedBubble = function (g, b, x, y) {
-  if (this.photo) return null; const c = this.c, p = c.P[b.plant], pr = c.progress(b), z = this.cam.z, ok = pr >= 1, dry = !ok && b.water < p.water, lv = this.ex || z > 1 ? 2 : z > .65 ? 1 : 0, im = A.img(`plants/${p.id}/icon`), fq = Math.round(pr * 20) / 20;
+  if (this.photo || this.vis) return null; const c = this.c, p = c.P[b.plant], pr = c.progress(b), z = this.cam.z, ok = pr >= 1, dry = !ok && b.water < p.water, lv = this.ex || z > 1 ? 2 : z > .65 ? 1 : 0, im = A.img(`plants/${p.id}/icon`), fq = Math.round(pr * 20) / 20;
   const name = lv > 1 ? `${p.name} ×${p.harvestYield}` : '', sub = !lv ? '' : ok ? (lv > 1 ? 'Galima nuimti ✔' : `×${p.harvestYield} ✔`) : (dry ? '💧 ' : '⏱ ') + fmtT(c.remaining(b)), key = [p.id, name, sub, ok, dry, fq, !!im].join('|'); let e = BADGE.get(key);
   if (!e) {
     const cv = document.createElement('canvas'), q = cv.getContext('2d'), F = n => `800 ${n}px Baloo, "Segoe UI Emoji", sans-serif`, wd = (t, n) => { q.font = F(n); return t ? q.measureText(t).width : 0; }, I = lv ? 19 : 17, tw = Math.max(wd(name, 7.5), wd(sub, 8)), w = lv ? I + 8 + tw + 3 : I + 5, h = lv > 1 ? 25 : lv ? 22 : I + 5, P0 = 4;
@@ -240,11 +240,11 @@ P.labels = function (dt) { // užrašai, lentelės ir dalelės – 2D drobėje v
   if (!kn) {
     const tag = b => b.plant ? b.plant + (c.progress(b) >= 1 ? 1 : b.water < c.P[b.plant].water ? 2 : 3) : 'x', seen = new Set(); // vienodų lysvių plotui – vienas užrašas
     for (const key in s.beds) { const [x, y] = key.split(',').map(Number), b = s.beds[key], t = tag(b); if (seen.has(key) || !b.plant && z < .65) continue; const L = [[x, y]]; seen.add(key); for (const [a, e] of L) for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const q = (a + i) + ',' + (e + j), o = s.beds[q]; if (o && !seen.has(q) && tag(o) === t) { seen.add(q); L.push([a + i, e + j]); } }
-      const mx = L.reduce((a, e) => a + e[0], 0) / L.length, my = L.reduce((a, e) => a + e[1], 0) / L.length, [bx, by] = L.reduce((a, e) => Math.hypot(e[0] - mx, e[1] - my) < Math.hypot(a[0] - mx, a[1] - my) ? e : a); /* ploto vidurys – gretimų augalų ženkleliai nedengia vienas kito */ add(at(bx + .5, b.plant ? [.2, .5, .8, 1][c.stage(b)] * (c.P[b.plant].type === 'tree' ? 2.2 : 1) : .1, by + .5, () => b.plant ? this.bedBubble(g, b, 0, 0) : this.bubble(g, 0, 0, '+ Sodinti', 'go')), { t: 'bub', x: bx, y: by }); }
-    if (z > .65) for (const b of c.D.buildings) { const st = s.buildings[b.id], n = s.zones[b.zone] && this.buildingNote(b.id), o = this.obj.get('b:' + b.id); if (n && o) { const [x, y] = centre(st); if (o.userData.top == null || o.userData.ts !== o.userData.sig) { o.userData.ts = o.userData.sig; o.userData.top = new T.Box3().setFromObject(o).max.y; } add(at(x, o.userData.top - this.terr.height(x, y) + .1, y, () => this.bubble(g, 0, 0, n.txt, n.cls)), { t: 'building', id: b.id }); } }
+      const mx = L.reduce((a, e) => a + e[0], 0) / L.length, my = L.reduce((a, e) => a + e[1], 0) / L.length, [bx, by] = L.reduce((a, e) => Math.hypot(e[0] - mx, e[1] - my) < Math.hypot(a[0] - mx, a[1] - my) ? e : a); /* ploto vidurys – gretimų augalų ženkleliai nedengia vienas kito */ add(at(bx + .5, b.plant ? [.2, .5, .8, 1][c.stage(b)] * (c.P[b.plant].type === 'tree' ? 2.2 : 1) : .1, by + .5, () => b.plant ? this.bedBubble(g, b, 0, 0) : this.vis ? null : this.bubble(g, 0, 0, '+ Sodinti', 'go')), { t: 'bub', x: bx, y: by }); }
+    if (z > .65) for (const b of c.D.buildings) { const st = s.buildings[b.id], n = !this.vis && s.zones[b.zone] && this.buildingNote(b.id), o = this.obj.get('b:' + b.id); if (n && o) { const [x, y] = centre(st); if (o.userData.top == null || o.userData.ts !== o.userData.sig) { o.userData.ts = o.userData.sig; o.userData.top = new T.Box3().setFromObject(o).max.y; } add(at(x, o.userData.top - this.terr.height(x, y) + .1, y, () => this.bubble(g, 0, 0, n.txt, n.cls)), { t: 'building', id: b.id }); } }
   }
   for (const q of s.treasures.spots) if (!kn && s.zones[c.zoneAt(q.x, q.y)]) add(at(q.x + .5, .1, q.y + .5, () => this.drawSparkle(g, 0, 0, this.anim ? this.t * 1000 : 0)), { t: 'treasure', x: q.x, y: q.y, q: q.q });
-  const ph = this.photo || kn; this.signs = [];
+  const ph = this.photo || kn || this.vis; this.signs = [];
   if (!ph && !this.ex && !this.rv && !this.fin) for (const Z of [...c.D.zones.zones.filter(q => !s.zones[q.id]), ...c.ISL.filter(I => !s.zones[I.id])]) { const m = this.zoneCenter(Z.id), p = this.project(m.x, 2.4, m.y); if (!p.on) continue; const wh = this.cam, w0 = this.screenToWorld; g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); this.cam = { z: 1 }; this.screenToWorld = (x, y) => ({ x, y }); const r = this.lockSign(g, Z, p.x, p.y); this.cam = wh; this.screenToWorld = w0; add(r, { t: Z.island ? 'island' : 'zone', id: Z.id }); } // lentelė piešiama ekrano taškais
   this.fx = this.fx.filter(f => (f.t += dt) < f.life);
   for (const f of this.fx) { // dalelės: o – langelis, x/y – poslinkis nuo jo
@@ -268,5 +268,5 @@ P.skyStep = function (dt) { // dangaus perėjimas pagal orą; debesys ir tolimos
   U.v_nustatymai = function () { const v = v0.call(this); if (!L) { L = []; fetch('assets3d/manifests/LICENSES.json').then(r => r.json()).then(d => { L = (d.assets || d).filter(e => e.license === 'CC-BY'); this.render(); }).catch(() => { L = null; }); } if (L && L.length) v.html += `<details class="note"><summary>3D modelių autoriai</summary>${L.map(e => `<a href="${esc(e.source)}" target="_blank" rel="noopener">${esc(e.name)}</a> – ${esc(e.author)}`).join('<br>')}<br>Licencija <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC-BY 3.0</a>, modeliai pritaikyti sodui. Tekstūros – Poly Haven (CC0).</details>`; return v; };
 }
 const pre = A.preload; A.preload = ids => pre.call(A, ids.filter(id => !/^(world|characters)\//.test(id) || /sky/.test(id))); // 2D reljefo ir gyvūnų paveikslų (~5 MB) 3D nepiešia
-window.SodasWorld = World3D; await import('./life3d.js'); await import('./walk3d.js'); await import('./debesys3d.js'); await import('./sveciai3d.js'); await import('./kino3d.js');
+window.SodasWorld = World3D; await import('./life3d.js'); await import('./walk3d.js'); await import('./debesys3d.js'); await import('./sveciai3d.js'); await import('./kino3d.js'); await import('./stiliai3d.js'); await import('./kaimynai3d.js');
 const sc = document.createElement('script'); sc.src = 'src/main.js'; document.body.appendChild(sc);

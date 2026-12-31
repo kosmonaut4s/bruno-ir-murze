@@ -370,5 +370,22 @@
   "attribution": null,
   "date": "2026-12-31",
   "changes": null
+ },
+ {
+  "files": [
+   "characters/sveciai/jonas",
+   "buildings/production/{pastas,svetaine,lieptas,rukykla,studija,observatorija}_lv*",
+   "decorations/st_*",
+   "../assets/garden/islands/sala_{draugu,zveju,stiliu,zvaigzdziu}",
+   "../assets/garden/ui/kaimynai/*"
+  ],
+  "name": "Kaimynų istorijos salų pastatai, stilių dekoracijos, Jonas, 2D paveikslai",
+  "author": "projekto modeliai – tools/salos3d.py, tools/sveciai3d.py; paveikslai – tools/pikt3d.js, tools/salos2d.js",
+  "source": "tools/",
+  "download": null,
+  "license": "projekto nuosavi",
+  "attribution": null,
+  "date": "2026-12-31",
+  "changes": "–"
  }
 ]

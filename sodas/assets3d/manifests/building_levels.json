@@ -130,5 +130,41 @@
   "4": "assets3d/buildings/production/arbatine_lv4.glb",
   "7": "assets3d/buildings/production/arbatine_lv7.glb",
   "10": "assets3d/buildings/production/arbatine_lv10.glb"
+ },
+ "pastas": {
+  "1": "assets3d/buildings/production/pastas_lv1.glb",
+  "4": "assets3d/buildings/production/pastas_lv4.glb",
+  "7": "assets3d/buildings/production/pastas_lv7.glb",
+  "10": "assets3d/buildings/production/pastas_lv10.glb"
+ },
+ "svetaine": {
+  "1": "assets3d/buildings/production/svetaine_lv1.glb",
+  "4": "assets3d/buildings/production/svetaine_lv4.glb",
+  "7": "assets3d/buildings/production/svetaine_lv7.glb",
+  "10": "assets3d/buildings/production/svetaine_lv10.glb"
+ },
+ "lieptas": {
+  "1": "assets3d/buildings/production/lieptas_lv1.glb",
+  "4": "assets3d/buildings/production/lieptas_lv4.glb",
+  "7": "assets3d/buildings/production/lieptas_lv7.glb",
+  "10": "assets3d/buildings/production/lieptas_lv10.glb"
+ },
+ "rukykla": {
+  "1": "assets3d/buildings/production/rukykla_lv1.glb",
+  "4": "assets3d/buildings/production/rukykla_lv4.glb",
+  "7": "assets3d/buildings/production/rukykla_lv7.glb",
+  "10": "assets3d/buildings/production/rukykla_lv10.glb"
+ },
+ "studija": {
+  "1": "assets3d/buildings/production/studija_lv1.glb",
+  "4": "assets3d/buildings/production/studija_lv4.glb",
+  "7": "assets3d/buildings/production/studija_lv7.glb",
+  "10": "assets3d/buildings/production/studija_lv10.glb"
+ },
+ "observatorija": {
+  "1": "assets3d/buildings/production/observatorija_lv1.glb",
+  "4": "assets3d/buildings/production/observatorija_lv4.glb",
+  "7": "assets3d/buildings/production/observatorija_lv7.glb",
+  "10": "assets3d/buildings/production/observatorija_lv10.glb"
  }
 }

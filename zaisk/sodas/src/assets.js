@@ -16,7 +16,7 @@
           fetch(r.f).then(q => q.blob()).then(b => createImageBitmap(b)).then(bm => { A.pending--; bm.ok = true; imgs[id] = bm; A.onLoad && A.onLoad(id); }, () => { A.pending--; load(id, r); }); // nepavyko (file://, sena naršyklė) – įprastas Image
         } else load(id, r);
       }
-      return imgs[id].ok ? imgs[id] : null;
+      return imgs[id].ok ? tinted(id, imgs[id]) : null;
     },
     preload(ids) { ids.forEach(id => A.img(id)); },
     // Iš anksto sumažinta kopija, kai piešiama gerokai mažiau nei šaltinis: 200 px augalas kas kadrą mažinamas iki ~18 px – lėtai, ypač nutolinus.
@@ -92,6 +92,14 @@
     im.onerror = () => { dec(); im.bad = true; console.warn('Asset nicht ladbar:', r.f); };
     im.src = r.f; // decode() – iššifruojama fone; anksčiau pirmas drawImage tai darydavo kadre ir sodas strigtelėdavo, kai kamera užkliūdavo naują vietą
     if (im.decode) im.decode().then(done, () => { im.onload = done; if (im.complete && im.naturalWidth) done(); }); else im.onload = done;
+  }
+  // Sodo stiliai 2D vaizde: salos, pastatų, dekoracijų ir vandens paveikslai vieną kartą perdažomi (kopija laikoma, kol stilius uždėtas)
+  const PART = [[/^world\/(water\/|terrain\/(water|waterfall))/, 'wat'], [/^(islands\/|world\/(paths\/|terrain\/(?!cloud|bed|lilypad)))/, 'isl'], [/^buildings\/.*\/lv/, 'bld'], [/^decorations\/.*\/world/, 'dec']];
+  let tint = {}, TC = {};
+  A.setTint = t => { tint = t; TC = {}; }; // {dalis: [spalva, stiprumas]}
+  function tinted(id, im) {
+    let p; for (const k in tint) { p = PART.find(q => q[0].test(id)); break; } const q = p && tint[p[1]]; if (!q || REG[id].fr) return im; if (TC[id]) return TC[id];
+    const cv = document.createElement('canvas'), g = cv.getContext('2d'); cv.width = im.width; cv.height = im.height; g.drawImage(im, 0, 0); g.globalCompositeOperation = 'color'; g.globalAlpha = q[1]; g.fillStyle = q[0]; g.fillRect(0, 0, cv.width, cv.height); g.globalAlpha = 1; g.globalCompositeOperation = 'destination-in'; g.drawImage(im, 0, 0); cv.ok = true; return TC[id] = cv;
   }
   const GRADE = /^(buildings|decorations|plants)\/|^world\/terrain\/(bed|bridge|lilypad)/;
   function grade(id, im) { // pritaikymas prie ryškios salos; jei naršyklė nemoka filter – paliekam kaip yra

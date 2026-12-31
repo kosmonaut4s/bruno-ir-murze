@@ -1,7 +1,7 @@
 // 3D žemė: salos viršus (kauburėliai, krantai, lysvės), uolėta apačia, vanduo ir kriokliai – iš core būsenos (tileKind, beds, tiles), nieko nesaugo.
 // Ašys: langelis (x, y) → three (x, aukštis, y). Viskas skaičiuojama iš tų pačių langelių, kuriuos naudoja core.
 import * as T from 'three';
-import { flat as rockFlat, det, HEAD } from './mat3d.js';
+import { flat as rockFlat, det, HEAD, themed } from './mat3d.js';
 
 const G = 112, OFF = 36, SUB = 3; // pagalbinis tinklelis (visi namų ir salų langeliai), padalos langelyje
 export const WATER_Y = -.13;
@@ -16,10 +16,13 @@ export function noise(x, y) {
 // Papildoma žemė salų pakraščiuose – tik vaizdas (core jos nežino, statyti ir kasti čia negalima): orientyrų vietos ir natūralus namų krantas
 const LAND = { // [eilutė, nuo x, iki x, rūšis] nuo salos kilmės taško
   sala_siltnamis: [[8, 0, 2], [9, 0, 3], [10, -1, 3], [11, 0, 6], [12, 1, 4]], sala_ukis: [[9, 0, 1], [10, 0, 2], [11, 0, 5], [12, 0, 4]], sala_turgus: [[7, 0, 1], [8, -1, 2], [9, -1, 3], [10, -1, 3], [11, 0, 6], [12, 1, 5]],
-  sala_vaismedziai: [[-3, 3, 7], [-2, 2, 8], [-1, 2, 8], [0, 2, 9], [1, 2, 8], [2, 2, 6], [9, 0, 4], [10, -1, 4], [11, 0, 5], [12, 1, 4], [-2, 4, 6, 'water'], [-1, 3, 7, 'water'], [0, 3, 7, 'water'], [1, 4, 6, 'water']]
+  sala_vaismedziai: [[-3, 3, 7], [-2, 2, 8], [-1, 2, 8], [0, 2, 9], [1, 2, 8], [2, 2, 6], [9, 0, 4], [10, -1, 4], [11, 0, 5], [12, 1, 4], [-2, 4, 6, 'water'], [-1, 3, 7, 'water'], [0, 3, 7, 'water'], [1, 4, 6, 'water']],
+  sala_draugu: [[9, 0, 0], [10, -1, 1], [11, -1, 1], [12, 0, 3], [13, 1, 6]], sala_zveju: [[5, 5, 8, 'water'], [6, 4, 9, 'water'], [7, 3, 9, 'water'], [8, 4, 9, 'water'], [9, 5, 8, 'water'], [11, 0, 1], [12, 0, 2], [13, 1, 6], [14, 2, 7]],
+  sala_stiliu: [[8, 0, 1], [9, 0, 3], [10, -1, 3], [11, 0, 4], [12, 1, 5]], sala_zvaigzdziu: [[9, 0, 1], [10, 0, 2], [11, 0, 3], [12, 1, 4], [13, 2, 6]]
 };
 export const MARKS = [ // [sala, modelis, x, y, sukimas, mastelis, kliūties spindulys, užrašas, piktograma, judesys]
   ['sala_siltnamis', 'senas_siltnamis', 2, 10.6, .15, 1.15, 1.3, 'Pauostyti', '🌿', 'sniff'], ['sala_ukis', 'sieno_kampas', 2, 11.6, .2, 1.1, 1.15, 'Kapstyti', '🌾', 'dig'], ['sala_vaismedziai', 'senolis', 2.5, 11, .4, 1.05, .6, 'Pauostyti', '🌳', 'sniff'],
+  ['sala_draugu', 'ilgas_stalas', 1.2, 11.7, .25, 1.1, 1.1, 'Pavaišinti', '🥧', 'eat'], ['sala_zveju', 'tinklai', 3.8, 13.6, -.1, 1.1, .8, 'Pauostyti', '🐟', 'sniff'], ['sala_stiliu', 'molbertas', 1.9, 10.7, .5, 1.15, .7, 'Pažaisti', '🎨', 'play'], ['sala_zvaigzdziu', 'zvaigzde', 2.6, 12, .2, 1.15, .7, 'Pauostyti', '🌟', 'sniff'],
   ['sala_turgus', 'sulinys', 1.2, 9.6, .3, 1.1, .6, 'Atsigerti', '💧', 'eat'], ['sala_turgus', 'ratelis', 3.9, 12, -.4, 1.1, .5, 'Žaisti', '🧶', 'play'], ['sala_turgus', 'arka', 6.5, .42, 0, 1.1, 0], ['sala_turgus', 'girlianda', 2.1, 12.4, .1, 1.05, 0], ['sala_turgus', 'girlianda', .1, 9.9, 1.75, 1.05, 0]
 ];
 export class Terrain {
@@ -29,7 +32,7 @@ export class Terrain {
     for (const [k, f] of [['lawn', 'lawn'], ['soil', 'soil'], ...['pa', 'pc', 'pg', 'ps', 'pw'].map(p => [p, 'path_' + p])]) {
       const im = new Image(); im.onload = () => { this.tex[k] = im; this.stale = true; }; im.src = `assets/garden/world/terrain/${f}.webp`;
     }
-    this.rockMat = rockFlat; this.spread();
+    this.rockMat = themed(rockFlat, 'isl'); this.spread();
     this.waterMat = waterMaterial(this.time);
   }
   cellsOf(id) { return (id === 'home' ? this.c.HC : this.c.Z[id].cells.filter(([x, y]) => !this.c.Z[id].deck.some(d => d[0] === x && d[1] === y))).concat(this.xl.filter(e => e[2] === id)); }
@@ -120,7 +123,7 @@ export class Terrain {
     const gt = geo(top.p, top.i); gt.setAttribute('uv', new T.Float32BufferAttribute(top.uv, 2)); gt.computeVertexNormals();
     const gb = geo(bot.p, bot.i); gb.setAttribute('color', new T.Float32BufferAttribute(bot.c, 4)); gb.setAttribute('uv', new T.Float32BufferAttribute(Array.from({ length: bot.p.length / 3 }, (_, i) => [(bot.p[i * 3] + bot.p[i * 3 + 2] * .8) * .5, (bot.p[i * 3 + 1] + bot.p[i * 3 + 2] * .3) * .5]).flat(), 2)); gb.computeVertexNormals();
     const map = new T.CanvasTexture(this.paint(id, cells, box)); map.colorSpace = T.SRGBColorSpace; map.anisotropy = 4;
-    const mt = new T.Mesh(gt, ground(map)), mb = new T.Mesh(gb, this.rockMat);
+    const mt = new T.Mesh(gt, themed(ground(map), 'gnd')), mb = new T.Mesh(gb, this.rockMat);
     mt.receiveShadow = true; mt.castShadow = false; group.add(mt, mb);
     this.addWater(group, cells, has); this.scene.add(group);
     if (old) this.drop(id);
@@ -170,17 +173,18 @@ function geo(p, i) { const g = new T.BufferGeometry(); g.setAttribute('position'
 
 const NOISE = `float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);} float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}`;
 function waterMaterial(time) {
-  return new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, uniforms: { t: time },
+  return new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, uniforms: { t: time, c1: { value: new T.Vector3(.38, .80, .84) }, c2: { value: new T.Vector3(.10, .50, .72) }, sp: { value: 0 } }, // c1 – seklu, c2 – gilu, sp – blizgučiai (stiliai)
     vertexShader: `attribute float sh; attribute vec2 q, nn; attribute vec3 fl; varying float s; varying vec2 w, m; varying vec3 f; uniform float t; void main(){ vec3 p=position; p.y+=(sin(p.x*2.3+t*1.4)+cos(p.z*2.9-t*1.1))*.012*(1.-fl.x); p.xz+=nn*sin((q.x+q.y)*3.1+fl.y*.7-t*2.)*.05*smoothstep(.6,3.,fl.y); w=q; m=nn; f=fl; s=sh; gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.); }`,
-    fragmentShader: `varying float s; varying vec2 w, m; varying vec3 f; uniform float t; ${NOISE}
+    fragmentShader: `varying float s; varying vec2 w, m; varying vec3 f; uniform float t, sp; uniform vec3 c1, c2; ${NOISE}
       void main(){ float go=f.x, v=f.y, still=1.-go; vec2 p=w; float a=n2(p*2.2+vec2(t*.25,t*.5)),b=n2(p*3.1-vec2(t*.3,-t*.35));
-      vec3 c=mix(vec3(.38,.80,.84),vec3(.10,.50,.72),smoothstep(.45,1.,s)); c*=.95+.1*mix(.5,a,still); // ta pati spalva tvenkinyje ir krioklyje
+      vec3 c=mix(c1,c2,smoothstep(.45,1.,s)); c*=.95+.1*mix(.5,a,still); // ta pati spalva tvenkinyje ir krioklyje
       float r=abs(n2(p*1.6+vec2(a*.9-t*.12,b*.9+t*.1))-.5); c+=(smoothstep(.16,.0,r)*.07*vec3(.8,1.,1.)+pow(a*b,3.)*.5)*still;
       float al=mix(w.x,w.y,m.x*m.x/(dot(m,m)+1e-4)), y=v<0.?.95+1.9*v:1.9*sqrt(v+.25); // krisdamas vanduo greitėja – raštas ištįsta
       float st=n2(vec2(al*3.3,y*1.1-t*1.3))*.5+n2(vec2(al*8.7+3.,y*1.6-t*2.))*.32+n2(vec2(al*19.,y*2.6-t*2.9))*.18, fall=smoothstep(.2,6.,v);
       c*=1.-.14*smoothstep(.5,.25,st)*go; c=mix(c,vec3(.86,.96,1.),smoothstep(.5,.82,st+fall*.1)*go*mix(.22,.72,smoothstep(-.8,3.5,v)));
       c+=.10*exp(-pow((v-.5)/.3,2.))*go; c=mix(c,vec3(.88,.96,1.),smoothstep(4.,11.,v)*.55);
       float e=smoothstep(.6,.5,s+(a-.5)*.2)*(.55+.45*sin(s*46.-t*1.6)); c=mix(c,vec3(.93,1.,1.),max(e*.5,smoothstep(.56,.47,s+(a-.5)*.12)*.75)*(1.-smoothstep(0.,1.2,v)*.6));
+      if(sp>0.){ vec2 g=floor(w*9.); float k=h2(g); c+=sp*step(.93,k)*pow(.5+.5*sin(t*2.+k*90.),6.)*smoothstep(.45,.1,length(fract(w*9.)-.5))*still; }
       float o=mix(.78,.9,s); o=mix(o,.93,smoothstep(-.2,.8,v)); o*=smoothstep(1.,.5,v/11.6+(st-.5)*.5)*(1.-smoothstep(.35,.95,f.z+(st-.5)*.7)*smoothstep(.2,1.4,v)); gl_FragColor=vec4(c,o);
       #include <colorspace_fragment>
       }` });
