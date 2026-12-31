@@ -2,8 +2,8 @@
 (function () {
   'use strict';
   const K = 'sodas_vaizdas', TRY = 'sodas_3d_try', get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) { } };
-  const D = window.SODAS_DATA, V = '2026-12-31b';
-  if (!D.news || D.news.v < V) D.news = { v: V, items: ['🏝️ Sodas dabar tikras 3D! Suk vaizdą, artink ir žiūrėk iš visų pusių. Viskas, ką pasodinai ir pastatei, liko vietoje.', '🐾 Paspausk „Eiti“ ir vaikščiok po salas kaip Bruno ar Murzė.', '🌸 Jei labiau patinka senas vaizdas: „Daugiau“ → „3D vaizdas“ → „Išjungti“.'] };
+  const D = window.SODAS_DATA, V = '2026-12-31c';
+  if (!D.news || D.news.v < V) D.news = { v: V, items: ['🌻 Visi 85 augalai nauji: tikri žiedlapiai, lapai su gyslelėmis, blizgantys vaisiai. Jie linguoja vėjyje, prasiskiria prieš Bruno ir Murzę, o užaugę smagiai pašoka.', '🐾 Bruno ir Murzė vėl vaikšto į priekį, ne atbulomis.', '🏝️ Sodas dabar tikras 3D! Suk vaizdą, artink ir žiūrėk iš visų pusių. Viskas, ką pasodinai ir pastatei, liko vietoje.', '🐾 Paspausk „Eiti“ ir vaikščiok po salas kaip Bruno ar Murzė.', '🌸 Jei labiau patinka senas vaizdas: „Daugiau“ → „3D vaizdas“ → „Išjungti“.'] };
   const go = v => { set(K, v); set(TRY, null); const G = window.SodasGame; try { G && G.save(); } catch (e) { } location.reload(); };
   const can = () => { try { const g = document.createElement('canvas').getContext('webgl2'); if (!g) return false; const x = g.getExtension('WEBGL_lose_context'); x && x.loseContext(); return typeof DecompressionStream === 'function' && HTMLScriptElement.supports && HTMLScriptElement.supports('importmap'); } catch (e) { return false; } };
   const ok3 = can();

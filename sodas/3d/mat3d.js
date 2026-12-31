@@ -24,7 +24,7 @@ export function detail(m) {
 }
 export { det, HEAD };
 export const flat = detail(new T.MeshLambertMaterial({ vertexColors: true }));
-const leafTex = new T.TextureLoader().load('assets3d/materials/leaf.png'); Object.assign(leafTex, { colorSpace: T.SRGBColorSpace, flipY: false, anisotropy: 4 });
+const leafTex = new T.TextureLoader().load('assets3d/materials/leaf.webp'); Object.assign(leafTex, { colorSpace: T.SRGBColorSpace, flipY: false, anisotropy: 4 });
 export const leaf = new T.MeshLambertMaterial({ vertexColors: true, map: leafTex, alphaTest: .42, side: T.DoubleSide });
 leaf.onBeforeCompile = s => { // lapija: normalės nuo kamuolio centro (švelni šviesa), vėjas
   s.uniforms.wt = time; s.vertexShader = 'uniform float wt;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -38,7 +38,44 @@ leaf.onBeforeCompile = s => { // lapija: normalės nuo kamuolio centro (švelni 
 export const glass = new T.MeshPhongMaterial({ color: '#c4eef4', transparent: true, opacity: .3, depthWrite: false, side: T.DoubleSide, specular: '#ffffff', shininess: 60 });
 export const glow = new T.MeshBasicMaterial({ color: '#ffd98a' });
 export const water = new T.MeshPhongMaterial({ color: '#3fb8e6', transparent: true, opacity: .88, specular: '#ffffff', shininess: 90 });
-const MAT = { flat, leaf, glass, glow, water };
+
+// ---------- Augalai: „plant“ (lapai, žiedlapiai), „stem“ (stiebai, žemė), „fruit“ (blizgūs vaisiai) – visi trys juda kartu ----------
+// grow (kiekvienam augalui): x – gimimo laikas (0 – be animacijos), y – subrendęs, z – kiek ūgio užauga (1 – nuo žemės). alive.push: Bruno, Murzė, paskutinis palietimas (x, y, laikas)
+export const alive = { wt: time, push: { value: [new T.Vector3(0, 0, 0), new T.Vector3(0, 0, 0), new T.Vector3(0, 0, -99)] } };
+const SWAY = `uniform float wt; uniform vec3 push[3]; attribute vec3 grow; varying float vRipe;
+vec3 sway(vec3 p, mat4 im, float leafy) {
+  vec3 o = im[3].xyz; float sc = dot(im[0].xyz, im[0].xyz), age = wt - grow.x, ph = o.x * 1.7 + o.z * 2.3; vRipe = grow.y * (.5 + .5 * sin(wt * 2.2 + ph));
+  if (wt == 0.) return p;
+  if (grow.x > 0. && age < 1.4) { float a = max(age, 0.), e = exp(-4.6 * a) * grow.z; p.y *= 1. - e * cos(a * 10.); p.xz *= 1. - e * cos(a * 8.); }
+  float h = max(p.y, 0.) * sqrt(sc), k = h * h / (h * 1.6 + .5), gust = .5 + .5 * sin(wt * .9 - o.x * .32 - o.z * .21); gust *= gust;
+  vec2 f = k * (vec2(.07, .03) * gust + (.035 + .09 * gust) * vec2(sin(wt * 1.8 + ph), .7 * cos(wt * 1.45 + ph)));
+  f += leafy * min(h, .5) * (.012 + .02 * gust) * vec2(sin(wt * 5.2 + p.x * 11. + p.y * 8. + ph), cos(wt * 4.6 + p.z * 11. + ph));
+  vec3 w = (im * vec4(p, 1.)).xyz; float down = 0.;
+  for (int i = 0; i < 2; i++) { vec2 d = w.xz - push[i].xy; float l = length(d) + .001, q = (1. - smoothstep(.12, .62, l)) * min(h, .5) * push[i].z; f += d / l * q * .75; down += q * .35; }
+  float a = wt - push[2].z; if (a < 2.5) { float l = length(o.xz - push[2].xy); f += k * .5 * exp(-a * 2.4) * (1. - smoothstep(.4, 1.6, l)) * vec2(sin(a * 17.), cos(a * 14.)); }
+  return p + (transpose(mat3(im)) * vec3(f.x, -down, f.y)) / sc;
+}
+`;
+const lively = (m, leafy, frag) => { const b = m.onBeforeCompile; m.onBeforeCompile = s => { if (b) b(s); s.uniforms.wt = time; s.uniforms.push = alive.push; s.vertexShader = SWAY + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+#ifdef USE_INSTANCING
+ transformed = sway(transformed, instanceMatrix, ${leafy});
+#else
+ transformed = sway(transformed, modelMatrix, ${leafy});
+#endif`); s.fragmentShader = 'varying float vRipe;\n' + s.fragmentShader; if (frag) frag(s); }; m.customProgramCacheKey = () => 'gyvas' + m.name; return m; };
+const plantTex = new T.Texture(); Object.assign(plantTex, { colorSpace: T.SRGBColorSpace, flipY: false, anisotropy: LOW ? 2 : 8 }); { const im = new Image(); im.onload = () => { if (LOW) { const c = document.createElement('canvas'); c.width = c.height = 1024; const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, 1024, 1024); plantTex.image = c; } else plantTex.image = im; plantTex.needsUpdate = true; }; im.src = 'assets3d/materials/augalai.webp'; }
+const named = (m, name) => Object.assign(m, { name });
+export const stem = lively(named(detail(new T.MeshLambertMaterial({ vertexColors: true })), 'stem'), '0.');
+export const plant = lively(named(new T.MeshLambertMaterial({ vertexColors: true, map: plantTex, alphaTest: .4, side: T.DoubleSide }), 'plant'), '1.', s => { // normalės – iš modelio (abiem pusėms), saulė persišviečia pro lapą
+  s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', T.ShaderChunk.normal_fragment_begin.replace(/float faceDirection = [^;]+;/, 'float faceDirection = 1.0;'))
+    .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+#if NUM_DIR_LIGHTS > 0
+ { vec3 L = directionalLights[0].direction; float back = max(dot(-normal, L), 0.) * .35 + pow(max(dot(-normalize(vViewPosition), L), 0.), 3.) * .5; reflectedLight.directDiffuse += diffuseColor.rgb * directionalLights[0].color * back * .32; }
+#endif`);
+});
+export const fruit = lively(named(new T.MeshPhongMaterial({ vertexColors: true, specular: '#8a8478', shininess: 55 }), 'fruit'), '0.', s => { // subrendęs vaisius švelniai švyti, kraštas šviesesnis
+  s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * (.05 + .16 * vRipe) + vec3(1., .95, .8) * pow(1. - max(dot(normalize(vViewPosition), normal), 0.), 3.) * .10;');
+});
+const MAT = { flat, leaf, glass, glow, water, stem, plant, fruit };
 
 const mgr = new T.LoadingManager(); mgr.setURLModifier(u => u.endsWith('leaf.png') ? 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4//8/AAX+Av4N70a4AAAAAElFTkSuQmCC' : u); // lapų atlasas jau įkeltas kartą visiems
 const L = new GLTFLoader(mgr), cache = {};
@@ -48,5 +85,5 @@ const read = async (url, l) => { // leidimui .glb gali būti suspaustas gzip (to
   return l.parseAsync(b, url.slice(0, url.lastIndexOf('/') + 1));
 };
 export const load = (url, l = L) => { const A = window.SodasAssets; if (A) A.pending++; return read(url, l).finally(() => { if (A) A.pending--; }); }; // pending – „Kraunamas sodas“ uždanga laukia ir 3D modelių (main.js, ne ilgiau 12 s)
-export const glb = path => cache[path] || (cache[path] = load('assets3d/' + path + '.glb').then(g => { g.scene.traverse(m => { if (m.isMesh && MAT[m.material.name]) { m.material = MAT[m.material.name]; m.castShadow = m.material === flat || m.material === leaf; m.receiveShadow = m.castShadow; } else if (m.isMesh) { const o = m.material; m.material = new T.MeshLambertMaterial({ map: o.map, color: o.color, vertexColors: o.vertexColors, side: o.side }); m.castShadow = m.receiveShadow = true; } }); return g.scene; }));
+export const glb = path => cache[path] || (cache[path] = load('assets3d/' + path + '.glb').then(g => { g.scene.traverse(m => { if (m.isMesh && MAT[m.material.name]) { m.material = MAT[m.material.name]; m.castShadow = [flat, leaf, stem, plant, fruit].includes(m.material); m.receiveShadow = m.castShadow; } else if (m.isMesh) { const o = m.material; m.material = new T.MeshLambertMaterial({ map: o.map, color: o.color, vertexColors: o.vertexColors, side: o.side }); m.castShadow = m.receiveShadow = true; } }); return g.scene; }));
 export const parts = path => glb(path).then(o => { const r = []; o.traverse(m => m.isMesh && r.push([m.geometry, m.material])); return r; }); // kopijavimui (InstancedMesh)

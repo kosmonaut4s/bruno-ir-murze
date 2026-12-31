@@ -358,7 +358,8 @@
    "plants/**",
    "decorations/*",
    "environment/**",
-   "materials/leaf.png"
+   "materials/leaf.webp",
+   "materials/augalai.webp"
   ],
   "name": "Sodo modelių rinkinys",
   "author": "projekto nuosavi – tools/kit3d.py, pastatai3d.py, augalai3d.py, dekor3d.py, gamta3d.py, lapai3d.py",
