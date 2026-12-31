@@ -16,7 +16,7 @@ const uni = mid => ({ t: time, tap, go: { value: 0 }, mid: { value: mid }, map: 
 const puffMat = u => new T.ShaderMaterial({ uniforms: u,
   vertexShader: `${N3} ${MOVE} varying vec3 n, o, e; void main(){ vec4 c=place(); vec3 m=normalize(position), s=m*1.9+b.x*7.; float d=n3(s+t*.07)*.62+n3(s*2.6-t*.05)*.26; o=m*2.+b.x*3.; vec3 p=m*c.w*(.66+d*.62); p.y*=.84; n=normalize(m*vec3(1.,1.19,1.)); vec3 w=c.xyz+p; e=cameraPosition-w; gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); }`,
   fragmentShader: `${N3} ${PASTEL} varying vec3 n, o, e; varying float hue, gone; void main(){ float g=n3(o*2.6)*.6+n3(o*vec3(6.,4.,6.))*.4, f=g*.62+n3(o*vec3(11.,30.,11.)+g*5.)*.38; // plaušeliai
-    float lod=smoothstep(34.,9.,length(e)); if(gone>.01&&g*.75+f*.45<gone*1.15) discard; // vata plyšta kuokštais
+    float lod=(1. - smoothstep(9., 34., length(e))); if(gone>.01&&g*.75+f*.45<gone*1.15) discard; // vata plyšta kuokštais
     vec3 V=normalize(e), N=normalize(n); if(dot(N,V)<(g*.75+f*.55-.32)*.62*lod) discard; // pūkuotas kraštas
     ${LOW ? '' : ' vec3 b=o*2.6; float z=n3(b); N=normalize(N-1.1*lod*(vec3(n3(b+vec3(.2,0.,0.)),n3(b+vec3(0.,.2,0.)),n3(b+vec3(0.,0.,.2)))-z));'}
     float l=clamp(dot(N,normalize(vec3(.45,.8,.35)))*.5+.5,0.,1.), rim=pow(1.-clamp(dot(normalize(n),V),0.,1.),2.2); vec3 c=pastel(hue); c=mix(c*vec3(.50,.40,.62),c,smoothstep(.22,.86,l)); c*=mix(.62,1.,smoothstep(-.35,.75,n.y)); c=mix(c,vec3(1.,.97,.96),smoothstep(.78,1.,l)*.42); c*=mix(1.,.78+.44*f,.3+.7*lod); c+=rim*c*.35+gone*.06; gl_FragColor=vec4(min(c,1.),1.);

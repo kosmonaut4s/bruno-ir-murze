@@ -335,6 +335,12 @@ input[type=search]{width:100%;min-height:44px;border-radius:12px;border:2px soli
 .visiting #sheet{bottom:calc(100px + var(--safe-b))}
 #vcloud{position:fixed;inset:-10%;z-index:20;pointer-events:none;opacity:0;transform:scale(1.25);transition:opacity .55s,transform .8s;background:radial-gradient(circle at 20% 30%,#fff 0 22%,#fff0 42%),radial-gradient(circle at 75% 25%,#ffeef6 0 24%,#fff0 46%),radial-gradient(circle at 40% 75%,#fff 0 28%,#fff0 50%),radial-gradient(circle at 85% 80%,#eef6ff 0 26%,#fff0 48%),#ffffffe8}
 #vcloud.on{opacity:1;transform:none;pointer-events:auto}
+#vcloud.fly{pointer-events:auto}#vcloud i{position:absolute;width:min(90vw,620px);height:min(46vw,320px);left:50%;border-radius:50%;background:radial-gradient(closest-side,#fff 0 35%,#fff0);animation:vfly 1.9s linear infinite}
+#vcloud i:nth-child(1){top:4%}#vcloud i:nth-child(2){top:70%;animation-delay:-.4s;animation-duration:1.5s}#vcloud i:nth-child(3){top:36%;animation-delay:-.9s;background:radial-gradient(closest-side,#dff0ff 0 30%,#dff0ff00)}#vcloud i:nth-child(4){top:54%;animation-delay:-1.3s}#vcloud i:nth-child(5){top:18%;animation-delay:-1.1s;animation-duration:1.5s;background:radial-gradient(closest-side,#ffe9f3 0 30%,#ffe9f300)}#vcloud i:nth-child(6){top:84%;animation-delay:-1.6s;background:radial-gradient(closest-side,#dff0ff 0 30%,#dff0ff00)}
+@keyframes vfly{from{transform:translateX(calc(-50% - var(--d)*110vw))}to{transform:translateX(calc(-50% + var(--d)*110vw))}}
+#vcloud b{position:absolute;left:12%;right:12%;top:46%;text-align:center;font-size:24px;color:#5a3517}
+body.trip #hud,body.trip #side,body.trip #nav,body.trip #cam3d,body.trip #visitbar,body.trip #p-collect{opacity:0;pointer-events:none;transition:opacity .35s}
+@media (max-width:620px){#visitbar{flex-wrap:wrap;justify-content:center;gap:4px 5px;padding:10px 5px}#visitbar .btn{flex:0 1 auto}#visitbar .t{flex:1 0 100%;padding:0 8px}#visitbar small{display:inline;margin-right:10px}}
 @media (max-width:360px){#visitbar{gap:6px;padding:8px}#visitbar b{font-size:16px}}
 @media (min-width:700px){#b-nb{right:calc(50% - 350px)!important}}
 .pst .row{flex-wrap:wrap}.pst .row .txt{flex:1 1 190px}.pst .row>.btn{margin-left:auto}

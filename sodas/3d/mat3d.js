@@ -14,7 +14,7 @@ function strip(url, key) { // juosta su sluoksniais žemyn → tekstūrų masyva
 strip('assets3d/materials/detail_c.webp', 'dc'); strip('assets3d/materials/detail_n.webp', 'dn');
 const HEAD = 'uniform mediump sampler2DArray dc, dn; varying vec2 dUv; varying vec3 dPos;\nvec3 bump(vec3 n, vec3 q, vec2 uv, vec3 m) { vec3 a = dFdx(q), b = dFdy(q); vec2 s = dFdx(uv), t = dFdy(uv); vec3 A = cross(b, n), B = cross(n, a), X = A * s.x + B * t.x, Y = A * s.y + B * t.y; float k = max(dot(X, X), dot(Y, Y)); return k < 1e-12 ? n : normalize(mat3(X / sqrt(k), Y / sqrt(k), n) * m); }\n';
 // iš arti – antras, smulkesnis tos pačios tekstūros sluoksnis (telefone ne: taupo šilumą)
-const FINE = LOW ? '' : '\n diffuseColor.rgb *= mix(vec3(1.), .4 + 1.2 * texture(dc, vec3(dq * 3.7 + .37, dl)).rgb, .7 * smoothstep(22., 6., length(vViewPosition)));';
+const FINE = LOW ? '' : '\n diffuseColor.rgb *= mix(vec3(1.), .4 + 1.2 * texture(dc, vec3(dq * 3.7 + .37, dl)).rgb, .7 * (1. - smoothstep(6., 22., length(vViewPosition))));';
 // sluoksnis – viršūnės spalvos alfoje (0 – dažų ir glazūros potėpiai, koordinatės – iš padėties); detail(i, uv) padaugina spalvą ir palinksta normalę
 export function detail(m) {
   m.onBeforeCompile = s => {
@@ -86,9 +86,9 @@ export { looks };
 const THEME = `uniform float tk; uniform vec2 tf; uniform vec3 tp[7]; varying vec3 tW;
 vec3 theme(vec3 c) { if (tk <= 0.) return c; float a = max(c.r, max(c.g, c.b)), i = min(c.r, min(c.g, c.b)), d = a - i, s = d / (a + 1e-4), l = dot(c, vec3(.3, .59, .11));
   float h = d < 1e-4 ? 0. : a == c.r ? (c.g - c.b) / d : a == c.g ? 2. + (c.b - c.r) / d : 4. + (c.r - c.g) / d; // −1…5
-  vec3 t = tp[5]; float r = .22; float k = smoothstep(2.9, 2.5, h); t = mix(t, tp[4], k); r = mix(r, .17, k); k = smoothstep(1.2, .95, h); t = mix(t, tp[3], k); r = mix(r, .5, k); k = smoothstep(.72, .5, h); t = mix(t, tp[2], k); r = mix(r, .16, k); k = smoothstep(.2, .08, h) * smoothstep(-1.1, -.7, h); t = mix(t, tp[1], k); r = mix(r, .16, k);
-  k = smoothstep(.42, .2, s); t = mix(t, tp[0], k); r = mix(r, .6, k); float q = l / r; q = .45 + .55 * min(q, 1.9); return mix(c, t * q, tk); }
-vec3 motif(vec3 c) { if (tf.y == 1.) { vec2 q = fract(vec2(tW.x + tW.z, tW.y * 1.4) * 3.2) - .5; c = mix(c, tp[0], smoothstep(.17, .13, length(q)) * .55 * tk); } if (tf.y == 2.) { float q = fract((tW.x + tW.y + tW.z) * 1.7); c = mix(c, tp[3], smoothstep(.02, .0, abs(q - .5) - .05) * .5 * tk); } return c; }
+  vec3 t = tp[5]; float r = .22; float k = (1. - smoothstep(2.5, 2.9, h)); t = mix(t, tp[4], k); r = mix(r, .17, k); k = (1. - smoothstep(.95, 1.2, h)); t = mix(t, tp[3], k); r = mix(r, .5, k); k = (1. - smoothstep(.5, .72, h)); t = mix(t, tp[2], k); r = mix(r, .16, k); k = (1. - smoothstep(.08, .2, h)) * smoothstep(-1.1, -.7, h); t = mix(t, tp[1], k); r = mix(r, .16, k);
+  k = (1. - smoothstep(.2, .42, s)); t = mix(t, tp[0], k); r = mix(r, .6, k); float q = l / r; q = .45 + .55 * min(q, 1.9); return mix(c, t * q, tk); }
+vec3 motif(vec3 c) { if (tf.y == 1.) { vec2 q = fract(vec2(tW.x + tW.z, tW.y * 1.4) * 3.2) - .5; c = mix(c, tp[0], (1. - smoothstep(.13, .17, length(q))) * .55 * tk); } if (tf.y == 2.) { float q = fract((tW.x + tW.y + tW.z) * 1.7); c = mix(c, tp[3], (1. - smoothstep(.0, .02, abs(q - .5) - .05)) * .5 * tk); } return c; }
 `;
 const VAR = new WeakMap();
 export function themed(m, part) { // medžiagos variantas daliai (programa bendra, skiriasi tik spalvos); stiklas, švytėjimas ir vanduo – savi

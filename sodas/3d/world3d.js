@@ -49,6 +49,10 @@ P.resize = function () {
 P.clamp = function () { Base.prototype.clamp.call(this); this.cam.pitch = Math.max(.3, Math.min(UP, this.cam.pitch)); this.aim(); };
 const SUN = new T.Vector3(17, 15, -7).normalize(), SR = new T.Vector3(0, 1, 0).cross(SUN).normalize(), SU = SUN.clone().cross(SR); // saulė iš šono: šešėliai matomi šalia daiktų
 P.gardenPose = function (c) { const t = this.toTile(c.x, c.y); return { x: t.x, z: t.y, yaw: c.yaw, pitch: c.pitch, d: this.H / (2 * TAN * UNIT * c.z) }; };
+P.gpu = function () { // „Daugiau“ apačioje: kuo piešiama ir ar visos programos susikompiliavo – kai telefone kažko nesimato, užtenka ekrano nuotraukos
+  const x = this.gl.getContext(), e = x.getExtension('WEBGL_debug_renderer_info'), bad = this.gl.info.programs.filter(p => p.diagnostics && !p.diagnostics.runnable).length, n = String(x.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : x.RENDERER)).replace(/[<>&]/g, '');
+  return `3D vaizdas · ${n}${bad ? ' · neveikia piešimo programų: ' + bad : ''}`;
+};
 P.aim = function () { // kamera iš cam: atstumas toks, kad langelis centre būtų tokio dydžio kaip 2D
   if (this.kino) return this.kinoAim(); if (this.ex) return this.exAim(); if (this.fly) return this.flyAim(this.fly.w, this.cam);
   const c = this.cam, t = this.toTile(c.x, c.y), d = this.H / (2 * TAN * UNIT * c.z), h = Math.cos(c.pitch) * d;
@@ -258,15 +262,10 @@ P.labels = function (dt) { // užrašai, lentelės ir dalelės – 2D drobėje v
 P.tap = function (sx, sy) { const g = this.ground(sx, sy); alive.push.value[2].set(g.x, g.y, this.t); Base.prototype.tap.call(this, sx, sy); }; // palietus augalai suvirpa
 for (const n of ['floatText', 'burst', 'dust']) P[n] = function (x, y, ...a) { const i = this.fx.length, p = iso(x + .5, y + .5); Base.prototype[n].call(this, x, y, ...a); for (const f of this.fx.slice(i)) { f.o = [x + .5, y + .5]; f.x -= p.x; f.y -= p.y; } };
 
-const SKY = { saule: ['#4aa8ea', '#8fd0f6', '#e4f5fd'], lietus: ['#7f9db8', '#a9c0d2', '#dbe5ec'], debesuota: ['#7fb4d8', '#b4d6ea', '#eaf3f8'] };
-P.skyStep = function (dt) { // dangaus perėjimas pagal orą; debesys ir tolimos salos – tikri 3D
-  const w = this.c.weather(), id = w.id; if (id !== this.skyW) { this.skyW = id; const h = document.getElementById('sky'), q = SKY[id] || (w.rain ? SKY.lietus : SKY.saule); if (h) h.style.background = `linear-gradient(${q[0]},${q[1]} 45%,${q[2]})`; }
-};
-
 { // „Daugiau“ apačioje – laisvų modelių autoriai (CC-BY to reikalauja)
   const U = window.SodasUI.prototype, v0 = U.v_nustatymai; let L = null; const esc = t => String(t).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
   U.v_nustatymai = function () { const v = v0.call(this); if (!L) { L = []; fetch('assets3d/manifests/LICENSES.json').then(r => r.json()).then(d => { L = (d.assets || d).filter(e => e.license === 'CC-BY'); this.render(); }).catch(() => { L = null; }); } if (L && L.length) v.html += `<details class="note"><summary>3D modelių autoriai</summary>${L.map(e => `<a href="${esc(e.source)}" target="_blank" rel="noopener">${esc(e.name)}</a> – ${esc(e.author)}`).join('<br>')}<br>Licencija <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC-BY 3.0</a>, modeliai pritaikyti sodui. Tekstūros – Poly Haven (CC0).</details>`; return v; };
 }
 const pre = A.preload; A.preload = ids => pre.call(A, ids.filter(id => !/^(world|characters)\//.test(id) || /sky/.test(id))); // 2D reljefo ir gyvūnų paveikslų (~5 MB) 3D nepiešia
-window.SodasWorld = World3D; await import('./life3d.js'); await import('./walk3d.js'); await import('./debesys3d.js'); await import('./sveciai3d.js'); await import('./kino3d.js'); await import('./stiliai3d.js'); await import('./kaimynai3d.js');
+window.SodasWorld = World3D; await import('./dangus3d.js'); await import('./life3d.js'); await import('./walk3d.js'); await import('./debesys3d.js'); await import('./sveciai3d.js'); await import('./kino3d.js'); await import('./stiliai3d.js'); await import('./kaimynai3d.js');
 const sc = document.createElement('script'); sc.src = 'src/main.js'; document.body.appendChild(sc);

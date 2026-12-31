@@ -369,13 +369,13 @@
     const AU = window.SodasAudio, off = (emo, label, txt) => row(`<span class="emo">${emo}</span>`, label, txt + ' Mamos namuose (Nustatymai → ' + label + ')'),
       snd = !AU ? '' : (AU.homeOff() ? off('🔊', 'Garsai', 'Išjungti') : t('sound', 'Garsai', '🔊') + t('birds', 'Paukščių čiulbėjimas', '🐦')) + (AU.homeOff('music') ? off('🎵', 'Rami muzika', 'Išjungta') : t('music', 'Rami muzika', '🎵'));
     return { title: 'Daugiau', html: row(ic('ui/btn_map', '🗺️'), 'Žemėlapis', 'Visos salos ir teritorijos', btn('goto', 'Atidaryti', { to: 'zemelapis' }, 'small'))
-      + row('<span class="emo">📷</span>', 'Nuotrauka', 'Nufotografuok savo sodą', btn('photo', 'Fotografuoti', {}, 'small')) + '<h3>Nustatymai</h3>' + snd + t('anim', 'Animacijos') + t('fps30', 'Taupus režimas (30 FPS)') +
+      + row('<span class="emo">📷</span>', 'Nuotrauka', 'Nufotografuok savo sodą', btn('photo', 'Fotografuoti', {}, 'small')) + '<h3>Nustatymai</h3>' + row('<span class="emo">🌊</span>', 'Animacijos', (st.anim ? 'Įjungtos' : 'Išjungtos') + ' – vanduo ir krioklys, vėjas, skrydžiai, kino scenos', btn('set', st.anim ? 'Išjungti' : 'Įjungti', { k: 'anim' }, 'small')) + snd + t('fps30', 'Taupus režimas (30 FPS)') +
       row('<span class="emo">🏷️</span>', 'Rodyti trūkstamų grafikų ID', 'Kūrėjui: ant laikinų vaizdų rodomas failo pavadinimas', btn('ids', A.showIds ? 'Išjungti' : 'Įjungti', {}, 'small')) +
       row('<span class="emo">🖼️</span>', 'Grafikų peržiūra', 'Kurios grafikos yra, kurių trūksta', '<a class="btn small" href="tools/vorschau.html" target="_blank">Atidaryti</a>') +
       row('<span class="emo">💾</span>', 'Išsaugoti į failą', 'Atsarginė kopija', btn('export', 'Atsisiųsti', {}, 'small')) +
       row('<span class="emo">📂</span>', 'Atkurti iš failo', 'Pakeičia dabartinį sodą', '<label class="btn small alt">Pasirinkti<input type="file" id="imp" accept=".json" hidden></label>') +
       row('<span class="emo">🗑️</span>', 'Pradėti iš naujo', 'Ištrina visą sodo progresą', btn('reset', 'Ištrinti', {}, 'small gray')) +
-      `<p class="note">Bruno ir Murzės sodas · išsaugojimo versija ${window.SodasCore.SAVE_VERSION}</p>` };
+      `<p class="note">Bruno ir Murzės sodas · išsaugojimo versija ${window.SodasCore.SAVE_VERSION}${this.g.world.gpu ? '<br>' + this.g.world.gpu() : ''}</p>` };
   };
 
   // ---------- Aktionen ----------

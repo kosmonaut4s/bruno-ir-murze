@@ -8,8 +8,8 @@
   const rn = (...a) => hash(a.join('|')) / 4294967296, pick = (L, r) => L[Math.floor(r * L.length) % L.length], cap = (v, a, b) => Math.max(a, Math.min(b, v));
 
   const NB = Core.NB = {
-    aldona: { id: 'aldona', name: 'Aldona', gen: 'Aldonos', dat: 'Aldonai', loc: 'pas Aldoną', emoji: '👩‍🌾', about: 'Myli gėles, uogienę ir senas dainas.', fem: 1, like: ['flower', 'berry', 'herb'], styles: [[6, 'r50'], [12, 'saldu'], [18, 'jap']] },
-    jonas: { id: 'jonas', name: 'Jonas', gen: 'Jono', dat: 'Jonui', loc: 'pas Joną', emoji: '👨‍🌾', about: 'Myli daržoves, žvejybą ir visokius išradimus.', fem: 0, like: ['vegetable', 'grain', 'herb'], styles: [[7, 'r90'], [13, 'cyber'], [20, 'space']] }
+    aldona: { id: 'aldona', name: 'Aldona', gen: 'Aldonos', dat: 'Aldonai', loc: 'pas Aldoną', emoji: '👩‍🌾', about: 'Myli gėles, uogienę ir senas dainas.', fem: 1, like: ['flower', 'berry', 'herb'], styles: [[6, 'r50'], [12, 'saldu'], [18, 'jap']], at: [18, 19] },
+    jonas: { id: 'jonas', name: 'Jonas', gen: 'Jono', dat: 'Jonui', loc: 'pas Joną', emoji: '👨‍🌾', about: 'Myli daržoves, žvejybą ir visokius išradimus.', fem: 0, like: ['vegetable', 'grain', 'herb'], styles: [[7, 'r90'], [13, 'cyber'], [20, 'space']], at: [12, 19] }
   };
   const IDS = Core.NBIDS = Object.keys(NB);
   // Stiliai: good – kokio gerumo lygio reikia
@@ -44,54 +44,49 @@
   // Augimas: pradžioje greitesnis, paskui lėtėja; mamos pagalba (xp) paspartina
   P.nbLevel = function (id, wall) { const b = this.nb(), h = Math.max(0, (wall - b.t0) / HR) + 20 + b.n[id].xp * .35; return Math.floor(Math.sqrt(h / 2.2)) + 1; };
   P.nbStyle = function (id, wall) { const L = this.nbLevel(id, wall), a = NB[id].styles.filter(q => q[0] <= L).pop(); if (!a) return null; return { id: a[1], l: cap(1 + Math.floor((L - a[0]) / 2), 1, 3) }; };
-  const ZN = [['flower_garden', 'Gėlynas', 1], ['bruno_playground', 'Daržas', 1], ['murze_corner', 'Uogynas', 9], ['orchard', 'Vaismedžiai', 6], ['pond', 'Tvenkinys', 1]];
-  const ISLQ = { aldona: [['nb_rozyne', 'Rožių sala', 12], ['nb_salos2', 'Uogienių sala', 18]], jonas: [['nb_zvejyba', 'Žvejų sala', 12], ['nb_dirbtuves', 'Išradimų sala', 18]] };
-  const HOUSES = [['turgelis', 'flower_garden', 1], ['sandelis', 'flower_garden', 2], ['vandens_bokstas', 'bruno_playground', 3], ['avilys', 'flower_garden', 4], ['dirbtuves', 'bruno_playground', 5], ['arbatine', 'pond', 6], ['sekline', 'orchard', 7], ['kompostine', 'orchard', 8], ['verpykla', 'murze_corner', 9], ['vistide', 'murze_corner', 10], ['malunas', 0, 12], ['avide', 0, 14], ['prekystalis', 1, 18], ['karvide', 1, 20]];
-  const HOUSEJ = [['turgelis', 'flower_garden', 1], ['dirbtuves', 'flower_garden', 2], ['sandelis', 'bruno_playground', 3], ['vandens_bokstas', 'bruno_playground', 4], ['kompostine', 'pond', 5], ['malunas', 'orchard', 6], ['sekline', 'orchard', 8], ['karvide', 'murze_corner', 9], ['ozkide', 'murze_corner', 11], ['anciu_namelis', 0, 12], ['avilys', 0, 14], ['prekystalis', 1, 18], ['kiaulide', 1, 20]];
-  const MAPS = {};
-  function nbMap(id) { // salos forma: Aldonos – keturlapis, Jono – banguota su upeliu iki krašto
-    if (MAPS[id]) return MAPS[id]; const N = 27, C = 13, M = [], A = id === 'aldona', px = A ? 13 : 8, py = A ? 7 : 15;
-    const land = (x, y) => { const a = Math.atan2(y - C, x - C), r = Math.hypot(x - C, y - C); return r < (A ? 10.6 + 1.5 * Math.cos(4 * a) : 10.6 + 1.1 * Math.sin(3 * a + 1) + .7 * Math.cos(5 * a)); };
-    for (let y = 0; y < N; y++) { let r = ''; for (let x = 0; x < N; x++) {
-      if (!land(x, y)) { r += '.'; continue; } const w = Math.hypot((x - px) / (A ? 2.9 : 2.3), (y - py) / 2.2);
-      if (w < 1) { r += '~'; continue; } if (!A && y === py && x < px) { r += 'r'; continue; } if (w < 1.75) { r += '5'; continue; }
-      const q = Math.hypot(x - C, y - C) < 4.4 ? 0 : Math.floor((Math.atan2(y - C, x - C) + 2 * Math.PI) % (2 * Math.PI) / (Math.PI / 2)); r += [1, 2, 4, 3][q];
-    } M.push(r); } return MAPS[id] = M;
-  }
-  function nbData(D, id) { // D kaimynui: savas žemėlapis, teritorijos ir salos; augalai, dekoracijos ir pastatų rūšys – tos pačios
-    const M = nbMap(id), last = (f) => { for (let i = 26; i >= 0; i--) if (f(i)) return i; }, first = f => { for (let i = 0; i < 27; i++) if (f(i)) return i; }, on = (x, y) => (M[y] || '')[x] !== '.' && !!(M[y] || '')[x];
-    const disc = bx => Array.from({ length: 11 }, (_, y) => Array.from({ length: 11 }, (_, x) => x === bx[0] && y === bx[1] ? 'b' : Math.hypot(x - 5, y - 5) < 5.2 + .4 * Math.sin(Math.atan2(y - 5, x - 5) * 3) ? 'g' : '.').join('')), hx = last(x => on(x, 13)), hy = first(y => on(13, y));
-    const I = ISLQ[id], isl = [{ id: I[0][0], name: I[0][1], o: [hx + 9, 8], w: 11, h: 11, head: [hx, 13], land: [hx + 9, 13], mask: disc([0, 5]) }, { id: I[1][0], name: I[1][1], o: [8, hy - 19], w: 11, h: 11, head: [13, hy], land: [13, hy - 9], mask: disc([5, 10]) }].map((q, i) => Object.assign({ desc: '', img: '-', say: {}, allow: {}, road: [[...q.head, 13, 13]], need: I[i][2] }, q));
-    return Object.assign({}, D, { zones: { map: M, zones: ZN.map(([i, name, need], n) => ({ id: i, num: n + 1, name, desc: '', unlockLevel: need, cost: 0, stars: 0, beds: [] })), islands: isl }, buildings: [] });
-  }
+  // Salos – tos pačios kaip mamos (data/zones.json), bet kiekvienas atveria savo eile ir stato savaip. Skaičius – nuo kurio kaimyno lygio.
+  const OPEN = {
+    aldona: { flower_garden: 1, bruno_playground: 1, pond: 1, murze_corner: 2, orchard: 3, greenhouse: 5, enchanted_forest: 7, fairy_garden: 9, sky_garden: 11, sala_siltnamis: 1, sala_vaismedziai: 3, sala_turgus: 5, sala_stiliu: 6, sala_draugu: 8, sala_ukis: 10, sala_zvaigzdziu: 12, sala_zveju: 14 },
+    jonas: { bruno_playground: 1, flower_garden: 1, pond: 1, greenhouse: 2, orchard: 3, murze_corner: 5, sky_garden: 7, enchanted_forest: 9, fairy_garden: 11, sala_ukis: 1, sala_zveju: 3, sala_draugu: 5, sala_vaismedziai: 6, sala_siltnamis: 8, sala_turgus: 10, sala_zvaigzdziu: 12, sala_stiliu: 14 }
+  };
+  const HOUSE = { // kur kuris pastatas; tos pačios vietos antras – 2 lygiais vėliau, trečias – 4
+    aldona: { flower_garden: 'turgelis sandelis avilys kompostine', bruno_playground: 'vandens_bokstas dirbtuves', greenhouse: 'siltnamis', murze_corner: 'sekline triuside', orchard: 'arbatine', enchanted_forest: 'zasu_namelis', fairy_garden: 'malunas', sky_garden: 'verpykla', sala_siltnamis: 'vistide avide', sala_vaismedziai: 'anciu_namelis ozkide', sala_turgus: 'prekystalis', sala_stiliu: 'studija', sala_draugu: 'svetaine pastas', sala_ukis: 'karvide kiaulide', sala_zvaigzdziu: 'observatorija', sala_zveju: 'lieptas rukykla' },
+    jonas: { bruno_playground: 'dirbtuves turgelis vandens_bokstas', flower_garden: 'sandelis kompostine arbatine', greenhouse: 'siltnamis', orchard: 'sekline avilys', murze_corner: 'triuside', sky_garden: 'malunas', enchanted_forest: 'zasu_namelis', fairy_garden: 'verpykla', sala_ukis: 'karvide kiaulide avide', sala_zveju: 'lieptas rukykla', sala_draugu: 'svetaine pastas', sala_vaismedziai: 'ozkide', sala_siltnamis: 'vistide anciu_namelis', sala_turgus: 'prekystalis', sala_zvaigzdziu: 'observatorija', sala_stiliu: 'studija' }
+  };
+  const SIZES = { aldona: [[2, 2], [3, 2], [2, 3], [3, 1]], jonas: [[4, 2], [3, 3], [2, 4], [4, 3]] }; // Aldona – maži gėlynai, Jonas – dideli laukai
+  const DECO = { aldona: ['bench', 'flower_pot', 'birdhouse', 'flower_jar', 'fountain', 'terracotta_pot', 'snail', 'statue', 'lantern', 'round_bush'], jonas: ['wheelbarrow', 'scarecrow', 'lantern', 'garden_gnome', 'vegetable_box', 'watering_can', 'pumpkin', 'bench', 'shovel', 'play_tower'] };
+  // Perstatymas: kiekvienas daiktas turi dvi rezervuotas vietas ir kas kelias dienas persikelia į kitą (abi laisvos, todėl niekas nesusiduria)
+  const DAY = 24 * HR, ep = (wall, days, ...tag) => Math.floor((wall - wall % SLOT) / (days * DAY) + rn(...tag)), spot = (L, e) => L[e % L.length], bspot = (id, o, wall) => spot(o.p, ep(wall, 20, id, 'mv', o.b));
   const LAY = {};
   function layout(D, id) { // vietos parenkamos vieną kartą: pastatai, takai, lysvės, dekoracijos; lygis tik atidengia
-    if (LAY[id]) return LAY[id]; const D2 = nbData(D, id), c = new Core(D2); c.newState(0); for (const z of [...D2.zones.zones, ...D2.zones.islands]) c.s.zones[z.id] = true;
-    const I = D2.zones.islands.map(q => q.id), all = c.cells(), used = new Set(), Z = {}; for (const [x, y] of all) { const z = c.zoneAt(x, y); if (c.tileKind(x, y) === 'grass' && !c.HEAD[k(x, y)]) (Z[z] = Z[z] || []).push([x, y]); }
-    const ok = (z, x, y, w, h, p) => { for (let j = -p; j < h + p; j++) for (let i = -p; i < w + p; i++) { const a = x + i, b = y + j, edge = i < 0 || j < 0 || i >= w || j >= h; if (used.has(k(a, b)) || c.isBridge(a, b) || c.tileKind(a, b) !== 'grass' || !edge && (c.zoneAt(a, b) !== z || c.HEAD[k(a, b)])) return false; } return true; };
-    const put = (z, w, h, p, tag, near) => { const L = (Z[z] || []).filter(q => ok(z, q[0], q[1], w, h, p)); if (!L.length) return null; const [x, y] = L.sort((a, b) => (near ? near(a) - near(b) : 0) || rn(id, tag, a) - rn(id, tag, b))[0]; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) used.add(k(x + i, y + j)); return [x, y]; };
-    const B = []; for (const [b, z, lv] of id === 'aldona' ? HOUSES : HOUSEJ) { const zz = typeof z === 'number' ? I[z] : z, p = put(zz, 1, 1, 1, b, q => -B.filter(o => Math.hypot(o.p[0] - q[0], o.p[1] - q[1]) < 3.5).length * -1); if (p) B.push({ b, z: zz, lv, p }); }
-    const path = new Map(), kind = id === 'aldona' ? 'pc' : 'pg', walk = (x, y, lv) => { const q = k(x, y); if (used.has(q) || c.tileKind(x, y) !== 'grass' || c.isBridge(x, y)) return; if (!path.has(q)) path.set(q, lv); };
-    for (const o of B) { let [x, y] = [o.p[0], o.p[1] + 1]; const isle = c.islandOf(...o.p), [tx, ty] = isle ? isle.land : [13, 13]; for (let g = 0; g < 60 && (x !== tx || y !== ty); g++) { walk(x, y, o.lv); if (Math.abs(x - tx) > Math.abs(y - ty)) x += Math.sign(tx - x); else y += Math.sign(ty - y); } }
-    for (const q of path.keys()) used.add(q);
-    const plots = []; for (let r = 0; r < 4; r++) for (const z of [...ZN.map(q => q[0]), ...I]) { const [w, h] = pick([[3, 2], [2, 3], [2, 2], [4, 2]], rn(id, 'd', z, r)), p = put(z, w, h, 1, 'p' + r); if (p) plots.push({ z, p, w, h, n: plots.length, lv: 1 + r * 3 + (I.includes(z) ? 12 : 0) }); }
-    const decos = [], DL = id === 'aldona' ? ['bench', 'flower_pot', 'birdhouse', 'flower_jar', 'fountain', 'terracotta_pot', 'snail', 'statue', 'lantern', 'round_bush'] : ['wheelbarrow', 'scarecrow', 'lantern', 'garden_gnome', 'vegetable_box', 'watering_can', 'pumpkin', 'bench', 'shovel', 'play_tower'];
-    for (let r = 0; r < 5; r++) for (const z of [...ZN.map(q => q[0]), ...I]) { const p = put(z, 1, 1, 0, 'k' + r, q => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([i, j]) => path.has(k(q[0] + i, q[1] + j))) ? 0 : 1); if (p) decos.push({ id: pick(DL, rn(id, 'kd', z, r)), p, lv: 1 + decos.length * .45 }); }
-    return LAY[id] = { D2, B, path, kind, plots, decos, I, need: Object.fromEntries([...ZN.map(q => [q[0], q[2]]), ...ISLQ[id].map(q => [q[0], q[2]])]) };
+    if (LAY[id]) return LAY[id]; const need = OPEN[id], zs = Object.keys(need), D2 = Object.assign({}, D, { buildings: [] }), c = new Core(D2), C = NB[id].at; c.s = c.newState(0); for (const z of zs) c.s.zones[z] = true;
+    const used = new Set(), path = new Map(), kind = id === 'aldona' ? 'pc' : 'pg', Z = {}; for (const [x, y] of c.cells()) if (c.tileKind(x, y) === 'grass' && !c.HEAD[k(x, y)]) (Z[c.zoneAt(x, y)] = Z[c.zoneAt(x, y)] || []).push([x, y]);
+    const ok = (z, x, y, w, h, p) => { for (let j = -p; j < h + p; j++) for (let i = -p; i < w + p; i++) { const a = x + i, b = y + j, edge = i < 0 || j < 0 || i >= w || j >= h; const q = k(a, b); if (used.has(q) || !edge && (path.has(q) || c.tileKind(a, b) !== 'grass' || c.isBridge(a, b) || c.zoneAt(a, b) !== z || c.HEAD[q])) return false; } return true; };
+    const put = (z, w, h, p, tag, near) => { const L = (Z[z] || []).filter(q => ok(z, q[0], q[1], w, h, p)); if (!L.length) return null; const [x, y] = L.map(q => [q, near ? near(q) : 0, rn(id, tag, q)]).sort((a, b) => a[1] - b[1] || a[2] - b[2])[0][0]; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) used.add(k(x + i, y + j)); return [x, y]; };
+    const two = (...a) => [0, 1].map(i => put(a[0], a[1], a[2], a[3], a[4] + i, a[5])).filter(Boolean);
+    const B = []; for (const z of zs) (HOUSE[id][z] || '').split(' ').forEach((b, i) => { if (!b) return; const lv = need[z] + i * 2, T = D.buildings.find(q => q.id === b).tile, p = b === 'lieptas' ? [T] : two(z, 1, 1, 1, b, q => B.reduce((n, o) => n + o.p.filter(e => Math.hypot(e[0] - q[0], e[1] - q[1]) < 3.5).length, 0)); if (b === 'lieptas') used.add(k(...T)); if (p.length) B.push({ b, z, lv, p }); }); B.sort((a, b) => a.lv - b.lv);
+    const free = (x, y) => !used.has(k(x, y)) && c.tileKind(x, y) === 'grass' && !c.isBridge(x, y), pave = (x, y, lv) => { if (free(x, y)) path.set(k(x, y), Math.min(lv, path.get(k(x, y)) || 99)); };
+    const lay = (x, y, [tx, ty], lv) => { for (pave(x, y, lv); x !== tx || y !== ty; pave(x, y, lv)) { const h = Math.abs(x - tx), v = Math.abs(y - ty); if (id === 'jonas' ? h > 0 : h > v) x += Math.sign(tx - x); else y += Math.sign(ty - y); } }; // pagrindiniai takai: Jonas tiesia tiesiai, Aldona – vingiais
+    for (const I of c.ISL) { const G = I.cells.filter(q => free(...q)), m = [0, 1].map(i => G.reduce((s, q) => s + q[i], 0) / G.length); lay(I.head[0], I.head[1], C, need[I.id]); lay(I.land[0], I.land[1], G.sort((a, b) => Math.hypot(a[0] - m[0], a[1] - m[1]) - Math.hypot(b[0] - m[0], b[1] - m[1]))[0], need[I.id]); } pave(C[0], C[1], 1);
+    for (const o of B) for (const p of o.p) { // nuo durų – trumpiausiu keliu iki jau esamo tako
+      const from = { [k(p[0], p[1] + 1)]: null }, Q = [[p[0], p[1] + 1]]; for (const [x, y] of Q) { if (!free(x, y)) continue; const q = k(x, y); if (path.get(q) <= o.lv) { for (let w = q; w; w = from[w]) pave(...w.split(',').map(Number), o.lv); break; } for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const n = k(x + i, y + j); if (!(n in from)) { from[n] = q; Q.push([x + i, y + j]); } } } }
+    const plots = []; for (let r = 0; r < 5; r++) for (const z of zs) { if (z === 'pond') continue; let [w, h] = pick(SIZES[id], rn(id, 'd', z, r)), p = two(z, w, h, 1, 'p' + r); if (!p.length) p = two(z, w = 2, h = 2, 1, 'p' + r); if (p.length) plots.push({ z, p, w, h, n: plots.length, lv: need[z] + r * 2 }); }
+    const decos = []; for (let r = 0; r < 4; r++) for (const z of zs) { const p = two(z, 1, 1, 0, 'k' + r, q => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([i, j]) => path.has(k(q[0] + i, q[1] + j))) ? 0 : 1); if (p.length) decos.push({ n: decos.length, p, z, lv: need[z] + r * 2 }); }
+    return LAY[id] = { D2, B, path, kind, plots, decos, need, zones: [...D.zones.zones, ...D.zones.islands] };
   }
   const cropsOf = {};
-  function crop(D, id, z, L, r) { const T = z === 'orchard' ? ['tree', 'berry'] : z === 'murze_corner' ? ['berry'] : NB[id].like, q = [id, z, Math.min(30, L)].join(), A = cropsOf[q] || (cropsOf[q] = D.plants.filter(p => T.includes(p.type) && p.zone !== 'pond' && p.unlockLevel <= L + 2 && p.water > 0)); return pick(A, r); }
+  function crop(D, id, z, L, r) { const I = D.zones.islands.find(q => q.id === z), al = I && I.allow && I.allow.types, T = z === 'orchard' ? ['tree', 'berry'] : z === 'murze_corner' ? ['berry'] : al || NB[id].like, q = [id, z, Math.min(30, L)].join(), A = cropsOf[q] || (cropsOf[q] = D.plants.filter(p => T.includes(p.type) && p.zone !== 'pond' && p.unlockLevel <= L + 2 && p.water > 0)); return pick(A, r); }
   P.nbGarden = function (id, wall) { // pilnas kaimyno sodas šiai akimirkai – atskiras Core, mamos įrašo neliečia
-    const L = this.nbLevel(id, wall), Y = layout(this.D, id), open = z => L >= Y.need[z], D2 = Object.assign({}, Y.D2, { buildings: Y.B.filter(o => o.lv <= L + 1).map(o => Object.assign({}, this.B[o.b], { zone: o.z, tile: o.p, unlockLevel: o.lv })) });
+    const L = this.nbLevel(id, wall), Y = layout(this.D, id), open = z => L >= Y.need[z], BL = Y.B.filter(o => open(o.z) && o.lv <= L + 1), D2 = Object.assign({}, Y.D2, { buildings: BL.map(o => Object.assign({}, this.B[o.b], { zone: o.z, tile: bspot(id, o, wall), unlockLevel: o.lv })) });
     for (const h of ['bruno_namelis', 'murzes_namelis']) D2.buildings.push(Object.assign({}, this.B[h], { zone: '-', tile: [-99, -99] }));
-    const c = new Core(D2, this.rng), s = c.newState(wall), gt = wall / 1000; s.gt = gt; s.level = L; s.orders = []; s.settings = this.s.settings; s.zones = {}; for (const z in Y.need) if (open(z)) s.zones[z] = true;
+    const c = new Core(D2, this.rng), s = c.newState(wall), gt = wall / 1000; s.gt = gt; s.level = L; s.orders = []; s.beds = {}; s.decos = []; s.tiles = {}; s.settings = this.s.settings; s.zones = {}; for (const z in Y.need) if (open(z)) s.zones[z] = true;
     for (const w of IDS && ['bruno', 'murze']) s.pets[w] = JSON.parse(JSON.stringify(this.s.pets[w]));
-    for (const o of Y.B) if (o.lv <= L + 1) s.buildings[o.b].lv = o.lv > L ? 0 : cap(1 + Math.floor((L - o.lv) * .8), 1, 15);
+    for (const o of BL) s.buildings[o.b].lv = o.lv > L ? 0 : cap(1 + Math.floor((L - o.lv) * .8), 1, 15);
     for (const [q, lv] of Y.path) if (lv <= L && open(c.zoneAt(...q.split(',').map(Number)))) s.tiles[q] = Y.kind;
-    for (const d of Y.decos) if (d.lv <= L && open(c.zoneAt(...d.p))) s.decos.push({ uid: 'd' + s.uid++, id: d.id, x: d.p[0], y: d.p[1], flip: rn(id, d.p) < .5 });
+    for (const d of Y.decos) if (d.lv <= L && open(d.z)) { const e = ep(wall, 6, id, 'dk', d.n), [x, y] = spot(d.p, e); s.decos.push({ uid: 'd' + s.uid++, id: pick(DECO[id], rn(id, 'kd', d.n, e >> 1)), x, y, flip: rn(id, d.n) < .5 }); }
     for (const p of Y.plots) if (p.lv <= L && open(p.z)) {
-      const per = (5 + rn(id, 'per', p.n) * 4) * HR, at = wall / per + rn(id, 'off', p.n), cyc = Math.floor(at), f = at - cyc, pl = crop(this.D, id, p.z, L, rn(id, p.n, cyc));
-      for (let j = 0; j < p.h; j++) for (let i = 0; i < p.w; i++) s.beds[k(p.p[0] + i, p.p[1] + j)] = { bought: true, z: p.z, paid: 0, plant: pl.id, t0: gt - f * per / 1000, dur: .62 * per / 1000, boost: 0, water: pl.water, regrow: false, fert: 0, cyc, fence: p.n % 3 === 0 ? 1 : undefined };
+      const per = (5 + rn(id, 'per', p.n) * 4) * HR, at = wall / per + rn(id, 'off', p.n), cyc = Math.floor(at), f = at - cyc, pl = crop(this.D, id, p.z, L, rn(id, p.n, cyc)), [px, py] = spot(p.p, Math.floor(cyc / 14 + rn(id, 'pm', p.n))); // kas ~14 derlių lysvę perkasa kitur
+      for (let j = 0; j < p.h; j++) for (let i = 0; i < p.w; i++) s.beds[k(px + i, py + j)] = { bought: true, z: p.z, paid: 0, plant: pl.id, t0: gt - f * per / 1000, dur: .62 * per / 1000, boost: 0, water: pl.water, regrow: false, fert: 0, cyc, fence: p.n % 3 === 0 ? 1 : undefined };
     }
     s.nb = { fake: 1 }; c.nbId = id; c.nbLook = this.nbStyle(id, wall); c.weather = () => this.weather(); return c;
   };
@@ -100,9 +95,10 @@
     const slot = Math.floor(wall / SLOT), w0 = slot * SLOT, n = this.nb().n[id], done = new Set(n.done.s === slot ? n.done.k : []), c0 = this.nbGarden(id, w0), B0 = c0.s.beds, J = {}, by = (L, tag) => L.sort((a, b) => rn(id, slot, tag, a) - rn(id, slot, tag, b)), keys = Object.keys(B0);
     for (const q of by(keys.filter(q => c0.progress(B0[q]) < .7), 'w').slice(0, 4)) J['w' + q] = { t: 'w', q };
     for (const q of by(keys.filter(q => c0.progress(B0[q]) >= 1), 'h').slice(0, 5)) J['h' + q] = { t: 'h', q };
-    const free = by(c0.HC.filter(([x, y]) => c0.walkable(x, y) && c0.tileKind(x, y) === 'grass' && Math.hypot(x - 13, y - 13) < 10).map(q => q.join()), 'r'); for (const q of free.slice(0, 5)) J['r' + q] = { t: 'r', q };
-    const hs = by(c0.D.buildings.filter(b => c0.lv(b.id) && c0.s.zones[b.zone]).map(b => b.id), 'f'); if (hs[0]) J.f = { t: 'f', q: hs[0] }; if (slot % 2 && free[6]) J.p = { t: 'p', q: free[6] };
-    for (const j in J) { const o = J[j], b = c.s.beds[o.q]; if (o.t === 'w' && (!b || b.cyc !== B0[o.q].cyc || c.progress(b) >= 1) || o.t === 'h' && (!b || b.cyc !== B0[o.q].cyc)) { delete J[j]; continue; } if (done.has(j)) { if (o.t === 'h') for (const f of ['plant', 't0', 'dur', 'boost', 'water']) delete b[f]; delete J[j]; continue; } if (o.t === 'w') b.water = this.P[b.plant].water - 1; }
+    const free = by(c0.cells().filter(([x, y]) => c0.s.zones[c0.zoneAt(x, y)] && c0.walkable(x, y) && c0.tileKind(x, y) === 'grass').map(q => q.join()), 'r'), at = {}, far = free.filter(q => { const a = c0.area(...q.split(',').map(Number)), n = at[a] = (at[a] || 0) + 1; return n <= (a === 'home' ? 2 : 1); }), weeds = far.concat(free.filter(q => !far.includes(q))); // piktžolės – vis kitoje saloje
+    for (const q of weeds.slice(0, 5)) J['r' + q] = { t: 'r', q };
+    const hs = by(c0.D.buildings.filter(b => c0.lv(b.id) && c0.s.zones[b.zone]).map(b => b.id), 'f'); if (hs[0]) J.f = { t: 'f', q: hs[0] }; if (slot % 2 && weeds[6]) J.p = { t: 'p', q: weeds[6] };
+    for (const j in J) { const o = J[j], b = c.s.beds[o.q]; if ('rp'.includes(o.t) && b || o.t === 'w' && (!b || b.cyc !== B0[o.q].cyc || c.progress(b) >= 1) || o.t === 'h' && (!b || b.cyc !== B0[o.q].cyc)) { delete J[j]; continue; } if (done.has(j)) { if (o.t === 'h') for (const f of ['plant', 't0', 'dur', 'boost', 'water']) delete b[f]; delete J[j]; continue; } if (o.t === 'w') b.water = this.P[b.plant].water - 1; }
     return J;
   };
   const GAIN = { w: 1, h: 1, r: 1, f: 3, p: 3 };
@@ -157,7 +153,8 @@
     if (b.re && b.re.t <= wall) { const r = b.re; b.re = null; this.nbSay(r.w, r.x, wall); }
     const S = 5 * HR, a = Math.floor(b.last / S), z = Math.floor(wall / S);
     for (let i = Math.max(a + 1, z - 1); i <= z; i++) for (const id of IDS) if (rn(id, 'm', i) < .6) this.nbSay(id, this.nbFill(id, pick(T[id], rn(id, 'mt', i)), i * S), Math.min(wall, i * S + rn(id, i) * HR), 1);
-    for (const id of IDS) { const n = b.n[id], L = this.nbLevel(id, wall); if (L > n.lv && n.lv) { const Y = layout(this.D, id), N = NB[id], u = []; for (const q of Y.D2.zones.zones.concat(Y.D2.zones.islands)) { const nd = Y.need[q.id]; if (nd > n.lv && nd <= L) u.push((q.o ? 'nauja sala – ' : 'nauja vieta – ') + q.name); } for (const q of Y.B) if (q.lv > n.lv && q.lv <= L) u.push('pastatas – ' + this.B[q.b].name); for (const [l, st] of N.styles) if (l > n.lv && l <= L) u.push('naujas stilius – ' + ST[st].name); this.nbSay(id, pick(T.up, rn(id, L)).replace('{L}', L).replace('{u}', u.length ? ' Štai kas nauja: ' + u.slice(0, 3).join(', ') + '.' : ''), wall); } n.lv = Math.max(n.lv, L); }
+    for (const id of IDS) { const n = b.n[id], L = this.nbLevel(id, wall); if (L > n.lv && n.lv) { const Y = layout(this.D, id), N = NB[id], u = []; for (const q of Y.zones) { const nd = Y.need[q.id]; if (nd > n.lv && nd <= L) u.push((q.o ? 'nauja sala – ' : 'nauja vieta – ') + q.name); } for (const q of Y.B) if (q.lv > n.lv && q.lv <= L) u.push('pastatas – ' + this.B[q.b].name); for (const [l, st] of N.styles) if (l > n.lv && l <= L) u.push('naujas stilius – ' + ST[st].name); this.nbSay(id, pick(T.up, rn(id, L)).replace('{L}', L).replace('{u}', u.length ? ' Štai kas nauja: ' + u.slice(0, 3).join(', ') + '.' : ''), wall); } n.lv = Math.max(n.lv, L); }
+    for (const id of IDS) { const o = wall - b.last < 30 * DAY && layout(this.D, id).B.find(o => o.lv <= b.n[id].lv && o.p.length > 1 && bspot(id, o, wall) !== bspot(id, o, b.last)); if (o) this.nbSay(id, `Šiandien perstačiau sodą – ${this.B[o.b].name} dabar stovi kitoje vietoje. Užsuk pažiūrėti! 🔨`, wall); }
     b.last = Math.max(b.last, wall);
   };
   P.nbWrite = function (id, x, wall) { // mama parašo; atsakymas ateina po kelių sekundžių

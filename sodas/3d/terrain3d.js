@@ -167,7 +167,7 @@ export class Terrain {
 }
 function ground(map) { // žemė: nupieštas paveikslas + smulki žolės ar dirvos tekstūra ir reljefas iš arti
   const m = new T.MeshLambertMaterial({ map }); m.onBeforeCompile = s => { Object.assign(s.uniforms, det); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 dUv; varying vec3 dPos;').replace('#include <begin_vertex>', '#include <begin_vertex>\ndUv = position.xz; dPos = position;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + HEAD).replace('#include <color_fragment>', '#include <color_fragment>\nfloat gk = smoothstep(.0, .12, diffuseColor.g - diffuseColor.r); vec3 du = vec3(dUv * .55, gk > .5 ? 6. : 7.); vec2 rt = vec2(dUv.x * .8 - dUv.y * .6, dUv.x * .6 + dUv.y * .8) * .23; float near = smoothstep(46., 10., length(vViewPosition)); diffuseColor.rgb *= mix(vec3(1.), 2. * texture(dc, du).rgb, .5 + .4 * near) * mix(vec3(1.), 2. * texture(dc, vec3(rt, du.z)).rgb, .3);').replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = bump(normal, -vViewPosition, dUv, texture(dn, du).xyz * 2. - 1.);'); }; return m;
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + HEAD).replace('#include <color_fragment>', '#include <color_fragment>\nfloat gk = smoothstep(.0, .12, diffuseColor.g - diffuseColor.r); vec3 du = vec3(dUv * .55, gk > .5 ? 6. : 7.); vec2 rt = vec2(dUv.x * .8 - dUv.y * .6, dUv.x * .6 + dUv.y * .8) * .23; float near = (1. - smoothstep(10., 46., length(vViewPosition))); diffuseColor.rgb *= mix(vec3(1.), 2. * texture(dc, du).rgb, .5 + .4 * near) * mix(vec3(1.), 2. * texture(dc, vec3(rt, du.z)).rgb, .3);').replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = bump(normal, -vViewPosition, dUv, texture(dn, du).xyz * 2. - 1.);'); }; return m;
 }
 function geo(p, i) { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setIndex(i); return g; }
 
@@ -178,14 +178,14 @@ function waterMaterial(time) {
     fragmentShader: `varying float s; varying vec2 w, m; varying vec3 f; uniform float t, sp; uniform vec3 c1, c2; ${NOISE}
       void main(){ float go=f.x, v=f.y, still=1.-go; vec2 p=w; float a=n2(p*2.2+vec2(t*.25,t*.5)),b=n2(p*3.1-vec2(t*.3,-t*.35));
       vec3 c=mix(c1,c2,smoothstep(.45,1.,s)); c*=.95+.1*mix(.5,a,still); // ta pati spalva tvenkinyje ir krioklyje
-      float r=abs(n2(p*1.6+vec2(a*.9-t*.12,b*.9+t*.1))-.5); c+=(smoothstep(.16,.0,r)*.07*vec3(.8,1.,1.)+pow(a*b,3.)*.5)*still;
-      float al=mix(w.x,w.y,m.x*m.x/(dot(m,m)+1e-4)), y=v<0.?.95+1.9*v:1.9*sqrt(v+.25); // krisdamas vanduo greitėja – raštas ištįsta
+      float r=abs(n2(p*1.6+vec2(a*.9-t*.12,b*.9+t*.1))-.5); c+=((1. - smoothstep(.0, .16, r))*.07*vec3(.8,1.,1.)+pow(a*b,3.)*.5)*still;
+      float al=mix(w.x,w.y,m.x*m.x/(dot(m,m)+1e-4)), y=v<0.?.95+1.9*v:1.9*sqrt(max(0.,v+.25)); // krisdamas vanduo greitėja – raštas ištįsta
       float st=n2(vec2(al*3.3,y*1.1-t*1.3))*.5+n2(vec2(al*8.7+3.,y*1.6-t*2.))*.32+n2(vec2(al*19.,y*2.6-t*2.9))*.18, fall=smoothstep(.2,6.,v);
-      c*=1.-.14*smoothstep(.5,.25,st)*go; c=mix(c,vec3(.86,.96,1.),smoothstep(.5,.82,st+fall*.1)*go*mix(.22,.72,smoothstep(-.8,3.5,v)));
-      c+=.10*exp(-pow((v-.5)/.3,2.))*go; c=mix(c,vec3(.88,.96,1.),smoothstep(4.,11.,v)*.55);
-      float e=smoothstep(.6,.5,s+(a-.5)*.2)*(.55+.45*sin(s*46.-t*1.6)); c=mix(c,vec3(.93,1.,1.),max(e*.5,smoothstep(.56,.47,s+(a-.5)*.12)*.75)*(1.-smoothstep(0.,1.2,v)*.6));
-      if(sp>0.){ vec2 g=floor(w*9.); float k=h2(g); c+=sp*step(.93,k)*pow(.5+.5*sin(t*2.+k*90.),6.)*smoothstep(.45,.1,length(fract(w*9.)-.5))*still; }
-      float o=mix(.78,.9,s); o=mix(o,.93,smoothstep(-.2,.8,v)); o*=smoothstep(1.,.5,v/11.6+(st-.5)*.5)*(1.-smoothstep(.35,.95,f.z+(st-.5)*.7)*smoothstep(.2,1.4,v)); gl_FragColor=vec4(c,o);
+      c*=1.-.14*(1. - smoothstep(.25, .5, st))*go; c=mix(c,vec3(.86,.96,1.),smoothstep(.5,.82,st+fall*.1)*go*mix(.22,.72,smoothstep(-.8,3.5,v)));
+      c+=.10*exp(-(v-.5)*(v-.5)/.09)*go; c=mix(c,vec3(.88,.96,1.),smoothstep(4.,11.,v)*.55);
+      float e=(1. - smoothstep(.5, .6, s+(a-.5)*.2))*(.55+.45*sin(s*46.-t*1.6)); c=mix(c,vec3(.93,1.,1.),max(e*.5,(1. - smoothstep(.47, .56, s+(a-.5)*.12))*.75)*(1.-smoothstep(0.,1.2,v)*.6));
+      if(sp>0.){ vec2 g=floor(w*9.); float k=h2(g); c+=sp*step(.93,k)*pow(.5+.5*sin(t*2.+k*90.),6.)*(1. - smoothstep(.1, .45, length(fract(w*9.)-.5)))*still; }
+      float o=mix(.78,.9,s); o=mix(o,.93,smoothstep(-.2,.8,v)); o*=(1. - smoothstep(.5, 1., v/11.6+(st-.5)*.5))*(1.-smoothstep(.35,.95,f.z+(st-.5)*.7)*smoothstep(.2,1.4,v)); gl_FragColor=vec4(c,o);
       #include <colorspace_fragment>
       }` });
 }

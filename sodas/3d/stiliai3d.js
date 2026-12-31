@@ -27,9 +27,7 @@ P.paint3 = function (part, L, l) {
   if (part === 'wat') { this.wT = L.w.map(v3); this.wSp = l > 1 ? (L.sp || .35) * (l - 1) * .7 : 0; return; }
   const put = (u, a) => { a.forEach((q, i) => u.tp.value[i].copy(col(q))); u.tf.value.set(L.f[0] * (l - 1) / 2, l > 1 ? L.f[1] : 0); }; put(looks[part], part === 'isl' && L.leaf ? L.p.map((q, i) => i === 1 ? L.leaf : q) : L.p); /* sakuros – rožinės, ne stogų raudonumo */ if (part === 'isl') put(looks.gnd, L.g);
 };
-const sk = P.skyStep; P.skyStep = function (dt) { // stiliaus dangus
-  const L = this.c.look && this.c.look('isl'); if (!L) return sk.call(this, dt); const w = this.c.weather(), q = LOOK[L.id].sky, id = w.id + L.id; if (id === this.skyW) return; this.skyW = id; const h = document.getElementById('sky'), g = w.rain ? q.map(e => '#' + col(e).lerp(col('#a9bccb'), .35).getHexString()) : q; if (h) h.style.background = `linear-gradient(${g[0]},${g[1]} 48%,${g[2]})`;
-};
+P.lookSky = id => LOOK[id].sky; // stiliaus dangus (dangus3d.js)
 
 // ---------- Lemputės aplink pastatą (2 lygis), papuošimas virš stogo (3 lygis), auksinės gerumo žvaigždės ----------
 const star = (n, r, q, d) => { const s = new T.Shape(); for (let i = 0; i < n * 2; i++) { const a = i / n * PI + PI / 2, e = i % 2 ? q : r; s[i ? 'lineTo' : 'moveTo'](Math.cos(a) * e, Math.sin(a) * e); } s.closePath(); return new T.ExtrudeGeometry(s, { depth: d, bevelEnabled: true, bevelThickness: .02, bevelSize: .02, bevelSegments: 2 }).center(); };
