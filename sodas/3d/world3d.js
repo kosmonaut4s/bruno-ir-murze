@@ -50,7 +50,7 @@ P.clamp = function () { Base.prototype.clamp.call(this); this.cam.pitch = Math.m
 const SUN = new T.Vector3(17, 15, -7).normalize(), SR = new T.Vector3(0, 1, 0).cross(SUN).normalize(), SU = SUN.clone().cross(SR); // saulė iš šono: šešėliai matomi šalia daiktų
 P.gardenPose = function (c) { const t = this.toTile(c.x, c.y); return { x: t.x, z: t.y, yaw: c.yaw, pitch: c.pitch, d: this.H / (2 * TAN * UNIT * c.z) }; };
 P.aim = function () { // kamera iš cam: atstumas toks, kad langelis centre būtų tokio dydžio kaip 2D
-  if (this.ex) return this.exAim(); if (this.fly) return this.flyAim(this.fly.w, this.cam);
+  if (this.kino) return this.kinoAim(); if (this.ex) return this.exAim(); if (this.fly) return this.flyAim(this.fly.w, this.cam);
   const c = this.cam, t = this.toTile(c.x, c.y), d = this.H / (2 * TAN * UNIT * c.z), h = Math.cos(c.pitch) * d;
   this.cm.position.set(t.x + Math.sin(c.yaw) * h, Math.sin(c.pitch) * d, t.y + Math.cos(c.yaw) * h); this.cm.fov = 35; this.cm.near = Math.max(.1, d * .05); this.cm.far = d * 3 + 200; this.scene.fog.near = d + 22; this.scene.fog.far = d + 150; this.cm.lookAt(t.x, 0, t.y); this.cm.updateProjectionMatrix(); this.cm.updateMatrixWorld();
 };
@@ -180,7 +180,7 @@ P.petStep = function (dt) {
     const o = this.models[p.who]; if (!o) continue; const u = o.userData, dx = p.x - (u.x == null ? p.x : u.x), dy = p.y - (u.y == null ? p.y : u.y); u.x = p.x; u.y = p.y;
     if (Math.hypot(dx, dy) > .002) { const a = Math.atan2(-dy, dx); u.ang += Math.atan2(Math.sin(a - u.ang), Math.cos(a - u.ang)) * Math.min(1, dt * 9); }
     o.visible = !p.hidden || this.pets.list.some(q => q.greet); const on = this.c.ISL.some(I => I.deck.some(d => d[0] === Math.floor(p.x) && d[1] === Math.floor(p.y))); o.position.set(p.x, on ? .16 : Math.max(-.12, this.terr.height(p.x, p.y)), p.y); o.rotation.y = u.ang;
-    const e = this.ex && this.ex.p === p ? this.ex : null; if (e) { o.visible = true; o.position.y = e.h; u.sh.position.y = .02 + this.exFloor(e) - e.h; } let n = e ? e.clip : CLIP[p.state] || 'look'; const v = dt > 0 ? Math.hypot(dx, dy) / dt : 0, r = e ? e.ride : p.ride && p.ride.d ? p.ride : null;
+    const e = this.ex && this.ex.p === p ? this.ex : null; if (e) { o.visible = true; o.position.y = e.h; u.sh.position.y = .02 + this.exFloor(e) - e.h; } if (p.kc) { o.position.y += p.kh; u.sh.position.y = .02 - p.kh; if (p.ka != null) u.ang += Math.atan2(Math.sin(p.ka - u.ang), Math.cos(p.ka - u.ang)) * Math.min(1, dt * 9); } let n = e ? e.clip : p.kc || CLIP[p.state] || 'look'; const v = dt > 0 ? Math.hypot(dx, dy) / dt : 0, r = e ? e.ride : p.ride && p.ride.d ? p.ride : null;
     if (r) { const q = this.rideFun(r.d, r.t, p.who, [r.x, r.y]); if (q) { o.visible = true; o.position.set(q.x, q.h, q.y); u.sh.position.y = .02; n = q.clip; if (Math.hypot(...q.f) > .01) { const a = Math.atan2(-q.f[1], q.f[0]); u.ang += Math.atan2(Math.sin(a - u.ang), Math.cos(a - u.ang)) * Math.min(1, dt * 9); } } } else if (!e && p.state === 'jump' && this.anim) o.position.y += Math.abs(Math.sin(this.t * 5)) * .3;
     if (o.visible && this.anim) alive.push.value[p.who === 'bruno' ? 0 : 1].set(o.position.x, o.position.z, Math.max(0, 1 - Math.max(0, o.position.y - this.terr.height(o.position.x, o.position.z)) * 2)); // augalai prasiskiria
     if (!r && n === 'walk' && v > 1.15) n = 'run'; if (!u.act[n]) n = 'look';
@@ -209,10 +209,10 @@ P.render = function (dt) {
   if (this.tw) { const w = this.tw, q = Math.min(1, (w.t += dt) / w.d), e = q * q * (3 - 2 * q); cam.x = w.a.x + (w.b.x - w.a.x) * e; cam.y = w.a.y + (w.b.y - w.a.y) * e; cam.z = w.a.z * Math.pow(w.b.z / w.a.z, e); this.clamp(); if (q >= 1) this.tw = null; }
   if (this.tv) { const v = this.tv, q = Math.min(1, v.t += dt * 2.4), e = q * q * (3 - 2 * q); cam.yaw = v.a + (v.b - v.a) * e; cam.pitch = v.p + (v.q - v.p) * e; this.clamp(); if (q >= 1) this.tv = null; }
   if (this.dirty || (this.syT = (this.syT || 0) + dt) > .25) { this.dirty = false; this.syT = 0; this.sync(); }
-  if (this.ex) this.exStep(dt); this.flyStep(dt); const cz = this.ex && this.fly ? this.ex.old.z : cam.z; this.marks(); this.petStep(dt); this.farmStep(dt); if (this.anim) this.lifeStep(dt); this.aim(); this.nat.cull(this.cm.position, cz);
+  if (this.ex) this.exStep(dt); this.flyStep(dt); if (this.kino) this.kinoStep(dt); const cz = this.kino ? 1 : this.ex && this.fly ? this.ex.old.z : cam.z; this.marks(); this.petStep(dt); this.farmStep(dt); if (this.anim) this.lifeStep(dt); this.aim(); this.nat.cull(this.cm.position, cz);
   for (const id in this.bridges) { const b = this.bridges[id]; b.count = this.rv && this.rv.I.id === id ? Math.round(b.userData.n * Math.max(0, Math.min(1, (this.rv.t - 1.6) / 2.4))) : b.userData.n; for (const m of b.children) m.count = b.count; }
   const mill = this.obj.get('b:malunas'), sp = mill && mill.getObjectByName('sparnai'); if (sp && this.anim) sp.rotation.z -= dt * .8;
-  const t = this.toTile(cam.x, cam.y), R = Math.pow(1.3, Math.round(Math.log(Math.min(46, Math.max(9, 14 / cz))) / Math.log(1.3))), s = this.sun; // šešėlis – tik matomai vietai, perskaičiuojamas pasikeitus
+  const t = this.kino && this.kino.focus || this.toTile(cam.x, cam.y), R = Math.pow(1.3, Math.round(Math.log(Math.min(46, Math.max(9, 14 / cz))) / Math.log(1.3))), s = this.sun; // šešėlis – tik matomai vietai, perskaičiuojamas pasikeitus
   if (this.shade || !this.sh || Math.hypot(t.x - this.sh[0], t.y - this.sh[1]) > R * .25 || R !== this.sh[2]) { this.sh = [t.x, t.y, R]; const px = 2.6 * R / s.shadow.mapSize.x, rl = t.x * SR.x + t.y * SR.z, ul = t.x * SU.x + t.y * SU.z, c = s.target.position.set(t.x, 0, t.y).addScaledVector(SR, Math.round(rl / px) * px - rl).addScaledVector(SU, Math.round(ul / px) * px - ul); s.position.copy(c).addScaledVector(SUN, 45); s.shadow.normalBias = px * 1.6; /* centras – ant šešėlio taškų tinklelio, kad kraštai nemirgėtų stumiant vaizdą */ s.target.updateMatrixWorld(); Object.assign(s.shadow.camera, { left: -R * 1.3, right: R * 1.3, top: R * 1.3, bottom: -R * 1.3, near: 1, far: 110 }); s.shadow.camera.updateProjectionMatrix(); this.gl.shadowMap.needsUpdate = true; this.shade = false; }
   this.gl.render(this.scene, this.cm); this.labels(dt);
 };
@@ -234,17 +234,17 @@ P.bedBubble = function (g, b, x, y) {
 };
 const fmtT = s => { s = Math.ceil(s); return s < 60 ? s + ' s' : s < 3600 ? Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') : Math.floor(s / 3600) + ' val. ' + Math.floor(s % 3600 / 60) + ' min.'; };
 P.labels = function (dt) { // užrašai, lentelės ir dalelės – 2D drobėje virš 3D
-  const g = this.ctx, c = this.c, s = c.s, z = this.cam.z, H = []; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, this.ov.width, this.ov.height);
+  const g = this.ctx, c = this.c, s = c.s, z = this.cam.z, H = []; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, this.ov.width, this.ov.height); const kn = this.kino && !this.kino.out;
   const k = Math.max(1.05, Math.min(2.2, z * 1.3)), at = (x, h, y, fn) => { if (this.ex && Math.hypot(x - this.ex.p.x, y - this.ex.p.y) > 5) return; const p = this.project(x, this.terr.height(x, y) + h, y); if (!p.on || p.x < -80 || p.y < -20 || p.x > this.W + 80 || p.y > this.H + 80) return; g.setTransform(this.dpr * k, 0, 0, this.dpr * k, p.x * this.dpr, p.y * this.dpr); const r = fn(p); return r && [p.x + r[0] * k, p.y + r[1] * k, p.x + r[2] * k, p.y + r[3] * k]; };
   const add = (r, h) => { if (r) H.unshift(Object.assign(h, { r })); };
-  {
+  if (!kn) {
     const tag = b => b.plant ? b.plant + (c.progress(b) >= 1 ? 1 : b.water < c.P[b.plant].water ? 2 : 3) : 'x', seen = new Set(); // vienodų lysvių plotui – vienas užrašas
     for (const key in s.beds) { const [x, y] = key.split(',').map(Number), b = s.beds[key], t = tag(b); if (seen.has(key) || !b.plant && z < .65) continue; const L = [[x, y]]; seen.add(key); for (const [a, e] of L) for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const q = (a + i) + ',' + (e + j), o = s.beds[q]; if (o && !seen.has(q) && tag(o) === t) { seen.add(q); L.push([a + i, e + j]); } }
       const mx = L.reduce((a, e) => a + e[0], 0) / L.length, my = L.reduce((a, e) => a + e[1], 0) / L.length, [bx, by] = L.reduce((a, e) => Math.hypot(e[0] - mx, e[1] - my) < Math.hypot(a[0] - mx, a[1] - my) ? e : a); /* ploto vidurys – gretimų augalų ženkleliai nedengia vienas kito */ add(at(bx + .5, b.plant ? [.2, .5, .8, 1][c.stage(b)] * (c.P[b.plant].type === 'tree' ? 2.2 : 1) : .1, by + .5, () => b.plant ? this.bedBubble(g, b, 0, 0) : this.bubble(g, 0, 0, '+ Sodinti', 'go')), { t: 'bub', x: bx, y: by }); }
     if (z > .65) for (const b of c.D.buildings) { const st = s.buildings[b.id], n = s.zones[b.zone] && this.buildingNote(b.id), o = this.obj.get('b:' + b.id); if (n && o) { const [x, y] = centre(st); if (o.userData.top == null || o.userData.ts !== o.userData.sig) { o.userData.ts = o.userData.sig; o.userData.top = new T.Box3().setFromObject(o).max.y; } add(at(x, o.userData.top - this.terr.height(x, y) + .1, y, () => this.bubble(g, 0, 0, n.txt, n.cls)), { t: 'building', id: b.id }); } }
   }
-  for (const q of s.treasures.spots) if (s.zones[c.zoneAt(q.x, q.y)]) add(at(q.x + .5, .1, q.y + .5, () => this.drawSparkle(g, 0, 0, this.anim ? this.t * 1000 : 0)), { t: 'treasure', x: q.x, y: q.y, q: q.q });
-  const nx = c.nextIsland(), ph = this.photo; this.signs = [];
+  for (const q of s.treasures.spots) if (!kn && s.zones[c.zoneAt(q.x, q.y)]) add(at(q.x + .5, .1, q.y + .5, () => this.drawSparkle(g, 0, 0, this.anim ? this.t * 1000 : 0)), { t: 'treasure', x: q.x, y: q.y, q: q.q });
+  const nx = c.nextIsland(), ph = this.photo || kn; this.signs = [];
   if (!ph && !this.ex && !this.rv && !this.fin) for (const Z of [...c.D.zones.zones.filter(q => !s.zones[q.id]), ...(nx ? [c.Z[nx]] : [])]) { const m = this.zoneCenter(Z.id), p = this.project(m.x, .6, m.y); if (!p.on) continue; const wh = this.cam, w0 = this.screenToWorld; g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); this.cam = { z: 1 }; this.screenToWorld = (x, y) => ({ x, y }); const r = this.lockSign(g, Z, p.x, p.y); this.cam = wh; this.screenToWorld = w0; add(r, { t: Z.island ? 'island' : 'zone', id: Z.id }); } // lentelė piešiama ekrano taškais
   this.fx = this.fx.filter(f => (f.t += dt) < f.life);
   for (const f of this.fx) { // dalelės: o – langelis, x/y – poslinkis nuo jo
@@ -268,5 +268,5 @@ P.skyStep = function (dt) { // dangaus perėjimas pagal orą; debesys ir tolimos
   U.v_nustatymai = function () { const v = v0.call(this); if (!L) { L = []; fetch('assets3d/manifests/LICENSES.json').then(r => r.json()).then(d => { L = (d.assets || d).filter(e => e.license === 'CC-BY'); this.render(); }).catch(() => { L = null; }); } if (L && L.length) v.html += `<details class="note"><summary>3D modelių autoriai</summary>${L.map(e => `<a href="${esc(e.source)}" target="_blank" rel="noopener">${esc(e.name)}</a> – ${esc(e.author)}`).join('<br>')}<br>Licencija <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC-BY 3.0</a>, modeliai pritaikyti sodui. Tekstūros – Poly Haven (CC0).</details>`; return v; };
 }
 const pre = A.preload; A.preload = ids => pre.call(A, ids.filter(id => !/^(world|characters)\//.test(id) || /sky/.test(id))); // 2D reljefo ir gyvūnų paveikslų (~5 MB) 3D nepiešia
-window.SodasWorld = World3D; await import('./life3d.js'); await import('./walk3d.js');
+window.SodasWorld = World3D; await import('./life3d.js'); await import('./walk3d.js'); await import('./kino3d.js');
 const sc = document.createElement('script'); sc.src = 'src/main.js'; document.body.appendChild(sc);
