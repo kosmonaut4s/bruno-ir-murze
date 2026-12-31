@@ -664,7 +664,7 @@
       this.dust(x, y, 'wood'); this.burst(x, y, 'particles/sparkle', 3); r.k++;
     }
     if (t >= 8.2 && !r.z) { r.z = 1; this.glide(this.fitView(this.zoneBox(r.I.id)), .8); } // ne 6 s (§9): Bruno ir Murzė dar bėga per tiltą – langas jų neuždengia
-    if (t >= 9) this.revealEnd();
+    if (t >= (r.end || 9)) this.revealEnd(); // end – 3D: debesims prasisklaidyti
   };
   World.prototype.revealEnd = function () { const r = this.rv; if (!r) return; this.rv = null; this.fitZone(r.I.id); r.done(); };
   World.prototype.finale = function () { // §9 pabaiga: ~6 s fejerverkai virš kiekvienos atvertos salos; vaizdas atitolinamas – matosi visos

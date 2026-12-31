@@ -18,7 +18,7 @@ P.kinoStart = function (id, arg) {
 };
 P.kinoStop = function (cut) { // cut – iškart; kitaip kamera sugrįžta į sodo vaizdą
   const k = this.kino; if (!k) return; if (!k.out) { k.out = { t: 0, from: k.now || this.kinoGarden(), dur: k.skip ? .5 : 1.3 }; if (k.end) k.end(); for (const o of k.junk) this.scene.remove(o); if (k.act) this.kinoFree(k.act); document.body.classList.remove('kino'); this.shade = this.dirty = true; }
-  if (cut) { this.kino = null; const f = this.kfx; if (f) { f.m.visible = false; f.puffs.forEach(q => { q.visible = false; }); f.L = []; } this.aim(); }
+  if (cut) { this.kino = null; const nx = this.kq; this.kq = null; if (nx) setTimeout(() => this.kinoStart(...nx)); const f = this.kfx; if (f) { f.m.visible = false; f.puffs.forEach(q => { q.visible = false; }); f.L = []; } this.aim(); }
 };
 P.kinoSkip = function () { const k = this.kino; if (!k || k.out || k.t < .25) return; k.skip = true; if (k.id === 'sala' && this.rv) this.revealEnd(); this.kinoStop(); };
 P.kinoGarden = function () { return { ...this.gardenPose(this.cam), y: 0, fov: 35 }; };
@@ -126,8 +126,13 @@ const SCENES = {
       if (t > next && t < 4) { next += .22; this.kinoPetals(s.x, g + 2.1, s.y, 6, .7, .4, 2.6); } if (q > 0 && !k.pop) { k.pop = 1; say('bark'); this.kinoPetals(s.x, g + .3, s.y, 40, 1.8, 3.2, .8); this.kinoSay(`${L} lygis!`); } if (q > 1.3 && !k.meow) { k.meow = 1; say('meow'); }
     };
   },
+  zona(k, e) { // nauja sodo teritorija: kamera sukasi aplink, cukraus vatos debesys pakyla ir prasisklaido
+    const id = k.zone = e.id, b = this.zoneBox(id), m = this.zoneCenter(id), tall = this.W < this.H, w = Math.max(b[2] - b[0], b[3] - b[1]) + 2, d = Math.max(8, w * (tall ? 2.1 : 1.45)), g = this.terr.height(m.x, m.y); k.dur = 7.4; let next = 1.7;
+    k.shot = t => ({ x: m.x, y: g + mix(1.4, .3, sm(t, 1.5, 4.5)), z: m.y, yaw: YAW + mix(-.5, .35, sm(t, .3, 6.2)), pitch: mix(.5, .62, sm(t, 1.5, 5)), d: d * mix(1, 1.12, sm(t, 1.4, 4.6)), fov: tall ? 50 : 42 });
+    k.tick = t => { if (t > 1.5 && !k.pop) { k.pop = 1; say('fanfare'); this.kinoPetals(m.x, g + 1.6, m.y, 60, 3, 3.6, w * .5); this.kinoSay(`Atsivėrė ${this.c.Z[id].name}!`); } if (t > next && t < 4) { next += .3; this.kinoPetals(m.x, g + 3.5, m.y, 7, 1, .4, w * .8); } };
+  },
   sala(k) { // kamera eina kartu su dedamomis lentomis, tada paskui Bruno per tiltą ir pakyla virš salos; laikas – iš revealTick (src/world.js)
-    const I = this.rv.I, D = this.deck(I), l = Math.hypot(D.ta[0] - D.tb[0], D.ta[1] - D.tb[1]), dx = (D.ta[0] - D.tb[0]) / l, dy = (D.ta[1] - D.tb[1]) / l, back = Math.atan2(-dx, -dy), tall = this.W < this.H, F = tall ? 54 : 44, z = tall ? 1.25 : 1; k.in = 1.5; k.dur = 14; let p = null;
+    const I = this.rv.I, D = this.deck(I), l = Math.hypot(D.ta[0] - D.tb[0], D.ta[1] - D.tb[1]), dx = (D.ta[0] - D.tb[0]) / l, dy = (D.ta[1] - D.tb[1]) / l, back = Math.atan2(-dx, -dy), tall = this.W < this.H, F = tall ? 54 : 44, z = tall ? 1.25 : 1; k.in = 1.5; k.dur = 16; let p = null;
     k.shot = (t, dt = 0) => {
       const r = this.rv; if (!r) { k.dur = 0; return p; } const b = this.pets.list[0]; let q;
       if (r.t < 4.3) { const u = cl((r.t - 1.6) / 2.4) * l; q = { x: D.tb[0] + dx * (u + .6), z: D.tb[1] + dy * (u + .6), y: .3, yaw: back + .55, pitch: .42, d: 6 * z }; }
@@ -142,9 +147,9 @@ const SCENES = {
 // ---------- Kada rodoma ----------
 const ev = U.event; U.event = function (e) { // langai ir pranešimai – kaip visada, tik palaukia už scenos
   ev.call(this, e); const w = this.g.world; if (!w.kinoStart) return;
-  if (e.type === 'level') w.kinoStart('lygis', e.level); else if (e.type === 'upgrade' && LOOKS.includes(e.lv)) w.kinoStart('statyba', e);
+  if (e.type === 'level') w.kinoStart('lygis', e.level); else if (e.type === 'zone') { if (!w.kinoStart('zona', e) && w.kino && w.anim) w.kq = ['zona', e]; } else if (e.type === 'upgrade' && LOOKS.includes(e.lv)) w.kinoStart('statyba', e);
 };
-const rv = P.reveal; P.reveal = function (id, done) { this.kinoStop(true); rv.call(this, id, done); if (this.rv) this.kinoStart('sala'); };
+const rv = P.reveal; P.reveal = function (id, done) { this.kinoStop(true); rv.call(this, id, done); if (this.rv) { this.rv.end = 11.4; this.kinoStart('sala'); } };
 const DAY = 'sodas_kino_rytas', rd = P.render; P.kinoWait = 12; // rytas – kartą per dieną, pirmą kartą atidarius sodą, kai jau yra gyvūnai ir medžiai. Jei mama spėjo ką nors paliesti ar kraunasi per ilgai – šįkart nerodoma
 addEventListener('pointerdown', () => { P.kinoWait = 0; }, { capture: true, once: true });
 P.render = function (dt) {

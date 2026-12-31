@@ -483,7 +483,7 @@
       return this.modal(`<h2>${esc(D.name)}</h2><p class="note">${esc(D.cat)} · ${RAR[D.rarity]}</p>`, [['✋ Perkelti', 'alt', () => this.startPlace({ kind: 'deco', id: d.id, uid: d.uid, x: d.x, y: d.y, flip: d.flip })], ['📦 Į sandėlį', 'gray', () => { c.storeDeco(d.uid); g.save(); }], ['Uždaryti', '', null]]);
     }
     const x = h.x, y = h.y, key = x + ',' + y, def = c.bedDef(x, y), I = c.islandOf(x, y);
-    if (I && !s.zones[I.id]) { if (I.id === c.nextIsland()) this.islandModal(I.id); return; } // užrakintos salos: atsiliepia tik kita (§5)
+    if (I && !s.zones[I.id]) { if (this.g.world.terr || I.id === c.nextIsland()) this.islandModal(I.id); return; } // užrakintos salos: 3D matosi visos, 2D – tik kita (§5)
     if (I && c.visit(I.id)) g.save();
     if (!def) { const z = c.zoneAt(x, y); if (z && !s.zones[z]) this.zoneModal(z); return; }
     if (!s.zones[def.zone]) return this.zoneModal(def.zone);
@@ -494,6 +494,7 @@
     this.open('lysve', { bed: { x, y } }); this.peek(x, y); // mama renkasi: šį augalą ar visą lysvę
   };
   UI.prototype.zoneModal = function (id) {
+    if (this.c.Z[id].island) return this.islandModal(id);
     const c = this.c, z = c.Z[id], s = c.s, can = s.level >= z.unlockLevel;
     this.modal(`<h2>${String(z.num).padStart(2, '0')} · ${esc(z.name)}</h2><p>${esc(z.desc)}</p><div class="lines"><div>Reikia: Lv. ${z.unlockLevel} ${s.level >= z.unlockLevel ? '✔' : '✖'}</div><div>🪙 ${z.cost} ${s.coins >= z.cost ? '✔' : '✖'} · ⭐ ${z.stars} ${s.stars >= z.stars ? '✔' : '✖'}</div></div>`,
       can ? [['Atkurti teritoriją', '', () => { c.unlockZone(id); this.g.save(); }], ['Vėliau', 'gray', null]] : [['Gerai', '', null]]);
@@ -504,7 +505,7 @@
   const hero = id => A.has(id) ? `<img class="hero" src="${A.url(id)}" alt="">` : '';
   UI.prototype.islandModal = function (id) { // kita (užrakinta) sala: kas ji ir kas liko iki atvėrimo
     const c = this.c, I = c.Z[id], e = c.questOpen().find(e => e.kind === 'island'), L = c.D.quests.islands, n = e ? L.findIndex(q => q.opens === id) - L.indexOf(e.q) + 1 : 0; // n – kiek žingsnių iki atvėrimo (su dabartiniu)
-    this.modal(`${hero(I.img)}<h2>🔒 ${esc(I.name)}</h2><p>${esc(I.desc)}</p>` + (e ? `<div class="lines"><div>${n > 1 ? `Iki atvėrimo liko užduočių: <b>${n}</b><br>Dabar: ` : 'Kad atsivertų: '}<b>${esc(e.q.title)}</b> (${e.p[0]}/${e.p[1]})<br><small>${esc(e.q.text)}</small></div></div>` : ''),
+    this.modal(`${hero(I.img)}<h2>🔒 ${esc(I.name)}</h2><p>${esc(I.desc)}</p>` + (e ? `<div class="lines"><div>${n > 1 ? `Iki atvėrimo liko užduočių: <b>${n}</b><br>Dabar: ` : 'Kad atsivertų: '}<b>${esc(e.q.title)}</b> (${e.p[0]}/${e.p[1]})<br><small>${esc(e.q.text)}</small></div></div>` : '<div class="lines"><div>Pirmiausia atkurk visus savo sodus – tada prasidės kelionė į salas.</div></div>'),
       e ? [['Rodyk', 'alt', () => this.showStep(e.q)], ['Gerai', '', null]] : [['Gerai', '', null]]);
   };
   UI.prototype.showStep = function (q) { // „Rodyk“ (§6): lysvė, sala, Murzės radinys, pastatas, langas, kur tai daroma, arba pagrindinis sodas; kasti ir tiesti – iškart su įrankiu

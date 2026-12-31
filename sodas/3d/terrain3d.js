@@ -6,7 +6,7 @@ import { flat as rockFlat, det, HEAD } from './mat3d.js';
 const G = 112, OFF = 36, SUB = 3; // pagalbinis tinklelis (visi namų ir salų langeliai), padalos langelyje
 export const WATER_Y = -.13;
 const gi = (x, y) => (y + OFF) * G + x + OFF;
-const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
+export const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
 const sm = t => t * t * (3 - 2 * t), clamp = (v, a, b) => v < a ? a : v > b ? b : v, step = (a, b, v) => sm(clamp((v - a) / (b - a), 0, 1));
 export function noise(x, y) {
   const i = Math.floor(x), j = Math.floor(y), u = sm(x - i), v = sm(y - j);
@@ -30,7 +30,7 @@ export class Terrain {
       const im = new Image(); im.onload = () => { this.tex[k] = im; this.stale = true; }; im.src = `assets/garden/world/terrain/${f}.webp`;
     }
     this.rockMat = rockFlat; this.spread();
-    this.waterMat = waterMaterial(this.time); this.fallMat = fallMaterial(this.time);
+    this.waterMat = waterMaterial(this.time);
   }
   cellsOf(id) { return (id === 'home' ? this.c.HC : this.c.Z[id].cells.filter(([x, y]) => !this.c.Z[id].deck.some(d => d[0] === x && d[1] === y))).concat(this.xl.filter(e => e[2] === id)); }
   kind(x, y) { return this.c.tileKind(x, y) || this.extra.get(x + ',' + y) || null; }
@@ -146,18 +146,20 @@ export class Terrain {
     if (id === 'home') { g.fillStyle = 'rgba(214,226,226,.42)'; g.fill(blob(cells.filter(([x, y]) => { const z = c.zoneAt(x, y); return z && !s.zones[z]; }), .12, .55)); } // dar neatkurta – blyški
     return cv;
   }
-  addWater(group, cells, has) {
-    const p = [], sh = [], i = [], fp = [], fu = [], fi = [], wetc = cells.filter(([x, y]) => this.water[gi(x, y)]); if (!wetc.length) return;
-    const V = new Map(), S = 2, v = (a, b) => { const k = a + ',' + b; if (V.has(k)) return V.get(k); const x = a / S, y = b / S; p.push(x, WATER_Y, y); sh.push(this.lerp(this.water, x, y)); V.set(k, V.size); return V.size - 1; };
+  addWater(group, cells, has) { // tvenkinys ir krioklys – vienas paviršius ir viena medžiaga: vanduo perlinksta per kraštą ir teka toliau
+    const wetc = cells.filter(([x, y]) => this.water[gi(x, y)]); if (!wetc.length) return;
+    const p = [], sh = [], i = [], q = [], nn = [], fl = [], S = 2, V = new Map(), lips = [], N = new Map(); // q – vieta raštui, nn – tėkmės kryptis, fl: x – kiek teka (0–1), y – kelias nuo krašto, z – laisvas krioklio šonas
+    for (const [x, y] of wetc) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (!has(x + dx, y + dy)) { const m = [x + .5 + dx * .5, y + .5 + dy * .5], a = [m[0] + dy * .5, m[1] - dx * .5], b = [m[0] - dy * .5, m[1] + dx * .5]; lips.push({ a, b, dx, dy }); for (const e of [a, b]) { const k = e.join(), o = N.get(k) || { x: 0, y: 0, n: 0 }; o.x += dx; o.y += dy; o.n++; if (o.n === 2 && (o.x === 2 * dx || o.y === 2 * dy)) { o.x = dx; o.y = dy; } N.set(k, o); } }
+    const put = (x, h, y, s, qx, qy, nx, ny, f, v, e) => { p.push(x, h, y); sh.push(s); q.push(qx, qy); nn.push(nx, ny); fl.push(f, v, e); return sh.length - 1; };
+    const v = (a, b) => { const k = a + ',' + b; if (V.has(k)) return V.get(k); const x = a / S, y = b / S; let d = 1.6, n = null; for (const l of lips) { const u = l.dx ? y - l.a[1] : x - l.a[0], w = l.dx ? l.b[1] - l.a[1] : l.b[0] - l.a[0], g = Math.max(0, Math.min(1, u / w)), e = Math.hypot(x - l.a[0] - (l.b[0] - l.a[0]) * g, y - l.a[1] - (l.b[1] - l.a[1]) * g); if (e < d) { d = e; n = l; } } const c = n && N.get(k.split(',').map(z => z / S).join()), r = put(x, WATER_Y, y, this.lerp(this.water, x, y), x, y, c ? c.x : n ? n.dx : 0, c ? c.y : n ? n.dy : 0, 1 - step(0, 1.6, d), -d, 0); V.set(k, r); return r; };
     const near = new Set(); for (const [x, y] of wetc) for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) if (has(x + a, y + b)) near.add((x + a) + ',' + (y + b)); // pusė langelio po krantu – kad nesimatytų vandens krašto
-    for (const k of near) { const [x, y] = k.split(',').map(Number); for (let b = 0; b < S; b++) for (let a = 0; a < S; a++) { const q = [v(x * S + a, y * S + b), v(x * S + a + 1, y * S + b), v(x * S + a + 1, y * S + b + 1), v(x * S + a, y * S + b + 1)]; i.push(q[0], q[3], q[1], q[1], q[3], q[2]); } }
-    for (const [x, y] of wetc) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (!has(x + dx, y + dy)) { // vanduo ties kraštu – krioklys
-      const mx = x + .5 + dx * .5, my = y + .5 + dy * .5, N = 12, b0 = fp.length / 3;
-      for (let k = 0; k <= N; k++) { const t = k / N, o = t < .15 ? t * 4.2 : .63 + (t - .15) * .55, h = WATER_Y - Math.pow(Math.max(0, t - .07), 1.35) * 11; for (const sd of [-.5, .5]) { fp.push(mx + dx * o - dy * sd, h, my + dy * o + dx * sd); fu.push((dx ? y : x) + sd + .5, t); } }
-      for (let k = 0; k < N; k++) { const a = b0 + k * 2; fi.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
+    for (const k of near) { const [x, y] = k.split(',').map(Number); for (let b = 0; b < S; b++) for (let a = 0; a < S; a++) { const c = [v(x * S + a, y * S + b), v(x * S + a + 1, y * S + b), v(x * S + a + 1, y * S + b + 1), v(x * S + a, y * S + b + 1)]; i.push(c[0], c[3], c[1], c[1], c[3], c[2]); } }
+    const R = 18, C = 4, way = Array.from({ length: R + 1 }, (_, k) => { const u = Math.max(0, k - 3) / (R - 3); return k < 3 ? [k / 3 * .5, -.05 * (k / 3) ** 2] : [.5 + 1.05 * (1 - Math.exp(-2.6 * u)), -.05 - 11 * u * u]; }); // iš pradžių beveik lygiai (uždengia žemės kraštą), paskui krenta
+    for (const l of lips) { const A = N.get(l.a.join()), B = N.get(l.b.join()), b0 = sh.length; let len = 0;
+      way.forEach(([o, h], k) => { if (k) len += Math.hypot(o - way[k - 1][0], h - way[k - 1][1]); for (let c = 0; c <= C; c++) { const g = c / C, x = l.a[0] + (l.b[0] - l.a[0]) * g, y = l.a[1] + (l.b[1] - l.a[1]) * g, nx = A.x + (B.x - A.x) * g, ny = A.y + (B.y - A.y) * g; put(x + nx * o, WATER_Y + h, y + ny * o, this.lerp(this.water, x, y), x, y, nx, ny, 1, len, Math.max(A.n < 2 ? 1 - g * 2.5 : 0, B.n < 2 ? 1 - (1 - g) * 2.5 : 0, 0)); } });
+      for (let k = 0; k < R; k++) for (let c = 0; c < C; c++) { const a = b0 + k * (C + 1) + c; i.push(a, a + C + 1, a + 1, a + 1, a + C + 1, a + C + 2); }
     }
-    const g = geo(p, i); g.setAttribute('sh', new T.Float32BufferAttribute(sh, 1)); const m = new T.Mesh(g, this.waterMat); m.renderOrder = 1; group.add(m);
-    if (fp.length) { const f = geo(fp, fi); f.setAttribute('uv', new T.Float32BufferAttribute(fu, 2)); const w = new T.Mesh(f, this.fallMat); w.renderOrder = 2; group.add(w); }
+    const g = geo(p, i); for (const [n, a, k] of [['sh', sh, 1], ['q', q, 2], ['nn', nn, 2], ['fl', fl, 3]]) g.setAttribute(n, new T.Float32BufferAttribute(a, k)); const m = new T.Mesh(g, this.waterMat); m.renderOrder = 1; group.add(m);
   }
 }
 function ground(map) { // žemė: nupieštas paveikslas + smulki žolės ar dirvos tekstūra ir reljefas iš arti
@@ -168,19 +170,18 @@ function geo(p, i) { const g = new T.BufferGeometry(); g.setAttribute('position'
 
 const NOISE = `float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);} float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}`;
 function waterMaterial(time) {
-  return new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { t: time },
-    vertexShader: `attribute float sh; varying vec3 w; varying float s; uniform float t; void main(){ vec3 p=position; p.y+=sin(p.x*2.3+t*1.4)*.012+cos(p.z*2.9-t*1.1)*.012; w=p; s=sh; gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.); }`,
-    fragmentShader: `varying vec3 w; varying float s; uniform float t; ${NOISE}
-      void main(){ vec2 p=w.xz; float a=n2(p*2.2+vec2(t*.25,t*.5)),b=n2(p*3.1-vec2(t*.3,-t*.35)); vec3 c=mix(vec3(.36,.78,.80),vec3(.05,.40,.62),smoothstep(.45,1.,s)); float r=abs(n2(p*1.6+vec2(a*.9-t*.12,b*.9+t*.1))-.5); c+=smoothstep(.09,.0,r)*.16*vec3(.8,1.,1.); c+=pow(a*b,3.)*.7;
-      float f=smoothstep(.6,.5,s+(a-.5)*.2)*(.55+.45*sin(s*46.-t*1.6)); c=mix(c,vec3(.93,1.,1.),max(f*.55,smoothstep(.56,.47,s+(a-.5)*.12)*.8)); gl_FragColor=vec4(c,mix(.72,.86,s));
-      #include <colorspace_fragment>
-      }` });
-}
-function fallMaterial(time) {
   return new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, uniforms: { t: time },
-    vertexShader: `varying vec2 u; void main(){ u=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
-    fragmentShader: `varying vec2 u; uniform float t; ${NOISE}
-      void main(){ float n=n2(vec2(u.x*7.,u.y*7.-t*2.6)),m=n2(vec2(u.x*15.,u.y*13.-t*4.)); vec3 c=mix(vec3(.3,.7,.83),vec3(1.),smoothstep(.35,.8,n*.6+m*.5+u.y*.25)); gl_FragColor=vec4(c,.92*smoothstep(1.,.45,u.y+(n-.5)*.35));
+    vertexShader: `attribute float sh; attribute vec2 q, nn; attribute vec3 fl; varying float s; varying vec2 w, m; varying vec3 f; uniform float t; void main(){ vec3 p=position; p.y+=(sin(p.x*2.3+t*1.4)+cos(p.z*2.9-t*1.1))*.012*(1.-fl.x); p.xz+=nn*sin((q.x+q.y)*3.1+fl.y*.7-t*2.)*.05*smoothstep(.6,3.,fl.y); w=q; m=nn; f=fl; s=sh; gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.); }`,
+    fragmentShader: `varying float s; varying vec2 w, m; varying vec3 f; uniform float t; ${NOISE}
+      void main(){ float go=f.x, v=f.y, still=1.-go; vec2 p=w; float a=n2(p*2.2+vec2(t*.25,t*.5)),b=n2(p*3.1-vec2(t*.3,-t*.35));
+      vec3 c=mix(vec3(.38,.80,.84),vec3(.10,.50,.72),smoothstep(.45,1.,s)); c*=.95+.1*mix(.5,a,still); // ta pati spalva tvenkinyje ir krioklyje
+      float r=abs(n2(p*1.6+vec2(a*.9-t*.12,b*.9+t*.1))-.5); c+=(smoothstep(.16,.0,r)*.07*vec3(.8,1.,1.)+pow(a*b,3.)*.5)*still;
+      float al=mix(w.x,w.y,m.x*m.x/(dot(m,m)+1e-4)), y=v<0.?.95+1.9*v:1.9*sqrt(v+.25); // krisdamas vanduo greitėja – raštas ištįsta
+      float st=n2(vec2(al*3.3,y*1.1-t*1.3))*.5+n2(vec2(al*8.7+3.,y*1.6-t*2.))*.32+n2(vec2(al*19.,y*2.6-t*2.9))*.18, fall=smoothstep(.2,6.,v);
+      c*=1.-.14*smoothstep(.5,.25,st)*go; c=mix(c,vec3(.86,.96,1.),smoothstep(.5,.82,st+fall*.1)*go*mix(.22,.72,smoothstep(-.8,3.5,v)));
+      c+=.10*exp(-pow((v-.5)/.3,2.))*go; c=mix(c,vec3(.88,.96,1.),smoothstep(4.,11.,v)*.55);
+      float e=smoothstep(.6,.5,s+(a-.5)*.2)*(.55+.45*sin(s*46.-t*1.6)); c=mix(c,vec3(.93,1.,1.),max(e*.5,smoothstep(.56,.47,s+(a-.5)*.12)*.75)*(1.-smoothstep(0.,1.2,v)*.6));
+      float o=mix(.78,.9,s); o=mix(o,.93,smoothstep(-.2,.8,v)); o*=smoothstep(1.,.5,v/11.6+(st-.5)*.5)*(1.-smoothstep(.35,.95,f.z+(st-.5)*.7)*smoothstep(.2,1.4,v)); gl_FragColor=vec4(c,o);
       #include <colorspace_fragment>
       }` });
 }
