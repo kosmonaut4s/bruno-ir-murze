@@ -508,5 +508,41 @@
   "assets3d/plants/mushrooms/forest_boletus_s2.glb",
   "assets3d/plants/mushrooms/forest_boletus_s3.glb",
   "assets3d/plants/mushrooms/forest_boletus_s4.glb"
+ ],
+ "flower_forgetmenot": [
+  "assets3d/plants/flowers/flower_forgetmenot_s1.glb",
+  "assets3d/plants/flowers/flower_forgetmenot_s2.glb",
+  "assets3d/plants/flowers/flower_forgetmenot_s3.glb",
+  "assets3d/plants/flowers/flower_forgetmenot_s4.glb"
+ ],
+ "flower_hollyhock": [
+  "assets3d/plants/flowers/flower_hollyhock_s1.glb",
+  "assets3d/plants/flowers/flower_hollyhock_s2.glb",
+  "assets3d/plants/flowers/flower_hollyhock_s3.glb",
+  "assets3d/plants/flowers/flower_hollyhock_s4.glb"
+ ],
+ "flower_heart": [
+  "assets3d/plants/flowers/flower_heart_s1.glb",
+  "assets3d/plants/flowers/flower_heart_s2.glb",
+  "assets3d/plants/flowers/flower_heart_s3.glb",
+  "assets3d/plants/flowers/flower_heart_s4.glb"
+ ],
+ "veg_goldpumpkin": [
+  "assets3d/plants/vegetables/veg_goldpumpkin_s1.glb",
+  "assets3d/plants/vegetables/veg_goldpumpkin_s2.glb",
+  "assets3d/plants/vegetables/veg_goldpumpkin_s3.glb",
+  "assets3d/plants/vegetables/veg_goldpumpkin_s4.glb"
+ ],
+ "flower_bluerose": [
+  "assets3d/plants/flowers/flower_bluerose_s1.glb",
+  "assets3d/plants/flowers/flower_bluerose_s2.glb",
+  "assets3d/plants/flowers/flower_bluerose_s3.glb",
+  "assets3d/plants/flowers/flower_bluerose_s4.glb"
+ ],
+ "tree_lilac": [
+  "assets3d/plants/trees/tree_lilac_s1.glb",
+  "assets3d/plants/trees/tree_lilac_s2.glb",
+  "assets3d/plants/trees/tree_lilac_s3.glb",
+  "assets3d/plants/trees/tree_lilac_s4.glb"
  ]
 }

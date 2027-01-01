@@ -28,6 +28,11 @@
       this.HEAD[k(I.head[0], I.head[1])] = I.id;
       this.Z[I.id] = I; this.ISL.push(I);
     }
+    this.LINKS = (D.zones.links || []).map(raw => { // tiltai tarp salų: atsiranda, kai atvertos abi; galvos – salų langeliai, ant kurių nieko nestatoma
+      const L = Object.assign({ link: true }, raw, { deck: [] }), ex = L.head[0] - L.land[0], ey = L.head[1] - L.land[1], n = Math.max(Math.abs(ex), Math.abs(ey));
+      for (let i = 1; i < n; i++) { const x = L.land[0] + Math.sign(ex) * i, y = L.land[1] + Math.sign(ey) * i; L.deck.push([x, y]); this.IC[k(x, y)] = { I: this.Z[L.b], c: 'b', L }; }
+      this.HEAD[k(...L.head)] = this.HEAD[k(...L.land)] = L.id; return L;
+    });
   }
   function idx(a) { const o = {}; a.forEach(x => o[x.id] = x); return o; }
   const k = (x, y) => x + ',' + y;
@@ -124,7 +129,8 @@
     for (const d of s.decos.slice()) if (this.HEAD[k(d.x, d.y)]) { s.decos = s.decos.filter(o => o !== d); this.add('deco:' + d.id, 1); this.emit('stored', { id: d.id }); } // ui praneša, kur ją rasti
     for (const id in s.buildings) { // pastatas nuo galvos: į savo vietą, o jei ji užimta – į artimiausią laisvą, iš kur paveikslas neuždengia tilto
       const st = s.buildings[id], b = this.B[id]; if (!b || !this.HEAD[k(st.x, st.y)]) continue;
-      const p = !this.occupied(...b.tile) ? b.tile : this.nearest(st.x, st.y, (x, y) => this.canPlace(x, y) && ![[x - 1, y - 1], [x, y - 1], [x - 1, y]].some(([a, q]) => this.HEAD[k(a, q)] || this.isBridge(a, q)));
+      const z = this.zoneAt(st.x, st.y), own = this.Z[z] && this.Z[z].island && this.Z[z].cells.filter(([x, y]) => this.canPlace(x, y)).sort((a, q) => Math.hypot(a[0] - st.x, a[1] - st.y) - Math.hypot(q[0] - st.x, q[1] - st.y))[0]; // saloje – lieka toje pačioje saloje
+      const p = own || !this.occupied(...b.tile) && !this.HEAD[k(...b.tile)] ? own || b.tile : this.nearest(st.x, st.y, (x, y) => this.canPlace(x, y) && ![[x - 1, y - 1], [x, y - 1], [x - 1, y]].some(([a, q]) => this.HEAD[k(a, q)] || this.isBridge(a, q)));
       if (p) { st.x = p[0]; st.y = p[1]; }
     }
     return s;
@@ -225,7 +231,7 @@
   };
   Core.prototype.zoneAt = function (x, y) {
     const c = (this.map[y] || '')[x];
-    if (!c || c === '.') { const i = this.IC[k(x, y)]; return i ? i.I.id : null; } // salos langelis – zona yra salos id
+    if (!c || c === '.') { const i = this.ic(x, y); return i ? i.I.id : null; } // salos langelis – zona yra salos id
     if (c === '~') return 'pond';
     if (c === 'r') return null; // upė – niekieno, visada matoma, ant jos nieko nestatoma
     if (c === '=') return this.zoneAt(x + 1, y); // tiltelis priklauso tako teritorijai
@@ -237,15 +243,17 @@
     if (o) return o[0] === 'p' ? 'path' : o === 'w' ? 'water' : 'grass'; // w – mamos iškastas vanduo // p, pc, pg, ps, pw – takų rūšys
     return this.baseKind(x, y);
   };
+  Core.prototype.linkOpen = function (L) { const z = this.s && this.s.zones; return !!z && !!z[L.a] && !!z[L.b]; };
+  Core.prototype.ic = function (x, y) { const i = this.IC[k(x, y)]; return i && i.L && !this.linkOpen(i.L) ? undefined : i; }; // salos langelis; dar nenutiesto tilto tarp salų nėra
   Core.prototype.baseKind = function (x, y) {
     const c = (this.map[y] || '')[x];
-    if (!c || c === '.') { const i = this.IC[k(x, y)]; return i ? (i.c === 'g' ? 'grass' : 'bridge') : null; } // salos: 'bridge' – nusileidimas ir denis (nieko nekasama ir nestatoma)
+    if (!c || c === '.') { const i = this.ic(x, y); return i ? (i.c === 'g' ? 'grass' : 'bridge') : null; } // salos: 'bridge' – nusileidimas ir denis (nieko nekasama ir nestatoma)
     return c === '~' || c === 'r' ? 'water' : c === '=' ? 'path' : 'grass'; // a–i – buvę nupiešti takai: nuo 2026-12-08 sala be takų, visur žolė (takus tiesia mama)
   };
-  Core.prototype.isBridge = function (x, y) { const i = this.IC[k(x, y)]; return (this.map[y] || '')[x] === '=' || !!i && i.c === 'b'; };
+  Core.prototype.isBridge = function (x, y) { const i = this.ic(x, y); return (this.map[y] || '')[x] === '=' || !!i && i.c === 'b'; };
   // salos: kuriai sričiai priklauso langelis (podėliams ir parašams), sala, keliai, tilto galvos
-  Core.prototype.area = function (x, y) { const c = (this.map[y] || '')[x], i = this.IC[k(x, y)]; return c && c !== '.' ? 'home' : i ? i.I.id : null; };
-  Core.prototype.islandOf = function (x, y) { const i = this.IC[k(x, y)]; return i ? i.I : null; };
+  Core.prototype.area = function (x, y) { const c = (this.map[y] || '')[x], i = this.ic(x, y); return c && c !== '.' ? 'home' : i ? i.I.id : null; };
+  Core.prototype.islandOf = function (x, y) { const i = this.ic(x, y); return i ? i.I : null; };
   Core.prototype.isOpen = function (id) { return !!this.s.zones[id]; };
   Core.prototype.roadOpen = function (x, y) { const r = this.ROAD[k(x, y)]; return !!r && r.some(id => !!this.s.zones[id]); };
   Core.prototype.isHead = function (x, y) { return !!this.HEAD[k(x, y)]; };
@@ -377,6 +385,7 @@
     const p = this.P[id];
     if (!p) return 'nėra';
     if (!this.allows(p, zone)) return p.zone === 'pond' ? 'tik vandenyje' : 'ne vandenyje';
+    if (p.amb && !(this.s.inv['seed:' + id] > 0)) return 'tik iš močiutės baliono'; // jos veislės – už gintarėlius (draugai.js)
     if (!this.zOpen(p)) return (this.Z[p.zone] || {}).name ? 'atrakink: ' + this.Z[p.zone].name : 'užrakinta'; // augalas atsiranda atrakinus jo teritoriją ar salą
     if (this.s.level < p.unlockLevel) return 'Lv. ' + p.unlockLevel;
     return '';
@@ -413,7 +422,7 @@
     return true;
   };
   Core.prototype.buySeed = function (id, n) {
-    const p = this.P[id]; n = n || 1;
+    const p = this.P[id]; n = n || 1; if (p.amb) return false;
     if (this.s.level < p.unlockLevel) return this.fail('Reikia ' + p.unlockLevel + ' lygio');
     if (this.s.coins < p.seedCost * n) return this.fail('Trūksta monetų');
     this.s.coins -= p.seedCost * n; this.add('seed:' + id, n);
@@ -599,7 +608,7 @@
   Core.prototype.orderSlots = function () { const P = this.s.zones.sala_turgus ? this.lv('prekystalis') : 0; return 2 + Math.floor((Math.max(1, this.lv('turgelis')) - 1) / 3) + (P ? 1 + Math.floor((P - 1) / 4) : 0); }; // prekystalis Šventės saloje – dar užsakymų
   Core.prototype.refreshOrders = function () {
     const s = this.s;
-    const pool = this.D.plants.filter(p => this.zOpen(p) && s.level >= p.unlockLevel).map(p => p.id);
+    const pool = this.D.plants.filter(p => !p.amb && this.zOpen(p) && s.level >= p.unlockLevel).map(p => p.id);
     if (this.lv('avilys')) pool.push('honey');
     if (this.lv('dirbtuves')) this.D.recipes.recipes.filter(r => s.level >= r.unlockLevel && (!r.need || this.lv(r.need)) && Object.keys(r.in).every(i => !this.P[i] || !this.canPlant(i, this.P[i].zone))).forEach(r => pool.push(r.out));
     const raw = new Set(['honey']); for (const id of this.makers()) { const it = this.B[id].make.item; raw.add(it); if (!pool.includes(it)) pool.push(it); } // kiaušiniai, pienas – kaip medus, po kelis
@@ -682,13 +691,15 @@
     return !!z && this.s.zones[z] && (kind === 'grass' || kind === 'path') && !this.occupied(x, y, ignoreUid) && !this.HEAD[k(x, y)];
   };
   Core.prototype.buyDeco = function (id) {
-    const d = this.DEC[id]; if (d.style) return false; // stilių dekoracijos – už karmą (draugai.js)
+    const d = this.DEC[id]; if (d.style || d.amb) return false; // stilių dekoracijos – už karmą (draugai.js)
     if (this.s.level < d.unlockLevel) return this.fail('Reikia ' + d.unlockLevel + ' lygio');
     if (this.s.coins < d.cost) return this.fail('Trūksta monetų');
     this.s.coins -= d.cost; this.add('deco:' + id, 1);
     return true;
   };
-  const nudge = (o, off) => { if (!off) return; const v = n => Math.max(-.5, Math.min(.5, +n || 0)); o.ox = v(off.ox); o.oy = v(off.oy); }; // laisvas poslinkis langelio viduje (mama derina „milimetru“)
+  const turned = r => Math.abs(Math.sin(r * Math.PI / 180)) > .71; // 2D sodas moka tik dvi puses – artimesnė
+  const nudge = (o, off) => { if (!off) return; if (Number.isFinite(off.r)) { o.r = (Math.round(off.r) % 360 + 360) % 360; o.flip = turned(o.r); } else if (o.r != null && o.flip !== turned(o.r)) delete o.r; // r – laisvas pasukimas laipsniais (3D); apvertus 2D sode – vėl dvi pusės
+    const v = n => Math.max(-.5, Math.min(.5, +n || 0)); o.ox = v(off.ox); o.oy = v(off.oy); }; // laisvas poslinkis langelio viduje (mama derina „milimetru“)
   Core.prototype.placeDeco = function (id, x, y, flip, off) {
     if ((this.s.inv['deco:' + id] || 0) < 1 || !this.canPlace(x, y)) return false;
     this.add('deco:' + id, -1);
@@ -754,7 +765,7 @@
     this.count(kind, who);
     let found = null;
     if (who === 'bruno' && kind === 'play' && this.friend('bruno') >= 4 && this.rng() < 0.5) {  // Bruno randa sėklų
-      const ok = this.D.plants.filter(p => this.zOpen(p) && this.s.level >= p.unlockLevel);
+      const ok = this.D.plants.filter(p => !p.amb && this.zOpen(p) && this.s.level >= p.unlockLevel);
       found = ok[Math.floor(this.rng() * ok.length)].id; this.add('seed:' + found, 1);
     }
     this.friendRewards(who);

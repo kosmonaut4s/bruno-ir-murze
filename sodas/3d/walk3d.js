@@ -23,7 +23,7 @@ for (const n of ['glide', 'fitZone', 'focus', 'reveal', 'finale']) { const f = P
 // ---------- Kur galima eiti ----------
 P.exOpen = function (x, y) { const c = this.c, i = Math.floor(x), j = Math.floor(y), z = c.zoneAt(i, j); if (!z) { const k = this.terr.extra.get(i + ',' + j); return k === 'grass' && this.terr.extraCells().some(e => e[0] === i && e[1] === j); } return (!!c.s.zones[z] || c.roadOpen(i, j)) && c.tileKind(i, j) !== 'water'; };
 P.exThings = function () { // apvalūs kliuviniai: pastatai, dekoracijos (ant žemų galima užšokti), medžių kamienai
-  const L = []; for (const [k, o] of this.obj) { const u = o.userData; if (!o.children.length) continue; if (u.wb !== u.sig) { const b = this.box(o); u.wb = u.sig; u.wr = u.hit.t === 'building' ? Math.min(1.05, Math.min(b.x, b.z) * .46) : Math.min(.6, Math.max(b.x, b.z) * .42); u.wt = b.top; } L.push({ x: o.position.x, y: o.position.z, r: u.wr, top: u.wt, hit: u.hit, k }); }
+  const L = []; for (const [k, o] of this.obj) { const u = o.userData; if (!o.children.length || u.find) continue; /* staigmenos ir pokštai kelio neužtveria */ if (u.wb !== u.sig) { const b = this.box(o); u.wb = u.sig; u.wr = u.hit.t === 'building' ? Math.min(1.05, Math.min(b.x, b.z) * .46) : Math.min(.6, Math.max(b.x, b.z) * .42); u.wt = b.top; } L.push({ x: o.position.x, y: o.position.z, r: u.wr, top: u.wt, hit: u.hit, k }); }
   for (const [x, y, r] of this.nat.trunks || []) L.push({ x, y, r, top: 9 }); return L;
 };
 P.exFree2 = function (e, x, y) { // ar galima atsistoti taške (iš kliuvinio vidaus – tik tolyn)

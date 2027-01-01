@@ -463,6 +463,7 @@
       this.drawDeck(ctx, d, mine ? (rv.t - 1.6) / 2.4 : 1);
       if (mine && rv.t >= 4 && rv.t < 4.6) for (const [fx, fy] of d.lamp) { const g = fx < .5 ? d.seg[0] : d.seg[d.seg.length - 1]; A.draw(ctx, 'particles/sparkle', g.x0 + (d.fl ? 1 - fx : fx) * g.w, g.y0 + fy * g.h + 14, 56, false, Math.sin(Math.PI * (rv.t - 4) / .6)); } // žibintai užsidega
     }
+    for (const L of c.LINKS) if (c.linkOpen(L)) { const d = this.deck(L); if (!off(d.x0, d.y0, d.w, d.h)) this.drawDeck(ctx, d, 1); } // tiltai tarp salų
     for (const f of this.fence || []) if (!f.front) fenceDraw(f);
     if (this.tool) this.drawTool(ctx);
     const list = [], hits = []; this.signs = [];
@@ -1432,7 +1433,7 @@
     const k = Math.max(1, .9 / this.cam.z); // nutolinus – lentelė nemažėja tiek, kad būtų neįskaitoma
     const i = isl ? c.ISL.indexOf(z) : c.D.zones.zones.indexOf(z), sid = ok ? (i % 2 ? 5 : 6) : 1 + i % 4, im = A.img('world/sign_' + sid), f = SIGN[sid];
     ctx.save(); ctx.textAlign = 'center';
-    const t1 = (im ? '' : ok ? '🔓 ' : '🔒 ') + z.name, t2 = isl ? 'atsivers atlikus užduotis' : ok ? `Atkurti: 🪙 ${z.cost}  ⭐ ${z.stars}` : `atsirakina ${z.unlockLevel} lygyje`;
+    const t1 = (im ? '' : ok ? '🔓 ' : '🔒 ') + z.name, t2 = z.ring ? 'atsivers nutiesus tiltą' : isl ? 'atsivers atlikus užduotis' : ok ? `Atkurti: 🪙 ${z.cost}  ⭐ ${z.stars}` : `atsirakina ${z.unlockLevel} lygyje`;
     ctx.font = '800 13px Baloo, sans-serif'; const w1 = ctx.measureText(t1).width; ctx.font = '800 10px Baloo, sans-serif';
     const tw = Math.max(w1, ctx.measureText(t2).width);
     let w = tw + 22, h = 38;

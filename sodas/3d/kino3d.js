@@ -1,7 +1,7 @@
 // Kino scenos pačiame mamos sode: rytas (kartą per dieną), pastato statyba, naujas lygis, salos atvėrimas. Tik vaizdas – žaidimo būsena jau įrašyta prieš sceną.
 // Kol rodoma, langai ir meniu tik paslėpti (body.kino) ir laukia; palietus ekraną scena praleidžiama. Išjungus animacijas scenų nėra.
 import * as T from 'three';
-const W3 = window.SodasWorld, P = W3.prototype, U = window.SodasUI.prototype, YAW = Math.PI / 4, $ = id => document.getElementById(id), R = Math.random;
+const W3 = window.SodasWorld, P = W3.prototype, U = window.SodasUI.prototype, YAW = Math.PI / 4, LOW = matchMedia('(pointer:coarse)').matches, $ = id => document.getElementById(id), R = Math.random;
 const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), sm = (x, a = 0, b = 1) => { x = cl((x - a) / (b - a)); return x * x * x * (x * (x * 6 - 15) + 10); }, mix = (a, b, k) => a + (b - a) * k, turn = d => Math.atan2(Math.sin(d), Math.cos(d));
 const blend = (a, b, k) => ({ x: mix(a.x, b.x, k), y: mix(a.y, b.y, k), z: mix(a.z, b.z, k), yaw: a.yaw + turn(b.yaw - a.yaw) * k, pitch: mix(a.pitch, b.pitch, k), d: a.d * Math.pow(b.d / a.d, k), fov: mix(a.fov, b.fov, k) }); // atstumas kinta kartais, ne metrais
 const face = yaw => Math.atan2(-Math.cos(yaw), Math.sin(yaw)); // gyvūnas žiūri į kamerą
@@ -37,7 +37,7 @@ P.kinoSay = function (t) { const e = $('kn-txt'); if (e.textContent !== t) { e.t
 P.kinoUI = function () {
   if ($('kino')) return; const w = document.createElement('div'); w.id = 'kino'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', 'Trumpa scena');
   w.innerHTML = `<style>#kino{position:fixed;inset:0;z-index:12;display:none;touch-action:none;user-select:none;-webkit-user-select:none}body.kino #kino{display:block}body.kino :is(#hud,#side,#nav,#cam3d,#p-collect,#sheet,#modal,#toast,#placebar,#toolbar),body.kino :is(#hud,#side,#nav,#cam3d,#sheet,#modal) *{visibility:hidden!important}
-#kino i{position:absolute;left:0;right:0;height:9vh;background:#2b1a0d}#kino .a{top:0;animation:kna .6s both}#kino .b{bottom:0;height:calc(11vh + env(safe-area-inset-bottom));animation:knb .6s both}@keyframes kna{from{transform:translateY(-100%)}}@keyframes knb{from{transform:translateY(100%)}}
+#kino i{position:absolute;left:0;right:0;height:calc(11vh + env(safe-area-inset-bottom));background:#2b1a0d}/* abi vienodos: kitaip naršyklė apkerpa drobę ne iš tos pusės */#kino .a{top:0;animation:kna .6s both}#kino .b{bottom:0;animation:knb .6s both}@keyframes kna{from{transform:translateY(-100%)}}@keyframes knb{from{transform:translateY(100%)}}
 #kn-txt{position:absolute;left:16px;right:16px;bottom:calc(13vh + env(safe-area-inset-bottom));margin:0;text-align:center;color:#fff;font:800 clamp(24px,6.4vw,40px)/1.15 Baloo,sans-serif;text-shadow:0 2px 0 #5a3517,0 0 12px #3b210cdd,0 0 3px #3b210c;opacity:0}#kn-txt.on{animation:knt .5s both}@keyframes knt{from{opacity:0;transform:translateY(16px) scale(.94)}to{opacity:1}}
 #kn-go{position:absolute;right:14px;bottom:calc(2.2vh + env(safe-area-inset-bottom));min-height:48px;padding:6px 20px;border-radius:24px;border:3px solid #a3713a;background:linear-gradient(#fffaf0,#f3e3c3);color:#5a3517;font:800 17px Baloo,sans-serif}</style><i class="a"></i><i class="b"></i><p id="kn-txt" aria-live="polite"></p><button id="kn-go">Praleisti</button>`;
   document.body.appendChild(w); w.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); }); w.addEventListener('click', e => { e.stopPropagation(); this.kinoSkip(); }); // click, ne pointerdown – kitaip tas pats palietimas paspaustų mygtuką po scena
@@ -100,8 +100,24 @@ const SCENES = {
       if (t > 2.6) this.kinoSay(t < t1 + .3 ? hi : 'Bruno ir Murzė tavęs laukė'); if (r >= 1 && !k.bark) { k.bark = 1; say('bark'); this.kinoPetals(s.x, g + 1.5, s.y, 26, .8, .5, 1.8); } if (t > 6.7 && !k.meow) { k.meow = 1; say('meow'); }
     };
   },
+  svente(k) { // balionų paradas: nuo Bruno ir Murzės kamera kyla spirale, pro šalį skrenda balionai, virš visų salų sprogsta fejerverkai
+    const tall = this.W < this.H, d0 = tall ? 5 : 4, h0 = this.c.s.buildings.bruno_namelis, s = this.kinoSpot(h0.x + .5, h0.y + 1.5, d0), g = this.terr.height(s.x, s.y), S = [Math.cos(s.yaw), -Math.sin(s.yaw)], a = k.act = this.kinoCast(), A = face(s.yaw), HC = this.c.HC, cx = HC.reduce((n, q) => n + q[0], 0) / HC.length, cy = HC.reduce((n, q) => n + q[1], 0) / HC.length; k.dur = 17; k.in = .8;
+    [[a.b, -.5], [a.m, .5]].forEach(([p, q]) => { p.x = s.x + S[0] * q; p.y = s.y + S[1] * q; p.ka = A; this.models[p.who].userData.ang = A; });
+    const B = Array.from({ length: LOW ? 6 : 9 }, (_, i) => { const bad = i === 5, o = this.guestPart(bad ? 'balionas2' : 'balionas', bad ? 1.6 : 1.7 + i % 3 * .3); k.junk.push(o); return { g: { k: bad ? 'bambeklis' : 'x', bl: o, lift: 9, dt: 0 }, o, a: i * 2.4, r: i ? 6 + i * 2.1 : 3.4, h: i ? 5 + i * 5 % 9 : 3.2, t0: 1.2 + i * .55 }; });
+    const N = LOW ? 420 : 800, geo = new T.OctahedronGeometry(.26), F = new T.InstancedMesh(geo, new T.MeshBasicMaterial({ fog: false, toneMapped: false }), N), P1 = [], CF = ['#ff1f66', '#ffb700', '#0a8bff', '#1fbf3a', '#9a2cff', '#ff6a00'].map(c => new T.Color(c)); F.frustumCulled = false; F.count = 0; F.setColorAt(0, CF[0]); this.scene.add(F); k.junk.push(F); let next = 5.2, last = 0;
+    const boom = () => { const w = R() * 6.28, q = 6 + R() * 16, x = cx + Math.cos(w) * q, y = cy + Math.sin(w) * q, h = 11 + R() * 9, c = CF[Math.floor(R() * 6)], c2 = CF[Math.floor(R() * 6)], n = LOW ? 46 : 74, hrt = R() < .4; for (let i = 0; i < n && P1.length < N; i++) { let u, v, z; if (hrt) { const e = i / n * 6.283; u = Math.pow(Math.sin(e), 3) * 9.5; z = (13 * Math.cos(e) - 5 * Math.cos(2 * e) - 2 * Math.cos(3 * e) - Math.cos(4 * e)) / 16 * 9.5; const yw = k.now ? k.now.yaw : YAW; v = -u * Math.sin(yw); u *= Math.cos(yw); } else { const e = i * 2.39996, f = 1 - 2 * (i + .5) / n, m = Math.sqrt(1 - f * f), V = 8.5 + R() * 1.5; u = Math.cos(e) * m * V; v = Math.sin(e) * m * V; z = f * V; } P1.push({ x, y, h, u, v, z, t: 0, c: i % 3 ? c : c2 }); } say(R() < .5 ? 'sparkle' : 'pop'); };
+    k.shot = t => { const e = sm(t, 2.6, 9.5), r = sm(t, 9, 17); return { x: mix(s.x, cx, e), y: mix(g + .7 + sm(t, 1, 3) * .5, 3, e), z: mix(s.y, cy, e), yaw: s.yaw + e * (YAW - s.yaw + 1.1) + r * .55, pitch: mix(.12, .5, e), d: d0 * Math.pow((tall ? 62 : 46) / d0, e), fov: tall ? 54 : 46 }; };
+    k.tick = t => {
+      const dt = Math.min(.05, Math.max(0, t - last)); last = t;
+      for (const b of B) { const q = Math.max(0, t - b.t0), w = b.a + q * .11, u = sm(t, 3, 9), X = mix(s.x, cx, u) + Math.cos(w) * b.r * (1 + u * .7), Y = mix(s.y, cy, u) + Math.sin(w) * b.r * (1 + u * .7), H = -3 + (b.h + 3) * (1 - Math.exp(-q * .7)) + Math.sin(t * .8 + b.a) * .35; b.o.visible = q > 0 && !!b.o.userData.n; b.o.position.set(X, Math.max(H, this.terr.height(X, Y) + .2), Y); b.o.rotation.set(Math.sin(t + b.a) * .04, w, Math.cos(t * .9 + b.a) * .04); b.o.scale.setScalar((b.g.k === 'x' ? 1.7 : 1.5) * sm(q, 0, 1.2) + .001); b.g.dt = dt; this.balFx(b.g); }
+      if (t > next && t < 15.2) { next += LOW ? .42 : .3; boom(); } let n = 0; for (let i = P1.length - 1; i >= 0; i--) if ((P1[i].t += dt) > 2.1) P1.splice(i, 1);
+      for (const p of P1) { const f = Math.exp(-dt * 1.5); p.u *= f; p.v *= f; p.z = p.z * f - dt * 1.5; p.x += p.u * dt; p.y += p.v * dt; p.h += p.z * dt; const z = (1 - p.t / 2.1) * (p.t > 1.1 && Math.sin(p.t * 40 + n) > .3 ? 1.6 : 1); F.setMatrixAt(n, M4.compose(V3.set(p.x, p.h, p.y), Q4.identity(), S3.setScalar(z * 1.25))); F.setColorAt(n++, p.c); } F.count = n; F.instanceMatrix.needsUpdate = true; if (F.instanceColor) F.instanceColor.needsUpdate = true;
+      const up = t > 1.6; for (const [p, z] of [[a.b, 0], [a.m, .3]]) { const j = up && t < 6 && (t + z) % 1.3 < .7; p.kc = j ? 'hop' : up ? 'wag' : 'look'; p.kh = j ? Math.abs(Math.sin((t + z) % 1.3 * 4.5)) * .35 : 0; } if (up && !k.bark) { k.bark = 1; say('bark'); say('bell'); this.kinoPetals(s.x, g + 2.4, s.y, 60, 1.6, .6, 4); } if (t > 5.4 && !k.fan) { k.fan = 1; say('fanfare'); }
+      this.kinoSay(t < 3.6 ? 'Žiūrėk į dangų!' : t < 9.5 ? 'Balionai atskrido pas tave!' : t < 13.4 ? 'Tavo sodas jau kaip visas pasaulis' : 'Su meile – Bruno ir Murzė');
+    };
+  },
   statyba(k, { id, lv }) { // seną vaizdą (ar statybvietę) apgaubia dulkės, dunksi plaktukai – ir iššoka naujas namas
-    const st = this.c.s.buildings[id], old = this.buildModel(id, lv - 1), key = 'b:' + id, tall = this.W < this.H, d = tall ? 9.4 : 6.6, front = st.flip ? Math.PI / 2 : 0; this.kthings = this.exThings(); this.put(old, st); this.scene.add(old); k.junk.push(old); k.dur = 6.4;
+    const st = this.c.s.buildings[id], old = this.buildModel(id, lv - 1), key = 'b:' + id, tall = this.W < this.H, d = tall ? 9.4 : 6.6, front = this.turn(st); this.kthings = this.exThings(); this.put(old, st); this.scene.add(old); k.junk.push(old); k.dur = 6.4;
     const x = old.position.x, y = old.position.z, g = old.position.y , [, yaw, pt] = [.36, .55, .8].flatMap(p => [.4, -.4, .7, -.7, .1, 1, -1].map(q => [this.kinoBlock(x, y, front + q, p, d * 1.12, key, 2.4) * 1.5 + Math.abs(q) + p * 5, front + q, p])).sort((a, b) => a[0] - b[0])[0] /* geriau iš aukščiau nei pro medį */, a = k.act = this.kinoCast(), S = [Math.cos(yaw), -Math.sin(yaw)], F = [Math.sin(yaw), Math.cos(yaw)], A = face(yaw), P0 = 3; let used = null;
     [[a.b, -1], [a.m, 1]].forEach(([p, q]) => { const w = tall ? .75 : 1.5, tx = x + F[0] * 1.9 + S[0] * q * w, ty = y + F[1] * 1.9 + S[1] * q * w; let f = null, fb = 1e9; for (let i = -14; i < 15; i++) for (let j = -14; j < 15; j++) { const X = x + i * .25, Y = y + j * .25, n = Math.hypot(X - tx, Y - ty) + (Math.abs((X - x) * S[0] + (Y - y) * S[1]) > (tall ? 1.3 : 2.6) ? 4 : 0); if (n >= fb || !this.exOpen(X, Y) || [-.22, .22].some(m => this.c.s.beds[Math.floor(X + m) + ',' + Math.floor(Y)] || this.c.s.beds[Math.floor(X) + ',' + Math.floor(Y + m)]) || this.kthings.some(o => Math.hypot(o.x - X, o.y - Y) < o.r + .25) || used && Math.hypot(used[0] - X, used[1] - Y) < .8) continue; const v = n + this.kinoBlock(X, Y, yaw, pt, d - 2); if (v < fb) { fb = v; f = [X, Y]; } } if (f) { p.x = f[0]; p.y = f[1]; used = f; } /* arčiausia matoma vieta prie pastato */ p.ka = Math.atan2(-(y - p.y), x - p.x); this.models[p.who].userData.ang = p.ka; });
     const H = [-1, 1].map(q => { const h = hammer(), o = new T.Group(); o.add(h); o.position.set(x + F[0] * 1.35 + S[0] * q * .75, g + .55, y + F[1] * 1.35 + S[1] * q * .75); o.rotation.y = yaw + (q > 0 ? Math.PI : 0); o.scale.setScalar(1.05); this.scene.add(o); k.junk.push(o); return h; });
@@ -131,12 +147,18 @@ const SCENES = {
     k.shot = t => ({ x: m.x, y: g + mix(1.4, .3, sm(t, 1.5, 4.5)), z: m.y, yaw: YAW + mix(-.5, .35, sm(t, .3, 6.2)), pitch: mix(.5, .62, sm(t, 1.5, 5)), d: d * mix(1, 1.12, sm(t, 1.4, 4.6)), fov: tall ? 50 : 42 });
     k.tick = t => { if (t > 1.5 && !k.pop) { k.pop = 1; say('fanfare'); this.kinoPetals(m.x, g + 1.6, m.y, 60, 3, 3.6, w * .5); this.kinoSay(`Atsivėrė ${this.c.Z[id].name}!`); } if (t > next && t < 4) { next += .3; this.kinoPetals(m.x, g + 3.5, m.y, 7, 1, .4, w * .8); } };
   },
+  stilius(k, e) { // sodas persirengia: kamera pakyla, o nuo namų ratu iššoka nauji medžiai, tvorelės ir gėlės
+    const isl = e.part === 'isl', H = this.c.HC, x = H.reduce((a, q) => a + q[0], 0) / H.length, y = H.reduce((a, q) => a + q[1], 0) / H.length, tall = this.W < this.H, d = tall ? 34 : 25, S = window.SodasCore.STYLES[e.id], N = window.SodasCore.PARTS[e.part]; k.dur = isl ? 8.6 : 5.4; k.in = .9; let next = 1.1, wait = 0;
+    if (isl) { this.nat.wave = { x, y, dur: 5.5 }; this.ns = null; this.dirty = true; } k.hold = () => isl && k.t > .85 && k.t < .95 && !(this.nat.wave && this.nat.wave.L) && (wait += .016) < 5;
+    k.shot = t => ({ x, y: .4, z: y, yaw: YAW + mix(-.7, .25, sm(t, 0, k.dur)), pitch: mix(.5, .78, sm(t, 0, k.dur * .7)), d: d * mix(.62, 1.25, sm(t, .5, k.dur * .8)), fov: tall ? 50 : 42 });
+    k.tick = t => { if (t > 1 && !k.pop) { k.pop = 1; say('fanfare'); this.kinoSay(`${S.emoji} ${S.name}: ${N[1].toLowerCase()}!`); } if (t > next && t < k.dur - 1.6) { next += .28; const a = R() * 6.28, r = isl ? cl((t - 1) * 5, 1, 13) : 2 + R() * 9; this.kinoPetals(x + Math.cos(a) * r, 1, y + Math.sin(a) * r, 16, 2.4, 4.6, 1.2); this.kinoPuff(x + Math.cos(a) * r, .5, y + Math.sin(a) * r, 2.2); } };
+  },
   sala(k) { // kamera eina kartu su dedamomis lentomis, tada paskui Bruno per tiltą ir pakyla virš salos; laikas – iš revealTick (src/world.js)
     const I = this.rv.I, D = this.deck(I), l = Math.hypot(D.ta[0] - D.tb[0], D.ta[1] - D.tb[1]), dx = (D.ta[0] - D.tb[0]) / l, dy = (D.ta[1] - D.tb[1]) / l, back = Math.atan2(-dx, -dy), tall = this.W < this.H, F = tall ? 54 : 44, z = tall ? 1.25 : 1; k.in = 1.5; k.dur = 16; let p = null;
     k.shot = (t, dt = 0) => {
       const r = this.rv; if (!r) { k.dur = 0; return p; } const b = this.pets.list[0]; let q;
-      if (r.t < 4.3) { const u = cl((r.t - 1.6) / 2.4) * l; q = { x: D.tb[0] + dx * (u + .6), z: D.tb[1] + dy * (u + .6), y: .3, yaw: back + .55, pitch: .42, d: 6 * z }; }
-      else if (r.t < 7.4) q = { x: b.x + dx * .4, z: b.y + dy * .4, y: .45, yaw: back + .4, pitch: .34, d: 5 * z };
+      if (r.t < 4.3) { const u = cl((r.t - 1.6) / 2.4) * l; q = { x: D.tb[0] + dx * (u + .6), z: D.tb[1] + dy * (u + .6), y: .3, yaw: back + .55, pitch: I.ring ? 1 : .42, d: (I.ring ? 9 : 6) * z }; } // pasaulio salų tiltai prasideda už medžių – žiūrim iš aukščiau
+      else if (r.t < 7.4) q = { x: b.x + dx * .4, z: b.y + dy * .4, y: .45, yaw: back + .4, pitch: I.ring ? .9 : .34, d: (I.ring ? 8 : 5) * z };
       else q = { x: I.o[0] + I.w / 2, z: I.o[1] + I.h / 2, y: 0, yaw: back + .9, pitch: .74, d: 21 * z }; q.fov = F;
       p = p ? blend(p, q, 1 - Math.exp(-dt * (r.t < 7.4 ? 3.4 : 1.9))) : q; return p;
     };
@@ -147,15 +169,15 @@ const SCENES = {
 // ---------- Kada rodoma ----------
 const ev = U.event; U.event = function (e) { // langai ir pranešimai – kaip visada, tik palaukia už scenos
   ev.call(this, e); const w = this.g.world; if (!w.kinoStart) return;
-  if (e.type === 'level') w.kinoStart('lygis', e.level); else if (e.type === 'zone') { if (!w.kinoStart('zona', e) && w.kino && w.anim) w.kq = ['zona', e]; } else if (e.type === 'upgrade' && LOOKS.includes(e.lv)) w.kinoStart('statyba', e);
+  if (e.type === 'level') w.kinoStart('lygis', e.level); else if (e.type === 'zone') { if (!w.kinoStart('zona', e) && w.kino && w.anim) w.kq = ['zona', e]; } else if (e.type === 'style' && e.id && !w.vis) { if (w.anim) this.close(); w.kinoStart('stilius', e); } else if (e.type === 'upgrade' && LOOKS.includes(e.lv)) w.kinoStart('statyba', e);
 };
 const rv = P.reveal; P.reveal = function (id, done) { this.kinoStop(true); rv.call(this, id, done); if (this.rv) { this.rv.end = 11.4; this.kinoStart('sala'); } };
-const DAY = 'sodas_kino_rytas', rd = P.render; P.kinoWait = 12; // rytas – kartą per dieną, pirmą kartą atidarius sodą, kai jau yra gyvūnai ir medžiai. Jei mama spėjo ką nors paliesti ar kraunasi per ilgai – šįkart nerodoma
+const FEST = 'sodas_kino_svente', DAY = 'sodas_kino_rytas', rd = P.render; P.kinoWait = 12; // rytas – kartą per dieną, pirmą kartą atidarius sodą, kai jau yra gyvūnai ir medžiai. Jei mama spėjo ką nors paliesti ar kraunasi per ilgai – šįkart nerodoma
 addEventListener('pointerdown', () => { P.kinoWait = 0; }, { capture: true, once: true });
 P.render = function (dt) {
   if (this.kinoWait > 0 && !document.hidden) {
     this.kinoWait -= dt; const now = new Date().toDateString(); let seen = true; try { seen = localStorage.getItem(DAY) === now; } catch (e) { }
-    if (seen || !this.anim || this.rv) this.kinoWait = 0; else if (this.t > .3 && !window.SodasAssets.pending && this.nat.g.children.length > 5 && this.models.bruno && this.models.murze) { this.kinoWait = 0; if (this.kinoStart('rytas')) try { localStorage.setItem(DAY, now); } catch (e) { } }
+    let fst = false; try { fst = localStorage.getItem(FEST) !== '1' && this.c.s.level >= 2; } catch (e) { } if (seen && !fst || !this.anim || this.rv) this.kinoWait = 0; else if (this.t > .3 && !window.SodasAssets.pending && this.nat.g.children.length > 5 && this.models.bruno && this.models.murze) { this.kinoWait = 0; if (this.kinoStart(fst ? 'svente' : 'rytas')) try { localStorage.setItem(DAY, now); localStorage.setItem(FEST, '1'); } catch (e) { } }
   }
   return rd.call(this, dt);
 };

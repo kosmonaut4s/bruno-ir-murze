@@ -1,7 +1,7 @@
 // Sodo stiliai (core.look): paletės salai, pastatams, dekoracijoms ir vandeniui, dangus, lemputės ir papuošimai ant stogų, gerumo žvaigždės. Tik vaizdas – kas atrakinta, sprendžia src/draugai.js.
 // Augalai ir gyvūnai nekeičiami: mama visada atpažįsta, kas auga. Visi stiliai šviesūs.
 import * as T from 'three';
-import { looks } from './mat3d.js';
+import { looks, glb } from './mat3d.js';
 const P = window.SodasWorld.prototype, PI = Math.PI, col = c => new T.Color(c), v3 = c => { const q = new T.Color(c); q.convertLinearToSRGB(); return new T.Vector3(q.r, q.g, q.b).multiply(new T.Vector3(q.r, q.g, q.b)); }; // vandens šešėliuoklė spalvas laiko kvadratu (kaip c1, c2)
 // p: šviesu, stogai, mediena, geltona, žalia, mėlyna, švytėjimas; g – žemė (šviesu, –, dirva, –, žolė, –); w: seklu, gilu; sky; f: švytėjimas, raštas
 export const LOOK = {
@@ -17,11 +17,15 @@ const ramp = { isl: 0, bld: 0, dec: 0, wat: 0 }; // kiek jau perėjo (0–1)
 P.lookStep = function (dt) {
   const c = this.c, k = this.anim ? Math.min(1, dt * 1.6) : 1, S = this.lookS || (this.lookS = {});
   for (const part of ['isl', 'bld', 'dec', 'wat']) {
-    const L = c.look && c.look(part), id = L ? L.id : '', to = L ? AMT[L.l] : 0; if (S[part] !== id + to) { const same = (S[part] || '').startsWith(id) && id; S[part] = id + to; if (id && !same) ramp[part] = Math.min(ramp[part], .15); if (id) this.paint3(part, LOOK[id], L.l); if (part === 'isl') { this.ns = null; this.dirty = true; this.skyW = null; } }
+    const L = c.look && c.look(part), id = L ? L.id : '', to = L ? AMT[L.l] : 0; if (S[part] !== id + to) { const same = (S[part] || '').startsWith(id) && id; S[part] = id + to; if (id && !same) ramp[part] = Math.min(ramp[part], .15); if (id) this.paint3(part, LOOK[id], L.l); if (part === 'isl') { this.ns = null; this.dirty = true; this.skyW = null; for (const b in this.bridges) { this.scene.remove(this.bridges[b].parent); delete this.bridges[b]; } this.isle3(to === 1 ? id : ''); } }
     ramp[part] += (to - ramp[part]) * k; if (Math.abs(to - ramp[part]) < .004) ramp[part] = to;
     if (part === 'wat') { const u = this.terr.waterMat.uniforms, t = this.wT || W0; u.c1.value.copy(W0[0]).lerp(t[0], ramp.wat); u.c2.value.copy(W0[1]).lerp(t[1], ramp.wat); u.sp.value = this.anim ? (this.wSp || 0) * ramp.wat : 0; } else { looks[part].tk.value = ramp[part]; if (part === 'isl') looks.gnd.tk.value = ramp.isl; }
   }
   this.dressStep(dt);
+};
+P.isle3 = function (id) { // 3 lygis: didelė skraidanti stiliaus salelė už sodo (kavinė, magnetofonas, tortas, miestas, pagoda, raketa)
+  if (this.i3) { this.scene.remove(this.i3); this.nat.far = this.nat.far.filter(o => o !== this.i3); this.i3 = null; } this.i3id = id; if (!id) return;
+  glb('environment/stiliai/' + id + '/salele').then(o => { if (this.i3id !== id || this.i3) return; const m = this.i3 = o.clone(); m.traverse(q => { q.castShadow = q.receiveShadow = false; }); m.position.set(-7.5, 1.4, -7.5); m.scale.setScalar(1.75); m.rotation.y = PI / 4; m.userData = { y: 1.4 }; this.scene.add(m); this.nat.far.push(m); }).catch(e => console.warn('salelė:', e.message || e));
 };
 P.paint3 = function (part, L, l) {
   if (part === 'wat') { this.wT = L.w.map(v3); this.wSp = l > 1 ? (L.sp || .35) * (l - 1) * .7 : 0; return; }
@@ -50,4 +54,4 @@ P.dressStep = function (dt) {
   }
   if (!this.anim && !this.dressT) return; this.dressT = 0; for (const m of this.dressM) { const k = m.userData.spin; if (!k) continue; m.userData.A.forEach((q, i) => m.setMatrixAt(i, M.compose(V.set(q[0], q[1] + Math.sin(this.t * 1.6 + i) * .03, q[2]), Q.setFromEuler(E.set(0, this.t * (k > 1 ? 1.2 : .7) + i, 0)), ONE))); m.instanceMatrix.needsUpdate = true; }
 };
-const rd = P.render; P.render = function (dt) { this.lookStep(dt); return rd.call(this, dt); };
+const rd = P.render; P.render = function (dt) { this.lookStep(dt); this.nat.grow(dt); if (this.nat.wave && this.nat.wave.L) this.shade = true; return rd.call(this, dt); };

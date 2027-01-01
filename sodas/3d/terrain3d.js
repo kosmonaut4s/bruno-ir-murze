@@ -3,7 +3,7 @@
 import * as T from 'three';
 import { flat as rockFlat, det, HEAD, themed } from './mat3d.js';
 
-const G = 112, OFF = 36, SUB = 3; // pagalbinis tinklelis (visi namų ir salų langeliai), padalos langelyje
+const G = 132, OFF = 50, SUB = 3; // pagalbinis tinklelis (visi namų ir salų langeliai), padalos langelyje
 export const WATER_Y = -.13;
 const gi = (x, y) => (y + OFF) * G + x + OFF;
 export const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
@@ -20,10 +20,12 @@ const LAND = { // [eilutė, nuo x, iki x, rūšis] nuo salos kilmės taško
   sala_draugu: [[9, 0, 0], [10, -1, 1], [11, -1, 1], [12, 0, 3], [13, 1, 6]], sala_zveju: [[5, 5, 8, 'water'], [6, 4, 9, 'water'], [7, 3, 9, 'water'], [8, 4, 9, 'water'], [9, 5, 8, 'water'], [11, 0, 1], [12, 0, 2], [13, 1, 6], [14, 2, 7]],
   sala_stiliu: [[8, 0, 1], [9, 0, 3], [10, -1, 3], [11, 0, 4], [12, 1, 5]], sala_zvaigzdziu: [[9, 0, 1], [10, 0, 2], [11, 0, 3], [12, 1, 4], [13, 2, 6]]
 };
+const RING_LAND = [[8, 0, 2], [9, -1, 3], [10, -1, 3], [11, 0, 5], [12, 1, 4]]; // pasaulio salų žiedas (tools/ziedas.py)
 export const MARKS = [ // [sala, modelis, x, y, sukimas, mastelis, kliūties spindulys, užrašas, piktograma, judesys]
   ['sala_siltnamis', 'senas_siltnamis', 2, 10.6, .15, 1.15, 1.3, 'Pauostyti', '🌿', 'sniff'], ['sala_ukis', 'sieno_kampas', 2, 11.6, .2, 1.1, 1.15, 'Kapstyti', '🌾', 'dig'], ['sala_vaismedziai', 'senolis', 2.5, 11, .4, 1.05, .6, 'Pauostyti', '🌳', 'sniff'],
   ['sala_draugu', 'ilgas_stalas', 1.2, 11.7, .25, 1.1, 1.1, 'Pavaišinti', '🥧', 'eat'], ['sala_zveju', 'tinklai', 3.8, 13.6, -.1, 1.1, .8, 'Pauostyti', '🐟', 'sniff'], ['sala_stiliu', 'molbertas', 1.9, 10.7, .5, 1.15, .7, 'Pažaisti', '🎨', 'play'], ['sala_zvaigzdziu', 'zvaigzde', 2.6, 12, .2, 1.15, .7, 'Pauostyti', '🌟', 'sniff'],
-  ['sala_turgus', 'sulinys', 1.2, 9.6, .3, 1.1, .6, 'Atsigerti', '💧', 'eat'], ['sala_turgus', 'ratelis', 3.9, 12, -.4, 1.1, .5, 'Žaisti', '🧶', 'play'], ['sala_turgus', 'arka', 6.5, .42, 0, 1.1, 0], ['sala_turgus', 'girlianda', 2.1, 12.4, .1, 1.05, 0], ['sala_turgus', 'girlianda', .1, 9.9, 1.75, 1.05, 0]
+  ['sala_turgus', 'sulinys', 1.2, 9.6, .3, 1.1, .6, 'Atsigerti', '💧', 'eat'], ['sala_turgus', 'ratelis', 3.9, 12, -.4, 1.1, .5, 'Žaisti', '🧶', 'play'], ['sala_turgus', 'arka', 6.5, .42, 0, 1.1, 0], ['sala_turgus', 'girlianda', 2.1, 12.4, .1, 1.05, 0], ['sala_turgus', 'girlianda', .1, 9.9, 1.75, 1.05, 0],
+  ...[['trakai', 'Pauostyti', '🏰', 'sniff'], ['rusne', 'Pasveikinti gandrą', '🪶', 'sniff'], ['islandija', 'Pasišildyti', '♨️', 'sleep'], ['manhatanas', 'Pauostyti taksi', '🚕', 'sniff'], ['santorinis', 'Pasidairyti', '⛪', 'sniff'], ['kreta', 'Pauostyti', '🏺', 'sniff'], ['havajai', 'Pažaisti', '🏄', 'play'], ['balis', 'Pauostyti', '🍚', 'sniff'], ['okinava', 'Pasveikinti liūtukus', '🦁', 'play'], ['venecija', 'Pažaisti', '🎭', 'play'], ['burano', 'Pauostyti', '🏘️', 'sniff'], ['mijadzima', 'Pabūti', '⛩️', 'sleep']].map(([n, l, i, a]) => ['sala_' + n, n, 1.7, 10.7, .5, 1.3, 1.25, l, i, a])
 ];
 export class Terrain {
   constructor(core, scene) {
@@ -41,8 +43,8 @@ export class Terrain {
   extraCells() { const s = this.c.s; return this.xl.filter(e => e[2] === 'home' || s.zones[e[2]]); }
   spread() { // namų krantas: gylis nuo krašto – banguotas, viduryje platesnis; ne prie tiltų ir ne ten, kur krenta upė
     const c = this.c, X = this.extra = new Map(), L = this.xl = [], put = (x, y, k, id) => { const q = x + ',' + y; if (c.tileKind(x, y) || X.has(q)) { if (k === 'water' && X.has(q)) X.set(q, k); return; } X.set(q, k); L.push([x, y, id]); };
-    for (const I of c.ISL) for (const [r, a, b, k] of LAND[I.id] || []) for (let x = a; x <= b; x++) put(I.o[0] + x, I.o[1] + r, k || 'grass', I.id);
-    const home = new Set(c.HC.map(q => q.join())), no = [...c.ISL.flatMap(I => [...I.deck, I.land]), ...c.HC.filter(([x, y]) => c.tileKind(x, y) === 'water' && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([i, j]) => !home.has((x + i) + ',' + (y + j))))], xs = c.HC.map(q => q[0]), ys = c.HC.map(q => q[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    for (const I of c.ISL) for (const [r, a, b, k] of LAND[I.id] || (I.ring ? RING_LAND : [])) for (let x = a; x <= b; x++) put(I.o[0] + x, I.o[1] + r, k || 'grass', I.id);
+    const home = new Set(c.HC.map(q => q.join())), no = [...c.ISL.flatMap(I => [...I.deck, I.land]), ...c.LINKS.flatMap(L => L.deck), ...c.HC.filter(([x, y]) => c.tileKind(x, y) === 'water' && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([i, j]) => !home.has((x + i) + ',' + (y + j))))], xs = c.HC.map(q => q[0]), ys = c.HC.map(q => q[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
     for (const [x, y] of c.HC) for (const [i, j, s] of [[1, 0, 1], [-1, 0, 2], [0, 1, 3], [0, -1, 4]]) if (!home.has((x + i) + ',' + (y + j))) { const u = i ? (y - y0) / (y1 - y0) : (x - x0) / (x1 - x0), n = Math.round(Math.sin(Math.max(.02, Math.min(.98, u)) * Math.PI) ** .6 * 1.7 + (noise((i ? y : x) * .23 + s * 9, s * 5) - .42) * 3.6); for (let k = 1; k <= n; k++) { const a = x + i * k, b = y + j * k; if (no.some(q => Math.abs(q[0] - a) < 3 && Math.abs(q[1] - b) < 3)) break; put(a, b, 'grass', 'home'); } }
   }
   sig(id) { // kas keičia šio ploto išvaizdą

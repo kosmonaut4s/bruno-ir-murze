@@ -39,6 +39,13 @@ leaf.onBeforeCompile = s => { // lapija: normalės nuo kamuolio centro (švelni 
 };
 export const glass = new T.MeshPhongMaterial({ color: '#c4eef4', transparent: true, opacity: .3, depthWrite: false, side: T.DoubleSide, specular: '#ffffff', shininess: 60 });
 export const glow = new T.MeshBasicMaterial({ color: '#ffd98a' });
+export const neon = new T.MeshBasicMaterial({ vertexColors: true }); // švytinčios spalvos (stilių salos): banguoja nuo vietos ir laiko
+neon.onBeforeCompile = s => { s.uniforms.wt = time; s.vertexShader = 'varying float nP;\n' + s.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+    { vec4 q = vec4(transformed, 1.);
+    #ifdef USE_INSTANCING
+    q = instanceMatrix * q;
+    #endif
+    q = modelMatrix * q; nP = q.x * .7 + q.z * .5 + q.y * 2.; }`); s.fragmentShader = 'uniform float wt; varying float nP;\n' + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.), .12 + .16 * sin(wt * 1.8 - nP));'); };
 export const water = new T.MeshPhongMaterial({ color: '#3fb8e6', transparent: true, opacity: .88, specular: '#ffffff', shininess: 90 });
 
 // ---------- Augalai: „plant“ (lapai, žiedlapiai), „stem“ (stiebai, žemė), „fruit“ (blizgūs vaisiai) – visi trys juda kartu ----------
@@ -77,7 +84,7 @@ export const plant = lively(named(new T.MeshLambertMaterial({ vertexColors: true
 export const fruit = lively(named(new T.MeshPhongMaterial({ vertexColors: true, specular: '#8a8478', shininess: 55 }), 'fruit'), '0.', s => { // subrendęs vaisius švelniai švyti, kraštas šviesesnis
   s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * (.05 + .16 * vRipe) + vec3(1., .95, .8) * pow(1. - max(dot(normalize(vViewPosition), normal), 0.), 3.) * .10;');
 });
-const MAT = { flat, leaf, glass, glow, water, stem, plant, fruit };
+const MAT = { flat, leaf, glass, glow, neon, water, stem, plant, fruit };
 
 // ---------- Stiliai: tas pats modelis, kita paletė. Dalys: isl (augmenija, uolos, tiltai), gnd (žemė), bld (pastatai), dec (dekoracijos). tk 0 – įprasta išvaizda, 1 – visa tema ----------
 // tp: 0 šviesūs ir pilki, 1 raudoni (stogai), 2 rudi (mediena, dirva), 3 geltoni, 4 žali, 5 mėlyni ir violetiniai, 6 kraštų švytėjimas; tf: x – švytėjimas, y – raštas (1 taškai, 2 juostos, 3 bėganti šviesa)

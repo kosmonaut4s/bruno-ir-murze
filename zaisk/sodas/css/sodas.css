@@ -344,3 +344,62 @@ body.trip #hud,body.trip #side,body.trip #nav,body.trip #cam3d,body.trip #visitb
 @media (max-width:360px){#visitbar{gap:6px;padding:8px}#visitbar b{font-size:16px}}
 @media (min-width:700px){#b-nb{right:calc(50% - 350px)!important}}
 .pst .row{flex-wrap:wrap}.pst .row .txt{flex:1 1 190px}.pst .row>.btn{margin-left:auto}
+
+/* ===== 2026-12-31 UI rinkinys v3 (Blender: tools/lenteles3d.py -> ui/kit3): šviesi mediena, popierius, rąsto ripinėliai – sodiška ir paprasta ===== */
+:root{--k3:url(../assets/garden/ui/kit3/card.webp)}
+#sheet,#modal .box,#placebar,#toolbar{border-image:url(../assets/garden/ui/kit3/panel.webp) 125 fill/54px/5px;background:none;filter:drop-shadow(0 6px 10px rgba(70,40,10,.3))}
+#sheet{border-image-source:url(../assets/garden/ui/kit3/panel2.webp)}
+#sheet>header{margin:-4px 6px 6px;padding:4px 52px 6px 46px;min-height:54px;border-image:url(../assets/garden/ui/kit3/header.webp) 70 90 70 120 fill/50% 32px 50% 42px}
+#sheet h2{font-size:22px;color:#4f2c0e;text-shadow:0 1px 0 #ffeccb}
+#sh-close{right:-4px;margin-top:-26px;width:52px;height:52px;background:url(../assets/garden/ui/kit3/close.webp) center/contain no-repeat}
+#sh-body{padding:4px 16px 24px}
+.btn,.pill.go,#quest.done,#placebar .go,#toolbar button.on{border-image:url(../assets/garden/ui/kit3/btn_green.webp) 62 65 62 65 fill/50% 25px;text-shadow:0 1px 2px #265c0d;font-size:17px}
+.btn.alt,#toolbar #tb-done{border-image:url(../assets/garden/ui/kit3/btn_gold.webp) 62 65 62 65 fill/50% 25px;color:#4f2c0e;text-shadow:0 1px 0 #ffe3a6}
+.btn.gray,#placebar button:not(.go){border-image:url(../assets/garden/ui/kit3/btn_cream.webp) 62 65 62 65 fill/50% 25px;color:#4f2c0e;text-shadow:none}
+.btn:disabled{border-image:url(../assets/garden/ui/kit3/btn_gray.webp) 62 65 62 65 fill/50% 25px;color:#5d5248;text-shadow:none}
+.btn,.btn.alt,.btn.gray,.btn:disabled{padding:1px 17px 5px}
+.btn.small,.btn.gray.small,.btn.small:disabled{border-image-width:50% 22px;padding:1px 13px 4px}
+.pet .acts .btn{padding:1px 12px 4px}
+.row,.cell,.pet,#modal .lines div,.nbc,.stc,.tale{border:3px solid transparent;border-image:var(--k3) 44 fill/15px;background:none;box-shadow:none;border-radius:0}
+.row.dim,.cell.no{border-image-source:url(../assets/garden/ui/kit3/card_lock.webp)}
+.row{padding:8px 9px 10px}.nbc,.stc,.tale{padding:12px 12px 14px}
+.stc[class*=s-]{border:2px solid #d9b680;border-image:none;border-radius:16px;box-shadow:0 3px 0 #c99a5e}
+.s-r50{background:linear-gradient(120deg,#fff1d8,#c9f0e4 60%,#ffc9c4)}.s-r90{background:linear-gradient(120deg,#ffd6ee,#d8d0ff 55%,#fff3a0)}.s-saldu{background:linear-gradient(120deg,#ffe3f0,#fff6e0 55%,#dcd0ff)}
+.row .ico{border-radius:50%;background:#f7e8c8;box-shadow:inset 0 0 0 2px #e2c391}
+.karma,.lines .say{box-shadow:none}.karma{border:3px solid transparent;border-image:var(--k3) 44 fill/15px;background:none;padding:10px 14px 12px}
+#sh-body h3{color:#4f2c0e;font-size:19px}
+#sh-body h3::after{height:18px;border-image:url(../assets/garden/ui/kit3/line.webp) 0 80 0 10 fill/0 32px 0 4px}
+#sh-tabs button,#sh-tabs button.on{min-height:50px;border:3px solid transparent;border-image:url(../assets/garden/ui/kit3/tab_off.webp) 42 fill/15px;border-radius:0;background:none;box-shadow:none;color:#4f2c0e;font-size:16px;padding:3px 8px 6px}
+#sh-tabs button.on{border-image-source:url(../assets/garden/ui/kit3/tab_on.webp);color:#fff;text-shadow:0 1px 2px #265c0d}
+#sh-tabs button:active{box-shadow:none}
+#nav{border:0;border-image:none;padding:0 8px 6px;background:url(../assets/garden/ui/kit3/nav.webp) center/100% 100% no-repeat;filter:drop-shadow(0 4px 6px rgba(70,40,10,.3))}
+#nav button,#nav button.on{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;border:0;border-image:none;background:none;color:#4f2c0e;text-shadow:0 1px 0 #ffeccb}
+#nav button img{width:0;min-width:100%;height:66px;object-fit:contain;margin:0}
+#nav button img[src]+span{position:static;width:auto;height:auto;clip:auto;overflow:visible;font-size:clamp(11.5px,3.45vw,16px);line-height:26px;white-space:nowrap;font-weight:800}
+#nav button.on span{color:#2f6b12}
+#topbar .tb-chip,#hud #quest,#hud #p-store,#visitbar{border:3px solid transparent;border-image:url(../assets/garden/ui/kit3/chip.webp) 52 fill/50% 19px;border-radius:0;background:none;box-shadow:none;filter:drop-shadow(0 2px 3px rgba(70,40,10,.25))}
+#topbar .tb-chip{height:38px;padding:0 9px 3px 4px}#topbar{height:76px}
+#hud #quest,#hud #p-store{height:44px;padding-bottom:6px}#hud #quest{padding-top:2px;gap:2px}
+#hud #quest .qn,#hud #quest .qt{font-size:15px;line-height:1.3}
+#visitbar{border-image:url(../assets/garden/ui/kit3/card.webp) 44 fill/18px}
+.tb-lvl{aspect-ratio:1;background:url(../assets/garden/ui/kit3/lvl.webp) center/contain no-repeat}
+.tb-lvl span{left:14%;width:76%;top:10%;height:72%}
+.tb-xpbox{border-color:#dcae72;box-shadow:0 2px 0 #b9814a,inset 0 2px 3px rgba(0,0,0,.4)}
+#hud #quest.done,#hud #p-collect{border:3px solid transparent;border-image:url(../assets/garden/ui/kit3/btn_green.webp) 62 65 62 65 fill/50% 22px;background:none;box-shadow:none}
+#hud #p-collect{height:46px;font-size:17px;padding:0 18px 4px}
+#side .round,#side .round:has(img[src]){width:74px;height:74px;padding:0;background:url(../assets/garden/ui/kit3/round.webp) center/contain no-repeat;filter:drop-shadow(0 3px 4px rgba(70,40,10,.3));justify-content:center;align-items:center;display:flex}
+#side .round{margin-bottom:8px}#side .round img[src]{width:50px;height:50px;object-fit:contain;filter:none;margin-top:-4px}#side .round .emo{line-height:44px;height:48px}
+#side .round small,#side .round:has(img[src]) small{position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);margin:0;padding:2px 9px 3px;border:0;border-radius:10px;background:#fffaf0;box-shadow:0 2px 0 #c99a5e;font-size:13px;white-space:nowrap}
+body #cam3d button{border:0!important;background:url(../assets/garden/ui/kit3/round.webp) center/100% 100% no-repeat!important;box-shadow:none!important;filter:drop-shadow(0 2px 3px rgba(70,40,10,.3));color:#4f2c0e!important}
+#toolbar button:not(.on):not(#tb-done){border:3px solid transparent;border-image:url(../assets/garden/ui/kit3/tab_off.webp) 42 fill/15px;border-radius:0;background:none;box-shadow:none}
+#toolbar #tb-hint .pk button{border-image:none!important;border:2px solid #d9b680!important;border-radius:14px!important;background:#fffaf0!important}#toolbar #tb-hint .pk button.on{background:#67b53a!important;border-color:#3f7f22!important}
+#pb-rot{display:flex;align-items:center;gap:8px;width:100%;max-width:430px}
+#pb-rot.hidden{display:none}
+#pb-range{flex:1;min-width:0;height:46px;margin:0;background:none;-webkit-appearance:none;appearance:none;touch-action:none}
+#pb-range::-webkit-slider-runnable-track{height:12px;border-radius:6px;background:repeating-linear-gradient(90deg,#8a5a2c 0 2px,transparent 2px 25%),linear-gradient(#cfe89a,#8fc253);box-shadow:inset 0 1px 3px rgba(60,35,8,.5)}
+#pb-range::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;margin-top:-11px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6d8,#f2b53a 60%,#c57f1c);border:2px solid #8a5a2c;box-shadow:0 2px 4px rgba(60,35,8,.45)}
+#placebar #pb-rot button{font-size:24px;padding:0 14px;min-width:56px;line-height:1}
+#quest .qn,#quest .qt{line-height:1.35;padding-bottom:1px}
+.gran{display:flex;gap:14px;align-items:center;padding:12px 16px;margin-bottom:10px;border:3px solid transparent;border-image:var(--k3) 44 fill/15px}.gran b{font-size:30px;color:#a85a08}.gran span{font-size:17px;margin-left:6px;color:#7a5a38}.gran i{display:block;font-size:16px;color:#5a3c20;margin-top:2px}
+.nbd{margin:8px 0;font-size:15px;color:#6a4a2a}.nbd summary{cursor:pointer;font-weight:700;padding:8px 0;min-height:28px}.nbd div{padding:3px 0;opacity:.62}.nbd div.ok{opacity:1}
+.supi{display:flex;gap:12px;align-items:center;justify-content:center;font-size:20px;font-weight:700}.supi img{width:64px;height:64px;object-fit:contain}

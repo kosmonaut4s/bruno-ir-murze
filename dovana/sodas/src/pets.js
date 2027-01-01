@@ -208,7 +208,7 @@
       const L = c.s.decos.filter(d => (c.DEC[d.id] || {}).fun && Math.hypot(d.x - p.x, d.y - p.y) < 14 && c.area(d.x, d.y) === here);
       if (!L.length) return false; d = L[Math.floor(Math.random() * L.length)];
     }
-    const F = c.DEC[d.id].fun, front = F.kind === 'slide' ? (d.flip ? [1, 0] : [0, 1]) : null; // kopetėlės – kairėje ekrano pusėje
+    const F = c.DEC[d.id].fun, a = (d.r != null ? d.r : d.flip ? 90 : 0) * Math.PI / 180, front = F.kind === 'slide' ? [Math.round(Math.sin(a)), Math.round(Math.cos(a))] : null; // kopetėlės – kairėje ekrano pusėje
     const N = (front ? [front] : []).concat(D4).map(([dx, dy]) => [d.x + dx, d.y + dy]).filter(([x, y]) => c.walkable(x, y));
     const e = N.sort((a, b) => (front && b[0] === d.x + front[0] && b[1] === d.y + front[1]) - (front && a[0] === d.x + front[0] && a[1] === d.y + front[1]) || Math.hypot(a[0] + .5 - p.x, a[1] + .5 - p.y) - Math.hypot(b[0] + .5 - p.x, b[1] + .5 - p.y))[0];
     if (!e) return false;
@@ -229,7 +229,7 @@
   };
   Pets.prototype.unride = function (p) {
     const r = p.ride, d = r.d, c = this.c; p.ride = null;
-    const out = r.kind === 'slide' ? (d.flip ? [d.x, d.y + 1] : [d.x + 1, d.y]) : [Math.floor(r.x), Math.floor(r.y)]; // nuo čiuožyklos – į jos galo pusę
+    const q = d.r * Math.PI / 180, out = r.kind === 'slide' ? (d.r != null ? [d.x + Math.round(Math.cos(q)), d.y - Math.round(Math.sin(q))] : d.flip ? [d.x, d.y + 1] : [d.x + 1, d.y]) : [Math.floor(r.x), Math.floor(r.y)]; // nuo čiuožyklos – į jos galo pusę
     const f = c.walkable(out[0], out[1]) ? out : this.freeNear(Math.floor(r.x), Math.floor(r.y)) || [Math.floor(r.x), Math.floor(r.y)];
     p.x = f[0] + .5; p.y = f[1] + .5;
   };

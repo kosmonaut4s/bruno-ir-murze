@@ -25,6 +25,8 @@
     $('#sh-tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b && this.cur) { this.cur.tab = b.dataset.tab; this.render(); } });
     $('#p-collect').onclick = () => { const n = this.c.collectAll(); if (n) this.toast('Surinkta! 🧺'); this.g.save(); };
     $('#pb-flip').onclick = () => { this.g.world.place.flip = !this.g.world.place.flip; };
+    const rot = $('#pb-range'), turn = r => { const p = this.g.world.place; if (!p) return; r = (r % 360 + 360) % 360; const m = Math.round(r / 90) * 90; p.r = (Math.abs(r - m) < 5 ? m : r) % 360; rot.value = (360 - p.r) % 360; }; // prie tiesių kampų prilimpa
+    rot.oninput = () => turn(360 - rot.value); $('#pb-l').onclick = () => turn(Math.round(this.g.world.place.r / 15) * 15 + 15); $('#pb-r').onclick = () => turn(Math.round(this.g.world.place.r / 15) * 15 - 15);
     $('#pb-no').onclick = () => this.endPlace();
     $('#pb-ok').onclick = () => this.confirmPlace();
     $('#pb-store').onclick = () => { const p = this.g.world.place; if (p.uid && !p.uid.startsWith('b:')) { this.c.storeDeco(p.uid); this.toast('Padėta į sandėlį'); } this.endPlace(); };
@@ -161,11 +163,11 @@
         return row('<span class="emo">📜</span>', `🪙 ${o.coins} · ⭐ XP ${o.xp}`, need, btn('order', 'Atiduoti', { id: o.id }, '', !ok));
       }).join('');
     } else if (tab === 'seklos') {
-      html = '<p class="note">Sėklas gali nusipirkti iš anksto. Sodinant pirmiausia naudojamos jos.</p>' + c.D.plants.filter(p => c.zOpen(p)).map(p =>
+      html = '<p class="note">Sėklas gali nusipirkti iš anksto. Sodinant pirmiausia naudojamos jos.</p>' + c.D.plants.filter(p => !p.amb && c.zOpen(p)).map(p =>
         row(ic(A.has(`plants/${p.id}/seeds`) ? `plants/${p.id}/seeds` : `plants/${p.id}/icon`, p.emoji), `Sėklos: ${esc(p.name)}`, `Turi: ${s.inv['seed:' + p.id] || 0} · Lv. ${p.unlockLevel}`,
           s.level < p.unlockLevel ? `<span class="btn gray small">🔒 Lv. ${p.unlockLevel}</span>` : btn('seed', `🪙 ${p.seedCost}`, { id: p.id }, 'small', s.coins < p.seedCost), s.level < p.unlockLevel)).join('');
     } else {
-      html = '<p class="note">Nupirkta dekoracija iškart dedama į sodą. Ją galima perkelti ir pasukti.</p>' + c.D.decorations.filter(d => !d.style).map(d =>
+      html = '<p class="note">Nupirkta dekoracija iškart dedama į sodą. Ją galima perkelti ir pasukti.</p>' + c.D.decorations.filter(d => !d.style && !d.amb).map(d =>
         row(ic(`decorations/${d.id}/icon`, d.emoji), esc(d.name), `${esc(d.cat)} · ${RAR[d.rarity]}${s.inv['deco:' + d.id] ? ' · sandėlyje ×' + s.inv['deco:' + d.id] : ''}`,
           s.level < d.unlockLevel ? `<span class="btn gray small">🔒 Lv. ${d.unlockLevel}</span>` : btn('decobuy', `🪙 ${d.cost}`, { id: d.id }, 'small', s.coins < d.cost), s.level < d.unlockLevel)).join('');
     }
@@ -576,16 +578,17 @@
       [p.x, p.y] = best;
       if (p.kind === 'bed') w.focus(best[0] + .5, best[1] + .5, Math.max(w.cam.z, 1));
     }
-    if (p.uid && p.ox == null) { const o = p.uid.startsWith('bed:') ? c.s.beds[p.key] : p.uid.startsWith('b:') ? c.s.buildings[p.id] : c.s.decos.find(d => d.uid === p.uid); if (o) { p.ox = o.ox || 0; p.oy = o.oy || 0; } } // perkeliant – nuo ten, kur stovi
+    if (p.uid && p.ox == null) { const o = p.uid.startsWith('bed:') ? c.s.beds[p.key] : p.uid.startsWith('b:') ? c.s.buildings[p.id] : c.s.decos.find(d => d.uid === p.uid); if (o) { p.ox = o.ox || 0; p.oy = o.oy || 0; p.r = o.r; } } // perkeliant – nuo ten, kur stovi
     w.place = p;
     $('#placebar').classList.remove('hidden');
     $('#pb-store').classList.toggle('hidden', p.kind !== 'deco' || !p.uid);
-    $('#pb-flip').classList.toggle('hidden', p.kind === 'bed');
+    const free = !!this.g.world.rideFun && p.kind !== 'bed'; if (free) { if (p.r == null) p.r = p.flip ? 90 : 0; $('#pb-range').value = (360 - p.r) % 360; } // 3D – sukasi laisvai, 2D – dvi pusės
+    $('#pb-rot').classList.toggle('hidden', !free); $('#pb-flip').classList.toggle('hidden', free || p.kind === 'bed');
   };
   UI.prototype.confirmPlace = function () {
     const c = this.c, p = this.g.world.place;
     if (p.plot) { if (c.movePlot(p.plot[0][0], p.plot[0][1], p.x, p.y)) { this.g.save(); this.endPlace(); } return; } // nepavyko – priežastį parodo core („fail“)
-    const off = { ox: p.ox, oy: p.oy }, ok = p.kind === 'bed' && !p.uid ? c.buyBed(p.zone, p.x, p.y, off) : p.uid ? c.moveObj(p.uid, p.x, p.y, p.flip, off) : c.placeDeco(p.id, p.x, p.y, p.flip, off);
+    const off = { ox: p.ox, oy: p.oy, r: this.g.world.rideFun ? p.r : undefined }, ok = p.kind === 'bed' && !p.uid ? c.buyBed(p.zone, p.x, p.y, off) : p.uid ? c.moveObj(p.uid, p.x, p.y, p.flip, off) : c.placeDeco(p.id, p.x, p.y, p.flip, off);
     if (!ok) return this.toast(p.kind === 'bed' ? (c.s.zones[p.zone] ? 'Lysvę statyk ant žolės savo teritorijoje' : 'Čia negalima') : 'Čia padėti negalima');
     if (p.uid && window.SodasAudio) window.SodasAudio.play('place'); // perkeltas daiktas; naujas skamba per core įvykį
     if (p.kind === 'bed') this.g.world.dirty = true; // žolės kuokštai po lysve perpiešiami
@@ -752,8 +755,8 @@
       case 'level': {
         const L = e.level, isl = !!c.islandStep() && !c.s.isl.i && !this.islQ; // salų pradžia (kol pristatymo nematė) – pirmoje eilutėje, o „Puiku!“ parodo debesyse paslėptą salą
         if (isl) this.islQ = 1;
-        const un = [...(isl ? ['🌴 Kelionė į salas – užduotys skiltyje „Dovanos“'] : []), ...c.D.plants.filter(p => p.unlockLevel === L && c.zOpen(p)).map(p => p.emoji + ' ' + p.name), ...c.D.buildings.filter(b => b.unlockLevel === L).map(b => b.emoji + ' ' + b.name),
-          ...c.D.decorations.filter(d => d.unlockLevel === L && !d.style).map(d => d.emoji + ' ' + d.name), ...c.D.zones.zones.filter(z => z.unlockLevel === L).map(z => '🗺️ ' + z.name)];
+        const un = [...(isl ? ['🌴 Kelionė į salas – užduotys skiltyje „Dovanos“'] : []), ...c.D.plants.filter(p => !p.amb && p.unlockLevel === L && c.zOpen(p)).map(p => p.emoji + ' ' + p.name), ...c.D.buildings.filter(b => b.unlockLevel === L).map(b => b.emoji + ' ' + b.name),
+          ...c.D.decorations.filter(d => d.unlockLevel === L && !d.style && !d.amb).map(d => d.emoji + ' ' + d.name), ...c.D.zones.zones.filter(z => z.unlockLevel === L).map(z => '🗺️ ' + z.name)];
         const sto = isl ? this.stoLine() : []; // daiktai nuo tilto galvų – šiame lange, ne pranešimu ant salos skrydžio metu (žr. 'stored')
         this.modal(`<h2>🎉 ${L} lygis!</h2>${un.length ? '<p>Atrakinta:</p><div class="lines">' + un.map(u => `<div>${esc(u)}</div>`).join('') + '</div>' : ''}${sto.length ? '<div class="lines">' + sto.map(u => `<div>${esc(u)}</div>`).join('') + '</div>' : ''}`,
           [['Puiku!', '', isl ? () => this.islandFly() : null]], () => { c.s.lvSeen = Math.max(c.s.lvSeen, L); if (isl) c.s.isl.i = 1; this.g.save(); }); // uždarytas – po perkrovimo nebekartojamas (core.startPopups)

@@ -83,5 +83,11 @@
  "tree_spruce": "#853e13",
  "berry_lingonberry": "#a73313",
  "forest_chanterelle": "#e09b0d",
- "forest_boletus": "#a9521c"
+ "forest_boletus": "#a9521c",
+ "flower_forgetmenot": "#6fbbf3",
+ "flower_hollyhock": "#ca5070",
+ "flower_heart": "#c4647b",
+ "veg_goldpumpkin": "#e3c34d",
+ "flower_bluerose": "#4877ed",
+ "tree_lilac": "#a990af"
 }
