@@ -5,7 +5,7 @@
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const num = n => Math.floor(n).toLocaleString('lt-LT');
   // 2026-12-09: dažniausi jaustukai languose -> ChatGPT piktogramos ui/ic (tik tekste, ne žymų atributuose)
-  const EI = { '🪙': 'coin', '🔒': 'lock', '🌱': 'sprout', '✔': 'check', '✅': 'check', '⭐': 'star', '🌴': 'island', '💧': 'drop', '🧺': 'basket', '✋': 'tap', '❤': 'heart', '📦': 'crate', '🧪': 'fert', '⛏': 'pick', '🎉': 'party', '🍯': 'honey', '⏱': 'timer', '🪵': 'logs', '🌿': 'leaf', '🏠': 'house', '🏡': 'house', '🛠': 'tools', '✨': 'dust', '💛': 'karma', '🟠': 'amber', '💎': 'credit', '📜': 'scroll', '☀': 'sun', '🎁': 'gift' };
+  const EI = { '🪙': 'coin', '🔒': 'lock', '🌱': 'sprout', '✔': 'check', '✅': 'check', '⭐': 'star', '🌴': 'island', '💧': 'drop', '🧺': 'basket', '✋': 'tap', '❤': 'heart', '📦': 'crate', '🧪': 'fert', '⛏': 'pick', '🎉': 'party', '🍯': 'honey', '⏱': 'timer', '🪵': 'logs', '🌿': 'leaf', '🏠': 'house', '🏡': 'house', '🛠': 'tools', '✨': 'dust', '💛': 'karma', '🟠': 'amber', '💎': 'credit', '📜': 'scroll', '☀': 'sun', '🎁': 'gift', '🪩': 'disco', '🎥': 'kamera', '🐾': 'eiti', '⬇': 'zemyn' };
   const EIRX = new RegExp('(<[^>]*>)|(' + Object.keys(EI).join('|') + ')️?', 'gu');
   const eic = h => String(h).replace(EIRX, (m, tag, e) => tag || (A.has('ui/ic/' + EI[e]) ? `<img class="ei" src="${A.url('ui/ic/' + EI[e])}" alt="${e}">` : m));
   const ic = (id, emoji) => A.has(id) ? `<img src="${A.url(id)}" alt="">` : `<span class="emo">${emoji || '❔'}</span>`;

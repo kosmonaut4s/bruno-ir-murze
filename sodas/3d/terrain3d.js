@@ -140,10 +140,12 @@ export class Terrain {
     this.areas[id] = { group, sig, rim: edge, map, ctl, top: mt, box, cells };
   }
   paint(box, sk) { // žolės atspalviai (ar salos išvaizdos raštas); smulkmenos – tekstūrose
-    const P = sk ? 44 : 4, cv = document.createElement('canvas'), g = cv.getContext('2d'), R3 = (x, y, k) => hash(x + k * 17.3, y - k * 7.7); cv.width = (box[2] - box[0]) * P; cv.height = (box[3] - box[1]) * P; g.setTransform(P, 0, 0, P, -box[0] * P, -box[1] * P);
+    const P = sk ? 44 : 14, cv = document.createElement('canvas'), g = cv.getContext('2d'), R3 = (x, y, k) => hash(x + k * 17.3, y - k * 7.7); cv.width = (box[2] - box[0]) * P; cv.height = (box[3] - box[1]) * P; g.setTransform(P, 0, 0, P, -box[0] * P, -box[1] * P);
     if (sk) paintSkin(g, box, sk, R3); else {
       g.fillStyle = '#7fb24a'; g.fillRect(box[0], box[1], box[2] - box[0], box[3] - box[1]);
       for (let y = box[1]; y < box[3]; y += .25) for (let x = box[0]; x < box[2]; x += .25) { const v = noise(x * .3 + 20, y * .3) * .7 + noise(x * .9, y * .9 + 7) * .3 - .5; g.fillStyle = v > 0 ? `rgba(206,200,96,${v * .7})` : `rgba(44,112,58,${-v * .7})`; g.fillRect(x, y, .25, .25); }
+      const C = [['#ff8fd0', '#ffd0ee', '#ff6fa8'], ['#b48cff', '#e2ccff', '#8f7bff'], ['#ffd94a', '#fff3b0', '#ffae4a'], ['#ffffff', '#ffe9f6', '#fff6c0'], ['#6fc4ff', '#c4ecff', '#7f9cff']]; // gėlių kilimai pievose: matosi ir iš viršaus, o nieko nekainuoja
+      for (let y = box[1]; y < box[3]; y += .2) for (let x = box[0]; x < box[2]; x += .2) { const m = noise(x * .24 + 40, y * .24 + 7) - .5, r = R3(x, y, 1); if (r > Math.min(.34, m * 1.7)) continue; const L = C[Math.floor(noise(x * .11 + 90, y * .11 + 3) * 11 + R3(x, y, 2) * .8) % 5], X = x + R3(x, y, 3) * .2, Y = y + R3(x, y, 4) * .2, k = .05 + R3(x, y, 5) * .045; g.fillStyle = L[Math.floor(R3(x, y, 6) * 3)]; g.beginPath(); g.arc(X, Y, k, 0, 7); g.fill(); }
     } return cv;
   }
   control(id, cells, box) { // kur kuri danga: 8 kaukės dviejose tekstūrose – žemė, smėlis, akmenukai, žvyras | akmenys, drožlės, dirva, dar neatkurta

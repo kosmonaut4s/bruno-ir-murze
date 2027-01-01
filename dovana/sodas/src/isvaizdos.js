@@ -24,7 +24,7 @@
     muzika: ['Muzikos sala', '🎹', 4, 'karma', .03, { isl: 9 }, 'Klavišai, natų medžiai, būgnai ir rojalis.'],
     karnavalas: ['Karnavalo sala', '🎪', 4, 'price', .015, { isl: 10 }, 'Balionai, girliandos ir cirko palapinė.'],
     space: ['Kosmoso sala', '🚀', 4, 'dust', .15, { good: 7 }, 'Mėnulio žolė, planetos ir žvaigždžių vanduo.'],
-    kristalai: ['Krištolų sala', '💎', 5, 'double', .015, { myth: 5 }, 'Švytintys krištolai vietoj medžių ir uolų.'],
+    kristalai: ['Krištolų sala', '🔮', 5, 'double', .015, { myth: 5 }, 'Švytintys krištolai vietoj medžių ir uolų.'],
     debesys: ['Debesų karalystė', '🌈', 5, 'fert', .05, { myth: 8 }, 'Debesėlių medžiai, vaivorykštės takai ir žvaigždės.']
   }).map(([id, [name, e, t, k, v, need, txt]]) => [id, { id, name, e, t, k, v, need, txt }]));
   const MAXN = Core.SKMAX = 3, st = c => c.s.sk || (c.s.sk = { own: {}, on: {}, done: {}, br: 0, day: '', ord: 0, toy: {} });

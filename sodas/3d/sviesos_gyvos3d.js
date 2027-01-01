@@ -44,7 +44,7 @@ P.glowStep = function (dt) {
 const ls = P.lifeStep; P.lifeStep = function (dt) { ls.call(this, dt); this.glowStep(dt); };
 
 // ---------- Kai kas nors nutinka ----------
-const EV = { order: ['🪙', 'turgelis'], claim: ['🎁'], find: ['💎'], lucky: ['🍀'], myth: ['🌟'], dust: ['✨'], good: ['💛'], rank: ['👑'], star: ['⭐'], upgrade: ['🔨'], gift: ['💕'], pet: ['❤️', '', 25], ringup: ['🌍'], nbfin: ['🎉'], dangerHit: ['💪', '', 12], prankdone: ['😄'], craftStart: ['🧁'], nbmsg: ['💌', 'pastas', 60] }, seen = {}; // ikona, pastatas, kas kiek sekundžių ne dažniau
+const EV = { order: ['🪙', 'turgelis'], claim: ['🎁'], find: ['🔮'], lucky: ['🍀'], myth: ['🌟'], dust: ['✨'], good: ['💛'], rank: ['👑'], star: ['⭐'], upgrade: ['🔨'], gift: ['💕'], pet: ['❤️', '', 25], ringup: ['🌍'], nbfin: ['🎉'], dangerHit: ['💪', '', 12], prankdone: ['😄'], craftStart: ['🧁'], nbmsg: ['💌', 'pastas', 60] }, seen = {}; // ikona, pastatas, kas kiek sekundžių ne dažniau
 const ev = U.event; U.event = function (e, ...a) {
   const r = ev.call(this, e, ...a), w = this.g.world, F = w.glo; if (!F || !auto()) return r; const V = EV[e.type], t = w.t;
   if (e.type === 'harvest') { F.hv = t - (F.ht || -9) < 1.5 ? F.hv + 1 : 1; F.ht = t; if (F.hv === 8) this.glowAt('🧺', e); return r; } // didelis derlius – pintinė

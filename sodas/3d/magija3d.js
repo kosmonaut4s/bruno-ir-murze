@@ -30,9 +30,16 @@ P.bloomStep = function (x, y) { // po letenėle išdygsta gėlytė
   const F = this.fay; if (!F || !this.anim || !F.S.length || this.terr.kind(Math.floor(x), Math.floor(y)) === 'path' || this.c.isBridge(Math.floor(x), Math.floor(y)) || this.terr.wet(Math.floor(x), Math.floor(y))) return; const s = F.S[F.step++ % F.S.length], a = R() * 6.28; s.L.push([x + Math.cos(a) * .18, y + Math.sin(a) * .18, this.t, a, .34 + R() * .18]); if (s.L.length > STEPS) s.L.shift();
   const h = this.terr.height(x, y); for (let i = 0; i < 2; i++) this.spark(x, h + .05, y, CK[(R() * 5) | 0], [R() * .4 - .2, .5 + R() * .3, R() * .4 - .2], 1, .09);
 };
+P.bowInit = function () { // vaivorykštė už namų sodo – stovi pasaulyje, todėl matoma ir žiūrint iš viršaus
+  const A = this.terr.areas.home; if (!A) return; const b = this.bow = new T.Mesh(new T.RingGeometry(9.5, 12.5, 72, 1, 0, Math.PI), new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, uniforms: { o: { value: 0 } },
+    vertexShader: 'varying vec2 p; void main() { p = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+    fragmentShader: `uniform float o; varying vec2 p; void main() { float r = (length(p) - 9.5) / 3.; vec3 c = clamp(abs(mod((1. - r) * 4.7 + vec3(0., 4., 2.), 6.) - 3.) - 1., 0., 1.); gl_FragColor = vec4(mix(c, vec3(1.), .28), o * smoothstep(0., .2, r) * smoothstep(1., .8, r) * smoothstep(0., 3., p.y));
+#include <colorspace_fragment>
+}` })); b.position.set(A.box[0] + 3, -.5, A.box[1] + 3); b.rotation.y = Math.PI / 4; b.renderOrder = 2; b.raycast = () => { }; this.scene.add(b);
+};
 const M4 = new T.Matrix4(), Q = new T.Quaternion(), UP = new T.Vector3(0, 1, 0), V = new T.Vector3(), SC = new T.Vector3();
 P.fayStep = function (dt) {
-  if (!this.life.g) return; if (!this.fay) this.fayInit(); const F = this.fay, t = this.t, hide = !this.anim || !!this.kino || !!this.vis, c = this.ex ? [this.ex.p.x, this.ex.p.y] : (q => [q.x, q.y])(this.toTile(this.cam.x, this.cam.y)); F.o.visible = this.anim; F.m.uniforms.o.value.set(c[0], this.terr.up(c[0], c[1]), c[1]);
+  if (!this.life.g) return; if (!this.fay) { this.fayInit(); this.bowInit(); } if (this.bow) { this.bow.visible = !this.vis; this.bow.material.uniforms.o.value = .5 + .1 * Math.sin(this.t * .5); } const F = this.fay, t = this.t, hide = !this.anim || !!this.kino || !!this.vis, c = this.ex ? [this.ex.p.x, this.ex.p.y] : (q => [q.x, q.y])(this.toTile(this.cam.x, this.cam.y)); F.o.visible = this.anim; F.m.uniforms.o.value.set(c[0], this.terr.up(c[0], c[1]), c[1]);
   const near = (x, y) => Math.hypot(x - c[0], y - c[1]) < 9, B = F.B && t < F.bt ? F.B : (F.bt = t + 3, F.B = [...Object.keys(this.c.s.beds).map(k => [...k.split(',').map(Number), this.c.s.beds[k]]).filter(b => b[2].plant && near(b[0], b[1])).map(b => [b[0] + .5, b[1] + .5, this.c.progress(b[2]) >= 1 ? 1 : 0]), ...(this.nat.blooms || []).filter(b => near(b[0], b[2])).slice(0, 20).map(b => [b[0], b[2], 0])]);
   for (const f of F.L) { // laumelės skraido nuo prinokusių augalų prie žiedų; palietus – apsisuka ir pabarsto burtų dulkių
     f.o.visible = !hide && B.length > 0; if (!f.o.visible) { f.u = 1; f.a = null; continue; }
