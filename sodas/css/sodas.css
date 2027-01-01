@@ -22,7 +22,6 @@ body.noanim #sky .cl{animation:none}
 .hrow{display:flex;align-items:center;gap:6px;pointer-events:none}
 .hrow>*,#p-collect{pointer-events:auto}
 .pill{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:48px;padding:0 12px;border:3px solid #c98f4f;border-radius:24px;background:linear-gradient(#fffaf0,#f3e3c3);color:#4a2a10;font-weight:800;font-size:20px;line-height:1;white-space:nowrap;box-shadow:0 3px 0 #a3713a,0 4px 8px rgba(0,0,0,.25)}
-.hrow>.pill:not(#quest){min-width:96px;flex:none}
 .pill .ic{width:28px;height:28px;object-fit:contain;flex:none;font-size:24px;line-height:28px;text-align:center}
 .pill b{flex:1;text-align:right}
 .pill.go{background:linear-gradient(#8fdc5a,#4c9e2a);border-color:#3f8a1f;color:#fff;text-shadow:0 1px 1px #1f4a0c,0 0 3px #1f4a0c;box-shadow:0 3px 0 #2f6b17,0 4px 8px rgba(0,0,0,.25)}
@@ -32,7 +31,6 @@ body.noanim #sky .cl{animation:none}
 .lvl span#h-lvl{font-size:22px}
 .lvl .xp{flex:1;min-width:30px;max-width:150px;height:22px;margin-left:-8px;border:3px solid #c98f4f;border-left:0;border-radius:0 12px 12px 0;background:#e9d2a8;overflow:hidden;box-shadow:inset 0 2px 2px rgba(0,0,0,.2)}
 .lvl .xp i{display:block;height:100%;width:0;background:linear-gradient(#a9ec6f,#4c9e2a);transition:width .4s}
-#quest{flex:1;min-width:0;flex-direction:column;align-items:stretch;gap:4px;padding:0 14px;text-align:left}
 #quest .qn,#quest .qt{font-size:16px;overflow:hidden;text-overflow:ellipsis}
 #quest .qt{display:none}
 #quest .qp{display:flex;align-items:center;gap:8px}
@@ -43,7 +41,7 @@ body.noanim #sky .cl{animation:none}
 #quest.done .qt{display:block}
 #quest.done .qn{display:none}
 @keyframes pulse{50%{transform:scale(1.03)}}
-#p-store{font-size:18px;margin-left:auto}
+
 #p-collect{align-self:flex-end;font-size:18px}
 /* šoniniai mygtukai – tokios pat kreminės kortelės kaip viršaus juostos, užrašas kortelės viduje */
 #side{position:fixed;right:8px;bottom:calc(96px + var(--safe-b));display:flex;flex-direction:column;gap:8px;z-index:1}
@@ -124,10 +122,9 @@ input[type=search]{width:100%;min-height:44px;border-radius:12px;border:2px soli
 
 /* ===== ChatGPT sodo UI rinkinys (g_721 -> assets/garden/ui/kit): mediniai rėmai su lapais ir gėlytėmis. 9-slice per border-image (border-style būtinas, kitaip Chromium nepiešia) ===== */
 .pill,#placebar button{border:3px solid transparent;border-image:url(../assets/garden/ui/kit/pill.webp) 67 75 67 130 fill/24px 27px 24px 46px;border-radius:0;background:none;box-shadow:none;padding:0 20px 0 26px}
-#quest{height:58px;padding:6px 22px 2px 26px;gap:2px}
 #sh-tabs{scrollbar-width:none}
 #sheet,#placebar{bottom:calc(94px + var(--safe-b))}
-.pill.go,#quest.done,#placebar .go,.btn{border:3px solid transparent;border-image:url(../assets/garden/ui/kit/btn_green.webp) 94 101 94 55 fill/24px 26px 24px 14px;border-radius:0;background:none;box-shadow:none;color:#fff;text-shadow:0 1px 1px #1f4a0c,0 0 3px #1f4a0c}
+.pill.go,#placebar .go,.btn{border:3px solid transparent;border-image:url(../assets/garden/ui/kit/btn_green.webp) 94 101 94 55 fill/24px 26px 24px 14px;border-radius:0;background:none;box-shadow:none;color:#fff;text-shadow:0 1px 1px #1f4a0c,0 0 3px #1f4a0c}
 /* viršus ir apačia po 50 %: 48 px (ar didesniu šriftu aukštesniame) mygtuke neištempiama vidurinė paveikslo juosta */
 .btn{display:inline-flex;align-items:center;justify-content:center;border-image-width:50% 24px 50% 13px;padding:2px 22px 4px 15px}
 .btn.alt{border-image:url(../assets/garden/ui/kit/btn_gold.webp) 63 60 63 85 fill/50% 21px 50% 30px;background:none;box-shadow:none;padding:2px 15px 4px 24px;text-shadow:0 1px 1px #7a4a08,0 0 3px #7a4a08}
@@ -209,12 +206,6 @@ input[type=search]{width:100%;min-height:44px;border-radius:12px;border:2px soli
 .tb-xp{position:absolute;inset:0}
 .tb-xp i{position:absolute;left:0;top:0;bottom:0;width:calc(100% * var(--p,0));min-width:12px;border-radius:10px;background:linear-gradient(#b9f27a,#5cb82e 60%,#3f8a1f);box-shadow:inset 0 2px 0 rgba(255,255,255,.5);transition:width .4s}
 .tb-xpt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;white-space:nowrap;text-shadow:0 1px 2px #2a1404,0 0 3px #2a1404}
-.tb-stats{display:flex;gap:5px}
-#hud .tb-chip{flex:1;min-width:0;height:34px;display:flex;align-items:center;gap:3px;padding:0 8px 0 2px;border:2px solid #c98f4f;border-radius:17px;background:linear-gradient(#fffaf0,#f3e3c3);box-shadow:0 2px 0 #a3713a,0 3px 6px rgba(0,0,0,.2);white-space:nowrap}
-#hud .tb-chip:has(#h-coins){flex-grow:1.35}
-@media (max-width:420px){#hud .tb-chip{gap:2px;padding:0 6px 0 2px}.tb-chip img{width:24px;height:24px}}
-.tb-chip img{width:28px;height:28px;flex:none;object-fit:contain}
-.tb-chip b{flex:1;text-align:center;font-size:18px}#hud .tb-chip{container-type:inline-size;border-width:2px;font:inherit;font-weight:800;color:#4a2a10;cursor:pointer;pointer-events:auto}.tb-chip .emo{width:28px;font-size:22px;flex:none;text-align:center}.tb-bm{flex:none;width:28px;height:28px;border-radius:50%;background:linear-gradient(#ffe27a,#e89a00);box-shadow:inset 0 0 0 2px #fff3b0;color:#5a2a00;font-size:10px;font-weight:900;font-style:normal;line-height:28px;text-align:center;letter-spacing:-.5px}.tb-more .tb-chip{padding:0 5px 3px 2px!important}#hud .tb-chip:has(.tb-bm){flex-grow:1.25}.tb-more{width:100%}@media (max-height:500px) and (min-width:700px){#hud .tb-more{width:auto;margin:0 82px}}.tb-chip b{min-width:0;overflow:hidden;font-size:clamp(10px,calc((100cqi - var(--ic,33px)) / var(--n,3) * 2),18px)}
 #hud{gap:4px;padding-left:4px;padding-right:4px}
 #side{display:contents}
 #side .round{position:fixed;bottom:calc(var(--navh,96px) + 10px + var(--safe-b));z-index:1}
@@ -229,15 +220,8 @@ input[type=search]{width:100%;min-height:44px;border-radius:12px;border:2px soli
 @media (min-width:700px){#side .round{left:auto}#side #b-build{left:calc(50% - 350px)}#b-dig{right:calc(50% - 350px)}}
 
 /* 2026-12-08 v4: užduotis/sandėlis/surinkti – kompaktiški žetonai */
-#hud .hrow{gap:5px}
-#hud #quest,#hud #p-store,#hud #p-collect{height:38px;border:2px solid #c98f4f;border-image:none;border-radius:19px;background:linear-gradient(#fffaf0,#f3e3c3);box-shadow:0 2px 0 #a3713a,0 3px 6px rgba(0,0,0,.2)}
-#hud #quest{padding:3px 14px;gap:3px;justify-content:center}
-#hud #quest .qn,#hud #quest .qt{font-size:14px;line-height:1.1}
-#hud #quest .qb{height:8px;border-width:1px}
-#hud #quest .qc{font-size:13px}
-#hud #p-store{min-width:0;padding:0 12px;font-size:16px}
-#hud #p-store,#hud #p-store *{white-space:nowrap}
-#hud #quest.done,#hud #p-collect{background:linear-gradient(#8fdc5a,#4c9e2a);border-color:#3f8a1f;box-shadow:0 2px 0 #2f6b17,0 3px 6px rgba(0,0,0,.25);color:#fff;text-shadow:0 1px 1px #1f4a0c}
+#hud #p-collect{height:38px;border:2px solid #c98f4f;border-image:none;border-radius:19px;background:linear-gradient(#fffaf0,#f3e3c3);box-shadow:0 2px 0 #a3713a,0 3px 6px rgba(0,0,0,.2)}
+#hud #p-collect{background:linear-gradient(#8fdc5a,#4c9e2a);border-color:#3f8a1f;box-shadow:0 2px 0 #2f6b17,0 3px 6px rgba(0,0,0,.25);color:#fff;text-shadow:0 1px 1px #1f4a0c}
 #hud #p-collect{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--navh,96px) + 22px + var(--safe-b,0px));padding:0 16px;font-size:16px;z-index:1}
 
 #tb-hint .pk{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;margin-top:6px}
@@ -254,7 +238,7 @@ input[type=search]{width:100%;min-height:44px;border-radius:12px;border:2px soli
 #modal .box{padding:26px 24px 24px}
 #placebar{padding:18px 20px 16px}
 #toolbar{padding:16px 18px}
-.btn,.pill.go,#quest.done,#placebar .go,#toolbar button.on,#nav button.on{border-image:url(../assets/garden/ui/kit2/btn_green.webp) 84 80 85 125 fill/50% 22px 50% 34px}
+.btn,.pill.go,#placebar .go,#toolbar button.on,#nav button.on{border-image:url(../assets/garden/ui/kit2/btn_green.webp) 84 80 85 125 fill/50% 22px 50% 34px}
 .btn{padding:2px 18px 4px 32px}
 .btn.alt,#toolbar #tb-done{border-image:url(../assets/garden/ui/kit2/btn_gold.webp) 84 80 84 125 fill/50% 22px 50% 34px;padding:2px 18px 4px 32px}
 .btn.gray{border-image:url(../assets/garden/ui/kit2/btn_cream.webp) 75 70 76 70 fill/50% 20px 50% 20px;color:#5a3010;text-shadow:0 1px 0 #fff8e0;padding:2px 18px 4px}
@@ -352,7 +336,7 @@ body.trip #hud,body.trip #side,body.trip #nav,body.trip #cam3d,body.trip #visitb
 #sheet h2{font-size:22px;color:#4f2c0e;text-shadow:0 1px 0 #ffeccb}
 #sh-close{right:-4px;margin-top:-26px;width:52px;height:52px;background:url(../assets/garden/ui/kit3/close.webp) center/contain no-repeat}
 #sh-body{padding:4px 16px 24px}
-.btn,.pill.go,#quest.done,#placebar .go,#toolbar button.on{border-image:url(../assets/garden/ui/kit3/btn_green.webp) 62 65 62 65 fill/50% 25px;text-shadow:0 1px 2px #265c0d;font-size:17px}
+.btn,.pill.go,#placebar .go,#toolbar button.on{border-image:url(../assets/garden/ui/kit3/btn_green.webp) 62 65 62 65 fill/50% 25px;text-shadow:0 1px 2px #265c0d;font-size:17px}
 .btn.alt,#toolbar #tb-done{border-image:url(../assets/garden/ui/kit3/btn_gold.webp) 62 65 62 65 fill/50% 25px;color:#4f2c0e;text-shadow:0 1px 0 #ffe3a6}
 .btn.gray,#placebar button:not(.go){border-image:url(../assets/garden/ui/kit3/btn_cream.webp) 62 65 62 65 fill/50% 25px;color:#4f2c0e;text-shadow:none}
 .btn:disabled{border-image:url(../assets/garden/ui/kit3/btn_gray.webp) 62 65 62 65 fill/50% 25px;color:#5d5248;text-shadow:none}
@@ -376,15 +360,9 @@ body.trip #hud,body.trip #side,body.trip #nav,body.trip #cam3d,body.trip #visitb
 #nav button img{width:0;min-width:100%;height:66px;object-fit:contain;margin:0}
 #nav button img[src]+span{position:static;width:auto;height:auto;clip:auto;overflow:visible;font-size:clamp(11.5px,3.45vw,16px);line-height:26px;white-space:nowrap;font-weight:800}
 #nav button.on span{color:#2f6b12}
-#hud .tb-chip,#hud #quest,#hud #p-store,#visitbar{border:3px solid transparent;border-image:url(../assets/garden/ui/kit3/chip.webp) 52 fill/50% 19px;border-radius:0;background:none;box-shadow:none;filter:drop-shadow(0 2px 3px rgba(70,40,10,.25))}
-#hud .tb-chip{height:38px;padding:0 9px 3px 4px}#topbar{height:76px}
-#hud #quest,#hud #p-store{height:44px;padding-bottom:6px}#hud #quest{padding-top:2px;gap:2px}
-#hud #quest .qn,#hud #quest .qt{font-size:15px;line-height:1.3}
+#visitbar{border:3px solid transparent;border-image:url(../assets/garden/ui/kit3/chip.webp) 52 fill/50% 19px;border-radius:0;background:none;box-shadow:none;filter:drop-shadow(0 2px 3px rgba(70,40,10,.25))}
 #visitbar{border-image:url(../assets/garden/ui/kit3/card.webp) 44 fill/18px}
-.tb-lvl{aspect-ratio:1;background:url(../assets/garden/ui/kit3/lvl.webp) center/contain no-repeat}
-.tb-lvl span{left:14%;width:76%;top:10%;height:72%}
-.tb-xpbox{border-color:#dcae72;box-shadow:0 2px 0 #b9814a,inset 0 2px 3px rgba(0,0,0,.4)}
-#hud #quest.done,#hud #p-collect{border:3px solid transparent;border-image:url(../assets/garden/ui/kit3/btn_green.webp) 62 65 62 65 fill/50% 22px;background:none;box-shadow:none}
+#hud #p-collect{border:3px solid transparent;border-image:url(../assets/garden/ui/kit3/btn_green.webp) 62 65 62 65 fill/50% 22px;background:none;box-shadow:none}
 #hud #p-collect{height:46px;font-size:17px;padding:0 18px 4px}
 #side .round,#side .round:has(img[src]){width:74px;height:74px;padding:0;background:url(../assets/garden/ui/kit3/round.webp) center/contain no-repeat;filter:drop-shadow(0 3px 4px rgba(70,40,10,.3));justify-content:center;align-items:center;display:flex}
 #side .round{margin-bottom:8px}#side .round img[src]{width:50px;height:50px;object-fit:contain;filter:none;margin-top:-4px}#side .round .emo{font-size:36px;line-height:46px;height:48px}
@@ -449,3 +427,30 @@ body #cam3d button{border:0!important;background:url(../assets/garden/ui/kit3/ro
 .sw-go,.sw-bed{display:flex;gap:8px;margin-top:8px}.sw-go>*,.sw-bed>*{flex:1;min-width:0;min-height:54px;margin:0;font-size:17.5px;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:4px}.sw-bed{flex-wrap:wrap}.sw-bed>*{flex:1 1 44%;font-size:16px}
 @media (max-height:700px){#sheet.sow{max-height:calc(100vh - 238px - var(--safe-b));max-height:calc(100dvh - 238px - var(--safe-b))}.sw-cats{gap:5px}.sw-cats button{height:44px;gap:0;font-size:12.5px;letter-spacing:-.2px}.sw-cats img,.sw-cats i,.sw-cats i .ei{width:22px;height:22px;line-height:22px}#sheet.sow #sh-body{min-height:96px}.sw-list button{min-height:100px}.sw-list img{width:46px;height:46px}.sw-sel>img{width:40px;height:40px}.sw-sel .btn{min-height:40px;padding-top:4px;padding-bottom:4px}#sheet.sow>header{min-height:40px;height:44px}#sheet.sow #sh-foot{padding:5px 14px 9px}.sw-go,.sw-bed{margin-top:5px}.sw-go>*,.sw-bed>*{min-height:46px}.sw-fx{margin:2px 0 0;font-size:14px}}
 @media (min-width:900px){#sheet.sow{max-height:82vh}.sw-list{grid-template-columns:repeat(4,1fr)}}
+
+/* 2027-01-01: viršus – vienas rinkinys: lygio medalis, patirtis su užduotimi ir visos valiutos vienoje kortelėje (ikonos – tools/valiutos3d.py) */
+#hud{gap:5px;padding-left:6px;padding-right:6px}
+#hud #quest,#purse{border:3px solid transparent;background:linear-gradient(#fffdf3,#f9edd2) padding-box,linear-gradient(#e0a869,#a5652b) border-box;box-shadow:0 2px 0 #7d4a1c,0 4px 8px rgba(50,28,8,.28);color:#4a2a10;font-weight:800}
+#topbar{height:74px;gap:0}
+.tb-lvl{height:74px;aspect-ratio:1;background:url(../assets/garden/ui/kit3/lvl.webp) center/contain no-repeat;z-index:1}
+.tb-lvl span{left:0;width:100%;top:8%;height:68%;font-size:27px;line-height:1}
+.tb-mid{gap:5px;margin-left:-9px}
+.tb-xpbox{height:24px;border:3px solid transparent;border-radius:0 13px 13px 0;background:linear-gradient(#4b260a,#6f3c16) padding-box,linear-gradient(#e0a869,#a5652b) border-box;box-shadow:0 2px 0 #7d4a1c}
+.tb-xp i{border-radius:0 9px 9px 0}
+.tb-xpt{padding-left:8px}
+#hud #quest{display:flex;flex-direction:column;justify-content:center;gap:3px;width:100%;height:45px;min-width:0;padding:0 11px 1px 15px;border-radius:0 17px 17px 0;text-align:left}
+#hud #quest .qn,#hud #quest .qt{font-size:15px;line-height:1.3}
+#hud #quest .qb{height:9px;border:1px solid #c98f4f}
+#hud #quest .qc{font-size:13px;line-height:1}
+#hud #quest.done{background:linear-gradient(#86d452,#4c9e2a) padding-box,linear-gradient(#e0a869,#a5652b) border-box;color:#fff}
+#purse{display:flex;width:100%;height:56px;border-radius:18px;pointer-events:auto}
+#purse button{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0 1px;border:0;background:none;color:inherit;font:inherit;cursor:pointer;container-type:inline-size}
+#purse button+button::before{content:"";position:absolute;left:0;top:9px;bottom:9px;width:2px;border-radius:1px;background:#ead3a6}
+#purse img{width:28px;height:28px;object-fit:contain;flex:none}
+#purse b{width:100%;text-align:center;line-height:1.05;white-space:nowrap;font-size:clamp(11px,calc(100cqi / var(--n,3) * 1.64),16px)}
+#purse button:first-child{flex-grow:1.3}#purse button:nth-child(2),#purse button:nth-child(6),#p-store{flex-grow:1.1}
+#purse .full b{color:#c0301e}
+.tb-home{margin:0 -4px 0 2px}
+@media (max-height:640px){#hud #quest{display:none}#hud .tb-mid{justify-content:center}#topbar{height:56px}.tb-lvl{height:56px}.tb-lvl span{font-size:21px}}
+@media (max-height:640px) and (min-width:600px){#purse{height:38px}#purse button{flex-direction:row;gap:3px}#purse img{width:22px;height:22px}#purse b{width:auto;font-size:13px}}
+@media (max-height:500px) and (min-width:700px){#hud{padding-left:62px}} /* kairėje – kameros mygtukai */

@@ -5,7 +5,7 @@
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const num = n => Math.floor(n).toLocaleString('lt-LT');
   // 2026-12-09: dažniausi jaustukai languose -> ChatGPT piktogramos ui/ic (tik tekste, ne žymų atributuose)
-  const EI = { '🪙': 'coin', '🔒': 'lock', '🌱': 'sprout', '✔': 'check', '✅': 'check', '⭐': 'star', '🌴': 'island', '💧': 'drop', '🧺': 'basket', '✋': 'tap', '❤': 'heart', '📦': 'crate', '🧪': 'fert', '⛏': 'pick', '🎉': 'party', '🍯': 'honey', '⏱': 'timer', '🪵': 'logs', '🌿': 'leaf', '🏠': 'house', '🏡': 'house', '🛠': 'tools', '✨': 'sparkle', '📜': 'scroll', '☀': 'sun', '🎁': 'gift' };
+  const EI = { '🪙': 'coin', '🔒': 'lock', '🌱': 'sprout', '✔': 'check', '✅': 'check', '⭐': 'star', '🌴': 'island', '💧': 'drop', '🧺': 'basket', '✋': 'tap', '❤': 'heart', '📦': 'crate', '🧪': 'fert', '⛏': 'pick', '🎉': 'party', '🍯': 'honey', '⏱': 'timer', '🪵': 'logs', '🌿': 'leaf', '🏠': 'house', '🏡': 'house', '🛠': 'tools', '✨': 'dust', '💛': 'karma', '🟠': 'amber', '💎': 'credit', '📜': 'scroll', '☀': 'sun', '🎁': 'gift' };
   const EIRX = new RegExp('(<[^>]*>)|(' + Object.keys(EI).join('|') + ')️?', 'gu');
   const eic = h => String(h).replace(EIRX, (m, tag, e) => tag || (A.has('ui/ic/' + EI[e]) ? `<img class="ei" src="${A.url('ui/ic/' + EI[e])}" alt="${e}">` : m));
   const ic = (id, emoji) => A.has(id) ? `<img src="${A.url(id)}" alt="">` : `<span class="emo">${emoji || '❔'}</span>`;
@@ -47,7 +47,7 @@
     $('#h-xp').style.setProperty('--p', Math.min(1, s.xp / c.need(s.level))); $('#h-xpt').textContent = `${num(s.xp)} / ${num(c.need(s.level))} XP`;
     for (const [e, v] of Object.entries(this.purse())) { const t = v >= 1e6 ? (v / 1e6).toFixed(v >= 1e7 ? 0 : 1).replace('.', ',') + ' mln' : num(v), b = $('#' + e); if (b.textContent !== t) { b.textContent = t; b.style.setProperty('--n', t.length); } } // --n – skaitmenų kiekis: šriftas mažėja, kad didelis skaičius tilptų rėmelyje
     const st = c.stored(), cap = c.capacity();
-    $('#p-store').textContent = `📦 ${st} / ${cap}`; $('#p-store').style.color = st >= cap ? '#c0301e' : '';
+    const sb = $('#h-store'), sl = `${st}/${cap}`; if (sb.textContent !== sl) { sb.textContent = sl; sb.style.setProperty('--n', sl.length); } $('#p-store').classList.toggle('full', st >= cap);
     const ready = c.readyBeds().length + (c.honey() >= 1 ? 1 : 0) + c.makers().filter(id => c.stock(id) >= 1).length + (s.craft && s.gt >= s.craft.t0 + s.craft.dur ? 1 : 0);
     $('#p-collect').classList.toggle('hidden', ready < 2);
     $('#p-collect').textContent = `🧺 Surinkti viską (${ready})`;

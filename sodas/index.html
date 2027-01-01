@@ -17,22 +17,18 @@
     <button class="tb-lvl" data-open="statistika" aria-label="Lygis"><span id="h-lvl">1</span></button>
     <div class="tb-mid">
       <div class="tb-xpbox"><span class="tb-xp"><i id="h-xp"></i></span><b class="tb-xpt" id="h-xpt">0 / 20 XP</b></div>
-      <div class="tb-stats">
-        <button class="tb-chip" data-cur="Letenėlės" data-tip="gauni už derlių, užsakymus ir žaidimus"><img data-asset="ui/coin" alt=""><b id="h-coins">0</b></button>
-        <button class="tb-chip tb-stars" data-cur="Sodo žvaigždutės" data-tip="gauni už užduotis"><img src="assets/garden/ui/tb_staric.png" alt=""><b id="h-stars">0</b></button>
-      </div>
+      <button id="quest" data-open="uzduotys" aria-label="Užduotis"><span class="qt" id="q-title"></span><span class="qn" id="q-name"></span><span class="qp"><span class="qb"><i id="q-bar"></i></span><span class="qc" id="q-count"></span></span></button>
     </div>
     <button class="tb-home" onclick="location.href='../'" aria-label="Atgal į Mamos namus">Namai</button>
   </div>
-  <div class="tb-stats tb-more">
-    <button class="tb-chip" data-cur="Stebuklų dulkės" data-tip="randi derliuje ir gauni už užsakymus, už jas perki stebuklingus augalus"><span class="emo">✨</span><b id="h-dust">0</b></button>
-    <button class="tb-chip" data-cur="Karma" data-tip="gauni už pagalbą kaimynams"><span class="emo">💛</span><b id="h-karma">0</b></button>
-    <button class="tb-chip" data-cur="Gintarėliai" data-tip="leidi močiutės krautuvėlėje"><span class="emo">🟠</span><b id="h-amb">0</b></button>
-    <button class="tb-chip" data-cur="B&amp;M kreditai" data-tip="keiti Mamos namų keitykloje"><i class="tb-bm">B&amp;M</i><b id="h-credits">0</b></button>
-  </div>
-  <div class="hrow">
-    <button id="quest" class="pill" data-open="uzduotys" aria-label="Užduotis"><span class="qt" id="q-title"></span><span class="qn" id="q-name"></span><span class="qp"><span class="qb"><i id="q-bar"></i></span><span class="qc" id="q-count"></span></span></button>
-    <button class="pill" data-open="inventorius" id="p-store">📦 0/0</button>
+  <div id="purse">
+    <button data-cur="Letenėlės" data-tip="gauni už derlių, užsakymus ir žaidimus" aria-label="Letenėlės"><img src="assets/garden/ui/ic/coin.webp" alt=""><b id="h-coins">0</b></button>
+    <button data-cur="Sodo žvaigždutės" data-tip="gauni už užduotis" aria-label="Sodo žvaigždutės"><img src="assets/garden/ui/ic/star.webp" alt=""><b id="h-stars">0</b></button>
+    <button data-cur="Stebuklų dulkės" data-tip="randi derliuje ir gauni už užsakymus, už jas perki stebuklingus augalus" aria-label="Stebuklų dulkės"><img src="assets/garden/ui/ic/dust.webp" alt=""><b id="h-dust">0</b></button>
+    <button data-cur="Karma" data-tip="gauni už pagalbą kaimynams" aria-label="Karma"><img src="assets/garden/ui/ic/karma.webp" alt=""><b id="h-karma">0</b></button>
+    <button data-cur="Gintarėliai" data-tip="leidi močiutės krautuvėlėje" aria-label="Gintarėliai"><img src="assets/garden/ui/ic/amber.webp" alt=""><b id="h-amb">0</b></button>
+    <button data-cur="B&amp;M kreditai" data-tip="keiti Mamos namų keitykloje" aria-label="B&amp;M kreditai"><img src="assets/garden/ui/ic/credit.webp" alt=""><b id="h-credits">0</b></button>
+    <button data-open="inventorius" id="p-store" aria-label="Sandėlis"><img src="assets/garden/ui/ic/crate.webp" alt=""><b id="h-store">0/0</b></button>
   </div>
   <button class="pill go hidden" id="p-collect">🧺 Surinkti viską</button>
 </header>
@@ -81,7 +77,7 @@
 <script src="src/isvaizdos.js"></script>
 <script src="src/audio.js"></script>
 <script src="3d/start.js"></script>
-<script>(function(){var V='2.0.513',n=function(v){return String(v||0).split('.').reduce(function(a,x){return a*1000+(+x||0)},0)},busy=0,ready=0,sw=navigator.serviceWorker;
+<script>(function(){var V='2.0.514',n=function(v){return String(v||0).split('.').reduce(function(a,x){return a*1000+(+x||0)},0)},busy=0,ready=0,sw=navigator.serviceWorker;
 function go(){try{window.SodasGame&&SodasGame.save()}catch(e){}location.reload()}
 function show(){if(ready)return;ready=1;var b=document.createElement('button');b.id='bm-upd';b.textContent='✨ Nauja versija – 🔄 Atnaujinti';b.onclick=go;
 b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 118px);z-index:40;height:48px;padding:0 18px;border:3px solid #c98f4f;border-radius:24px;background:linear-gradient(#8fdc5a,#4c9e2a);color:#fff;font:800 18px Baloo,sans-serif;text-shadow:0 1px 0 #2f6b17;box-shadow:0 3px 0 #a3713a,0 4px 10px rgba(0,0,0,.3);white-space:nowrap';document.body.appendChild(b)}
