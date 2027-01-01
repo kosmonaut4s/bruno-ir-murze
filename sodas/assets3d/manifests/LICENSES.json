@@ -416,5 +416,33 @@
   "attribution": null,
   "date": "2027-01-01",
   "changes": null
+ },
+ {
+  "files": [
+   "materials/zeme_c.webp",
+   "materials/zeme_n.webp"
+  ],
+  "name": "Grass005, Gravel023, Ground048, Ground080, PavingStones141, PavingStones150, WoodChips002",
+  "author": "ambientCG (Lennart Demes)",
+  "source": "https://ambientcg.com/",
+  "download": "https://ambientcg.com/get?file=<vardas>_1K-JPG.zip",
+  "license": "CC0 1.0",
+  "attribution": null,
+  "date": "2027-01-01",
+  "changes": "suderintos spalvos, nulygintas šviesumas, dirvai – vagos (tools/zeme3d.py)"
+ },
+ {
+  "files": [
+   "materials/zeme_c.webp",
+   "materials/zeme_n.webp"
+  ],
+  "name": "dirt_floor",
+  "author": "Poly Haven",
+  "source": "https://polyhaven.com/a/dirt_floor",
+  "download": "https://api.polyhaven.com/files/dirt_floor",
+  "license": "CC0 1.0",
+  "attribution": null,
+  "date": "2027-01-01",
+  "changes": "suderintos spalvos, nulygintas šviesumas, dirvai – vagos (tools/zeme3d.py)"
  }
 ]

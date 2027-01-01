@@ -6,7 +6,7 @@ import { SKIN } from './temos3d.js';
 const P = window.SodasWorld.prototype, PI = Math.PI, col = c => new T.Color(c), v3 = c => { const q = new T.Color(c); q.convertLinearToSRGB(); return new T.Vector3(q.r, q.g, q.b).multiply(new T.Vector3(q.r, q.g, q.b)); }; // vandens šešėliuoklė spalvas laiko kvadratu (kaip c1, c2)
 // p: šviesu, stogai, mediena, geltona, žalia, mėlyna, švytėjimas; g – žemė (šviesu, –, dirva, –, žolė, –); w: seklu, gilu; sky; f: švytėjimas, raštas
 export const LOOK = {
-  r50: { p: ['#fff1d8', '#f2665f', '#d08a5e', '#ffd15c', '#6cc79b', '#6fd0cb', '#ffb3c0'], g: ['#fff0d6', '#f2665f', '#8a5638', '#f7d98c', '#86cf8f', '#7fd8d0'], w: ['#8fe6de', '#2fa3ab'], sky: ['#6fd0cf', '#bdebe2', '#fff1dc'], f: [0, 1] },
+  r50: { p: ['#fff1d8', '#f2665f', '#d08a5e', '#ffd15c', '#6cc79b', '#6fd0cb', '#ffb3c0'], g: ['#fff0d6', '#f2665f', '#b98a5c', '#f7d98c', '#86cf8f', '#7fd8d0'], w: ['#8fe6de', '#2fa3ab'], sky: ['#6fd0cf', '#bdebe2', '#fff1dc'], f: [0, 1] },
   r90: { p: ['#fdf0ff', '#ff4a9c', '#8c60ef', '#ffe046', '#2fcf78', '#22b4f2', '#ff8af0'], g: ['#fbeaff', '#ff4a9c', '#7a4a78', '#ffe27a', '#5fd66a', '#46c4f5'], w: ['#6fe3ff', '#2b7cf0'], sky: ['#5c8ff6', '#a8bbff', '#ffdcf3'], f: [.12, 2] },
   saldu: { p: ['#fff4fa', '#ff74ab', '#c58560', '#ffe08a', '#9fe3b2', '#b79ef5', '#ffd0ea'], g: ['#fff2f8', '#ff74ab', '#8f5238', '#ffe9a8', '#a9e6a4', '#c3b0f7'], w: ['#ffd0e2', '#f183b0'], sky: ['#ff9fcb', '#ffd3e6', '#fff6e6'], f: [.22, 0] },
   cyber: { p: ['#e9f5ff', '#b454ff', '#6b86d8', '#58f2e2', '#35d3b8', '#3a9fff', '#3ff5ff'], g: ['#dcefff', '#b454ff', '#4d4a86', '#8df2ea', '#5fd9b4', '#6fb6ff'], w: ['#7ffbe9', '#1c98e6'], sky: ['#6579f2', '#a6b7ff', '#e8f4ff'], f: [.75, 3], sp: .6 },
@@ -20,7 +20,8 @@ P.lookStep = function (dt) {
   for (const part of ['isl', 'bld', 'dec', 'wat']) {
     const L = c.look && c.look(part), id = L ? L.id : '', to = L ? AMT[L.l] : 0; if (S[part] !== id + to) { const same = (S[part] || '').startsWith(id) && id; S[part] = id + to; if (id && !same) ramp[part] = Math.min(ramp[part], .15); if (id) this.paint3(part, LOOK[id], L.l); if (part === 'isl') { this.ns = null; this.dirty = true; this.skyW = null; for (const b in this.bridges) this.bridgeDrop(b); this.isle3(to === 1 ? id : ''); } }
     ramp[part] += (to - ramp[part]) * k; if (Math.abs(to - ramp[part]) < .004) ramp[part] = to;
-    if (part === 'wat') { const u = this.terr.waterMat.uniforms, t = this.wT || W0; u.c1.value.copy(W0[0]).lerp(t[0], ramp.wat); u.c2.value.copy(W0[1]).lerp(t[1], ramp.wat); u.sp.value = this.anim ? (this.wSp || 0) * ramp.wat : 0; } else { looks[part].tk.value = ramp[part]; if (part === 'isl') looks.gnd.tk.value = ramp.isl; }
+    if (part === 'wat') { const u = this.terr.waterMat.uniforms, t = this.wT || W0; u.c1.value.copy(W0[0]).lerp(t[0], ramp.wat); u.c2.value.copy(W0[1]).lerp(t[1], ramp.wat); u.sp.value = this.anim ? (this.wSp || 0) * ramp.wat : 0; } else { looks[part].tk.value = ramp[part]; if (part === 'isl') looks.gnd.tk.value = ramp.isl * .6; // žemei tema švelnesnė – kad matytųsi tikra žolė ir takai
+       }
   }
   this.dressStep(dt);
 };

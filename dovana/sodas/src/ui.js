@@ -21,7 +21,8 @@
     document.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => this.open(b.dataset.open)));
     { let n = 0, t0 = 0; const L = document.querySelector('.tb-lvl'); if (L) L.addEventListener('click', () => { const t = Date.now(); n = t - t0 < 600 ? n + 1 : 1; t0 = t; if (n >= 5) { n = 0; setTimeout(() => this.open('admin'), 0); } }); } // admin: 5 greiti bakstelėjimai į lygio ženklelį
     $('#sh-close').onclick = () => this.close();
-    $('#sh-body').addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && !b.disabled) this.act(b.dataset.act, b.dataset, b); });
+    $('#sh-body').insertAdjacentHTML('beforebegin', '<div id="sh-top"></div>'); $('#sh-body').insertAdjacentHTML('afterend', '<div id="sh-foot"></div>'); // neslenkančios kortelės dalys
+    for (const q of ['#sh-top', '#sh-body', '#sh-foot']) $(q).addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && !b.disabled) this.act(b.dataset.act, b.dataset, b); });
     $('#sh-tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b && this.cur) { this.cur.tab = b.dataset.tab; this.render(); } });
     $('#p-collect').onclick = () => { const n = this.c.collectAll(); if (n) this.toast('Surinkta! 🧺'); this.g.save(); };
     $('#pb-flip').onclick = () => { this.g.world.place.flip = !this.g.world.place.flip; };
@@ -96,7 +97,7 @@
     $('#sh-tabs').innerHTML = tabs.map(([k, t]) => `<button data-tab="${k}" class="${k === this.cur.tab ? 'on' : ''}">${A.has('ui/tab/' + k) ? `<img src="${A.url('ui/tab/' + k)}" alt="">` : ''}<span>${eic(t)}</span></button>`).join('');
     const body = $('#sh-body'), sc = body.scrollTop, focus = document.activeElement && document.activeElement.id;
     const t = out.tabs && v.call(this, this.cur.opts, this.cur.tab); if (t && t.title && t.title !== out.title) $('#sh-title').textContent = t.title; // kortelė gali turėti savo pavadinimą
-    body.innerHTML = eic(t ? t.html : out.html);
+    body.innerHTML = eic(t ? t.html : out.html); $('#sh-top').innerHTML = eic(out.top || ''); $('#sh-foot').innerHTML = eic(out.foot || ''); $('#sheet').classList.toggle('sow', !!out.foot);
     body.scrollTop = sc; this.fillGrow();
     if (focus === 'inv-q') { const i = $('#inv-q'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
     this.last = performance.now();
@@ -111,28 +112,30 @@
   const STG = ['Pasodinta', 'Dygsta', 'Auga', 'Derlius!'];
   const stages = (p, now, sm) => `<div class="stg${sm ? ' sm' : ''}" data-grow="${p.id}">` + STG.map((t, i) => `<div class="${i < now ? 'ok' : i === now ? 'now' : ''}"><img src="${A.url(`plants/${p.id}/stage${i + 1}`)}" alt=""><small>${t}</small></div>`).join('') + '</div>'; // 3D sode paveikslus pakeičia tikri modeliai (fillGrow)
   UI.prototype.fillGrow = function () { const w = this.g.world; if (!w.growth) return; document.querySelectorAll('#sh-body [data-grow]').forEach(e => w.growth(e.dataset.grow).then(L => e.querySelectorAll('img').forEach((m, i) => { m.src = L[i]; })).catch(() => { })); };
+  // ---------- Sodinimo langelis: viršuje visos kategorijos, viduryje augalai plytelėmis, apačioje – pasirinktas augalas ir „Sodinti“ ----------
+  const T1 = t => t < 90 ? Math.round(t) + ' sek.' : t < 5400 ? Math.round(t / 60) + ' min.' : fmtT(t); // „48 min.“, ne „48:05“
+  const CAT_PIC = { vaisiai: 'tree_apple', geles: 'flower_tulip', darzoves: 'veg_carrot', miskas: 'forest_mushroom', zoleles: 'herb_mint', grudai: 'grain_wheat' };
+  UI.prototype.sowView = function (o) {
+    const Core = window.SodasCore, c = this.c, s = c.s, cur = this.cur, { x, y } = o.bed, b = s.beds[x + ',' + y], d = c.bedDef(x, y), free = Math.max(1, this.plotFree(x, y).length), wx = c.weather();
+    const why = p => c.canPlant(p.id, d.zone), seeds = p => s.inv['seed:' + p.id] || 0, okP = p => !why(p) && (seeds(p) > 0 || s.coins >= p.seedCost), good = p => c.wxMult(p, wx) > 1;
+    const last = Object.values(s.beds).reduce((m, q) => q.plant && q.t0 > (m ? m.t0 : -1) ? q : m, null), lastId = last && last.plant; // ką sodino paskutinį kartą – pirmas ir iš karto pasirinktas
+    const L = c.D.plants.filter(p => c.allows(p, d.zone) && (!p.mg || seeds(p))), rank = p => (why(p) ? 1e4 + p.unlockLevel : p.id === lastId ? 0 : p.mg ? 1 : good(p) ? 2 : p.zone === d.zone ? 3 : 4), R = new Map(L.map(p => [p, rank(p)])); L.sort((a, q) => R.get(a) - R.get(q));
+    const C = Core.CATS.filter(([k]) => L.some(p => Core.catOf(p) === k)), inC = k => L.filter(p => k === 'visi' || (k === 'tinka' ? okP(p) : Core.catOf(p) === k));
+    let f = this.pf || 'tinka'; if (!inC(f).length) f = inC('tinka').length ? 'tinka' : 'visi';
+    const list = inC(f), p = list.find(q => q.id === cur.sel) || list.find(okP) || list[0]; cur.sel = p.id;
+    const cat = (k, pic, t) => `<button data-act="pfilter" data-f="${k}" class="${k === f ? 'on' : ''}" aria-pressed="${k === f}">${pic}<span>${t}</span></button>`;
+    const top = C.length < 2 ? '' : '<div class="sw-cats">' + cat('tinka', '<i>✅</i>', 'Galiu dabar') + C.map(([k, t]) => cat(k, ic(`plants/${CAT_PIC[k]}/icon`, t.split(' ')[0]), k === 'miskas' ? 'Miškas' : t.split(' ')[1])).join('') + cat('visi', '<i>🧺</i>', 'Visi') + '</div>';
+    const tile = q => { const w = why(q), n = seeds(q); return `<button data-act="ppick" data-id="${q.id}" class="${q === p ? 'on' : ''}${w ? ' no' : okP(q) ? '' : ' poor'}" aria-pressed="${q === p}">${!w && good(q) ? `<em>${wx.e}</em>` : ''}${ic(`plants/${q.id}/icon`, q.emoji)}<b>${esc(q.name)}</b><small>${w ? '🔒 ' + (w.startsWith('Lv. ') ? w.slice(4) + ' lygis' : '') : n ? `🌱 ×${n}` : `🪙 ${q.seedCost}`}</small></button>`; };
+    const w = why(p), n = seeds(p), m = c.wxMult(p, wx), all = Math.min(free, n + Math.floor(s.coins / Math.max(1, p.seedCost))), cost = Math.max(0, all - n) * p.seedCost, fence = c.fenceCells(x, y).length * Core.FENCE_COST;
+    const foot = cur.bm ? `<div class="sw-sel"><div class="sw-t"><b>Ši lysvė</b></div>${btn('bedmenu', 'Atgal', {}, 'gray small')}</div><div class="sw-bed">${btn('bedmove', '✋ Perkelti', {}, 'alt')}${fence ? btn('bedfence', `🌸 Aptvaras · 🪙 ${fence}`, {}, '', s.coins < fence) : btn('bedunfence', '🌸 Nuimti aptvarą', {}, 'gray')}${!Core.SLOT_ZONES[d.zone] ? (b.plant ? '' : btn('bedgrass', '🌿 Užsėti žole')) : s.level >= Core.BED_SELL_LV ? btn('bedsell', '🪙 Parduoti', {}, 'gray') : `<span class="btn gray">🔒 Parduoti nuo ${Core.BED_SELL_LV} lyg.</span>`}</div>`
+      : `<div class="sw-sel">${ic(`plants/${p.id}/icon`, p.emoji)}<div class="sw-t"><p><b>${esc(p.name)}</b>${btn('bedmenu', '🛠 Lysvė', {}, 'gray small')}</p><span class="chs">${chip('⏱', T1(p.growthTime / c.speed(d.zone)))}${chip('🧺', `${p.harvestYield} vnt.`, 'g')}${chip('🪙', `po ${p.harvestValue}`)}${p.regrowTime ? chip('🔁', 'atauga pats', 'g') : ''}</span></div></div>`
+      + (m !== 1 || p.fx || p.mg ? `<p class="sw-fx">${m > 1 ? `<b>${wx.e} Dabar auga greičiau, derlius +1</b>` : m < 1 ? `${wx.e} Dabar auga lėčiau` : ''}${m !== 1 ? fxT(p) : fxT(p).replace('<br>', '')}</p>` : '')
+      + `<div class="sw-go">${w ? `<span class="btn gray">🔒 ${w.replace('Lv. ', 'Nuo lygio ')}</span>` : !okP(p) ? `<span class="btn gray">Trūksta 🪙 ${p.seedCost - s.coins}</span>` : btn('plant', 'Sodinti · ' + (n ? '🌱 1' : `🪙 ${p.seedCost}`), { id: p.id }) + (all > 1 ? btn('plantall', `Visur ×${all} · ` + (cost ? `🪙 ${cost}` : `🌱 ${all}`), { id: p.id }, 'alt') : '')}</div>`;
+    return { title: 'Ką sodinsime?', top, html: `<div class="sw-list">${list.map(tile).join('')}</div>`, foot };
+  };
   UI.prototype.v_augalai = function (o) {
     const c = this.c, s = c.s;
-    if (o.bed) {
-      const Core = window.SodasCore, b = s.beds[o.bed.x + ',' + o.bed.y], d = c.bedDef(o.bed.x, o.bed.y), free = this.plotFree(o.bed.x, o.bed.y).length;
-      const L = c.D.plants.filter(p => c.allows(p, d.zone) && (!p.mg || s.inv['seed:' + p.id])).sort((a, b) => !!b.mg - !!a.mg || (b.zone === d.zone) - (a.zone === d.zone)); // pirma – šios vietos augalai (salos daržovės)
-      const G = cats(L), shut = g => g[1].every(p => c.canPlant(p.id, d.zone));
-      G.sort((a, q) => shut(a) - shut(q) || L.indexOf(a[1][0]) - L.indexOf(q[1][0])); // grupė, kurioje dar viskas užrakinta, – gale; kitos – kaip zonos sąraše (Gėlių sode pirma gėlės, saloje – jos daržovės)
-      const wx = c.weather(), wm = p => { const m = c.wxMult(p, wx); return m > 1 ? ` · <b>${wx.e} dabar auga greičiau, derlius +1</b>` : m < 1 ? ` · ${wx.e} dabar lėčiau` : ''; };
-      const f = this.pf || 'visi', okP = p => !c.canPlant(p.id, d.zone) && ((s.inv['seed:' + p.id] || 0) > 0 || s.coins >= p.seedCost); // filtras (this.pf) – kaip dirbtuvėse
-      const has = k => G.some(g => g[1].some(p => Core.catOf(p) === k)), CH = [['visi', 'Visi'], ['galiu', '✅ Galiu sodinti'], ['palanku', wx.e + ' Palanku dabar'], ['fx', '✨ Su funkcija']].concat(Core.CATS.filter(([k]) => has(k)));
-      const G2 = G.map(([h, l]) => [h, l.filter(p => f === 'visi' || (f === 'galiu' ? okP(p) : f === 'palanku' ? c.wxMult(p, wx) > 1 : f === 'fx' ? !!p.fx || !!p.mg : Core.catOf(p) === f))]).filter(g => g[1].length);
-      return { title: 'Ką sodinsime? 🌱', html: `<ol class="how"><li><b>🌱</b>Pasirink augalą</li><li><b>💧</b>Palaistyk – augs greičiau</li><li><b>🧺</b>Nuskink, kai subręs</li></ol><p class="note">${wx.e} ${wx.n}: ${wx.tip}</p>`
-        + '<div class="rchips">' + CH.map(([k, n]) => btn('pfilter', n, { f: k }, 'small' + (k === f ? ' on' : ''))).join('') + '</div>'
-        + (G2.length ? '' : '<p class="note">Čia tokių augalų nėra – pasirink kitą filtrą 🌱</p>') + G2.map(([t, list]) => (G2.length > 1 ? `<h3>${t}</h3>` : '') + list.map(p => {
-        const why = c.canPlant(p.id, d.zone), seeds = s.inv['seed:' + p.id] || 0, poor = !seeds && s.coins < p.seedCost;
-        const one = btn('plant', seeds ? `Sodinti (sėkla ×${seeds})` : `🪙 ${p.seedCost}`, { id: p.id }, '', poor);
-        return row(ic(`plants/${p.id}/icon`, p.emoji), `${esc(p.name)} <small style="display:inline">· ${rar(p)}</small>`,
-          `<span class="chs">${chip('⏱', fmtT(p.growthTime / c.speed(d.zone)))}${chip('🧺', `gausi ${p.harvestYield} vnt.`, 'g')}${chip('🪙', `po ${p.harvestValue}`)}${p.water ? chip('💧', `palaistyk ${p.water}×`, 'b') : ''}${p.regrowTime ? chip('🔁', 'atauga pats', 'g') : ''}</span>${wm(p).replace(' · ', '')}${fxT(p)}`,
-          why ? `<span class="btn gray small">🔒 ${why}</span>` : free > 1 ? `<span class="two">${one}${btn('plantall', `Visame plote (${free})`, { id: p.id }, 'alt', poor)}</span>` : one, !!why);
-      }).join('')).join('') + `<h3>Ši lysvė</h3><p>${btn('bedmove', '✋ Perkelti lysvę', {}, 'alt small')} ${(c.fenceCells(o.bed.x, o.bed.y).length ? btn('bedfence', `🪵 Aptverti tvorele · 🪙 ${Core.FENCE_COST * c.fenceCells(o.bed.x, o.bed.y).length}`, {}, 'small', s.coins < Core.FENCE_COST * c.fenceCells(o.bed.x, o.bed.y).length) : btn('bedunfence', '🪵 Nuimti tvorelę', {}, 'gray small'))} ${!Core.SLOT_ZONES[d.zone] ? (b.plant ? '' : btn('bedgrass', '🌿 Užsėti žole', {}, 'small'))
-        : s.level >= Core.BED_SELL_LV ? btn('bedsell', '🪙 Parduoti lysvę', {}, 'gray small') : `<span class="btn gray small">🔒 Parduoti nuo ${Core.BED_SELL_LV} lyg.</span>`}</p>` };
-    }
+    if (o.bed) return this.sowView(o);
     let html = '<p class="note">Augalų atlasas: visi augalai ir kur jie auga. Sodinti – bakstelk laisvą lysvę sode.</p>';
     for (const [t, ps] of cats(c.D.zones.zones.concat(c.ISL.filter(I => s.zones[I.id] || I.id === c.nextIsland())).flatMap(z => c.D.plants.filter(p => p.zone === z.id && !p.mg)))) { // grupėje – teritorijų tvarka; tolimesnės salos – staigmena
       html += `<h3>${t} · ${ps.length}</h3>` + ps.map(p => row(ic(`plants/${p.id}/icon`, p.emoji), esc(p.name) + (s.col.flower_atlas[p.id] ? ' ✔' : ''),
@@ -415,7 +418,7 @@
       case 'plantall': { const o = this.cur.opts.bed; let n = 0; // pirma sėklos, tada monetos; pritrūkus – sustojama
         for (const [x, y] of this.plotFree(o.x, o.y)) { if (!c.plant(x, y, d.id)) break; n++; }
         if (!n) return this.render(); g.save(); this.close(); this.toast(`Pasodinta: ${n} 🌱`); return; }
-      case 'bedfence': { const o = this.cur.opts.bed; if (c.fencePlot(o.x, o.y)) { g.save(); this.toast('Lysvė aptverta 🪵'); } this.render(); return; }
+      case 'bedfence': { const o = this.cur.opts.bed; if (c.fencePlot(o.x, o.y)) { g.save(); this.toast('Magiškas aptvaras sužydo 🌸'); } this.render(); return; }
       case 'bedunfence': { const o = this.cur.opts.bed; if (c.unfencePlot(o.x, o.y)) g.save(); this.render(); return; }
       case 'bedgrass': { const o = this.cur.opts.bed; if (c.grassOver(o.x, o.y)) { g.save(); this.close(); } else this.render(); return; }
       case 'tool': return this.setTool(d.t);
@@ -444,7 +447,9 @@
       case 'stock': return done(c.collectStock(d.id));
       case 'craft': return done(c.craft(d.id));
       case 'rfilter': this.rf = d.f; return this.render();
-      case 'pfilter': this.pf = d.f; return this.render();
+      case 'pfilter': this.pf = d.f; $('#sh-body').scrollTop = 0; return this.render();
+      case 'ppick': this.cur.sel = d.id; this.cur.bm = 0; return this.render();
+      case 'bedmenu': this.cur.bm = !this.cur.bm; return this.render();
       case 'craftget': return done(c.collectCraft());
       case 'pet': if (c.interact(d.who, d.kind)) g.pets.react(d.who, d.kind); return done(true);
       case 'petgo': { const p = g.pets.list.find(p => p.who === d.who); g.world.focus(p.x, p.y, Math.max(g.world.cam.z, 1.4)); this.close(); return; }
@@ -495,7 +500,7 @@
     if (!def) { const z = c.zoneAt(x, y); if (z && !s.zones[z]) this.zoneModal(z); return; }
     if (!s.zones[def.zone]) return this.zoneModal(def.zone);
     const b = s.beds[key];
-    if (!b.plant) { this.open('augalai', { bed: { x, y } }); return this.peek(x, y); }
+    if (!b.plant) { return this.open('augalai', { bed: { x, y } }); } // langelis aukštas – kameros nekeliam
     if (c.progress(b) >= 1) { c.harvest(x, y); g.save(); return; }
     if (g.world.tool) return this.toast(`${c.P[b.plant].emoji} ${c.P[b.plant].name}: liko ${fmtT(c.remaining(b))}`); // kasant (lapai dengia gretimą žolę) – kortelė neatsidaro, įrankis lieka
     this.open('lysve', { bed: { x, y } }); this.peek(x, y); // mama renkasi: šį augalą ar visą lysvę

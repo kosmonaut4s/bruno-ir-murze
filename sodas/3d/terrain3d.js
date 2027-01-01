@@ -1,7 +1,7 @@
 // 3D žemė: salos viršus (kauburėliai, krantai, lysvės), uolėta apačia, vanduo ir kriokliai – iš core būsenos (tileKind, beds, tiles), nieko nesaugo.
 // Ašys: langelis (x, y) → three (x, aukštis, y). Viskas skaičiuojama iš tų pačių langelių, kuriuos naudoja core.
 import * as T from 'three';
-import { flat as rockFlat, det, HEAD, themed } from './mat3d.js';
+import { flat as rockFlat, det, soil as SOIL, HEAD, themed } from './mat3d.js';
 import { SKIN, paintSkin, FORM } from './temos3d.js';
 
 const G = 132, OFF = 50, SUB = 3; // pagalbinis tinklelis (visi namų ir salų langeliai), padalos langelyje
@@ -30,11 +30,8 @@ export const MARKS = [ // [sala, modelis, x, y, sukimas, mastelis, kliūties spi
 ];
 export class Terrain {
   constructor(core, scene) {
-    this.c = core; this.scene = scene; this.areas = {}; this.tex = {}; this.time = { value: 0 };
+    this.c = core; this.scene = scene; this.areas = {}; this.time = { value: 0 };
     this.water = new Float32Array(G * G); this.near = new Float32Array(G * G); this.bed = new Float32Array(G * G); this.lev = new Float32Array(G * G); this.rt = new Uint8Array(G * G);
-    for (const [k, f] of [['lawn', 'lawn'], ['soil', 'soil'], ...['pa', 'pc', 'pg', 'ps', 'pw'].map(p => [p, 'path_' + p])]) {
-      const im = new Image(); im.onload = () => { this.tex[k] = im; this.stale = true; }; im.src = `assets/garden/world/terrain/${f}.webp`;
-    }
     this.rockMat = themed(rockFlat, 'isl'); this.spread();
     this.waterMat = waterMaterial(this.time);
   }
@@ -61,7 +58,7 @@ export class Terrain {
   }
   sig(id) { // kas keičia šio ploto išvaizdą
     const s = this.c.s, a = this.ar || (this.ar = {}), of = k => a[k] || (a[k] = this.c.area(...k.split(',').map(Number)) || '-');
-    let r = (this.stale ? Math.random() + '' : '') + (this.c.skinAt ? this.c.skinAt(id) : '') + '/';
+    let r = (this.c.skinAt ? this.c.skinAt(id) : '') + '/';
     for (const k in s.beds) if (of(k) === id) r += k + (s.beds[k].fence ? 'f;' : ';');
     for (const k in s.tiles) if (of(k) === id) r += k + s.tiles[k];
     if (id === 'home') for (const z in s.zones) if (s.zones[z]) r += '|' + z;
@@ -71,10 +68,9 @@ export class Terrain {
     let ch = false;
     for (const id of ids) { const g = this.sig(id), A = this.areas[id]; if (!A || A.sig !== g) { this.build(id, g); ch = true; } }
     for (const id in this.areas) if (!ids.includes(id)) { this.drop(id); ch = true; }
-    if (Object.keys(this.tex).length === 7) this.stale = false;
     return ch;
   }
-  drop(id) { const A = this.areas[id]; if (!A) return; this.scene.remove(A.group); A.group.traverse(o => { if (o.geometry) o.geometry.dispose(); }); if (A.map) A.map.dispose(); if (A.top) A.top.material.dispose(); delete this.areas[id]; }
+  drop(id) { const A = this.areas[id]; if (!A) return; this.scene.remove(A.group); A.group.traverse(o => { if (o.geometry) o.geometry.dispose(); }); if (A.map) A.map.dispose(); if (A.ctl) A.ctl.forEach(t => t.dispose()); if (A.top) A.top.material.dispose(); delete this.areas[id]; }
 
   lerp(F, x, y) { // reikšmė taške – tarp langelių centrų
     const u = x - .5, v = y - .5, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, k = gi(i, j);
@@ -136,21 +132,22 @@ export class Terrain {
     for (const [a, b] of rim) bot.i.push(a + n, b + n, a + 2 * n, b + n, b + 2 * n, a + 2 * n, a + 2 * n, b + 2 * n, a, b + 2 * n, b, a);
     const gt = geo(top.p, top.i); gt.setAttribute('uv', new T.Float32BufferAttribute(top.uv, 2)); gt.computeVertexNormals();
     const gb = geo(bot.p, bot.i); gb.setAttribute('color', new T.Float32BufferAttribute(bot.c, 4)); gb.setAttribute('uv', new T.Float32BufferAttribute(Array.from({ length: bot.p.length / 3 }, (_, i) => [(bot.p[i * 3] + bot.p[i * 3 + 2] * .8) * .5, (bot.p[i * 3 + 1] + bot.p[i * 3 + 2] * .3) * .5]).flat(), 2)); gb.computeVertexNormals();
-    const map = new T.CanvasTexture(this.paint(id, cells, box)); map.colorSpace = T.SRGBColorSpace; map.anisotropy = 4;
-    const mt = new T.Mesh(gt, sk ? ground(map, sk.det) : themed(ground(map), 'gnd')), mb = new T.Mesh(gb, sk ? rockFlat : this.rockMat);
+    const ctl = this.control(id, cells, box), map = new T.CanvasTexture(this.paint(box, sk)); map.colorSpace = T.SRGBColorSpace; map.anisotropy = 4;
+    const mt = new T.Mesh(gt, sk ? ground(map, ctl, sk) : themed(ground(map, ctl), 'gnd')), mb = new T.Mesh(gb, sk ? rockFlat : this.rockMat);
     mt.receiveShadow = true; mt.castShadow = false; group.add(mt, mb);
     this.addWater(group, cells, has, sk && this.waterOf(this.c.skinAt(id))); this.scene.add(group);
     if (old) this.drop(id);
-    this.areas[id] = { group, sig, rim: edge, map, top: mt, box, cells };
+    this.areas[id] = { group, sig, rim: edge, map, ctl, top: mt, box, cells };
   }
-  paint(id, cells, box) { // žemės paveikslas iš viršaus: žolė, takai, dirva, krantai, užrakintos teritorijos
-    const c = this.c, s = c.s, P = 44, cv = document.createElement('canvas'), g = cv.getContext('2d'), tx = this.tex; cv.width = (box[2] - box[0]) * P; cv.height = (box[3] - box[1]) * P;
-    g.setTransform(P, 0, 0, P, -box[0] * P, -box[1] * P);
-    const pat = (k, tiles, fb) => { const im = tx[k]; if (!im) return fb; const p = g.createPattern(im, 'repeat'); p.setTransform(new DOMMatrix().scale(tiles / im.width)); return p; };
-    const sk = SKIN[c.skinAt ? c.skinAt(id) : ''], R3 = (x, y, k) => hash(x + k * 17.3, y - k * 7.7); if (sk) paintSkin(g, box, sk, R3); else {
-    g.fillStyle = '#6fa23a'; g.fillRect(box[0], box[1], box[2] - box[0], box[3] - box[1]); g.globalAlpha = .3; g.fillStyle = pat('lawn', 6, '#83c145'); g.fillRect(box[0], box[1], box[2] - box[0], box[3] - box[1]); g.globalAlpha = 1;
-    for (let y = box[1]; y < box[3]; y += .5) for (let x = box[0]; x < box[2]; x += .5) { const v = noise(x * .3 + 20, y * .3) - .5; g.fillStyle = v > 0 ? `rgba(214,214,96,${v * .3})` : `rgba(20,110,60,${-v * .3})`; g.fillRect(x, y, .52, .52); }
-    }
+  paint(box, sk) { // žolės atspalviai (ar salos išvaizdos raštas); smulkmenos – tekstūrose
+    const P = sk ? 44 : 4, cv = document.createElement('canvas'), g = cv.getContext('2d'), R3 = (x, y, k) => hash(x + k * 17.3, y - k * 7.7); cv.width = (box[2] - box[0]) * P; cv.height = (box[3] - box[1]) * P; g.setTransform(P, 0, 0, P, -box[0] * P, -box[1] * P);
+    if (sk) paintSkin(g, box, sk, R3); else {
+      g.fillStyle = '#7fb24a'; g.fillRect(box[0], box[1], box[2] - box[0], box[3] - box[1]);
+      for (let y = box[1]; y < box[3]; y += .25) for (let x = box[0]; x < box[2]; x += .25) { const v = noise(x * .3 + 20, y * .3) * .7 + noise(x * .9, y * .9 + 7) * .3 - .5; g.fillStyle = v > 0 ? `rgba(206,200,96,${v * .7})` : `rgba(44,112,58,${-v * .7})`; g.fillRect(x, y, .25, .25); }
+    } return cv;
+  }
+  control(id, cells, box) { // kur kuri danga: 8 kaukės dviejose tekstūrose – žemė, smėlis, akmenukai, žvyras | akmenys, drožlės, dirva, dar neatkurta
+    const c = this.c, s = c.s, P = 10, W = (box[2] - box[0]) * P, H = (box[3] - box[1]) * P, cv = document.createElement('canvas'), g = cv.getContext('2d', { willReadFrequently: true }), D = [new Uint8Array(W * H * 4), new Uint8Array(W * H * 4)]; cv.width = W; cv.height = H; g.setTransform(P, 0, 0, P, -box[0] * P, -box[1] * P);
     const blob = (L, grow, r) => { // gretimi langeliai susilieja į vieną dėmę apvaliais kampais
       const S = new Set(L.map(([x, y]) => x + ',' + y)), p = new Path2D();
       for (const [x, y] of L) {
@@ -158,12 +155,11 @@ export class Terrain {
         if (S.has((x + 1) + ',' + y)) p.rect(x + .5, y - grow, 1, 1 + 2 * grow); if (S.has(x + ',' + (y + 1))) p.rect(x - grow, y + .5, 1 + 2 * grow, 1);
       } return p;
     };
-    const by = {}, wet = [], soil = []; for (const [x, y] of cells) { const k = this.kind(x, y); if (k === 'water') wet.push([x, y]); else if (k === 'path') { const v = c.pathOf(x, y); (by[v] = by[v] || []).push([x, y]); } if (s.beds[x + ',' + y] && k !== 'water') soil.push([x, y]); }
-    g.fillStyle = sk ? sk.sh : '#d9bd83'; g.fill(blob(wet, .2, .5)); g.fillStyle = '#5f8f84'; g.fill(blob(wet, -.12, .35)); // krantas ir dugnas
-    for (const v in by) { g.fillStyle = 'rgba(92,70,36,.45)'; g.fill(blob(by[v], .06, .34)); g.fillStyle = v === 'pg' || v === 'pw' ? pat(v, 2, '#d8c49a') : sk ? sk.pt : '#a89a5c'; g.fill(blob(by[v], 0, .3)); }
-    g.fillStyle = 'rgba(70,42,18,.5)'; g.fill(blob(soil, .07, .26)); g.fillStyle = pat('soil', 1.5, '#7a4b28'); g.fill(blob(soil, -.01, .2)); if (sk) { g.globalAlpha = .45; g.fillStyle = sk.so; g.fill(blob(soil, -.01, .2)); g.globalAlpha = 1; }
-    if (id === 'home') { g.fillStyle = 'rgba(214,226,226,.42)'; g.fill(blob(cells.filter(([x, y]) => { const z = c.zoneAt(x, y); return z && !s.zones[z]; }), .12, .55)); } // dar neatkurta – blyški
-    return cv;
+    const put = (n, L, grow, r) => { if (!L || !L.length) return; g.clearRect(box[0], box[1], W, H); g.fill(blob(L, grow, r)); const d = g.getImageData(0, 0, W, H).data, o = D[n >> 2]; for (let i = n & 3, k = 3; k < d.length; i += 4, k += 4) if (d[k] > o[i]) o[i] = d[k]; };
+    const by = {}, wet = [], soil = []; for (const [x, y] of cells) { const k = this.kind(x, y); if (k === 'water') wet.push([x, y]); else if (k === 'path') { const v = c.pathOf(x, y) || 'p'; (by[v] = by[v] || []).push([x, y]); } if (s.beds[x + ',' + y] && k !== 'water') soil.push([x, y]); }
+    put(1, wet, .2, .5); ['p', 'pa', 'pc', 'pg', 'ps', 'pw'].forEach((v, n) => put(n, by[v], .02, .32)); put(6, soil, 0, .1);
+    if (id === 'home') put(7, cells.filter(([x, y]) => { const z = c.zoneAt(x, y); return z && !s.zones[z]; }), .12, .55);
+    return D.map(d => Object.assign(new T.DataTexture(d, W, H), { minFilter: T.LinearFilter, magFilter: T.LinearFilter, needsUpdate: true }));
   }
   waterOf(id) { // tas pats vanduo, savos spalvos
     const M = this.wm || (this.wm = {}); if (M[id]) return M[id]; const m = M[id] = this.waterMat.clone(), lin = h => { const c = new T.Color(h); c.convertLinearToSRGB(); return new T.Vector3(c.r * c.r, c.g * c.g, c.b * c.b); }; m.uniforms.t = this.time; m.uniforms.c1.value = lin(SKIN[id].w[0]); m.uniforms.c2.value = lin(SKIN[id].w[1]); m.uniforms.sp.value = /^(cyber|space|kristalai|debesys|rifas)$/.test(id) ? .8 : .25; return m;
@@ -184,9 +180,20 @@ export class Terrain {
     const g = geo(p, i); for (const [n, a, k] of [['sh', sh, 1], ['q', q, 2], ['nn', nn, 2], ['fl', fl, 3]]) g.setAttribute(n, new T.Float32BufferAttribute(a, k)); const m = new T.Mesh(g, mat || this.waterMat); m.renderOrder = 1; group.add(m);
   }
 }
-function ground(map, layer = -1) { // žemė: nupieštas paveikslas + smulki žolės ar dirvos tekstūra ir reljefas iš arti
-  const m = new T.MeshLambertMaterial({ map }); m.customProgramCacheKey = () => 'zeme' + layer; m.onBeforeCompile = s => { Object.assign(s.uniforms, det); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 dUv; varying vec3 dPos;').replace('#include <begin_vertex>', '#include <begin_vertex>\ndUv = position.xz; dPos = position;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + HEAD).replace('#include <color_fragment>', '#include <color_fragment>\nfloat gk = smoothstep(.0, .12, diffuseColor.g - diffuseColor.r); vec3 du = vec3(dUv * .55, ' + (layer < 0 ? 'gk > .5 ? 6. : 7.' : layer + '.') + '); vec2 rt = vec2(dUv.x * .8 - dUv.y * .6, dUv.x * .6 + dUv.y * .8) * .23; float near = (1. - smoothstep(10., 46., length(vViewPosition))); diffuseColor.rgb *= mix(vec3(1.), 2. * texture(dc, du).rgb, .5 + .4 * near) * mix(vec3(1.), 2. * texture(dc, vec3(rt, du.z)).rgb, .3);').replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = bump(normal, -vViewPosition, dUv, texture(dn, du).xyz * 2. - 1.);'); }; return m;
+const LAWN = 'vec2 gu = dUv * .42; vec3 gt = texture(gc, vec3(gu, 0.)).rgb / textureLod(gc, vec3(.5, .5, 0.), 12.).rgb, g2 = texture(gc, vec3(vec2(dUv.x * .8 - dUv.y * .6, dUv.x * .6 + dUv.y * .8) * .16, 0.)).rgb / textureLod(gc, vec3(.5, .5, 0.), 12.).rgb; diffuseColor.rgb *= mix(vec3(1.), gt, .9) * mix(vec3(1.), g2, .35); vec3 gm = texture(gn, vec3(gu, 0.)).xyz; vec2 gq = gu;';
+const tinted = (h, k) => { const c = new T.Color(h || '#fff'); return new T.Vector4(c.r, c.g, c.b, h ? k : 0); };
+function ground(map, ctl, sk) { // žemė: žolė ar salos raštas, ant jos – danga pagal kaukes (control); riba – žolės stiebeliais, todėl ryški bet kokiu atstumu
+  const green = !sk || sk.det === 6 || sk.det === 10, m = new T.MeshLambertMaterial({ map }); m.customProgramCacheKey = () => 'zeme' + (green ? '' : sk.det); m.onBeforeCompile = s => {
+    Object.assign(s.uniforms, det, SOIL, { w1: { value: ctl[0] }, w2: { value: ctl[1] }, kp: { value: tinted(sk && sk.pt, .55) }, ks: { value: tinted(sk && sk.so, .5) } }); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 dUv; varying vec3 dPos;').replace('#include <begin_vertex>', '#include <begin_vertex>\ndUv = position.xz; dPos = position;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + HEAD + 'uniform mediump sampler2DArray gc, gn; uniform sampler2D w1, w2; uniform vec4 kp, ks;').replace('#include <color_fragment>', `#include <color_fragment>
+  ${green ? LAWN : `vec2 gq = dUv * .55; diffuseColor.rgb *= mix(vec3(1.), 2. * texture(dc, vec3(gq, ${sk.det}.)).rgb, .7); vec3 gm = texture(dn, vec3(gq, ${sk.det}.)).xyz; vec3 gt = texture(gc, vec3(dUv * .42, 0.)).rgb / .4;`}
+  vec2 cu = vec2(vMapUv.x, 1. - vMapUv.y); vec4 A = texture2D(w1, cu), B = texture2D(w2, cu); float k = 1., w = A.x;
+  if (A.y > w) { k = 2.; w = A.y; } if (A.z > w) { k = 3.; w = A.z; } if (A.w > w) { k = 4.; w = A.w; } if (B.x > w) { k = 5.; w = B.x; } if (B.y > w) { k = 6.; w = B.y; } if (B.z > w) { k = 7.; w = B.z; }
+  float sc = k == 7. ? .5 : k == 5. ? .4 : k == 6. || k == 4. ? .62 : .5, rag = k == 7. ? 0. : clamp(gt.g - 1., -.8, .8) * .28; vec2 su = dUv * sc; vec3 lc = textureGrad(gc, vec3(su, k), dFdx(dUv) * sc, dFdy(dUv) * sc).rgb, lm = textureGrad(gn, vec3(su, k), dFdx(dUv) * sc, dFdy(dUv) * sc).xyz;
+  vec4 kt = k == 7. ? ks : kp; lc = mix(lc, lc / textureLod(gc, vec3(.5, .5, k), 12.).rgb * kt.rgb, kt.a); float on = smoothstep(.44, .56, w - rag);
+  diffuseColor.rgb *= 1. - .38 * smoothstep(.0, .5, w) * (1. - on); diffuseColor.rgb = mix(diffuseColor.rgb, lc * mix(.72, 1., smoothstep(.5, .95, w - rag * .5)), on); // šešėlis po žole ties kraštu
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.67, .76, .76), .42 * B.w);`)
+      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = on > .5 ? bump(normal, -vViewPosition, su, lm * 2. - 1.) : bump(normal, -vViewPosition, gq, gm * 2. - 1.);'); }; return m;
 }
 function geo(p, i) { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setIndex(i); return g; }
 

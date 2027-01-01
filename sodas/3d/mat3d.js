@@ -5,13 +5,14 @@ import { GLTFLoader } from './vendor/loaders/GLTFLoader.js';
 const LOW = matchMedia('(pointer:coarse)').matches, S = LOW ? 256 : 512, N = 17, px = () => new T.DataArrayTexture(new Uint8Array(N * 4).fill(128), 1, 1, N);
 export const time = { value: 0 };
 const det = { dc: { value: px() }, dn: { value: px() } };
-function strip(url, key) { // juosta su sluoksniais žemyn → tekstūrų masyvas
+export const soil = { gc: { value: px() }, gn: { value: px() } }; // žemės sluoksniai (tools/zeme3d.py): žolė, žemė, smėlis, akmenukai, žvyras, akmenys, drožlės, dirva
+function strip(url, key, U = det, N = 17, S = LOW ? 256 : 512) { // juosta su sluoksniais žemyn → tekstūrų masyvas
   const im = new Image(); im.onload = () => {
     const cv = document.createElement('canvas'), g = cv.getContext('2d', { willReadFrequently: true }); cv.width = S; cv.height = S * N; g.drawImage(im, 0, 0, S, S * N);
-    const t = new T.DataArrayTexture(new Uint8Array(g.getImageData(0, 0, S, S * N).data.buffer), S, S, N); Object.assign(t, { wrapS: T.RepeatWrapping, wrapT: T.RepeatWrapping, minFilter: T.LinearMipmapLinearFilter, magFilter: T.LinearFilter, generateMipmaps: true, anisotropy: LOW ? 2 : 4, needsUpdate: true }); det[key].value = t;
-  }; im.src = url;
+    const t = new T.DataArrayTexture(new Uint8Array(g.getImageData(0, 0, S, S * N).data.buffer), S, S, N); Object.assign(t, { colorSpace: key === 'gc' ? T.SRGBColorSpace : T.NoColorSpace, wrapS: T.RepeatWrapping, wrapT: T.RepeatWrapping, minFilter: T.LinearMipmapLinearFilter, magFilter: T.LinearFilter, generateMipmaps: true, anisotropy: LOW ? 2 : 4, needsUpdate: true }); U[key].value = t; done();
+  }; const A = window.SodasAssets, done = () => { if (A) A.pending--; }; if (A) A.pending++; im.onerror = done; im.src = url;
 }
-strip('assets3d/materials/detail_c.webp', 'dc'); strip('assets3d/materials/detail_n.webp', 'dn');
+strip('assets3d/materials/detail_c.webp', 'dc'); strip('assets3d/materials/detail_n.webp', 'dn'); strip('assets3d/materials/zeme_c.webp', 'gc', soil, 8, LOW ? 768 : 1024); strip('assets3d/materials/zeme_n.webp', 'gn', soil, 8, 512);
 const HEAD = 'uniform mediump sampler2DArray dc, dn; varying vec2 dUv; varying vec3 dPos;\nvec3 bump(vec3 n, vec3 q, vec2 uv, vec3 m) { vec3 a = dFdx(q), b = dFdy(q); vec2 s = dFdx(uv), t = dFdy(uv); vec3 A = cross(b, n), B = cross(n, a), X = A * s.x + B * t.x, Y = A * s.y + B * t.y; float k = max(dot(X, X), dot(Y, Y)); return k < 1e-12 ? n : normalize(mat3(X / sqrt(k), Y / sqrt(k), n) * m); }\n';
 // iš arti – antras, smulkesnis tos pačios tekstūros sluoksnis (telefone ne: taupo šilumą)
 const FINE = LOW ? '' : '\n diffuseColor.rgb *= mix(vec3(1.), .4 + 1.2 * texture(dc, vec3(dq * 3.7 + .37, dl)).rgb, .7 * (1. - smoothstep(6., 22., length(vViewPosition))));';
