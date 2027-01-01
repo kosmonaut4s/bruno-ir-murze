@@ -2,7 +2,7 @@
 import * as T from 'three';
 import { GLTFLoader } from './vendor/loaders/GLTFLoader.js';
 
-const LOW = matchMedia('(pointer:coarse)').matches, S = LOW ? 256 : 512, N = 12, px = () => new T.DataArrayTexture(new Uint8Array(N * 4).fill(128), 1, 1, N);
+const LOW = matchMedia('(pointer:coarse)').matches, S = LOW ? 256 : 512, N = 17, px = () => new T.DataArrayTexture(new Uint8Array(N * 4).fill(128), 1, 1, N);
 export const time = { value: 0 };
 const det = { dc: { value: px() }, dn: { value: px() } };
 function strip(url, key) { // juosta su sluoksniais žemyn → tekstūrų masyvas
@@ -51,7 +51,7 @@ neon.onBeforeCompile = s => { s.uniforms.wt = time; s.vertexShader = 'varying fl
     q = modelMatrix * q; nP = q.x * .7 + q.z * .5 + q.y * 2.; }`); s.fragmentShader = 'uniform float wt; varying float nP;\n' + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.), .12 + .16 * sin(wt * 1.8 - nP));'); };
 export const water = new T.MeshPhongMaterial({ color: '#3fb8e6', transparent: true, opacity: .88, specular: '#ffffff', shininess: 90 });
 
-// ---------- Augalai: „plant“ (lapai, žiedlapiai), „stem“ (stiebai, žemė), „fruit“ (blizgūs vaisiai) – visi trys juda kartu ----------
+// ---------- Augalai: „plant“ (lapai, žiedlapiai), „stem“ (stiebai, žemė), „fruit“ (vaisiai: matinė odelė, blizga tik kristalai) – visi trys juda kartu ----------
 // grow (kiekvienam augalui): x – gimimo laikas (0 – be animacijos), y – subrendęs, z – kiek ūgio užauga (1 – nuo žemės). alive.push: Bruno, Murzė, paskutinis palietimas (x, y, laikas)
 export const alive = { wt: time, push: { value: [new T.Vector3(0, 0, 0), new T.Vector3(0, 0, 0), new T.Vector3(0, 0, -99), new T.Vector3(0, 0, 0)] } }; // [3] – kamuolys
 const SWAY = `uniform float wt; uniform vec3 push[4]; attribute vec3 grow; varying float vRipe;
@@ -76,16 +76,22 @@ const lively = (m, leafy, frag) => { const b = m.onBeforeCompile; m.onBeforeComp
 #endif`); s.fragmentShader = 'varying float vRipe;\n' + s.fragmentShader; if (frag) frag(s); }; m.customProgramCacheKey = () => 'gyvas' + m.name; return m; };
 const plantTex = new T.Texture(); Object.assign(plantTex, { colorSpace: T.SRGBColorSpace, flipY: false, anisotropy: LOW ? 2 : 8 }); { const im = new Image(); im.onload = () => { if (LOW) { const c = document.createElement('canvas'); c.width = c.height = 1024; const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, 1024, 1024); plantTex.image = c; } else plantTex.image = im; plantTex.needsUpdate = true; }; im.src = 'assets3d/materials/augalai.webp'; }
 const named = (m, name) => Object.assign(m, { name });
+// odelė ar lapo gyslos: sluoksnis viršūnės spalvos alfoje (255 – be jų), kiek stipriai – k. Alfa čia ne permatomumas
+const SKIN = (s, k) => { Object.assign(s.uniforms, det); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 dUv; varying vec3 dPos;').replace('#include <begin_vertex>', '#include <begin_vertex>\ndUv = uv; dPos = position;');
+  s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + HEAD).replace('#include <map_fragment>', '#ifdef USE_MAP\n if (vColor.a > .99) diffuseColor *= texture2D(map, vMapUv);\n#endif')
+    .replace('#include <color_fragment>', `float dl = floor(vColor.a * 255. + .5) - 1.; float od = step(dl, 250.); dl = min(dl, 16.); diffuseColor.rgb *= vColor.rgb; diffuseColor.rgb *= mix(vec3(1.), max(vec3(0.), 1. + (2. * texture(dc, vec3(dUv, dl)).rgb - 1.) * ${k}), od);`)
+    .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n if (od > .5) normal = bump(normal, -vViewPosition, dUv, texture(dn, vec3(dUv, dl)).xyz * 2. - 1.);`); };
 export const stem = lively(named(detail(new T.MeshLambertMaterial({ vertexColors: true })), 'stem'), '0.');
-export const plant = lively(named(new T.MeshLambertMaterial({ vertexColors: true, map: plantTex, alphaTest: .4, side: T.DoubleSide }), 'plant'), '1.', s => { // normalės – iš modelio (abiem pusėms), saulė persišviečia pro lapą
+export const plant = lively(named(new T.MeshLambertMaterial({ vertexColors: true, map: plantTex, alphaTest: .4, side: T.DoubleSide }), 'plant'), '1.', s => { SKIN(s, '1.15'); // normalės – iš modelio (abiem pusėms), saulė persišviečia pro lapą
   s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', T.ShaderChunk.normal_fragment_begin.replace(/float faceDirection = [^;]+;/, 'float faceDirection = 1.0;'))
     .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
 #if NUM_DIR_LIGHTS > 0
  { vec3 L = directionalLights[0].direction; float back = max(dot(-normal, L), 0.) * .35 + pow(max(dot(-normalize(vViewPosition), L), 0.), 3.) * .5; reflectedLight.directDiffuse += diffuseColor.rgb * directionalLights[0].color * back * .32; }
 #endif`);
 });
-export const fruit = lively(named(new T.MeshPhongMaterial({ vertexColors: true, specular: '#8a8478', shininess: 55 }), 'fruit'), '0.', s => { // subrendęs vaisius švelniai švyti, kraštas šviesesnis
-  s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * (.05 + .16 * vRipe) + vec3(1., .95, .8) * pow(1. - max(dot(normalize(vViewPosition), normal), 0.), 3.) * .10;');
+export const fruit = lively(named(new T.MeshPhongMaterial({ vertexColors: true, specular: '#8a8478', shininess: 55 }), 'fruit'), '0.', s => { SKIN(s, '1.5'); // subrendęs vaisius vos vos šviesėja; atspindys – tik be odelės (kristalai)
+  s.fragmentShader = s.fragmentShader.replace('#include <specularmap_fragment>', 'float specularStrength = 1. - od;');
+  s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * mix(.05 + .16 * vRipe, .03 + .05 * vRipe, od) + (1. - od) * vec3(1., .95, .8) * pow(1. - max(dot(normalize(vViewPosition), normal), 0.), 3.) * .10;');
 });
 export const aura = lively(named(new T.MeshBasicMaterial({ vertexColors: true }), 'aura'), '0.', s => { s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.), .1 + .35 * vRipe);'); }); // stebuklingų augalų švytinčios dalys
 const MAT = { flat, leaf, glass, glow, neon, aura, water, stem, plant, fruit };
