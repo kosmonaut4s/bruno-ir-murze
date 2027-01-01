@@ -26,9 +26,9 @@ const FRAG = `precision highp float; varying vec2 v; uniform sampler2D m; unifor
     float h=a.r+(b.r-.42)*.34+(a.a-.5)*.42, e=1.02-cv*.72, q=smoothstep(e,e+.09,h), up=smoothstep(e,e+.42,h), l=smoothstep(.12,.95,a.g*.62+b.g*.38); vec3 c=mix(sh*.93,sh,up); c=mix(c,lit,clamp(l*(.38+.95*up),0.,1.)); c+=.10*smoothstep(.72,1.,l)*up; return vec4(c,q*exp(-k*k/9e5)); }
   float hgt(vec2 p,float ld){ vec4 a=textureLod(m,p,ld), b=textureLod(m,p*3.1+.3,ld+1.63); float e=1.-cov*.7; float h=clamp((a.r+(a.a-.5)*.45+(b.r-.42)*.22-e)/.42,0.,1.); return h*(2.-h); }
   vec4 vat(vec3 d,vec2 W){ // debesų jūra su tikru tūriu: spindulys žingsniais ieško vatos paviršiaus tarp aukščių TOP ir BOT
-    const float TOP=-36., BOT=-52., SC=230.; float ka=max(0.,(TOP-cp.y)/d.y), kb=(BOT-cp.y)/d.y, ld=log2(max(1.,kb*px/SC*float(${N})/max(.35,-d.y)))+.3, n=1., h=0., pn=1., ph=0.; mat2 R=mat2(.8,.6,-.6,.8); vec2 s2=vec2(st,1.), p; bool hit=false;
-    for(int i=0;i<${LOW ? 9 : 20};i++){ n=1.-(float(i)+.5)/${LOW ? '9.' : '20.'}; p=R*((cp.xz+d.xz*mix(kb,ka,n))/SC)*s2+W; h=hgt(p,ld); if(h>=n){ hit=true; break; } pn=n; ph=h; }
-    if(!hit&&h<.02) return vec4(0.); if(hit){ float u=(pn-ph)/max(1e-4,(pn-ph)+(h-n)); n=mix(pn,n,u); p=R*((cp.xz+d.xz*mix(kb,ka,n))/SC)*s2+W; h=hgt(p,ld); }
+    const float TOP=-36., BOT=-52., SC=230.; float ka=max(0.,(TOP-cp.y)/d.y), kb=(BOT-cp.y)/d.y, ld=log2(max(1.,kb*px/SC*float(${N})/max(.35,-d.y)))+.3, n=1., h=0., pn=1., ph=0.; mat2 R=mat2(.8,.6,-.6,.8); vec2 s2=vec2(st,1.), p; bool hit=false; float jt=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))); // pradžia kiekvienam taškui kitokia – tolumoje nesimato laiptelių
+    for(int i=0;i<${LOW ? 9 : 20};i++){ n=1.-(float(i)+.15+.7*jt)/${LOW ? '9.' : '20.'}; p=R*((cp.xz+d.xz*mix(kb,ka,n))/SC)*s2+W; h=hgt(p,ld); if(h>=n){ hit=true; break; } pn=n; ph=h; }
+    if(!hit&&h<.02) return vec4(0.); if(hit){ float lo=n; for(int i=0;i<3;i++){ n=(pn+lo)*.5; h=hgt(R*((cp.xz+d.xz*mix(kb,ka,n))/SC)*s2+W,ld); if(h>=n) lo=n; else pn=n; } n=(pn+lo)*.5; p=R*((cp.xz+d.xz*mix(kb,ka,n))/SC)*s2+W; h=hgt(p,ld); }
     vec2 q=normalize(R*L.xz)*s2; float s1=hgt(p+q*.018,ld), s3=hgt(p+q*.05,ld+.5), b=textureLod(m,p*3.1+.3,ld+1.).g, l=clamp(.62+(h-s1)*2.6-max(0.,s3-h)*1.1,0.,1.)*mix(.7,1.,b); vec3 c=mix(sh*mix(.86,1.,h),lit,clamp(l*(.45+.75*h),0.,1.)); c+=.12*smoothstep(.75,1.,l*h); return vec4(c,smoothstep(.02,.16,h)); }
   void main(){ vec3 d=normalize(c0+cx*(v.x*2.-1.)+cy*(v.y*2.-1.)), c; float s=max(0.,dot(d,L)); vec2 W=vec2(w,w*.35);
     if(d.y<-.004){ float k=(-160.-cp.y)/d.y; vec2 p=cp.xz+d.xz*k; float hz=exp(-k/900.);
@@ -55,7 +55,7 @@ P.skyInit = function () {
   return this.sky3 = { m, u, sp: 1 };
 };
 P.skyStep = function (dt) {
-  const S = this.sky3 || this.skyInit(), u = S.u, w = this.c.weather(), L = this.c.look && this.c.look('isl'), q = L && P.lookSky ? P.lookSky(L.id) : null, a = pal(w.id, q), k = S.on ? 1 - Math.exp(-dt * 1.3) : 1; S.on = 1;
+  const S = this.sky3 || this.skyInit(), u = S.u, w = this.c.weather(), th = this.c.skinTheme && !this.c.nbId && this.c.skinTheme(), L = th ? { id: th } : this.c.look && this.c.look('isl'), q = L && P.lookSky ? P.lookSky(L.id) : null, a = pal(w.id, q), k = S.on ? 1 - Math.exp(-dt * 1.3) : 1; S.on = 1;
   for (const n of COL) u[n].value.lerp(a[n], k); for (const n of NUM) u[n].value += ((n === 'star' ? (L && L.id === 'space' ? .9 : 0) : a[n]) - u[n].value) * k; S.sp += (a.sp - S.sp) * k; if (this.anim) u.w.value = (u.w.value + dt * S.sp * .0016) % 1000;
   const h = u.hor.value; this.scene.fog.color.setRGB(h.x, h.y, h.z, T.SRGBColorSpace);
 };

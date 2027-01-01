@@ -21,7 +21,7 @@ P.kinoStop = function (cut) { // cut – iškart; kitaip kamera sugrįžta į so
   if (cut) { this.kino = null; const nx = this.kq; this.kq = null; if (nx) setTimeout(() => this.kinoStart(...nx)); const f = this.kfx; if (f) { f.m.visible = false; f.puffs.forEach(q => { q.visible = false; }); f.L = []; } this.aim(); }
 };
 P.kinoSkip = function () { const k = this.kino; if (!k || k.out || k.t < .25) return; k.skip = true; if (k.id === 'sala' && this.rv) this.revealEnd(); this.kinoStop(); };
-P.kinoGarden = function () { return { ...this.gardenPose(this.cam), y: 0, fov: 35 }; };
+P.kinoGarden = function () { return { ...this.gardenPose(this.cam), fov: 35 }; };
 P.kinoStep = function (dt) {
   const k = this.kino; if (!k) return; if (!((k.wk -= dt) > 0)) { k.wk = .5; dispatchEvent(new Event('pointermove')); } // main.js scenos metu nemažina kadrų
   this.kinoDust(dt); if (k.out) { if ((k.out.t += dt) >= k.out.dur) this.kinoStop(true); return; }
@@ -31,7 +31,7 @@ P.kinoStep = function (dt) {
 };
 P.kinoAim = function () {
   const k = this.kino, C = this.cm, g = this.kinoGarden(), q = k.out ? blend(k.out.from, g, sm(k.out.t / k.out.dur)) : k.t < k.in ? blend(g, k.now || g, sm(k.t / k.in)) : k.now || g, h = Math.cos(q.pitch) * q.d, x = q.x + Math.sin(q.yaw) * h, z = q.z + Math.cos(q.yaw) * h;
-  k.focus = { x: q.x, y: q.z }; C.position.set(x, Math.max(q.y + Math.sin(q.pitch) * q.d, this.terr.height(x, z) + .3), z); C.fov = q.fov; C.near = Math.max(.1, q.d * .03); C.far = Math.max(320, q.d * 3 + 200); C.lookAt(q.x, q.y, q.z); C.updateProjectionMatrix(); C.updateMatrixWorld(); this.scene.fog.near = q.d + 24; this.scene.fog.far = q.d + 150;
+  k.focus = { x: q.x, y: q.z, h: q.y }; C.position.set(x, Math.max(q.y + Math.sin(q.pitch) * q.d, this.terr.height(x, z) + .3), z); C.fov = q.fov; C.near = Math.max(.1, q.d * .03); C.far = Math.max(320, q.d * 3 + 200); C.lookAt(q.x, q.y, q.z); C.updateProjectionMatrix(); C.updateMatrixWorld(); this.scene.fog.near = q.d + 24; this.scene.fog.far = q.d + 150;
 };
 P.kinoSay = function (t) { const e = $('kn-txt'); if (e.textContent !== t) { e.textContent = t; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); } };
 P.kinoUI = function () {
@@ -157,12 +157,12 @@ const SCENES = {
     const I = this.rv.I, D = this.deck(I), l = Math.hypot(D.ta[0] - D.tb[0], D.ta[1] - D.tb[1]), dx = (D.ta[0] - D.tb[0]) / l, dy = (D.ta[1] - D.tb[1]) / l, back = Math.atan2(-dx, -dy), tall = this.W < this.H, F = tall ? 54 : 44, z = tall ? 1.25 : 1; k.in = 1.5; k.dur = 16; let p = null;
     k.shot = (t, dt = 0) => {
       const r = this.rv; if (!r) { k.dur = 0; return p; } const b = this.pets.list[0]; let q;
-      if (r.t < 4.3) { const u = cl((r.t - 1.6) / 2.4) * l; q = { x: D.tb[0] + dx * (u + .6), z: D.tb[1] + dy * (u + .6), y: .3, yaw: back + .55, pitch: I.ring ? 1 : .42, d: (I.ring ? 9 : 6) * z }; } // pasaulio salų tiltai prasideda už medžių – žiūrim iš aukščiau
-      else if (r.t < 7.4) q = { x: b.x + dx * .4, z: b.y + dy * .4, y: .45, yaw: back + .4, pitch: I.ring ? .9 : .34, d: (I.ring ? 8 : 5) * z };
-      else q = { x: I.o[0] + I.w / 2, z: I.o[1] + I.h / 2, y: 0, yaw: back + .9, pitch: .74, d: 21 * z }; q.fov = F;
+      if (r.t < 4.3) { const u = cl((r.t - 1.6) / 2.4) * l; q = { x: D.tb[0] + dx * (u + .6), z: D.tb[1] + dy * (u + .6), y: .3 + this.terr.up(D.tb[0] + dx * u, D.tb[1] + dy * u), yaw: back + .55, pitch: I.ring ? 1 : .42, d: (I.ring ? 9 : 6) * z }; } // pasaulio salų tiltai prasideda už medžių – žiūrim iš aukščiau
+      else if (r.t < 7.4) q = { x: b.x + dx * .4, z: b.y + dy * .4, y: .45 + this.terr.up(b.x, b.y), yaw: back + .4, pitch: I.ring ? .9 : .34, d: (I.ring ? 8 : 5) * z };
+      else q = { x: I.o[0] + I.w / 2, z: I.o[1] + I.h / 2, y: I.up || 0, yaw: back + .9, pitch: .74, d: 21 * z }; q.fov = F;
       p = p ? blend(p, q, 1 - Math.exp(-dt * (r.t < 7.4 ? 3.4 : 1.9))) : q; return p;
     };
-    k.tick = () => { const r = this.rv; if (!r) return; this.kinoSay(r.t < 4.3 ? 'Tiesiamas tiltas…' : r.t < 7.4 ? 'Bėgam!' : I.name); if (r.t > 4.3 && !k.bark) { k.bark = 1; say('bark'); } if (r.t > 7.6 && !k.pop) { k.pop = 1; this.kinoPetals(I.land[0] + .5, 1.4, I.land[1] + .5, 60, 2.2, 3, 3); } };
+    k.tick = () => { const r = this.rv; if (!r) return; this.kinoSay(r.t < 4.3 ? this.terr.cable(...I.deck[0]) ? 'Tiesiamas keltuvas…' : 'Tiesiamas tiltas…' : r.t < 7.4 ? this.terr.cable(...I.deck[0]) ? 'Keliaujam!' : 'Bėgam!' : I.name); if (r.t > 4.3 && !k.bark) { k.bark = 1; say('bark'); } if (r.t > 7.6 && !k.pop) { k.pop = 1; this.kinoPetals(I.land[0] + .5, 1.4 + (I.up || 0), I.land[1] + .5, 60, 2.2, 3, 3); } };
   }
 };
 

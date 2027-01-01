@@ -2,6 +2,7 @@
 // Augalai ir gyvūnai nekeičiami: mama visada atpažįsta, kas auga. Visi stiliai šviesūs.
 import * as T from 'three';
 import { looks, glb } from './mat3d.js';
+import { SKIN } from './temos3d.js';
 const P = window.SodasWorld.prototype, PI = Math.PI, col = c => new T.Color(c), v3 = c => { const q = new T.Color(c); q.convertLinearToSRGB(); return new T.Vector3(q.r, q.g, q.b).multiply(new T.Vector3(q.r, q.g, q.b)); }; // vandens šešėliuoklė spalvas laiko kvadratu (kaip c1, c2)
 // p: šviesu, stogai, mediena, geltona, žalia, mėlyna, švytėjimas; g – žemė (šviesu, –, dirva, –, žolė, –); w: seklu, gilu; sky; f: švytėjimas, raštas
 export const LOOK = {
@@ -17,7 +18,7 @@ const ramp = { isl: 0, bld: 0, dec: 0, wat: 0 }; // kiek jau perėjo (0–1)
 P.lookStep = function (dt) {
   const c = this.c, k = this.anim ? Math.min(1, dt * 1.6) : 1, S = this.lookS || (this.lookS = {});
   for (const part of ['isl', 'bld', 'dec', 'wat']) {
-    const L = c.look && c.look(part), id = L ? L.id : '', to = L ? AMT[L.l] : 0; if (S[part] !== id + to) { const same = (S[part] || '').startsWith(id) && id; S[part] = id + to; if (id && !same) ramp[part] = Math.min(ramp[part], .15); if (id) this.paint3(part, LOOK[id], L.l); if (part === 'isl') { this.ns = null; this.dirty = true; this.skyW = null; for (const b in this.bridges) { this.scene.remove(this.bridges[b].parent); delete this.bridges[b]; } this.isle3(to === 1 ? id : ''); } }
+    const L = c.look && c.look(part), id = L ? L.id : '', to = L ? AMT[L.l] : 0; if (S[part] !== id + to) { const same = (S[part] || '').startsWith(id) && id; S[part] = id + to; if (id && !same) ramp[part] = Math.min(ramp[part], .15); if (id) this.paint3(part, LOOK[id], L.l); if (part === 'isl') { this.ns = null; this.dirty = true; this.skyW = null; for (const b in this.bridges) this.bridgeDrop(b); this.isle3(to === 1 ? id : ''); } }
     ramp[part] += (to - ramp[part]) * k; if (Math.abs(to - ramp[part]) < .004) ramp[part] = to;
     if (part === 'wat') { const u = this.terr.waterMat.uniforms, t = this.wT || W0; u.c1.value.copy(W0[0]).lerp(t[0], ramp.wat); u.c2.value.copy(W0[1]).lerp(t[1], ramp.wat); u.sp.value = this.anim ? (this.wSp || 0) * ramp.wat : 0; } else { looks[part].tk.value = ramp[part]; if (part === 'isl') looks.gnd.tk.value = ramp.isl; }
   }
@@ -31,7 +32,8 @@ P.paint3 = function (part, L, l) {
   if (part === 'wat') { this.wT = L.w.map(v3); this.wSp = l > 1 ? (L.sp || .35) * (l - 1) * .7 : 0; return; }
   const put = (u, a) => { a.forEach((q, i) => u.tp.value[i].copy(col(q))); u.tf.value.set(L.f[0] * (l - 1) / 2, l > 1 ? L.f[1] : 0); }; put(looks[part], part === 'isl' && L.leaf ? L.p.map((q, i) => i === 1 ? L.leaf : q) : L.p); /* sakuros – rožinės, ne stogų raudonumo */ if (part === 'isl') put(looks.gnd, L.g);
 };
-P.lookSky = id => LOOK[id].sky; // stiliaus dangus (dangus3d.js)
+for (const id in LOOK) Object.assign(SKIN[id], { p: LOOK[id].p, f: LOOK[id].f, sky: LOOK[id].sky }); // salų išvaizdoms – tos pačios paletės
+P.lookSky = id => (LOOK[id] || SKIN[id]).sky; // stiliaus dangus (dangus3d.js)
 
 // ---------- Lemputės aplink pastatą (2 lygis), papuošimas virš stogo (3 lygis), auksinės gerumo žvaigždės ----------
 const star = (n, r, q, d) => { const s = new T.Shape(); for (let i = 0; i < n * 2; i++) { const a = i / n * PI + PI / 2, e = i % 2 ? q : r; s[i ? 'lineTo' : 'moveTo'](Math.cos(a) * e, Math.sin(a) * e); } s.closePath(); return new T.ExtrudeGeometry(s, { depth: d, bevelEnabled: true, bevelThickness: .02, bevelSize: .02, bevelSegments: 2 }).center(); };

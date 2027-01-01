@@ -43,7 +43,7 @@
     const s = {
       v: SAVE_VERSION, created: wall, lastWall: wall, maxWall: wall, gt: 0,
       coins: 60, stars: 0, xp: 0, level: 1, lvSeen: 1, inv: {}, beds: {}, buildings: {}, zones: { flower_garden: true }, // lvSeen – iki kurio lygio langas jau parodytas
-      decos: [], uid: 1, craft: null, hive: { t: 0 }, made: {}, lay4: 1, lay5: 1, lay6: 1, lay7: 1,
+      decos: [], uid: 1, craft: null, hive: { t: 0 }, made: {}, lay4: 1, lay5: 1, lay6: 1, lay7: 1, lay8: 1,
       pets: { bruno: { hearts: 0, cd: {}, rew: 1 }, murze: { hearts: 0, cd: {}, rew: 1 } },
       q: { si: 0, base: {}, day: '', daily: [], dclaimed: {}, week: '', wclaimed: {} },
       cnt: {}, col: { flower_atlas: {}, murze_treasures: {}, claimed: {} },
@@ -66,7 +66,7 @@
     for (const f of ['gt', 'coins', 'stars', 'xp', 'level', 'lastWall', 'maxWall'])
       if (typeof s[f] !== 'number' || !isFinite(s[f]) || s[f] < 0) throw new Error('ungültiges Feld ' + f);
     if (typeof s.lvSeen !== 'number') s.lvSeen = s.level; // seni įrašai savo lygio langą jau matė (ne iš newState – kitaip rodytų iš naujo)
-    const mig4 = !('lay4' in s), mig5 = !('lay5' in s), mig6 = !('lay6' in s), mig7 = !('lay7' in s), fresh = this.newState(wall);
+    const mig4 = !('lay4' in s), mig5 = !('lay5' in s), mig6 = !('lay6' in s), mig7 = !('lay7' in s), mig8 = !('lay8' in s), fresh = this.newState(wall);
     for (const f in fresh) if (!(f in s)) s[f] = fresh[f];
     s.settings = Object.assign({}, fresh.settings, s.settings); // nauji jungikliai (garsai) seniems išsaugojimams – kitaip pirmas „Išjungti“ nieko nedarytų
     const added = this.D.buildings.filter(b => !s.buildings[b.id]).map(b => b.id); for (const id of added) s.buildings[id] = fresh.buildings[id];
@@ -118,6 +118,7 @@
     this.s = s;
     for (const id of added) { const o = s.buildings[id]; if (!this.canPlace(o.x, o.y, 'b:' + id)) { const p = this.nearest(o.x, o.y, (x, y) => this.zoneAt(x, y) === this.B[id].zone && this.canPlace(x, y)); if (p) [o.x, o.y] = p; } } // naujas pastatas sename sode – ne ant mamos lysvės, tako ar dekoracijos
     if (mig7) { s.lay7 = 1; this.moveIslands(LAY7); } // 2026-12-09: salos po vieną prie kiekvieno namų šono – jų lysvės, takai, daiktai ir pastatai keliauja kartu
+    if (mig8) { s.lay8 = 1; this.moveIslands(LAY8); } // 2027-01-01: salos sulygiuotos į eiles ir keliais aukštais
     // 2026-12-07 salos: papildomas būvis; atliktas žingsnis su „opens“ – sala atverta (jei programėlė užsidarė); tilto galvos laisvos
     const I = s.isl = Object.assign({ done: {}, b: '', v: {}, r: {} }, s.isl);
     if (!this.mainDone()) { // 2.0.288 salas pradėjo nuo 3 lygio: kol ne visi sodai – atvertos salos vėl užrakinamos (jų lysvės, takai, dekoracijos – I.st, grįš atsivėrus), pristatymas ir butelis – iš naujo vėliau
@@ -385,7 +386,7 @@
     const p = this.P[id];
     if (!p) return 'nėra';
     if (!this.allows(p, zone)) return p.zone === 'pond' ? 'tik vandenyje' : 'ne vandenyje';
-    if (p.amb && !(this.s.inv['seed:' + id] > 0)) return 'tik iš močiutės baliono'; // jos veislės – už gintarėlius (draugai.js)
+    if (p.amb && !(this.s.inv['seed:' + id] > 0)) return 'tik iš močiutės baliono'; if (p.mg && !(this.s.inv['seed:' + id] > 0)) return 'tik iš Stebuklų knygos'; // jos veislės – už gintarėlius (draugai.js)
     if (!this.zOpen(p)) return (this.Z[p.zone] || {}).name ? 'atrakink: ' + this.Z[p.zone].name : 'užrakinta'; // augalas atsiranda atrakinus jo teritoriją ar salą
     if (this.s.level < p.unlockLevel) return 'Lv. ' + p.unlockLevel;
     return '';
@@ -422,7 +423,7 @@
     return true;
   };
   Core.prototype.buySeed = function (id, n) {
-    const p = this.P[id]; n = n || 1; if (p.amb) return false;
+    const p = this.P[id]; n = n || 1; if (p.amb || p.mg) return false;
     if (this.s.level < p.unlockLevel) return this.fail('Reikia ' + p.unlockLevel + ' lygio');
     if (this.s.coins < p.seedCost * n) return this.fail('Trūksta monetų');
     this.s.coins -= p.seedCost * n; this.add('seed:' + id, n);
@@ -486,7 +487,7 @@
     this.add(p.id, n);
     this.count('harvest', p.id, n); this.countAt('harvest', this.bedDef(x, y).zone, n);
     this.gainXp(p.xp);
-    if (p.zone === 'flower_garden') this.s.col.flower_atlas[p.id] = true;
+    if (p.zone === 'flower_garden' && !p.mg) this.s.col.flower_atlas[p.id] = true;
     const seed = !p.regrowTime && this.rng() < 0.03 * this.lv('sekline'); if (seed) this.add('seed:' + p.id, 1); // sėklų namelis – sėkla dovanai
     this.emit('harvest', { x, y, id: p.id, n, seed });
     if (p.regrowTime) { Object.assign(b, { t0: this.s.gt, dur: p.regrowTime / this.speed(this.bedDef(x, y).zone), boost: 0, water: 0, regrow: true, fert: 0 }); this.fxApply(x, y); }
@@ -608,7 +609,7 @@
   Core.prototype.orderSlots = function () { const P = this.s.zones.sala_turgus ? this.lv('prekystalis') : 0; return 2 + Math.floor((Math.max(1, this.lv('turgelis')) - 1) / 3) + (P ? 1 + Math.floor((P - 1) / 4) : 0); }; // prekystalis Šventės saloje – dar užsakymų
   Core.prototype.refreshOrders = function () {
     const s = this.s;
-    const pool = this.D.plants.filter(p => !p.amb && this.zOpen(p) && s.level >= p.unlockLevel).map(p => p.id);
+    const pool = this.D.plants.filter(p => !p.amb && !p.mg && this.zOpen(p) && s.level >= p.unlockLevel).map(p => p.id);
     if (this.lv('avilys')) pool.push('honey');
     if (this.lv('dirbtuves')) this.D.recipes.recipes.filter(r => s.level >= r.unlockLevel && (!r.need || this.lv(r.need)) && Object.keys(r.in).every(i => !this.P[i] || !this.canPlant(i, this.P[i].zone))).forEach(r => pool.push(r.out));
     const raw = new Set(['honey']); for (const id of this.makers()) { const it = this.B[id].make.item; raw.add(it); if (!pool.includes(it)) pool.push(it); } // kiaušiniai, pienas – kaip medus, po kelis
@@ -765,7 +766,7 @@
     this.count(kind, who);
     let found = null;
     if (who === 'bruno' && kind === 'play' && this.friend('bruno') >= 4 && this.rng() < 0.5) {  // Bruno randa sėklų
-      const ok = this.D.plants.filter(p => !p.amb && this.zOpen(p) && this.s.level >= p.unlockLevel);
+      const ok = this.D.plants.filter(p => !p.amb && !p.mg && this.zOpen(p) && this.s.level >= p.unlockLevel);
       found = ok[Math.floor(this.rng() * ok.length)].id; this.add('seed:' + found, 1);
     }
     this.friendRewards(who);
@@ -911,14 +912,16 @@
   };
   // 2026-12-09 salų perkėlimas: [sena kilmė x, y, poslinkis dx, dy]; salos 12×12, senos vietos nepersidengia nei tarpusavyje, nei su namais
   const LAY7 = { sala_ukis: [-2, -18, 12, -7], sala_siltnamis: [-18, -3, -7, 10], sala_vaismedziai: [16, -18, 24, 24], sala_turgus: [-18, 14, 32, 26] }; // tiltai 14 langelių (mama: „didesni atstumai, nauji tiltai“)
+  const LAY8 = { sala_trakai: [-23, -28, -1, 2], sala_rusne: [-40, -29, -4, 3], sala_islandija: [-42, -12, -2, 2], sala_manhatanas: [27, -28, 0, 2], sala_santorinis: [43, -28, 0, 2], sala_kreta: [43, -12, 0, 1], sala_havajai: [44, 39, -1, 0], sala_balis: [41, 56, 2, 0], sala_okinava: [23, 57, -1, -1], sala_venecija: [-43, 9, -1, 0], sala_burano: [-41, 27, -3, 4], sala_mijadzima: [-22, 37, -1, 1], sala_stiliu: [-27, -8, 2, 0], sala_zvaigzdziu: [-6, -28, 0, 3] };
   Core.prototype.moveIslands = function (M) {
     const s = this.s, mv = (x, y) => { for (const id in M) { const [ox, oy, dx, dy] = M[id]; if (x >= ox && x < ox + 12 && y >= oy && y < oy + 12) return [x + dx, y + dy]; } return null; }; // vienu ėjimu – naujos vietos persidengia su senomis
     const keys = o => { const n = {}; for (const key in o) { const p = mv(...key.split(',').map(Number)); n[p ? k(p[0], p[1]) : key] = o[key]; } return n; };
     const pts = a => { for (const o of a || []) { const p = mv(o.x, o.y); if (p) [o.x, o.y] = p; } };
     s.beds = keys(s.beds); s.tiles = keys(s.tiles); pts(s.decos); pts(Object.values(s.buildings)); pts(s.treasures.spots);
     for (const id in (s.isl.st || {})) { const st = s.isl.st[id]; st.beds = keys(st.beds); st.tiles = keys(st.tiles); pts(st.decos); }
-    for (const I of this.ISL) { const hk = k(...I.head), b = s.beds[hk]; if (!b) continue; // naujoje tilto galvoje stovėjusi namų lysvė – į artimiausią laisvą savo vietą
-      const p = this.nearest(...I.head, (x, y) => this.canPlaceBed(b.z, x, y)); if (p) { delete s.beds[hk]; s.beds[k(p[0], p[1])] = b; } }
+    const q = s.nb; if (q) { pts(q.sup); for (const n of ['pr', 'ah']) if (q[n] && q[n].q) q[n].q = q[n].q.map(t => { const p = mv(...t.split(',').map(Number)); return p ? k(...p) : t; }); } // kaimynų staigmenos ir pokštai – kartu su sala
+    for (const H of [...this.ISL, ...this.LINKS].flatMap(I => [I.head, I.land])) { const hk = k(...H), b = s.beds[hk]; if (!b) continue; // naujoje tilto galvoje stovėjusi namų lysvė – į artimiausią laisvą savo vietą
+      const p = this.nearest(...H, (x, y) => this.canPlaceBed(b.z, x, y)); if (p) { delete s.beds[hk]; s.beds[k(p[0], p[1])] = b; } }
     for (const id in s.buildings) { const o = s.buildings[id]; if (this.HEAD[k(o.x, o.y)] && this.B[id]) { const p = this.nearest(o.x, o.y, (x, y) => this.canPlace(x, y)); if (p) [o.x, o.y] = p; } }
     for (const d of s.decos.slice()) if (this.HEAD[k(d.x, d.y)]) { s.decos = s.decos.filter(o => o !== d); s.inv['deco:' + d.id] = (s.inv['deco:' + d.id] || 0) + 1; } // ant galvos – į sandėlį
   };
@@ -950,7 +953,7 @@
   // ---------- Sammlungen ----------
   Core.prototype.collections = function () {
     return this.D.quests.collections.map(c => {
-      const items = c.items || this.D.plants.filter(p => p.zone === c.zone).map(p => ({ id: p.id, name: p.name, emoji: p.emoji, icon: 'plants/' + p.id + '/icon' }));
+      const items = c.items || this.D.plants.filter(p => p.zone === c.zone && !p.mg).map(p => ({ id: p.id, name: p.name, emoji: p.emoji, icon: 'plants/' + p.id + '/icon' }));
       const got = this.s.col[c.id] || {};
       return { c, items: items.map(i => Object.assign({ got: !!got[i.id] }, i)), done: items.every(i => got[i.id]), claimed: !!this.s.col.claimed[c.id] };
     });

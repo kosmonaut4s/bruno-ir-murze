@@ -403,3 +403,31 @@ body #cam3d button{border:0!important;background:url(../assets/garden/ui/kit3/ro
 .gran{display:flex;gap:14px;align-items:center;padding:12px 16px;margin-bottom:10px;border:3px solid transparent;border-image:var(--k3) 44 fill/15px}.gran b{font-size:30px;color:#a85a08}.gran span{font-size:17px;margin-left:6px;color:#7a5a38}.gran i{display:block;font-size:16px;color:#5a3c20;margin-top:2px}
 .nbd{margin:8px 0;font-size:15px;color:#6a4a2a}.nbd summary{cursor:pointer;font-weight:700;padding:8px 0;min-height:28px}.nbd div{padding:3px 0;opacity:.62}.nbd div.ok{opacity:1}
 .supi{display:flex;gap:12px;align-items:center;justify-content:center;font-size:20px;font-weight:700}.supi img{width:64px;height:64px;object-fit:contain}
+/* ===== 2027-01 augalo kortelės: augimo eiga, ženkleliai, Stebuklų knyga ===== */
+.chs{display:flex;flex-wrap:wrap;gap:4px 5px;margin:4px 0 2px}.ch{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:11px;background:#f6e9cd;color:#5a3517;font-size:14px;font-weight:700;line-height:1.35;white-space:nowrap}.ch.g{background:#dff0c4;color:#2f5f12}.ch.b{background:#d6ecfa;color:#1d5680}.ch.w{background:#ffe0c2;color:#8f3d08}
+.how{list-style:none;margin:2px 0 8px;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.how li{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;padding:8px 4px;border-radius:14px;background:#fff6df;box-shadow:inset 0 0 0 2px #ecd4a3;font-size:14.5px;line-height:1.2;color:#5a3517;font-weight:700}.how b{font-size:26px;line-height:1.1}
+.grow{padding:10px 12px 12px;margin-bottom:8px;border:3px solid transparent;border-image:var(--k3) 44 fill/15px;color:#4f2c0e}
+.stg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.stg>div{position:relative;text-align:center;border-radius:14px;padding:3px 2px 5px;opacity:.55}.stg>div+div::before{content:"";position:absolute;left:-6px;top:40%;border:6px solid transparent;border-left-color:#c99a5e;border-right:0}.stg .ok{opacity:.8}.stg .now{opacity:1;background:#fff7d6;box-shadow:0 0 0 2.5px #f0b63c}.stg>div:last-child{opacity:1}
+.stg img{width:100%;height:84px;object-fit:contain;display:block}.stg small{display:block;font-size:13.5px;font-weight:700;color:#5a3517}
+.gbar{position:relative;height:28px;margin:10px 0 6px;border-radius:14px;background:#e9d9b8;overflow:hidden;box-shadow:inset 0 2px 4px rgba(90,50,10,.3)}.gbar i{position:absolute;inset:0 auto 0 0;min-width:14px;border-radius:14px;background:linear-gradient(#9fdc62,#62ad2e)}.gbar span{position:relative;display:block;text-align:center;font-weight:800;font-size:15.5px;line-height:28px;color:#33200a;text-shadow:0 0 4px #fff8e0,0 0 4px #fff8e0}
+.gwill{margin:4px 0;font-size:17px}
+.mgh{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}.mgh div{text-align:center;padding:9px 4px;border-radius:16px;background:linear-gradient(#5b3f8f,#3a2a6a);color:#fff}.mgh b{display:block;font-size:23px;line-height:1.15}.mgh span{font-size:13.5px;color:#e8dcff}
+.mgd{margin:4px 2px 8px;font-size:15.5px;color:#5a3517}.mgd summary{cursor:pointer;font-weight:800;padding:9px 0}.mgd p{margin:5px 0}
+.mgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:9px}
+.mgc{--t:#57a9d8;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:10px 8px 12px;border-radius:18px;background:#fffaf0;box-shadow:inset 0 0 0 3px var(--t),0 3px 0 rgba(120,80,30,.25);color:#4f2c0e}.mgc.t2{--t:#a566e0}.mgc.t3{--t:#eda421}.mgc.t4{--t:#4f83c4}.mgc.t5{--t:#8a5a2c}
+.mgi{position:relative;width:100%;height:112px;display:grid;place-items:center;border-radius:13px;background:radial-gradient(circle at 50% 45%,#fff,color-mix(in srgb,var(--t) 38%,#fff) 90%)}.mgi img{width:104px;height:104px;object-fit:contain}.mgi i{position:absolute;right:5px;top:5px;width:26px;height:26px;border-radius:50%;background:#58a82a;color:#fff;font-style:normal;font-weight:800;line-height:26px}
+.mgc.far .mgi img{filter:brightness(.25) opacity(.55)}.mgc b{font-size:17px;line-height:1.15}.mgc em{font-style:normal;font-weight:800;font-size:15px;line-height:1.25;color:#7a3f9a}.mgc small{font-size:13.5px;line-height:1.25;color:#6a4a2a}.mgc .btn{margin-top:auto;font-size:15px}.mgc .mgw{color:#9a3a10;font-weight:700}
+.mgon{padding:4px 10px;border-radius:12px;background:#dff0c4;color:#2f5f12;font-weight:800;font-size:14px;margin-top:auto}.mgon.s{background:#fff0c0;color:#6a4300}
+#modal img.hero.sq{width:170px;height:170px}
+#sh-body .mgt::after{display:none}
+.mgi i .ei{width:20px;height:20px;margin:3px}
+.rchips{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 92%,transparent);mask-image:linear-gradient(90deg,#000 92%,transparent);padding:3px 30px 5px 2px}.rchips .btn{flex:none}
+/* Salų išvaizdos (src/isvaizdos.js) */
+.ski{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:thin}
+.ski button{flex:0 0 92px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 4px 7px;border:0;border-radius:16px;background:#fffaf0;box-shadow:inset 0 0 0 2px #d9b680,0 3px 0 rgba(120,80,30,.22);color:#4f2c0e;font:inherit}
+.ski button.on{background:#e6f8cf;box-shadow:inset 0 0 0 4px #57a935,0 3px 0 rgba(60,110,30,.3)}
+.ski img,.ski i{width:58px;height:58px;object-fit:contain;display:grid;place-items:center;font-size:30px;line-height:1;overflow:hidden;font-style:normal}.ski i .ei{width:46px;height:46px}
+.ski b{font-size:13.5px;line-height:1.15;text-align:center}
+.skp{display:flex;flex-direction:column;gap:3px;margin:8px 0;padding:9px 12px;border-radius:14px;background:#eafbd6;box-shadow:inset 0 0 0 2px #a5d46f;color:#2f5414;font-weight:700;font-size:15px}.skp b{font-size:16.5px}
+.skb{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 2px}
+.skc.on{background:#e6f8cf}.skc .mgi{height:124px}.skc .mgi img{width:118px;height:118px}.skc .btn{margin-top:4px}.skc small+.btn,.skc small+.mgon{margin-top:auto}

@@ -3258,18 +3258,18 @@
   "status": "INTEGRATED",
   "stage": 2,
   "stageName": "sprout",
-  "polygons": 172,
+  "polygons": 176,
   "materials": 2,
   "textures": [],
   "uv": true,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.476,
-   0.225,
-   0.469
+   0.474,
+   0.337,
+   0.5
   ],
-  "bytes": 9732
+  "bytes": 9772
  },
  {
   "id": "veg_lettuce",
@@ -3279,18 +3279,18 @@
   "status": "INTEGRATED",
   "stage": 3,
   "stageName": "growing",
-  "polygons": 544,
+  "polygons": 260,
   "materials": 2,
   "textures": [],
   "uv": true,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.699,
-   0.393,
-   0.689
+   0.684,
+   0.408,
+   0.742
   ],
-  "bytes": 24036
+  "bytes": 12408
  },
  {
   "id": "veg_lettuce",
@@ -3300,18 +3300,18 @@
   "status": "INTEGRATED",
   "stage": 4,
   "stageName": "mature",
-  "polygons": 500,
-  "materials": 2,
+  "polygons": 312,
+  "materials": 1,
   "textures": [],
-  "uv": false,
+  "uv": true,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.854,
-   0.318,
-   0.78
+   0.891,
+   0.313,
+   0.939
   ],
-  "bytes": 18368
+  "bytes": 10776
  },
  {
   "id": "herb_dill",
@@ -4098,18 +4098,18 @@
   "status": "INTEGRATED",
   "stage": 2,
   "stageName": "sprout",
-  "polygons": 176,
+  "polygons": 184,
   "materials": 2,
   "textures": [],
   "uv": true,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.473,
+   0.49,
    0.212,
-   0.479
+   0.483
   ],
-  "bytes": 9944
+  "bytes": 10136
  },
  {
   "id": "veg_broccoli",
@@ -4119,18 +4119,18 @@
   "status": "INTEGRATED",
   "stage": 3,
   "stageName": "growing",
-  "polygons": 845,
+  "polygons": 2540,
   "materials": 2,
   "textures": [],
   "uv": true,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.666,
-   0.543,
-   0.729
+   0.713,
+   0.537,
+   0.793
   ],
-  "bytes": 66080
+  "bytes": 193968
  },
  {
   "id": "veg_broccoli",
@@ -4140,18 +4140,18 @@
   "status": "INTEGRATED",
   "stage": 4,
   "stageName": "mature",
-  "polygons": 765,
+  "polygons": 2460,
   "materials": 2,
   "textures": [],
   "uv": false,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.827,
-   0.552,
-   0.801
+   0.922,
+   0.574,
+   0.866
   ],
-  "bytes": 45792
+  "bytes": 142308
  },
  {
   "id": "veg_cabbage",
@@ -4182,7 +4182,7 @@
   "status": "INTEGRATED",
   "stage": 2,
   "stageName": "sprout",
-  "polygons": 160,
+  "polygons": 208,
   "materials": 2,
   "textures": [],
   "uv": true,
@@ -4190,10 +4190,10 @@
   "skins": 0,
   "dimensions": [
    0.474,
-   0.224,
+   0.259,
    0.478
   ],
-  "bytes": 9640
+  "bytes": 10740
  },
  {
   "id": "veg_cabbage",
@@ -4203,18 +4203,18 @@
   "status": "INTEGRATED",
   "stage": 3,
   "stageName": "growing",
-  "polygons": 480,
+  "polygons": 768,
   "materials": 2,
   "textures": [],
   "uv": true,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.762,
-   0.473,
-   0.695
+   0.649,
+   0.433,
+   0.649
   ],
-  "bytes": 21380
+  "bytes": 30916
  },
  {
   "id": "veg_cabbage",
@@ -4224,18 +4224,18 @@
   "status": "INTEGRATED",
   "stage": 4,
   "stageName": "mature",
-  "polygons": 404,
+  "polygons": 688,
   "materials": 2,
   "textures": [],
   "uv": false,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.897,
-   0.443,
-   0.875
+   0.842,
+   0.379,
+   0.842
   ],
-  "bytes": 15260
+  "bytes": 22232
  },
  {
   "id": "berry_strawberry",
@@ -4455,7 +4455,7 @@
   "status": "INTEGRATED",
   "stage": 3,
   "stageName": "growing",
-  "polygons": 872,
+  "polygons": 1280,
   "materials": 3,
   "textures": [],
   "uv": false,
@@ -4464,9 +4464,9 @@
   "dimensions": [
    0.795,
    0.401,
-   0.847
+   0.831
   ],
-  "bytes": 45144
+  "bytes": 66280
  },
  {
   "id": "veg_zucchini",
@@ -4476,7 +4476,7 @@
   "status": "INTEGRATED",
   "stage": 4,
   "stageName": "mature",
-  "polygons": 672,
+  "polygons": 1220,
   "materials": 3,
   "textures": [],
   "uv": false,
@@ -4484,10 +4484,10 @@
   "skins": 0,
   "dimensions": [
    0.98,
-   0.262,
-   1.03
+   0.274,
+   1.026
   ],
-  "bytes": 30432
+  "bytes": 53252
  },
  {
   "id": "flower_peony",
@@ -4770,18 +4770,18 @@
   "status": "INTEGRATED",
   "stage": 2,
   "stageName": "sprout",
-  "polygons": 328,
+  "polygons": 368,
   "materials": 2,
   "textures": [],
   "uv": true,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.458,
-   0.361,
-   0.481
+   0.555,
+   0.345,
+   0.493
   ],
-  "bytes": 21960
+  "bytes": 21452
  },
  {
   "id": "herb_rue",
@@ -4791,18 +4791,18 @@
   "status": "INTEGRATED",
   "stage": 3,
   "stageName": "growing",
-  "polygons": 536,
+  "polygons": 1648,
   "materials": 2,
   "textures": [],
   "uv": true,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.598,
-   0.513,
-   0.555
+   0.661,
+   0.541,
+   0.639
   ],
-  "bytes": 35240
+  "bytes": 85936
  },
  {
   "id": "herb_rue",
@@ -4812,18 +4812,18 @@
   "status": "INTEGRATED",
   "stage": 4,
   "stageName": "mature",
-  "polygons": 376,
+  "polygons": 3188,
   "materials": 2,
   "textures": [],
-  "uv": true,
+  "uv": false,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.731,
-   0.458,
-   0.675
+   0.721,
+   0.529,
+   0.696
   ],
-  "bytes": 20936
+  "bytes": 126192
  },
  {
   "id": "flower_dahlia",
@@ -5862,18 +5862,18 @@
   "status": "INTEGRATED",
   "stage": 2,
   "stageName": "sprout",
-  "polygons": 356,
+  "polygons": 216,
   "materials": 2,
   "textures": [],
   "uv": true,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.754,
+   0.707,
    0.629,
-   0.638
+   0.473
   ],
-  "bytes": 16736
+  "bytes": 12632
  },
  {
   "id": "veg_corn",
@@ -5883,20 +5883,18 @@
   "status": "INTEGRATED",
   "stage": 3,
   "stageName": "growing",
-  "polygons": 500,
-  "materials": 3,
-  "textures": [
-   "../../materials/leaf.png"
-  ],
+  "polygons": 947,
+  "materials": 2,
+  "textures": [],
   "uv": true,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.981,
-   1.201,
-   0.893
+   0.976,
+   1.123,
+   0.852
   ],
-  "bytes": 22496
+  "bytes": 45316
  },
  {
   "id": "veg_corn",
@@ -5906,20 +5904,18 @@
   "status": "INTEGRATED",
   "stage": 4,
   "stageName": "mature",
-  "polygons": 4728,
-  "materials": 4,
-  "textures": [
-   "../../materials/leaf.png"
-  ],
+  "polygons": 5006,
+  "materials": 3,
+  "textures": [],
   "uv": false,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.111,
-   1.278,
-   1.039
+   1.14,
+   1.233,
+   1.0
   ],
-  "bytes": 265980
+  "bytes": 267248
  },
  {
   "id": "veg_watermelon",
@@ -7048,18 +7044,18 @@
   "status": "INTEGRATED",
   "stage": 2,
   "stageName": "sprout",
-  "polygons": 344,
+  "polygons": 410,
   "materials": 2,
   "textures": [],
   "uv": true,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.467,
-   0.414,
-   0.524
+   0.479,
+   0.384,
+   0.492
   ],
-  "bytes": 19800
+  "bytes": 22892
  },
  {
   "id": "herb_parsley",
@@ -7069,18 +7065,18 @@
   "status": "INTEGRATED",
   "stage": 3,
   "stageName": "growing",
-  "polygons": 608,
+  "polygons": 656,
   "materials": 2,
   "textures": [],
   "uv": true,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.596,
-   0.612,
-   0.652
+   0.873,
+   0.573,
+   0.911
   ],
-  "bytes": 26428
+  "bytes": 33916
  },
  {
   "id": "herb_parsley",
@@ -7090,18 +7086,18 @@
   "status": "INTEGRATED",
   "stage": 4,
   "stageName": "mature",
-  "polygons": 648,
+  "polygons": 720,
   "materials": 2,
   "textures": [],
   "uv": false,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.69,
-   0.595,
-   0.743
+   1.103,
+   0.574,
+   1.16
   ],
-  "bytes": 22968
+  "bytes": 29644
  },
  {
   "id": "veg_spinach",
@@ -7132,18 +7128,18 @@
   "status": "INTEGRATED",
   "stage": 2,
   "stageName": "sprout",
-  "polygons": 172,
+  "polygons": 302,
   "materials": 2,
   "textures": [],
   "uv": true,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.469,
-   0.214,
-   0.477
+   0.471,
+   0.386,
+   0.468
   ],
-  "bytes": 9872
+  "bytes": 17744
  },
  {
   "id": "veg_spinach",
@@ -7153,18 +7149,18 @@
   "status": "INTEGRATED",
   "stage": 3,
   "stageName": "growing",
-  "polygons": 448,
+  "polygons": 464,
   "materials": 2,
   "textures": [],
   "uv": true,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.681,
-   0.357,
-   0.7
+   0.836,
+   0.555,
+   0.83
   ],
-  "bytes": 18192
+  "bytes": 25128
  },
  {
   "id": "veg_spinach",
@@ -7174,18 +7170,18 @@
   "status": "INTEGRATED",
   "stage": 4,
   "stageName": "mature",
-  "polygons": 384,
-  "materials": 1,
+  "polygons": 480,
+  "materials": 2,
   "textures": [],
-  "uv": true,
+  "uv": false,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.86,
-   0.284,
-   0.849
+   1.055,
+   0.558,
+   1.082
   ],
-  "bytes": 12920
+  "bytes": 20516
  },
  {
   "id": "veg_rhubarb",
@@ -7384,7 +7380,7 @@
   "status": "INTEGRATED",
   "stage": 2,
   "stageName": "sprout",
-  "polygons": 328,
+  "polygons": 440,
   "materials": 2,
   "textures": [],
   "uv": true,
@@ -7392,10 +7388,10 @@
   "skins": 0,
   "dimensions": [
    0.464,
-   0.322,
+   0.29,
    0.48
   ],
-  "bytes": 21344
+  "bytes": 24760
  },
  {
   "id": "herb_thyme",
@@ -7405,18 +7401,18 @@
   "status": "INTEGRATED",
   "stage": 3,
   "stageName": "growing",
-  "polygons": 536,
+  "polygons": 4320,
   "materials": 2,
   "textures": [],
   "uv": true,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.575,
-   0.436,
-   0.481
+   0.616,
+   0.425,
+   0.571
   ],
-  "bytes": 35360
+  "bytes": 313092
  },
  {
   "id": "herb_thyme",
@@ -7426,18 +7422,18 @@
   "status": "INTEGRATED",
   "stage": 4,
   "stageName": "mature",
-  "polygons": 340,
+  "polygons": 4288,
   "materials": 2,
   "textures": [],
-  "uv": true,
+  "uv": false,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.702,
-   0.4,
-   0.701
+   0.711,
+   0.376,
+   0.658
   ],
-  "bytes": 20524
+  "bytes": 237516
  },
  {
   "id": "berry_gooseberry",
@@ -8308,18 +8304,18 @@
   "status": "INTEGRATED",
   "stage": 2,
   "stageName": "sprout",
-  "polygons": 164,
+  "polygons": 296,
   "materials": 2,
   "textures": [],
   "uv": true,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.465,
-   0.211,
-   0.485
+   0.57,
+   0.444,
+   0.549
   ],
-  "bytes": 9680
+  "bytes": 17200
  },
  {
   "id": "veg_kale",
@@ -8329,18 +8325,18 @@
   "status": "INTEGRATED",
   "stage": 3,
   "stageName": "growing",
-  "polygons": 628,
+  "polygons": 416,
   "materials": 2,
   "textures": [],
   "uv": true,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.666,
-   0.518,
-   0.681
+   1.049,
+   0.617,
+   1.039
   ],
-  "bytes": 29968
+  "bytes": 22860
  },
  {
   "id": "veg_kale",
@@ -8350,18 +8346,18 @@
   "status": "INTEGRATED",
   "stage": 4,
   "stageName": "mature",
-  "polygons": 588,
+  "polygons": 456,
   "materials": 2,
   "textures": [],
   "uv": false,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.813,
-   0.512,
-   0.864
+   1.326,
+   0.657,
+   1.361
   ],
-  "bytes": 22976
+  "bytes": 19312
  },
  {
   "id": "veg_celery",
@@ -8728,18 +8724,18 @@
   "status": "INTEGRATED",
   "stage": 2,
   "stageName": "sprout",
-  "polygons": 328,
+  "polygons": 404,
   "materials": 2,
   "textures": [],
   "uv": true,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.461,
-   0.357,
-   0.482
+   0.475,
+   0.347,
+   0.5
   ],
-  "bytes": 21572
+  "bytes": 23124
  },
  {
   "id": "herb_oregano",
@@ -8749,18 +8745,18 @@
   "status": "INTEGRATED",
   "stage": 3,
   "stageName": "growing",
-  "polygons": 536,
+  "polygons": 3960,
   "materials": 2,
   "textures": [],
   "uv": true,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.568,
-   0.477,
-   0.55
+   0.596,
+   0.537,
+   0.631
   ],
-  "bytes": 34824
+  "bytes": 282736
  },
  {
   "id": "herb_oregano",
@@ -8770,18 +8766,18 @@
   "status": "INTEGRATED",
   "stage": 4,
   "stageName": "mature",
-  "polygons": 380,
+  "polygons": 3944,
   "materials": 2,
   "textures": [],
-  "uv": true,
+  "uv": false,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.765,
-   0.444,
-   0.69
+   0.699,
+   0.525,
+   0.729
   ],
-  "bytes": 21128
+  "bytes": 218952
  },
  {
   "id": "herb_sage",
@@ -8812,18 +8808,18 @@
   "status": "INTEGRATED",
   "stage": 2,
   "stageName": "sprout",
-  "polygons": 328,
+  "polygons": 388,
   "materials": 2,
   "textures": [],
   "uv": true,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.46,
-   0.349,
-   0.474
+   0.533,
+   0.375,
+   0.536
   ],
-  "bytes": 22044
+  "bytes": 20904
  },
  {
   "id": "herb_sage",
@@ -8833,18 +8829,18 @@
   "status": "INTEGRATED",
   "stage": 3,
   "stageName": "growing",
-  "polygons": 1592,
+  "polygons": 2744,
   "materials": 2,
   "textures": [],
   "uv": true,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.59,
-   0.555,
-   0.538
+   0.684,
+   0.634,
+   0.714
   ],
-  "bytes": 122212
+  "bytes": 165240
  },
  {
   "id": "herb_sage",
@@ -8854,18 +8850,18 @@
   "status": "INTEGRATED",
   "stage": 4,
   "stageName": "mature",
-  "polygons": 1624,
+  "polygons": 2912,
   "materials": 2,
   "textures": [],
-  "uv": true,
+  "uv": false,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.75,
-   0.587,
-   0.654
+   0.748,
+   0.648,
+   0.781
   ],
-  "bytes": 120548
+  "bytes": 135364
  },
  {
   "id": "flower_pansy",
@@ -10306,6 +10302,2106 @@
    1.23
   ],
   "bytes": 865648
+ },
+ {
+  "id": "myth_frostrose",
+  "category": "plant",
+  "path": "assets3d/plants/flowers/myth_frostrose_s1.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 1,
+  "stageName": "seed",
+  "polygons": 124,
+  "materials": 3,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.383,
+   0.335,
+   0.399
+  ],
+  "bytes": 9704
+ },
+ {
+  "id": "myth_frostrose",
+  "category": "plant",
+  "path": "assets3d/plants/flowers/myth_frostrose_s2.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 2,
+  "stageName": "sprout",
+  "polygons": 222,
+  "materials": 3,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.583,
+   0.387,
+   0.561
+  ],
+  "bytes": 15872
+ },
+ {
+  "id": "myth_frostrose",
+  "category": "plant",
+  "path": "assets3d/plants/flowers/myth_frostrose_s3.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 3,
+  "stageName": "growing",
+  "polygons": 754,
+  "materials": 3,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.66,
+   0.726,
+   0.668
+  ],
+  "bytes": 39900
+ },
+ {
+  "id": "myth_frostrose",
+  "category": "plant",
+  "path": "assets3d/plants/flowers/myth_frostrose_s4.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 4,
+  "stageName": "mature",
+  "polygons": 2434,
+  "materials": 4,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.792,
+   0.957,
+   0.872
+  ],
+  "bytes": 88136
+ },
+ {
+  "id": "myth_honeybell",
+  "category": "plant",
+  "path": "assets3d/plants/flowers/myth_honeybell_s1.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 1,
+  "stageName": "seed",
+  "polygons": 124,
+  "materials": 3,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.389,
+   0.33,
+   0.415
+  ],
+  "bytes": 9592
+ },
+ {
+  "id": "myth_honeybell",
+  "category": "plant",
+  "path": "assets3d/plants/flowers/myth_honeybell_s2.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 2,
+  "stageName": "sprout",
+  "polygons": 400,
+  "materials": 2,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.456,
+   0.474,
+   0.482
+  ],
+  "bytes": 25724
+ },
+ {
+  "id": "myth_honeybell",
+  "category": "plant",
+  "path": "assets3d/plants/flowers/myth_honeybell_s3.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 3,
+  "stageName": "growing",
+  "polygons": 1706,
+  "materials": 3,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.665,
+   0.724,
+   0.641
+  ],
+  "bytes": 80828
+ },
+ {
+  "id": "myth_honeybell",
+  "category": "plant",
+  "path": "assets3d/plants/flowers/myth_honeybell_s4.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 4,
+  "stageName": "mature",
+  "polygons": 1786,
+  "materials": 4,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.88,
+   0.731,
+   0.851
+  ],
+  "bytes": 70268
+ },
+ {
+  "id": "myth_moonfern",
+  "category": "plant",
+  "path": "assets3d/plants/herbs/myth_moonfern_s1.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 1,
+  "stageName": "seed",
+  "polygons": 124,
+  "materials": 3,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.388,
+   0.331,
+   0.403
+  ],
+  "bytes": 9676
+ },
+ {
+  "id": "myth_moonfern",
+  "category": "plant",
+  "path": "assets3d/plants/herbs/myth_moonfern_s2.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 2,
+  "stageName": "sprout",
+  "polygons": 260,
+  "materials": 2,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.472,
+   0.282,
+   0.513
+  ],
+  "bytes": 11792
+ },
+ {
+  "id": "myth_moonfern",
+  "category": "plant",
+  "path": "assets3d/plants/herbs/myth_moonfern_s3.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 3,
+  "stageName": "growing",
+  "polygons": 632,
+  "materials": 2,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.818,
+   0.747,
+   0.856
+  ],
+  "bytes": 32580
+ },
+ {
+  "id": "myth_moonfern",
+  "category": "plant",
+  "path": "assets3d/plants/herbs/myth_moonfern_s4.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 4,
+  "stageName": "mature",
+  "polygons": 1236,
+  "materials": 3,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.992,
+   0.912,
+   1.069
+  ],
+  "bytes": 41540
+ },
+ {
+  "id": "myth_sunmint",
+  "category": "plant",
+  "path": "assets3d/plants/herbs/myth_sunmint_s1.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 1,
+  "stageName": "seed",
+  "polygons": 124,
+  "materials": 3,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.395,
+   0.336,
+   0.406
+  ],
+  "bytes": 9588
+ },
+ {
+  "id": "myth_sunmint",
+  "category": "plant",
+  "path": "assets3d/plants/herbs/myth_sunmint_s2.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 2,
+  "stageName": "sprout",
+  "polygons": 380,
+  "materials": 2,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.472,
+   0.393,
+   0.497
+  ],
+  "bytes": 21068
+ },
+ {
+  "id": "myth_sunmint",
+  "category": "plant",
+  "path": "assets3d/plants/herbs/myth_sunmint_s3.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 3,
+  "stageName": "growing",
+  "polygons": 540,
+  "materials": 2,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.518,
+   0.568,
+   0.584
+  ],
+  "bytes": 25292
+ },
+ {
+  "id": "myth_sunmint",
+  "category": "plant",
+  "path": "assets3d/plants/herbs/myth_sunmint_s4.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 4,
+  "stageName": "mature",
+  "polygons": 3008,
+  "materials": 3,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.658,
+   0.589,
+   0.657
+  ],
+  "bytes": 105280
+ },
+ {
+  "id": "myth_pearlberry",
+  "category": "plant",
+  "path": "assets3d/plants/berries/myth_pearlberry_s1.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 1,
+  "stageName": "seed",
+  "polygons": 124,
+  "materials": 3,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.385,
+   0.334,
+   0.398
+  ],
+  "bytes": 9564
+ },
+ {
+  "id": "myth_pearlberry",
+  "category": "plant",
+  "path": "assets3d/plants/berries/myth_pearlberry_s2.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 2,
+  "stageName": "sprout",
+  "polygons": 300,
+  "materials": 2,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.463,
+   0.427,
+   0.474
+  ],
+  "bytes": 20832
+ },
+ {
+  "id": "myth_pearlberry",
+  "category": "plant",
+  "path": "assets3d/plants/berries/myth_pearlberry_s3.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 3,
+  "stageName": "growing",
+  "polygons": 1500,
+  "materials": 3,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.665,
+   0.624,
+   0.674
+  ],
+  "bytes": 79508
+ },
+ {
+  "id": "myth_pearlberry",
+  "category": "plant",
+  "path": "assets3d/plants/berries/myth_pearlberry_s4.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 4,
+  "stageName": "mature",
+  "polygons": 1600,
+  "materials": 3,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.892,
+   0.658,
+   0.832
+  ],
+  "bytes": 80204
+ },
+ {
+  "id": "myth_rubycactus",
+  "category": "plant",
+  "path": "assets3d/plants/flowers/myth_rubycactus_s1.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 1,
+  "stageName": "seed",
+  "polygons": 124,
+  "materials": 3,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.382,
+   0.337,
+   0.405
+  ],
+  "bytes": 9536
+ },
+ {
+  "id": "myth_rubycactus",
+  "category": "plant",
+  "path": "assets3d/plants/flowers/myth_rubycactus_s2.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 2,
+  "stageName": "sprout",
+  "polygons": 2360,
+  "materials": 2,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.537,
+   0.393,
+   0.468
+  ],
+  "bytes": 134792
+ },
+ {
+  "id": "myth_rubycactus",
+  "category": "plant",
+  "path": "assets3d/plants/flowers/myth_rubycactus_s3.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 3,
+  "stageName": "growing",
+  "polygons": 3770,
+  "materials": 2,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.65,
+   0.444,
+   0.502
+  ],
+  "bytes": 213488
+ },
+ {
+  "id": "myth_rubycactus",
+  "category": "plant",
+  "path": "assets3d/plants/flowers/myth_rubycactus_s4.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 4,
+  "stageName": "mature",
+  "polygons": 5888,
+  "materials": 3,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.694,
+   0.51,
+   0.666
+  ],
+  "bytes": 264400
+ },
+ {
+  "id": "myth_starlily",
+  "category": "plant",
+  "path": "assets3d/plants/flowers/myth_starlily_s1.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 1,
+  "stageName": "seed",
+  "polygons": 124,
+  "materials": 3,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.393,
+   0.331,
+   0.407
+  ],
+  "bytes": 9760
+ },
+ {
+  "id": "myth_starlily",
+  "category": "plant",
+  "path": "assets3d/plants/flowers/myth_starlily_s2.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 2,
+  "stageName": "sprout",
+  "polygons": 184,
+  "materials": 2,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.474,
+   0.503,
+   0.484
+  ],
+  "bytes": 12636
+ },
+ {
+  "id": "myth_starlily",
+  "category": "plant",
+  "path": "assets3d/plants/flowers/myth_starlily_s3.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 3,
+  "stageName": "growing",
+  "polygons": 592,
+  "materials": 2,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.528,
+   0.86,
+   0.511
+  ],
+  "bytes": 30232
+ },
+ {
+  "id": "myth_starlily",
+  "category": "plant",
+  "path": "assets3d/plants/flowers/myth_starlily_s4.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 4,
+  "stageName": "mature",
+  "polygons": 944,
+  "materials": 3,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.955,
+   0.989,
+   0.759
+  ],
+  "bytes": 40740
+ },
+ {
+  "id": "myth_dragonfruit",
+  "category": "plant",
+  "path": "assets3d/plants/trees/myth_dragonfruit_s1.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 1,
+  "stageName": "seed",
+  "polygons": 124,
+  "materials": 3,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.386,
+   0.333,
+   0.411
+  ],
+  "bytes": 9624
+ },
+ {
+  "id": "myth_dragonfruit",
+  "category": "plant",
+  "path": "assets3d/plants/trees/myth_dragonfruit_s2.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 2,
+  "stageName": "sprout",
+  "polygons": 1335,
+  "materials": 1,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.467,
+   0.428,
+   0.479
+  ],
+  "bytes": 97972
+ },
+ {
+  "id": "myth_dragonfruit",
+  "category": "plant",
+  "path": "assets3d/plants/trees/myth_dragonfruit_s3.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 3,
+  "stageName": "growing",
+  "polygons": 2007,
+  "materials": 2,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.78,
+   0.66,
+   0.764
+  ],
+  "bytes": 119976
+ },
+ {
+  "id": "myth_dragonfruit",
+  "category": "plant",
+  "path": "assets3d/plants/trees/myth_dragonfruit_s4.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 4,
+  "stageName": "mature",
+  "polygons": 2815,
+  "materials": 3,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.943,
+   0.696,
+   0.981
+  ],
+  "bytes": 169216
+ },
+ {
+  "id": "myth_rainbowtulip",
+  "category": "plant",
+  "path": "assets3d/plants/flowers/myth_rainbowtulip_s1.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 1,
+  "stageName": "seed",
+  "polygons": 124,
+  "materials": 3,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.38,
+   0.335,
+   0.389
+  ],
+  "bytes": 9484
+ },
+ {
+  "id": "myth_rainbowtulip",
+  "category": "plant",
+  "path": "assets3d/plants/flowers/myth_rainbowtulip_s2.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 2,
+  "stageName": "sprout",
+  "polygons": 220,
+  "materials": 2,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.743,
+   0.455,
+   0.479
+  ],
+  "bytes": 15136
+ },
+ {
+  "id": "myth_rainbowtulip",
+  "category": "plant",
+  "path": "assets3d/plants/flowers/myth_rainbowtulip_s3.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 3,
+  "stageName": "growing",
+  "polygons": 948,
+  "materials": 2,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.791,
+   0.791,
+   0.508
+  ],
+  "bytes": 49300
+ },
+ {
+  "id": "myth_rainbowtulip",
+  "category": "plant",
+  "path": "assets3d/plants/flowers/myth_rainbowtulip_s4.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 4,
+  "stageName": "mature",
+  "polygons": 1464,
+  "materials": 3,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.975,
+   0.869,
+   0.576
+  ],
+  "bytes": 46436
+ },
+ {
+  "id": "myth_butterflytree",
+  "category": "plant",
+  "path": "assets3d/plants/trees/myth_butterflytree_s1.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 1,
+  "stageName": "seed",
+  "polygons": 124,
+  "materials": 3,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.398,
+   0.331,
+   0.403
+  ],
+  "bytes": 9512
+ },
+ {
+  "id": "myth_butterflytree",
+  "category": "plant",
+  "path": "assets3d/plants/trees/myth_butterflytree_s2.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 2,
+  "stageName": "sprout",
+  "polygons": 465,
+  "materials": 2,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.514,
+   0.652,
+   0.503
+  ],
+  "bytes": 30840
+ },
+ {
+  "id": "myth_butterflytree",
+  "category": "plant",
+  "path": "assets3d/plants/trees/myth_butterflytree_s3.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 3,
+  "stageName": "growing",
+  "polygons": 895,
+  "materials": 2,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.799,
+   1.019,
+   0.836
+  ],
+  "bytes": 51472
+ },
+ {
+  "id": "myth_butterflytree",
+  "category": "plant",
+  "path": "assets3d/plants/trees/myth_butterflytree_s4.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 4,
+  "stageName": "mature",
+  "polygons": 1495,
+  "materials": 2,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.998,
+   1.185,
+   1.089
+  ],
+  "bytes": 79652
+ },
+ {
+  "id": "myth_glowmushroom",
+  "category": "plant",
+  "path": "assets3d/plants/mushrooms/myth_glowmushroom_s1.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 1,
+  "stageName": "seed",
+  "polygons": 124,
+  "materials": 3,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.393,
+   0.336,
+   0.403
+  ],
+  "bytes": 9400
+ },
+ {
+  "id": "myth_glowmushroom",
+  "category": "plant",
+  "path": "assets3d/plants/mushrooms/myth_glowmushroom_s2.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 2,
+  "stageName": "sprout",
+  "polygons": 980,
+  "materials": 3,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.733,
+   0.504,
+   0.483
+  ],
+  "bytes": 46896
+ },
+ {
+  "id": "myth_glowmushroom",
+  "category": "plant",
+  "path": "assets3d/plants/mushrooms/myth_glowmushroom_s3.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 3,
+  "stageName": "growing",
+  "polygons": 2160,
+  "materials": 4,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.784,
+   0.732,
+   0.61
+  ],
+  "bytes": 76848
+ },
+ {
+  "id": "myth_glowmushroom",
+  "category": "plant",
+  "path": "assets3d/plants/mushrooms/myth_glowmushroom_s4.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 4,
+  "stageName": "mature",
+  "polygons": 2600,
+  "materials": 4,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.813,
+   0.71,
+   0.764
+  ],
+  "bytes": 81916
+ },
+ {
+  "id": "myth_harpvine",
+  "category": "plant",
+  "path": "assets3d/plants/berries/myth_harpvine_s1.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 1,
+  "stageName": "seed",
+  "polygons": 124,
+  "materials": 3,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.374,
+   0.336,
+   0.398
+  ],
+  "bytes": 9392
+ },
+ {
+  "id": "myth_harpvine",
+  "category": "plant",
+  "path": "assets3d/plants/berries/myth_harpvine_s2.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 2,
+  "stageName": "sprout",
+  "polygons": 568,
+  "materials": 2,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.589,
+   0.851,
+   0.473
+  ],
+  "bytes": 32644
+ },
+ {
+  "id": "myth_harpvine",
+  "category": "plant",
+  "path": "assets3d/plants/berries/myth_harpvine_s3.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 3,
+  "stageName": "growing",
+  "polygons": 964,
+  "materials": 2,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.803,
+   1.01,
+   0.512
+  ],
+  "bytes": 53952
+ },
+ {
+  "id": "myth_harpvine",
+  "category": "plant",
+  "path": "assets3d/plants/berries/myth_harpvine_s4.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 4,
+  "stageName": "mature",
+  "polygons": 1800,
+  "materials": 3,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.818,
+   0.987,
+   0.511
+  ],
+  "bytes": 73544
+ },
+ {
+  "id": "myth_phoenix",
+  "category": "plant",
+  "path": "assets3d/plants/flowers/myth_phoenix_s1.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 1,
+  "stageName": "seed",
+  "polygons": 124,
+  "materials": 3,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.383,
+   0.336,
+   0.399
+  ],
+  "bytes": 9644
+ },
+ {
+  "id": "myth_phoenix",
+  "category": "plant",
+  "path": "assets3d/plants/flowers/myth_phoenix_s2.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 2,
+  "stageName": "sprout",
+  "polygons": 144,
+  "materials": 2,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.476,
+   0.36,
+   0.481
+  ],
+  "bytes": 9960
+ },
+ {
+  "id": "myth_phoenix",
+  "category": "plant",
+  "path": "assets3d/plants/flowers/myth_phoenix_s3.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 3,
+  "stageName": "growing",
+  "polygons": 320,
+  "materials": 2,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.61,
+   0.765,
+   0.57
+  ],
+  "bytes": 15196
+ },
+ {
+  "id": "myth_phoenix",
+  "category": "plant",
+  "path": "assets3d/plants/flowers/myth_phoenix_s4.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 4,
+  "stageName": "mature",
+  "polygons": 978,
+  "materials": 4,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.975,
+   0.941,
+   0.868
+  ],
+  "bytes": 31716
+ },
+ {
+  "id": "myth_goldapple",
+  "category": "plant",
+  "path": "assets3d/plants/trees/myth_goldapple_s1.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 1,
+  "stageName": "seed",
+  "polygons": 124,
+  "materials": 3,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.388,
+   0.335,
+   0.398
+  ],
+  "bytes": 9564
+ },
+ {
+  "id": "myth_goldapple",
+  "category": "plant",
+  "path": "assets3d/plants/trees/myth_goldapple_s2.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 2,
+  "stageName": "sprout",
+  "polygons": 465,
+  "materials": 2,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.504,
+   0.652,
+   0.496
+  ],
+  "bytes": 30392
+ },
+ {
+  "id": "myth_goldapple",
+  "category": "plant",
+  "path": "assets3d/plants/trees/myth_goldapple_s3.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 3,
+  "stageName": "growing",
+  "polygons": 2337,
+  "materials": 3,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.831,
+   1.047,
+   0.889
+  ],
+  "bytes": 108912
+ },
+ {
+  "id": "myth_goldapple",
+  "category": "plant",
+  "path": "assets3d/plants/trees/myth_goldapple_s4.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 4,
+  "stageName": "mature",
+  "polygons": 2337,
+  "materials": 4,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.109,
+   1.132,
+   1.116
+  ],
+  "bytes": 109644
+ },
+ {
+  "id": "myth_paparcio",
+  "category": "plant",
+  "path": "assets3d/plants/herbs/myth_paparcio_s1.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 1,
+  "stageName": "seed",
+  "polygons": 124,
+  "materials": 3,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.383,
+   0.336,
+   0.392
+  ],
+  "bytes": 9448
+ },
+ {
+  "id": "myth_paparcio",
+  "category": "plant",
+  "path": "assets3d/plants/herbs/myth_paparcio_s2.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 2,
+  "stageName": "sprout",
+  "polygons": 320,
+  "materials": 2,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.538,
+   0.271,
+   0.557
+  ],
+  "bytes": 13804
+ },
+ {
+  "id": "myth_paparcio",
+  "category": "plant",
+  "path": "assets3d/plants/herbs/myth_paparcio_s3.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 3,
+  "stageName": "growing",
+  "polygons": 492,
+  "materials": 2,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.916,
+   0.585,
+   0.953
+  ],
+  "bytes": 20016
+ },
+ {
+  "id": "myth_paparcio",
+  "category": "plant",
+  "path": "assets3d/plants/herbs/myth_paparcio_s4.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 4,
+  "stageName": "mature",
+  "polygons": 1332,
+  "materials": 3,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.119,
+   0.765,
+   1.167
+  ],
+  "bytes": 37920
+ },
+ {
+  "id": "myth_cloudtree",
+  "category": "plant",
+  "path": "assets3d/plants/trees/myth_cloudtree_s1.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 1,
+  "stageName": "seed",
+  "polygons": 124,
+  "materials": 3,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.385,
+   0.336,
+   0.398
+  ],
+  "bytes": 9228
+ },
+ {
+  "id": "myth_cloudtree",
+  "category": "plant",
+  "path": "assets3d/plants/trees/myth_cloudtree_s2.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 2,
+  "stageName": "sprout",
+  "polygons": 2103,
+  "materials": 1,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.459,
+   0.565,
+   0.477
+  ],
+  "bytes": 120136
+ },
+ {
+  "id": "myth_cloudtree",
+  "category": "plant",
+  "path": "assets3d/plants/trees/myth_cloudtree_s3.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 3,
+  "stageName": "growing",
+  "polygons": 3063,
+  "materials": 2,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.749,
+   0.911,
+   0.723
+  ],
+  "bytes": 165132
+ },
+ {
+  "id": "myth_cloudtree",
+  "category": "plant",
+  "path": "assets3d/plants/trees/myth_cloudtree_s4.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 4,
+  "stageName": "mature",
+  "polygons": 4103,
+  "materials": 2,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.0,
+   1.025,
+   0.969
+  ],
+  "bytes": 216172
+ },
+ {
+  "id": "myth_amberoak",
+  "category": "plant",
+  "path": "assets3d/plants/trees/myth_amberoak_s1.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 1,
+  "stageName": "seed",
+  "polygons": 124,
+  "materials": 3,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.381,
+   0.331,
+   0.396
+  ],
+  "bytes": 9536
+ },
+ {
+  "id": "myth_amberoak",
+  "category": "plant",
+  "path": "assets3d/plants/trees/myth_amberoak_s2.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 2,
+  "stageName": "sprout",
+  "polygons": 527,
+  "materials": 2,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.517,
+   0.653,
+   0.555
+  ],
+  "bytes": 34136
+ },
+ {
+  "id": "myth_amberoak",
+  "category": "plant",
+  "path": "assets3d/plants/trees/myth_amberoak_s3.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 3,
+  "stageName": "growing",
+  "polygons": 1913,
+  "materials": 3,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.871,
+   1.067,
+   0.888
+  ],
+  "bytes": 98568
+ },
+ {
+  "id": "myth_amberoak",
+  "category": "plant",
+  "path": "assets3d/plants/trees/myth_amberoak_s4.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 4,
+  "stageName": "mature",
+  "polygons": 1833,
+  "materials": 4,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.133,
+   1.154,
+   1.124
+  ],
+  "bytes": 78848
+ },
+ {
+  "id": "myth_bonetree",
+  "category": "plant",
+  "path": "assets3d/plants/trees/myth_bonetree_s1.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 1,
+  "stageName": "seed",
+  "polygons": 124,
+  "materials": 3,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.381,
+   0.334,
+   0.403
+  ],
+  "bytes": 9452
+ },
+ {
+  "id": "myth_bonetree",
+  "category": "plant",
+  "path": "assets3d/plants/trees/myth_bonetree_s2.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 2,
+  "stageName": "sprout",
+  "polygons": 465,
+  "materials": 2,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.51,
+   0.631,
+   0.505
+  ],
+  "bytes": 30388
+ },
+ {
+  "id": "myth_bonetree",
+  "category": "plant",
+  "path": "assets3d/plants/trees/myth_bonetree_s3.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 3,
+  "stageName": "growing",
+  "polygons": 4117,
+  "materials": 3,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.844,
+   1.032,
+   0.876
+  ],
+  "bytes": 194204
+ },
+ {
+  "id": "myth_bonetree",
+  "category": "plant",
+  "path": "assets3d/plants/trees/myth_bonetree_s4.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 4,
+  "stageName": "mature",
+  "polygons": 4267,
+  "materials": 3,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.093,
+   1.15,
+   1.049
+  ],
+  "bytes": 206560
+ },
+ {
+  "id": "myth_pawflower",
+  "category": "plant",
+  "path": "assets3d/plants/flowers/myth_pawflower_s1.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 1,
+  "stageName": "seed",
+  "polygons": 124,
+  "materials": 3,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.385,
+   0.331,
+   0.407
+  ],
+  "bytes": 9396
+ },
+ {
+  "id": "myth_pawflower",
+  "category": "plant",
+  "path": "assets3d/plants/flowers/myth_pawflower_s2.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 2,
+  "stageName": "sprout",
+  "polygons": 216,
+  "materials": 2,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.463,
+   0.48,
+   0.53
+  ],
+  "bytes": 14032
+ },
+ {
+  "id": "myth_pawflower",
+  "category": "plant",
+  "path": "assets3d/plants/flowers/myth_pawflower_s3.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 3,
+  "stageName": "growing",
+  "polygons": 696,
+  "materials": 2,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.527,
+   0.789,
+   0.585
+  ],
+  "bytes": 38456
+ },
+ {
+  "id": "myth_pawflower",
+  "category": "plant",
+  "path": "assets3d/plants/flowers/myth_pawflower_s4.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 4,
+  "stageName": "mature",
+  "polygons": 3684,
+  "materials": 2,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.785,
+   0.917,
+   0.797
+  ],
+  "bytes": 143360
+ },
+ {
+  "id": "myth_ballbush",
+  "category": "plant",
+  "path": "assets3d/plants/berries/myth_ballbush_s1.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 1,
+  "stageName": "seed",
+  "polygons": 124,
+  "materials": 3,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.393,
+   0.332,
+   0.398
+  ],
+  "bytes": 9536
+ },
+ {
+  "id": "myth_ballbush",
+  "category": "plant",
+  "path": "assets3d/plants/berries/myth_ballbush_s2.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 2,
+  "stageName": "sprout",
+  "polygons": 354,
+  "materials": 2,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.486,
+   0.44,
+   0.47
+  ],
+  "bytes": 24080
+ },
+ {
+  "id": "myth_ballbush",
+  "category": "plant",
+  "path": "assets3d/plants/berries/myth_ballbush_s3.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 3,
+  "stageName": "growing",
+  "polygons": 1394,
+  "materials": 2,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.766,
+   0.645,
+   0.796
+  ],
+  "bytes": 98952
+ },
+ {
+  "id": "myth_ballbush",
+  "category": "plant",
+  "path": "assets3d/plants/berries/myth_ballbush_s4.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 4,
+  "stageName": "mature",
+  "polygons": 8178,
+  "materials": 2,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.974,
+   0.634,
+   0.98
+  ],
+  "bytes": 489508
+ },
+ {
+  "id": "myth_tailwheat",
+  "category": "plant",
+  "path": "assets3d/plants/grains/myth_tailwheat_s1.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 1,
+  "stageName": "seed",
+  "polygons": 124,
+  "materials": 3,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.386,
+   0.333,
+   0.401
+  ],
+  "bytes": 9508
+ },
+ {
+  "id": "myth_tailwheat",
+  "category": "plant",
+  "path": "assets3d/plants/grains/myth_tailwheat_s2.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 2,
+  "stageName": "sprout",
+  "polygons": 192,
+  "materials": 2,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.555,
+   0.416,
+   0.557
+  ],
+  "bytes": 14040
+ },
+ {
+  "id": "myth_tailwheat",
+  "category": "plant",
+  "path": "assets3d/plants/grains/myth_tailwheat_s3.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 3,
+  "stageName": "growing",
+  "polygons": 6110,
+  "materials": 2,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.952,
+   0.885,
+   0.956
+  ],
+  "bytes": 494336
+ },
+ {
+  "id": "myth_tailwheat",
+  "category": "plant",
+  "path": "assets3d/plants/grains/myth_tailwheat_s4.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 4,
+  "stageName": "mature",
+  "polygons": 8030,
+  "materials": 2,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.222,
+   1.037,
+   1.244
+  ],
+  "bytes": 464148
+ },
+ {
+  "id": "myth_catnipqueen",
+  "category": "plant",
+  "path": "assets3d/plants/herbs/myth_catnipqueen_s1.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 1,
+  "stageName": "seed",
+  "polygons": 124,
+  "materials": 3,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.394,
+   0.334,
+   0.406
+  ],
+  "bytes": 9456
+ },
+ {
+  "id": "myth_catnipqueen",
+  "category": "plant",
+  "path": "assets3d/plants/herbs/myth_catnipqueen_s2.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 2,
+  "stageName": "sprout",
+  "polygons": 360,
+  "materials": 2,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.467,
+   0.487,
+   0.476
+  ],
+  "bytes": 23760
+ },
+ {
+  "id": "myth_catnipqueen",
+  "category": "plant",
+  "path": "assets3d/plants/herbs/myth_catnipqueen_s3.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 3,
+  "stageName": "growing",
+  "polygons": 3092,
+  "materials": 2,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.603,
+   0.783,
+   0.535
+  ],
+  "bytes": 215888
+ },
+ {
+  "id": "myth_catnipqueen",
+  "category": "plant",
+  "path": "assets3d/plants/herbs/myth_catnipqueen_s4.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 4,
+  "stageName": "mature",
+  "polygons": 5598,
+  "materials": 4,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.691,
+   0.974,
+   0.662
+  ],
+  "bytes": 362556
+ },
+ {
+  "id": "myth_yarnvine",
+  "category": "plant",
+  "path": "assets3d/plants/berries/myth_yarnvine_s1.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 1,
+  "stageName": "seed",
+  "polygons": 124,
+  "materials": 3,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.384,
+   0.332,
+   0.419
+  ],
+  "bytes": 9364
+ },
+ {
+  "id": "myth_yarnvine",
+  "category": "plant",
+  "path": "assets3d/plants/berries/myth_yarnvine_s2.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 2,
+  "stageName": "sprout",
+  "polygons": 260,
+  "materials": 2,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.572,
+   0.862,
+   0.634
+  ],
+  "bytes": 15304
+ },
+ {
+  "id": "myth_yarnvine",
+  "category": "plant",
+  "path": "assets3d/plants/berries/myth_yarnvine_s3.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 3,
+  "stageName": "growing",
+  "polygons": 4236,
+  "materials": 2,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.708,
+   1.005,
+   0.763
+  ],
+  "bytes": 232704
+ },
+ {
+  "id": "myth_yarnvine",
+  "category": "plant",
+  "path": "assets3d/plants/berries/myth_yarnvine_s4.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 4,
+  "stageName": "mature",
+  "polygons": 7356,
+  "materials": 2,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.785,
+   0.959,
+   0.837
+  ],
+  "bytes": 415112
+ },
+ {
+  "id": "myth_mooncat",
+  "category": "plant",
+  "path": "assets3d/plants/trees/myth_mooncat_s1.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 1,
+  "stageName": "seed",
+  "polygons": 124,
+  "materials": 3,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.387,
+   0.335,
+   0.395
+  ],
+  "bytes": 9308
+ },
+ {
+  "id": "myth_mooncat",
+  "category": "plant",
+  "path": "assets3d/plants/trees/myth_mooncat_s2.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 2,
+  "stageName": "sprout",
+  "polygons": 394,
+  "materials": 2,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.465,
+   0.535,
+   0.477
+  ],
+  "bytes": 26704
+ },
+ {
+  "id": "myth_mooncat",
+  "category": "plant",
+  "path": "assets3d/plants/trees/myth_mooncat_s3.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 3,
+  "stageName": "growing",
+  "polygons": 604,
+  "materials": 3,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.792,
+   0.947,
+   0.643
+  ],
+  "bytes": 37572
+ },
+ {
+  "id": "myth_mooncat",
+  "category": "plant",
+  "path": "assets3d/plants/trees/myth_mooncat_s4.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 4,
+  "stageName": "mature",
+  "polygons": 912,
+  "materials": 3,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.964,
+   1.116,
+   0.777
+  ],
+  "bytes": 54240
+ },
+ {
+  "id": "myth_purrose",
+  "category": "plant",
+  "path": "assets3d/plants/flowers/myth_purrose_s1.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 1,
+  "stageName": "seed",
+  "polygons": 124,
+  "materials": 3,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.396,
+   0.336,
+   0.397
+  ],
+  "bytes": 9476
+ },
+ {
+  "id": "myth_purrose",
+  "category": "plant",
+  "path": "assets3d/plants/flowers/myth_purrose_s2.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 2,
+  "stageName": "sprout",
+  "polygons": 188,
+  "materials": 2,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.475,
+   0.356,
+   0.502
+  ],
+  "bytes": 12104
+ },
+ {
+  "id": "myth_purrose",
+  "category": "plant",
+  "path": "assets3d/plants/flowers/myth_purrose_s3.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 3,
+  "stageName": "growing",
+  "polygons": 332,
+  "materials": 2,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.591,
+   0.687,
+   0.579
+  ],
+  "bytes": 18164
+ },
+ {
+  "id": "myth_purrose",
+  "category": "plant",
+  "path": "assets3d/plants/flowers/myth_purrose_s4.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "stage": 4,
+  "stageName": "mature",
+  "polygons": 1412,
+  "materials": 3,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.818,
+   0.985,
+   0.818
+  ],
+  "bytes": 56928
  },
  {
   "id": "hen",
@@ -11780,6 +13876,65 @@
   "bytes": 2384
  },
  {
+  "id": "bruno",
+  "category": "environment",
+  "path": "assets3d/environment/keltuvas/bruno.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 2778,
+  "materials": 2,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.124,
+   2.02,
+   1.121
+  ],
+  "bytes": 158672
+ },
+ {
+  "id": "murze",
+  "category": "environment",
+  "path": "assets3d/environment/keltuvas/murze.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 2050,
+  "materials": 2,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.124,
+   2.02,
+   1.121
+  ],
+  "bytes": 110624
+ },
+ {
+  "id": "stotis",
+  "category": "environment",
+  "path": "assets3d/environment/keltuvas/stotis.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 5112,
+  "materials": 3,
+  "textures": [
+   "../../materials/leaf.png"
+  ],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.366,
+   4.153,
+   2.54
+  ],
+  "bytes": 319776
+ },
+ {
   "id": "bite",
   "category": "environment",
   "path": "assets3d/environment/life/bite.glb",
@@ -12813,6 +14968,1021 @@
   "bytes": 5688
  },
  {
+  "id": "zaislas",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/cyber/zaislas.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 992,
+  "materials": 2,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.598,
+   0.598,
+   0.598
+  ],
+  "bytes": 17988
+ },
+ {
+  "id": "gele",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/debesys/gele.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 156,
+  "materials": 2,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.332,
+   0.429,
+   0.262
+  ],
+  "bytes": 11632
+ },
+ {
+  "id": "kabo",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/debesys/kabo.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 176,
+  "materials": 2,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.843,
+   0.511,
+   0.05
+  ],
+  "bytes": 11840
+ },
+ {
+  "id": "krumas1",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/debesys/krumas1.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 220,
+  "materials": 2,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.494,
+   0.374,
+   0.493
+  ],
+  "bytes": 12680
+ },
+ {
+  "id": "krumas2",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/debesys/krumas2.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 220,
+  "materials": 2,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.494,
+   0.374,
+   0.493
+  ],
+  "bytes": 12720
+ },
+ {
+  "id": "medis1",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/debesys/medis1.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 1100,
+  "materials": 2,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.051,
+   1.258,
+   0.88
+  ],
+  "bytes": 52436
+ },
+ {
+  "id": "medis2",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/debesys/medis2.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 1100,
+  "materials": 2,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.051,
+   1.258,
+   0.88
+  ],
+  "bytes": 52576
+ },
+ {
+  "id": "medis3",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/debesys/medis3.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 1100,
+  "materials": 2,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.051,
+   1.258,
+   0.88
+  ],
+  "bytes": 52296
+ },
+ {
+  "id": "plokste",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/debesys/plokste.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 264,
+  "materials": 1,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.98,
+   0.04,
+   0.98
+  ],
+  "bytes": 14320
+ },
+ {
+  "id": "tvorele",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/debesys/tvorele.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 817,
+  "materials": 3,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.054,
+   0.51,
+   0.285
+  ],
+  "bytes": 42924
+ },
+ {
+  "id": "uola1",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/debesys/uola1.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 1880,
+  "materials": 1,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.114,
+   0.993,
+   0.935
+  ],
+  "bytes": 89180
+ },
+ {
+  "id": "uola2",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/debesys/uola2.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 1880,
+  "materials": 1,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.114,
+   0.993,
+   0.935
+  ],
+  "bytes": 88580
+ },
+ {
+  "id": "zaislas",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/debesys/zaislas.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 304,
+  "materials": 2,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.58,
+   0.58,
+   0.62
+  ],
+  "bytes": 10548
+ },
+ {
+  "id": "zenklas",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/debesys/zenklas.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 3156,
+  "materials": 3,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   2.725,
+   1.614,
+   1.012
+  ],
+  "bytes": 122728
+ },
+ {
+  "id": "gele",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/dzungles/gele.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 276,
+  "materials": 2,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.381,
+   0.366,
+   0.35
+  ],
+  "bytes": 12660
+ },
+ {
+  "id": "kabo",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/dzungles/kabo.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 168,
+  "materials": 2,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.919,
+   0.581,
+   0.135
+  ],
+  "bytes": 9124
+ },
+ {
+  "id": "krumas1",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/dzungles/krumas1.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 96,
+  "materials": 1,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.967,
+   0.189,
+   0.905
+  ],
+  "bytes": 4264
+ },
+ {
+  "id": "krumas2",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/dzungles/krumas2.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 184,
+  "materials": 1,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.869,
+   0.464,
+   0.921
+  ],
+  "bytes": 6756
+ },
+ {
+  "id": "medis1",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/dzungles/medis1.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 288,
+  "materials": 2,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.413,
+   1.497,
+   1.412
+  ],
+  "bytes": 14960
+ },
+ {
+  "id": "medis2",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/dzungles/medis2.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 288,
+  "materials": 2,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.413,
+   1.249,
+   1.412
+  ],
+  "bytes": 15156
+ },
+ {
+  "id": "medis3",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/dzungles/medis3.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 328,
+  "materials": 2,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.412,
+   0.872,
+   1.393
+  ],
+  "bytes": 17332
+ },
+ {
+  "id": "plokste",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/dzungles/plokste.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 448,
+  "materials": 1,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.95,
+   0.064,
+   0.95
+  ],
+  "bytes": 28044
+ },
+ {
+  "id": "tvorele",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/dzungles/tvorele.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 916,
+  "materials": 1,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.02,
+   0.46,
+   0.118
+  ],
+  "bytes": 52128
+ },
+ {
+  "id": "uola1",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/dzungles/uola1.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 260,
+  "materials": 2,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.054,
+   0.983,
+   1.011
+  ],
+  "bytes": 16676
+ },
+ {
+  "id": "uola2",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/dzungles/uola2.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 260,
+  "materials": 2,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.054,
+   0.988,
+   1.011
+  ],
+  "bytes": 16732
+ },
+ {
+  "id": "zaislas",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/dzungles/zaislas.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 1020,
+  "materials": 1,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.548,
+   0.552,
+   0.547
+  ],
+  "bytes": 35792
+ },
+ {
+  "id": "zenklas",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/dzungles/zenklas.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 726,
+  "materials": 4,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   2.413,
+   2.06,
+   1.668
+  ],
+  "bytes": 43044
+ },
+ {
+  "id": "gele",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/gintaras/gele.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 272,
+  "materials": 2,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.294,
+   0.378,
+   0.27
+  ],
+  "bytes": 12712
+ },
+ {
+  "id": "kabo",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/gintaras/kabo.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 208,
+  "materials": 2,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.838,
+   0.512,
+   0.075
+  ],
+  "bytes": 13736
+ },
+ {
+  "id": "krumas1",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/gintaras/krumas1.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 252,
+  "materials": 2,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.709,
+   0.436,
+   0.706
+  ],
+  "bytes": 11964
+ },
+ {
+  "id": "krumas2",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/gintaras/krumas2.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 252,
+  "materials": 2,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.586,
+   0.356,
+   0.566
+  ],
+  "bytes": 11968
+ },
+ {
+  "id": "medis1",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/gintaras/medis1.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 300,
+  "materials": 2,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.153,
+   1.359,
+   0.864
+  ],
+  "bytes": 19316
+ },
+ {
+  "id": "medis2",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/gintaras/medis2.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 300,
+  "materials": 2,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.174,
+   1.368,
+   0.847
+  ],
+  "bytes": 19484
+ },
+ {
+  "id": "medis3",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/gintaras/medis3.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 300,
+  "materials": 2,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.191,
+   1.389,
+   0.886
+  ],
+  "bytes": 19508
+ },
+ {
+  "id": "plokste",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/gintaras/plokste.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 264,
+  "materials": 1,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.98,
+   0.045,
+   0.975
+  ],
+  "bytes": 19072
+ },
+ {
+  "id": "tvorele",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/gintaras/tvorele.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 295,
+  "materials": 1,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.897,
+   0.48,
+   0.115
+  ],
+  "bytes": 18376
+ },
+ {
+  "id": "uola1",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/gintaras/uola1.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 110,
+  "materials": 1,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.953,
+   0.99,
+   0.808
+  ],
+  "bytes": 9248
+ },
+ {
+  "id": "uola2",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/gintaras/uola2.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 110,
+  "materials": 1,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.961,
+   0.987,
+   0.871
+  ],
+  "bytes": 9136
+ },
+ {
+  "id": "zaislas",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/gintaras/zaislas.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 400,
+  "materials": 2,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.604,
+   0.6,
+   0.6
+  ],
+  "bytes": 12048
+ },
+ {
+  "id": "zenklas",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/gintaras/zenklas.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 354,
+  "materials": 2,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   2.073,
+   2.01,
+   1.245
+  ],
+  "bytes": 21424
+ },
+ {
+  "id": "gele",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/grybai/gele.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 330,
+  "materials": 3,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.35,
+   0.389,
+   0.336
+  ],
+  "bytes": 14684
+ },
+ {
+  "id": "kabo",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/grybai/kabo.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 1360,
+  "materials": 1,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.81,
+   0.48,
+   0.14
+  ],
+  "bytes": 63560
+ },
+ {
+  "id": "krumas1",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/grybai/krumas1.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 972,
+  "materials": 1,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.62,
+   0.43,
+   0.42
+  ],
+  "bytes": 47012
+ },
+ {
+  "id": "krumas2",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/grybai/krumas2.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 98,
+  "materials": 2,
+  "textures": [
+   "../../../materials/leaf.png"
+  ],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.547,
+   0.47,
+   0.572
+  ],
+  "bytes": 8180
+ },
+ {
+  "id": "medis1",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/grybai/medis1.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 692,
+  "materials": 2,
+  "textures": [
+   "../../../materials/leaf.png"
+  ],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.147,
+   1.442,
+   1.0
+  ],
+  "bytes": 45044
+ },
+ {
+  "id": "medis2",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/grybai/medis2.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 692,
+  "materials": 2,
+  "textures": [
+   "../../../materials/leaf.png"
+  ],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.054,
+   1.305,
+   0.92
+  ],
+  "bytes": 46112
+ },
+ {
+  "id": "medis3",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/grybai/medis3.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 692,
+  "materials": 2,
+  "textures": [
+   "../../../materials/leaf.png"
+  ],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.972,
+   1.166,
+   0.84
+  ],
+  "bytes": 46200
+ },
+ {
+  "id": "plokste",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/grybai/plokste.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 744,
+  "materials": 1,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.927,
+   0.058,
+   0.962
+  ],
+  "bytes": 40280
+ },
+ {
+  "id": "tvorele",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/grybai/tvorele.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 1758,
+  "materials": 1,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.02,
+   0.48,
+   0.14
+  ],
+  "bytes": 104672
+ },
+ {
+  "id": "uola1",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/grybai/uola1.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 422,
+  "materials": 1,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.067,
+   0.884,
+   1.121
+  ],
+  "bytes": 27536
+ },
+ {
+  "id": "uola2",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/grybai/uola2.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 422,
+  "materials": 1,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.001,
+   0.776,
+   1.121
+  ],
+  "bytes": 27620
+ },
+ {
+  "id": "zaislas",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/grybai/zaislas.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 560,
+  "materials": 2,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.627,
+   0.645,
+   0.621
+  ],
+  "bytes": 21736
+ },
+ {
+  "id": "zenklas",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/grybai/zenklas.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 2190,
+  "materials": 2,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   2.24,
+   1.82,
+   2.24
+  ],
+  "bytes": 136344
+ },
+ {
   "id": "gele",
   "category": "environment",
   "path": "assets3d/environment/stiliai/jap/gele.glb",
@@ -13106,6 +16276,1519 @@
   "bytes": 4852
  },
  {
+  "id": "zaislas",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/jap/zaislas.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 552,
+  "materials": 2,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.6,
+   0.6,
+   0.6
+  ],
+  "bytes": 20812
+ },
+ {
+  "id": "gele",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/karnavalas/gele.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 288,
+  "materials": 2,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.369,
+   0.346,
+   0.309
+  ],
+  "bytes": 13192
+ },
+ {
+  "id": "kabo",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/karnavalas/kabo.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 112,
+  "materials": 1,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.911,
+   0.352,
+   0.03
+  ],
+  "bytes": 4592
+ },
+ {
+  "id": "krumas1",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/karnavalas/krumas1.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 326,
+  "materials": 1,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.286,
+   0.419,
+   0.28
+  ],
+  "bytes": 18932
+ },
+ {
+  "id": "krumas2",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/karnavalas/krumas2.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 200,
+  "materials": 2,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.597,
+   0.538,
+   0.18
+  ],
+  "bytes": 10292
+ },
+ {
+  "id": "medis1",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/karnavalas/medis1.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 736,
+  "materials": 2,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.751,
+   1.601,
+   0.856
+  ],
+  "bytes": 31448
+ },
+ {
+  "id": "medis2",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/karnavalas/medis2.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 736,
+  "materials": 2,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.751,
+   1.601,
+   0.856
+  ],
+  "bytes": 31408
+ },
+ {
+  "id": "medis3",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/karnavalas/medis3.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 736,
+  "materials": 2,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.751,
+   1.601,
+   0.856
+  ],
+  "bytes": 31488
+ },
+ {
+  "id": "plokste",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/karnavalas/plokste.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 98,
+  "materials": 1,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.96,
+   0.075,
+   0.96
+  ],
+  "bytes": 5576
+ },
+ {
+  "id": "tvorele",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/karnavalas/tvorele.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 540,
+  "materials": 1,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.066,
+   0.515,
+   0.094
+  ],
+  "bytes": 21776
+ },
+ {
+  "id": "uola1",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/karnavalas/uola1.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 174,
+  "materials": 1,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.0,
+   0.99,
+   1.0
+  ],
+  "bytes": 8684
+ },
+ {
+  "id": "uola2",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/karnavalas/uola2.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 174,
+  "materials": 1,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.0,
+   0.99,
+   1.0
+  ],
+  "bytes": 8684
+ },
+ {
+  "id": "zaislas",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/karnavalas/zaislas.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 264,
+  "materials": 1,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.6,
+   0.6,
+   0.6
+  ],
+  "bytes": 6936
+ },
+ {
+  "id": "zenklas",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/karnavalas/zenklas.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 652,
+  "materials": 2,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   2.603,
+   2.05,
+   2.086
+  ],
+  "bytes": 23136
+ },
+ {
+  "id": "gele",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/knygos/gele.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 324,
+  "materials": 2,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.347,
+   0.364,
+   0.292
+  ],
+  "bytes": 15324
+ },
+ {
+  "id": "kabo",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/knygos/kabo.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 141,
+  "materials": 1,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.78,
+   0.54,
+   0.013
+  ],
+  "bytes": 7476
+ },
+ {
+  "id": "krumas1",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/knygos/krumas1.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 500,
+  "materials": 1,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.474,
+   0.4,
+   0.458
+  ],
+  "bytes": 25900
+ },
+ {
+  "id": "krumas2",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/knygos/krumas2.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 202,
+  "materials": 2,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.612,
+   0.278,
+   0.36
+  ],
+  "bytes": 11244
+ },
+ {
+  "id": "medis1",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/knygos/medis1.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 1116,
+  "materials": 2,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.992,
+   1.108,
+   0.951
+  ],
+  "bytes": 53376
+ },
+ {
+  "id": "medis2",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/knygos/medis2.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 1116,
+  "materials": 2,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.992,
+   1.108,
+   0.951
+  ],
+  "bytes": 53376
+ },
+ {
+  "id": "medis3",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/knygos/medis3.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 1116,
+  "materials": 2,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.992,
+   1.108,
+   0.951
+  ],
+  "bytes": 53376
+ },
+ {
+  "id": "plokste",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/knygos/plokste.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 352,
+  "materials": 1,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.968,
+   0.045,
+   0.97
+  ],
+  "bytes": 24976
+ },
+ {
+  "id": "tvorele",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/knygos/tvorele.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 246,
+  "materials": 1,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.02,
+   0.46,
+   0.08
+  ],
+  "bytes": 11888
+ },
+ {
+  "id": "uola1",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/knygos/uola1.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 898,
+  "materials": 1,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.984,
+   0.95,
+   0.866
+  ],
+  "bytes": 42180
+ },
+ {
+  "id": "uola2",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/knygos/uola2.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 898,
+  "materials": 1,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.051,
+   0.95,
+   0.915
+  ],
+  "bytes": 42180
+ },
+ {
+  "id": "zaislas",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/knygos/zaislas.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 880,
+  "materials": 2,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.659,
+   0.6,
+   0.716
+  ],
+  "bytes": 32000
+ },
+ {
+  "id": "zenklas",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/knygos/zenklas.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 960,
+  "materials": 2,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.864,
+   1.75,
+   1.409
+  ],
+  "bytes": 57816
+ },
+ {
+  "id": "gele",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/kristalai/gele.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 348,
+  "materials": 2,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.32,
+   0.373,
+   0.312
+  ],
+  "bytes": 17836
+ },
+ {
+  "id": "kabo",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/kristalai/kabo.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 178,
+  "materials": 2,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.769,
+   0.53,
+   0.08
+  ],
+  "bytes": 10492
+ },
+ {
+  "id": "krumas1",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/kristalai/krumas1.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 162,
+  "materials": 1,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.53,
+   0.287,
+   0.547
+  ],
+  "bytes": 9400
+ },
+ {
+  "id": "krumas2",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/kristalai/krumas2.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 162,
+  "materials": 1,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.53,
+   0.287,
+   0.547
+  ],
+  "bytes": 9400
+ },
+ {
+  "id": "medis1",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/kristalai/medis1.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 110,
+  "materials": 2,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.93,
+   1.379,
+   0.818
+  ],
+  "bytes": 7516
+ },
+ {
+  "id": "medis2",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/kristalai/medis2.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 110,
+  "materials": 2,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.93,
+   1.379,
+   0.818
+  ],
+  "bytes": 7516
+ },
+ {
+  "id": "medis3",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/kristalai/medis3.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 110,
+  "materials": 2,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.93,
+   1.379,
+   0.818
+  ],
+  "bytes": 7516
+ },
+ {
+  "id": "plokste",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/kristalai/plokste.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 48,
+  "materials": 1,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.95,
+   0.04,
+   0.94
+  ],
+  "bytes": 3412
+ },
+ {
+  "id": "tvorele",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/kristalai/tvorele.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 182,
+  "materials": 1,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.02,
+   0.46,
+   0.1
+  ],
+  "bytes": 9840
+ },
+ {
+  "id": "uola1",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/kristalai/uola1.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 154,
+  "materials": 1,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.984,
+   0.857,
+   1.044
+  ],
+  "bytes": 12200
+ },
+ {
+  "id": "uola2",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/kristalai/uola2.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 154,
+  "materials": 1,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.011,
+   0.89,
+   0.995
+  ],
+  "bytes": 12032
+ },
+ {
+  "id": "zaislas",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/kristalai/zaislas.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 100,
+  "materials": 1,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.571,
+   0.6,
+   0.6
+  ],
+  "bytes": 6228
+ },
+ {
+  "id": "zenklas",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/kristalai/zenklas.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 198,
+  "materials": 2,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   2.165,
+   2.196,
+   1.532
+  ],
+  "bytes": 15092
+ },
+ {
+  "id": "gele",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/muzika/gele.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 420,
+  "materials": 2,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.385,
+   0.518,
+   0.258
+  ],
+  "bytes": 20904
+ },
+ {
+  "id": "kabo",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/muzika/kabo.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 936,
+  "materials": 1,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.937,
+   0.401,
+   0.063
+  ],
+  "bytes": 36812
+ },
+ {
+  "id": "krumas1",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/muzika/krumas1.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 612,
+  "materials": 1,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.456,
+   0.431,
+   0.45
+  ],
+  "bytes": 25672
+ },
+ {
+  "id": "krumas2",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/muzika/krumas2.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 504,
+  "materials": 2,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.607,
+   0.516,
+   0.465
+  ],
+  "bytes": 22008
+ },
+ {
+  "id": "medis1",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/muzika/medis1.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 1078,
+  "materials": 2,
+  "textures": [
+   "../../../materials/leaf.png"
+  ],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.707,
+   1.531,
+   0.548
+  ],
+  "bytes": 68072
+ },
+ {
+  "id": "medis2",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/muzika/medis2.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 1078,
+  "materials": 2,
+  "textures": [
+   "../../../materials/leaf.png"
+  ],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.707,
+   1.531,
+   0.6
+  ],
+  "bytes": 68800
+ },
+ {
+  "id": "medis3",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/muzika/medis3.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 1078,
+  "materials": 2,
+  "textures": [
+   "../../../materials/leaf.png"
+  ],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.707,
+   1.531,
+   0.564
+  ],
+  "bytes": 68104
+ },
+ {
+  "id": "plokste",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/muzika/plokste.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 1052,
+  "materials": 1,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.96,
+   0.047,
+   0.96
+  ],
+  "bytes": 37892
+ },
+ {
+  "id": "tvorele",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/muzika/tvorele.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 572,
+  "materials": 1,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.993,
+   0.42,
+   0.09
+  ],
+  "bytes": 29632
+ },
+ {
+  "id": "uola1",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/muzika/uola1.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 484,
+  "materials": 1,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.975,
+   1.05,
+   0.64
+  ],
+  "bytes": 25260
+ },
+ {
+  "id": "uola2",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/muzika/uola2.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 484,
+  "materials": 1,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.975,
+   1.05,
+   0.64
+  ],
+  "bytes": 25260
+ },
+ {
+  "id": "zaislas",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/muzika/zaislas.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 236,
+  "materials": 2,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.585,
+   0.61,
+   0.6
+  ],
+  "bytes": 11780
+ },
+ {
+  "id": "zenklas",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/muzika/zenklas.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 1646,
+  "materials": 3,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   2.257,
+   2.102,
+   2.07
+  ],
+  "bytes": 66292
+ },
+ {
+  "id": "gele",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/oaze/gele.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 264,
+  "materials": 2,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.32,
+   0.294,
+   0.254
+  ],
+  "bytes": 11712
+ },
+ {
+  "id": "kabo",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/oaze/kabo.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 456,
+  "materials": 2,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.794,
+   0.445,
+   0.12
+  ],
+  "bytes": 12592
+ },
+ {
+  "id": "krumas1",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/oaze/krumas1.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 168,
+  "materials": 1,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.552,
+   0.268,
+   0.589
+  ],
+  "bytes": 6428
+ },
+ {
+  "id": "krumas2",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/oaze/krumas2.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 768,
+  "materials": 2,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.757,
+   0.31,
+   0.593
+  ],
+  "bytes": 36732
+ },
+ {
+  "id": "medis1",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/oaze/medis1.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 404,
+  "materials": 2,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.316,
+   1.523,
+   1.312
+  ],
+  "bytes": 23276
+ },
+ {
+  "id": "medis2",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/oaze/medis2.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 404,
+  "materials": 2,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.316,
+   1.224,
+   1.312
+  ],
+  "bytes": 23552
+ },
+ {
+  "id": "medis3",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/oaze/medis3.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 598,
+  "materials": 2,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.786,
+   1.046,
+   0.293
+  ],
+  "bytes": 27180
+ },
+ {
+  "id": "plokste",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/oaze/plokste.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 704,
+  "materials": 1,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.968,
+   0.045,
+   0.968
+  ],
+  "bytes": 48600
+ },
+ {
+  "id": "tvorele",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/oaze/tvorele.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 316,
+  "materials": 1,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.02,
+   0.42,
+   0.156
+  ],
+  "bytes": 24776
+ },
+ {
+  "id": "uola1",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/oaze/uola1.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 120,
+  "materials": 1,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.017,
+   0.982,
+   1.047
+  ],
+  "bytes": 12112
+ },
+ {
+  "id": "uola2",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/oaze/uola2.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 120,
+  "materials": 1,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.061,
+   0.985,
+   1.082
+  ],
+  "bytes": 11996
+ },
+ {
+  "id": "zaislas",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/oaze/zaislas.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 352,
+  "materials": 1,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.6,
+   0.6,
+   0.6
+  ],
+  "bytes": 9024
+ },
+ {
+  "id": "zenklas",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/oaze/zenklas.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 906,
+  "materials": 3,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.82,
+   1.598,
+   2.03
+  ],
+  "bytes": 46920
+ },
+ {
+  "id": "gele",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/pavasaris/gele.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 212,
+  "materials": 2,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.345,
+   0.323,
+   0.263
+  ],
+  "bytes": 9604
+ },
+ {
+  "id": "kabo",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/pavasaris/kabo.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 492,
+  "materials": 2,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.785,
+   0.452,
+   0.129
+  ],
+  "bytes": 21088
+ },
+ {
+  "id": "krumas1",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/pavasaris/krumas1.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 392,
+  "materials": 2,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.362,
+   0.501,
+   0.362
+  ],
+  "bytes": 15476
+ },
+ {
+  "id": "krumas2",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/pavasaris/krumas2.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 452,
+  "materials": 2,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.373,
+   0.501,
+   0.367
+  ],
+  "bytes": 17556
+ },
+ {
+  "id": "medis1",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/pavasaris/medis1.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 414,
+  "materials": 2,
+  "textures": [
+   "../../../materials/leaf.png"
+  ],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.993,
+   1.375,
+   0.804
+  ],
+  "bytes": 24008
+ },
+ {
+  "id": "medis2",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/pavasaris/medis2.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 414,
+  "materials": 2,
+  "textures": [
+   "../../../materials/leaf.png"
+  ],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.05,
+   1.366,
+   0.825
+  ],
+  "bytes": 24160
+ },
+ {
+  "id": "medis3",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/pavasaris/medis3.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 414,
+  "materials": 2,
+  "textures": [
+   "../../../materials/leaf.png"
+  ],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.975,
+   1.393,
+   0.753
+  ],
+  "bytes": 24152
+ },
+ {
+  "id": "plokste",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/pavasaris/plokste.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 704,
+  "materials": 1,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.962,
+   0.045,
+   0.962
+  ],
+  "bytes": 48600
+ },
+ {
+  "id": "tvorele",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/pavasaris/tvorele.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 376,
+  "materials": 1,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.02,
+   0.525,
+   0.094
+  ],
+  "bytes": 25224
+ },
+ {
+  "id": "uola1",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/pavasaris/uola1.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 66,
+  "materials": 1,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.038,
+   1.023,
+   0.911
+  ],
+  "bytes": 7136
+ },
+ {
+  "id": "uola2",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/pavasaris/uola2.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 66,
+  "materials": 1,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.972,
+   1.024,
+   0.868
+  ],
+  "bytes": 7192
+ },
+ {
+  "id": "zaislas",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/pavasaris/zaislas.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 264,
+  "materials": 1,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.6,
+   0.6,
+   0.6
+  ],
+  "bytes": 6896
+ },
+ {
+  "id": "zenklas",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/pavasaris/zenklas.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 1456,
+  "materials": 2,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.94,
+   2.18,
+   1.94
+  ],
+  "bytes": 73292
+ },
+ {
   "id": "gele",
   "category": "environment",
   "path": "assets3d/environment/stiliai/r50/gele.glb",
@@ -13393,6 +18076,25 @@
   "bytes": 12052
  },
  {
+  "id": "zaislas",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/r50/zaislas.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 264,
+  "materials": 1,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.6,
+   0.6,
+   0.6
+  ],
+  "bytes": 7256
+ },
+ {
   "id": "gele",
   "category": "environment",
   "path": "assets3d/environment/stiliai/r90/gele.glb",
@@ -13676,6 +18378,519 @@
    0.926
   ],
   "bytes": 16128
+ },
+ {
+  "id": "zaislas",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/r90/zaislas.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 428,
+  "materials": 2,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.6,
+   0.62,
+   0.6
+  ],
+  "bytes": 21772
+ },
+ {
+  "id": "gele",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/rifas/gele.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 160,
+  "materials": 2,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.342,
+   0.269,
+   0.341
+  ],
+  "bytes": 7200
+ },
+ {
+  "id": "kabo",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/rifas/kabo.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 140,
+  "materials": 2,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.81,
+   0.6,
+   0.116
+  ],
+  "bytes": 7656
+ },
+ {
+  "id": "krumas1",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/rifas/krumas1.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 336,
+  "materials": 1,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.422,
+   0.372,
+   0.458
+  ],
+  "bytes": 14012
+ },
+ {
+  "id": "krumas2",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/rifas/krumas2.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 180,
+  "materials": 1,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.301,
+   0.614,
+   0.493
+  ],
+  "bytes": 6356
+ },
+ {
+  "id": "medis1",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/rifas/medis1.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 968,
+  "materials": 1,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.844,
+   1.21,
+   0.854
+  ],
+  "bytes": 46984
+ },
+ {
+  "id": "medis2",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/rifas/medis2.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 968,
+  "materials": 1,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.98,
+   1.21,
+   0.869
+  ],
+  "bytes": 47164
+ },
+ {
+  "id": "medis3",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/rifas/medis3.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 968,
+  "materials": 1,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.848,
+   1.21,
+   0.856
+  ],
+  "bytes": 47044
+ },
+ {
+  "id": "plokste",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/rifas/plokste.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 114,
+  "materials": 1,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.96,
+   0.112,
+   0.96
+  ],
+  "bytes": 9448
+ },
+ {
+  "id": "tvorele",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/rifas/tvorele.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 372,
+  "materials": 1,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.02,
+   0.485,
+   0.094
+  ],
+  "bytes": 19168
+ },
+ {
+  "id": "uola1",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/rifas/uola1.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 422,
+  "materials": 1,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.028,
+   0.881,
+   0.95
+  ],
+  "bytes": 28712
+ },
+ {
+  "id": "uola2",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/rifas/uola2.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 422,
+  "materials": 1,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.033,
+   0.877,
+   0.939
+  ],
+  "bytes": 28012
+ },
+ {
+  "id": "zaislas",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/rifas/zaislas.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 400,
+  "materials": 2,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.6,
+   0.6,
+   0.62
+  ],
+  "bytes": 12308
+ },
+ {
+  "id": "zenklas",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/rifas/zenklas.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 1648,
+  "materials": 2,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   2.387,
+   1.21,
+   1.19
+  ],
+  "bytes": 80088
+ },
+ {
+  "id": "gele",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/ruduo/gele.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 360,
+  "materials": 2,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.339,
+   0.333,
+   0.306
+  ],
+  "bytes": 15372
+ },
+ {
+  "id": "kabo",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/ruduo/kabo.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 156,
+  "materials": 2,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.911,
+   0.332,
+   0.131
+  ],
+  "bytes": 6680
+ },
+ {
+  "id": "krumas1",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/ruduo/krumas1.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 428,
+  "materials": 2,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.641,
+   0.461,
+   0.58
+  ],
+  "bytes": 25204
+ },
+ {
+  "id": "krumas2",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/ruduo/krumas2.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 400,
+  "materials": 1,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.395,
+   0.595,
+   0.469
+  ],
+  "bytes": 19292
+ },
+ {
+  "id": "medis1",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/ruduo/medis1.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 336,
+  "materials": 2,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.133,
+   1.442,
+   0.852
+  ],
+  "bytes": 19884
+ },
+ {
+  "id": "medis2",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/ruduo/medis2.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 336,
+  "materials": 2,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.18,
+   1.435,
+   0.9
+  ],
+  "bytes": 19756
+ },
+ {
+  "id": "medis3",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/ruduo/medis3.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 336,
+  "materials": 2,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.082,
+   1.432,
+   0.926
+  ],
+  "bytes": 20104
+ },
+ {
+  "id": "plokste",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/ruduo/plokste.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 167,
+  "materials": 2,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.965,
+   0.069,
+   0.932
+  ],
+  "bytes": 11512
+ },
+ {
+  "id": "tvorele",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/ruduo/tvorele.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 108,
+  "materials": 1,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.02,
+   0.526,
+   0.096
+  ],
+  "bytes": 6724
+ },
+ {
+  "id": "uola1",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/ruduo/uola1.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 504,
+  "materials": 1,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.967,
+   1.02,
+   0.989
+  ],
+  "bytes": 26516
+ },
+ {
+  "id": "uola2",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/ruduo/uola2.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 504,
+  "materials": 1,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.006,
+   1.02,
+   0.989
+  ],
+  "bytes": 26628
+ },
+ {
+  "id": "zaislas",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/ruduo/zaislas.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 192,
+  "materials": 2,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.528,
+   0.603,
+   0.511
+  ],
+  "bytes": 10732
+ },
+ {
+  "id": "zenklas",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/ruduo/zenklas.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 2758,
+  "materials": 1,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   2.439,
+   1.271,
+   1.357
+  ],
+  "bytes": 170028
  },
  {
   "id": "gele",
@@ -13963,6 +19178,272 @@
   "bytes": 26200
  },
  {
+  "id": "zaislas",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/saldu/zaislas.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 1152,
+  "materials": 2,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.624,
+   0.26,
+   0.624
+  ],
+  "bytes": 35268
+ },
+ {
+  "id": "gele",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/siulai/gele.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 522,
+  "materials": 1,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.344,
+   0.352,
+   0.307
+  ],
+  "bytes": 30128
+ },
+ {
+  "id": "kabo",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/siulai/kabo.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 348,
+  "materials": 1,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.825,
+   0.521,
+   0.11
+  ],
+  "bytes": 17236
+ },
+ {
+  "id": "krumas1",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/siulai/krumas1.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 1270,
+  "materials": 1,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.765,
+   0.438,
+   0.492
+  ],
+  "bytes": 68840
+ },
+ {
+  "id": "krumas2",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/siulai/krumas2.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 380,
+  "materials": 1,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.477,
+   0.417,
+   0.478
+  ],
+  "bytes": 22812
+ },
+ {
+  "id": "medis1",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/siulai/medis1.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 1644,
+  "materials": 1,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.891,
+   1.545,
+   0.745
+  ],
+  "bytes": 87980
+ },
+ {
+  "id": "medis2",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/siulai/medis2.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 1644,
+  "materials": 1,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.891,
+   1.545,
+   0.745
+  ],
+  "bytes": 87700
+ },
+ {
+  "id": "medis3",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/siulai/medis3.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 1644,
+  "materials": 1,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.891,
+   1.545,
+   0.745
+  ],
+  "bytes": 88484
+ },
+ {
+  "id": "plokste",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/siulai/plokste.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 364,
+  "materials": 1,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.103,
+   0.04,
+   0.975
+  ],
+  "bytes": 25496
+ },
+ {
+  "id": "tvorele",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/siulai/tvorele.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 460,
+  "materials": 1,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.02,
+   0.555,
+   0.098
+  ],
+  "bytes": 20216
+ },
+ {
+  "id": "uola1",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/siulai/uola1.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 2480,
+  "materials": 1,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.133,
+   1.123,
+   0.793
+  ],
+  "bytes": 131256
+ },
+ {
+  "id": "uola2",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/siulai/uola2.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 2480,
+  "materials": 1,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.133,
+   1.123,
+   0.793
+  ],
+  "bytes": 133104
+ },
+ {
+  "id": "zaislas",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/siulai/zaislas.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 1376,
+  "materials": 1,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.658,
+   0.657,
+   0.657
+  ],
+  "bytes": 73980
+ },
+ {
+  "id": "zenklas",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/siulai/zenklas.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 4444,
+  "materials": 1,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.725,
+   1.52,
+   1.52
+  ],
+  "bytes": 240668
+ },
+ {
   "id": "gele",
   "category": "environment",
   "path": "assets3d/environment/stiliai/space/gele.glb",
@@ -14246,6 +19727,272 @@
    1.054
   ],
   "bytes": 42804
+ },
+ {
+  "id": "zaislas",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/space/zaislas.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 544,
+  "materials": 2,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.696,
+   0.5,
+   0.667
+  ],
+  "bytes": 16492
+ },
+ {
+  "id": "gele",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/ziema/gele.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 260,
+  "materials": 2,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.333,
+   0.4,
+   0.291
+  ],
+  "bytes": 15080
+ },
+ {
+  "id": "kabo",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/ziema/kabo.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 122,
+  "materials": 1,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.828,
+   0.581,
+   0.123
+  ],
+  "bytes": 8564
+ },
+ {
+  "id": "krumas1",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/ziema/krumas1.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 676,
+  "materials": 1,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.73,
+   0.977,
+   0.494
+  ],
+  "bytes": 41416
+ },
+ {
+  "id": "krumas2",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/ziema/krumas2.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 170,
+  "materials": 1,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.504,
+   0.56,
+   0.501
+  ],
+  "bytes": 13368
+ },
+ {
+  "id": "medis1",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/ziema/medis1.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 582,
+  "materials": 2,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.911,
+   1.45,
+   0.921
+  ],
+  "bytes": 36656
+ },
+ {
+  "id": "medis2",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/ziema/medis2.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 717,
+  "materials": 2,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.911,
+   1.7,
+   0.921
+  ],
+  "bytes": 45000
+ },
+ {
+  "id": "medis3",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/ziema/medis3.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 582,
+  "materials": 2,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.911,
+   1.45,
+   0.921
+  ],
+  "bytes": 36740
+ },
+ {
+  "id": "plokste",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/ziema/plokste.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 255,
+  "materials": 1,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.966,
+   0.092,
+   0.974
+  ],
+  "bytes": 12960
+ },
+ {
+  "id": "tvorele",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/ziema/tvorele.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 372,
+  "materials": 1,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.02,
+   0.505,
+   0.094
+  ],
+  "bytes": 19228
+ },
+ {
+  "id": "uola1",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/ziema/uola1.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 144,
+  "materials": 1,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.064,
+   0.882,
+   0.987
+  ],
+  "bytes": 10880
+ },
+ {
+  "id": "uola2",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/ziema/uola2.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 144,
+  "materials": 1,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   1.066,
+   0.897,
+   1.022
+  ],
+  "bytes": 10712
+ },
+ {
+  "id": "zaislas",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/ziema/zaislas.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 460,
+  "materials": 1,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.612,
+   0.594,
+   0.615
+  ],
+  "bytes": 16528
+ },
+ {
+  "id": "zenklas",
+  "category": "environment",
+  "path": "assets3d/environment/stiliai/ziema/zenklas.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 1332,
+  "materials": 2,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   2.185,
+   2.504,
+   1.651
+  ],
+  "bytes": 71296
  },
  {
   "id": "lysves_lenta",

@@ -387,5 +387,34 @@
   "attribution": null,
   "date": "2026-12-31",
   "changes": "–"
+ },
+ {
+  "files": [
+   "environment/stiliai/*",
+   "../assets/garden/skins/*"
+  ],
+  "name": "Salų išvaizdos (20), žaisliniai kamuoliai, išvaizdų paveikslai",
+  "author": "projekto modeliai – tools/isvaizdos3d.py, tools/stiliai3d.py; paveikslai – tools/pikt3d.js",
+  "source": "šis projektas",
+  "download": null,
+  "license": "projekto nuosavi",
+  "attribution": null,
+  "date": "2027-01-01",
+  "changes": null
+ },
+ {
+  "files": [
+   "environment/keltuvas/*",
+   "materials/debesys_*.webp",
+   "plants/*/myth_*"
+  ],
+  "name": "Keltuvai, tūriniai debesys, stebuklingi augalai",
+  "author": "projekto modeliai – tools/stebuklai3d.py ir kiti tools/*3d.py; debesų tūriai sugeneruoti pačių",
+  "source": "šis projektas",
+  "download": null,
+  "license": "projekto nuosavi",
+  "attribution": null,
+  "date": "2027-01-01",
+  "changes": null
  }
 ]

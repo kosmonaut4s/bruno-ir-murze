@@ -544,5 +544,155 @@
   "assets3d/plants/trees/tree_lilac_s2.glb",
   "assets3d/plants/trees/tree_lilac_s3.glb",
   "assets3d/plants/trees/tree_lilac_s4.glb"
+ ],
+ "myth_frostrose": [
+  "assets3d/plants/flowers/myth_frostrose_s1.glb",
+  "assets3d/plants/flowers/myth_frostrose_s2.glb",
+  "assets3d/plants/flowers/myth_frostrose_s3.glb",
+  "assets3d/plants/flowers/myth_frostrose_s4.glb"
+ ],
+ "myth_honeybell": [
+  "assets3d/plants/flowers/myth_honeybell_s1.glb",
+  "assets3d/plants/flowers/myth_honeybell_s2.glb",
+  "assets3d/plants/flowers/myth_honeybell_s3.glb",
+  "assets3d/plants/flowers/myth_honeybell_s4.glb"
+ ],
+ "myth_moonfern": [
+  "assets3d/plants/herbs/myth_moonfern_s1.glb",
+  "assets3d/plants/herbs/myth_moonfern_s2.glb",
+  "assets3d/plants/herbs/myth_moonfern_s3.glb",
+  "assets3d/plants/herbs/myth_moonfern_s4.glb"
+ ],
+ "myth_sunmint": [
+  "assets3d/plants/herbs/myth_sunmint_s1.glb",
+  "assets3d/plants/herbs/myth_sunmint_s2.glb",
+  "assets3d/plants/herbs/myth_sunmint_s3.glb",
+  "assets3d/plants/herbs/myth_sunmint_s4.glb"
+ ],
+ "myth_pearlberry": [
+  "assets3d/plants/berries/myth_pearlberry_s1.glb",
+  "assets3d/plants/berries/myth_pearlberry_s2.glb",
+  "assets3d/plants/berries/myth_pearlberry_s3.glb",
+  "assets3d/plants/berries/myth_pearlberry_s4.glb"
+ ],
+ "myth_rubycactus": [
+  "assets3d/plants/flowers/myth_rubycactus_s1.glb",
+  "assets3d/plants/flowers/myth_rubycactus_s2.glb",
+  "assets3d/plants/flowers/myth_rubycactus_s3.glb",
+  "assets3d/plants/flowers/myth_rubycactus_s4.glb"
+ ],
+ "myth_starlily": [
+  "assets3d/plants/flowers/myth_starlily_s1.glb",
+  "assets3d/plants/flowers/myth_starlily_s2.glb",
+  "assets3d/plants/flowers/myth_starlily_s3.glb",
+  "assets3d/plants/flowers/myth_starlily_s4.glb"
+ ],
+ "myth_dragonfruit": [
+  "assets3d/plants/trees/myth_dragonfruit_s1.glb",
+  "assets3d/plants/trees/myth_dragonfruit_s2.glb",
+  "assets3d/plants/trees/myth_dragonfruit_s3.glb",
+  "assets3d/plants/trees/myth_dragonfruit_s4.glb"
+ ],
+ "myth_rainbowtulip": [
+  "assets3d/plants/flowers/myth_rainbowtulip_s1.glb",
+  "assets3d/plants/flowers/myth_rainbowtulip_s2.glb",
+  "assets3d/plants/flowers/myth_rainbowtulip_s3.glb",
+  "assets3d/plants/flowers/myth_rainbowtulip_s4.glb"
+ ],
+ "myth_butterflytree": [
+  "assets3d/plants/trees/myth_butterflytree_s1.glb",
+  "assets3d/plants/trees/myth_butterflytree_s2.glb",
+  "assets3d/plants/trees/myth_butterflytree_s3.glb",
+  "assets3d/plants/trees/myth_butterflytree_s4.glb"
+ ],
+ "myth_glowmushroom": [
+  "assets3d/plants/mushrooms/myth_glowmushroom_s1.glb",
+  "assets3d/plants/mushrooms/myth_glowmushroom_s2.glb",
+  "assets3d/plants/mushrooms/myth_glowmushroom_s3.glb",
+  "assets3d/plants/mushrooms/myth_glowmushroom_s4.glb"
+ ],
+ "myth_harpvine": [
+  "assets3d/plants/berries/myth_harpvine_s1.glb",
+  "assets3d/plants/berries/myth_harpvine_s2.glb",
+  "assets3d/plants/berries/myth_harpvine_s3.glb",
+  "assets3d/plants/berries/myth_harpvine_s4.glb"
+ ],
+ "myth_phoenix": [
+  "assets3d/plants/flowers/myth_phoenix_s1.glb",
+  "assets3d/plants/flowers/myth_phoenix_s2.glb",
+  "assets3d/plants/flowers/myth_phoenix_s3.glb",
+  "assets3d/plants/flowers/myth_phoenix_s4.glb"
+ ],
+ "myth_goldapple": [
+  "assets3d/plants/trees/myth_goldapple_s1.glb",
+  "assets3d/plants/trees/myth_goldapple_s2.glb",
+  "assets3d/plants/trees/myth_goldapple_s3.glb",
+  "assets3d/plants/trees/myth_goldapple_s4.glb"
+ ],
+ "myth_paparcio": [
+  "assets3d/plants/herbs/myth_paparcio_s1.glb",
+  "assets3d/plants/herbs/myth_paparcio_s2.glb",
+  "assets3d/plants/herbs/myth_paparcio_s3.glb",
+  "assets3d/plants/herbs/myth_paparcio_s4.glb"
+ ],
+ "myth_cloudtree": [
+  "assets3d/plants/trees/myth_cloudtree_s1.glb",
+  "assets3d/plants/trees/myth_cloudtree_s2.glb",
+  "assets3d/plants/trees/myth_cloudtree_s3.glb",
+  "assets3d/plants/trees/myth_cloudtree_s4.glb"
+ ],
+ "myth_amberoak": [
+  "assets3d/plants/trees/myth_amberoak_s1.glb",
+  "assets3d/plants/trees/myth_amberoak_s2.glb",
+  "assets3d/plants/trees/myth_amberoak_s3.glb",
+  "assets3d/plants/trees/myth_amberoak_s4.glb"
+ ],
+ "myth_bonetree": [
+  "assets3d/plants/trees/myth_bonetree_s1.glb",
+  "assets3d/plants/trees/myth_bonetree_s2.glb",
+  "assets3d/plants/trees/myth_bonetree_s3.glb",
+  "assets3d/plants/trees/myth_bonetree_s4.glb"
+ ],
+ "myth_pawflower": [
+  "assets3d/plants/flowers/myth_pawflower_s1.glb",
+  "assets3d/plants/flowers/myth_pawflower_s2.glb",
+  "assets3d/plants/flowers/myth_pawflower_s3.glb",
+  "assets3d/plants/flowers/myth_pawflower_s4.glb"
+ ],
+ "myth_ballbush": [
+  "assets3d/plants/berries/myth_ballbush_s1.glb",
+  "assets3d/plants/berries/myth_ballbush_s2.glb",
+  "assets3d/plants/berries/myth_ballbush_s3.glb",
+  "assets3d/plants/berries/myth_ballbush_s4.glb"
+ ],
+ "myth_tailwheat": [
+  "assets3d/plants/grains/myth_tailwheat_s1.glb",
+  "assets3d/plants/grains/myth_tailwheat_s2.glb",
+  "assets3d/plants/grains/myth_tailwheat_s3.glb",
+  "assets3d/plants/grains/myth_tailwheat_s4.glb"
+ ],
+ "myth_catnipqueen": [
+  "assets3d/plants/herbs/myth_catnipqueen_s1.glb",
+  "assets3d/plants/herbs/myth_catnipqueen_s2.glb",
+  "assets3d/plants/herbs/myth_catnipqueen_s3.glb",
+  "assets3d/plants/herbs/myth_catnipqueen_s4.glb"
+ ],
+ "myth_yarnvine": [
+  "assets3d/plants/berries/myth_yarnvine_s1.glb",
+  "assets3d/plants/berries/myth_yarnvine_s2.glb",
+  "assets3d/plants/berries/myth_yarnvine_s3.glb",
+  "assets3d/plants/berries/myth_yarnvine_s4.glb"
+ ],
+ "myth_mooncat": [
+  "assets3d/plants/trees/myth_mooncat_s1.glb",
+  "assets3d/plants/trees/myth_mooncat_s2.glb",
+  "assets3d/plants/trees/myth_mooncat_s3.glb",
+  "assets3d/plants/trees/myth_mooncat_s4.glb"
+ ],
+ "myth_purrose": [
+  "assets3d/plants/flowers/myth_purrose_s1.glb",
+  "assets3d/plants/flowers/myth_purrose_s2.glb",
+  "assets3d/plants/flowers/myth_purrose_s3.glb",
+  "assets3d/plants/flowers/myth_purrose_s4.glb"
  ]
 }

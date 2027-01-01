@@ -9,7 +9,7 @@ const JOB = { w: ['💧', 'Palaistyti'], h: ['🧺', 'Nuskinti'], r: ['🌿', 'I
 P.swapCore = function (c, pets) { // visas matomas pasaulis perstatomas iš kito Core
   this.tw = this.tv = this.sel = this.hover = null; if (this.place || this.tool) { window.SodasGame.ui.endPlace(); window.SodasGame.ui.endTool(); }
   for (const g of this.guests ? [...this.guests.L] : []) this.guestGone(g); for (const k of [...this.obj.keys()]) this.drop(k); for (const m of this.inst.values()) { this.scene.remove(m); m.children.forEach(q => q.dispose()); } this.inst.clear();
-  for (const id in this.bridges) { this.scene.remove(this.bridges[id].parent); delete this.bridges[id]; } for (const a of this.life.farm) this.scene.remove(a.o); this.life.farm = []; for (const f of this.life.fish || []) this.scene.remove(f.o), this.life.g.remove(f.o); if (this.life.fish) this.life.fish = []; this.life.wT = 0;
+  for (const id in this.bridges) this.bridgeDrop(id); for (const a of this.life.farm) this.scene.remove(a.o); this.life.farm = []; for (const f of this.life.fish || []) this.scene.remove(f.o), this.life.g.remove(f.o); if (this.life.fish) this.life.fish = []; this.life.wT = 0;
   for (const id in this.cots || {}) this.cloudDrop(this.cots[id]); for (const id in this.terr.areas) this.terr.drop(id); for (const m of [...this.nat.g.children]) { this.nat.g.remove(m); m.dispose(); }
   this.c = this.terr.c = this.nat.c = c; this.pets = pets; this.N = c.map.length; this.isl = this.czone = this.ns = this.skyW = this.dressSig = this.sh = null; this.terr.ar = null; this.terr.spread(); this.fx = []; this.hits = []; this.fT = 0; if (this.bloom) this.bloom.st = null;
   for (const w of ['bruno', 'murze']) if (this.models[w]) this.models[w].userData.x = null; this.dirty = this.shade = true;

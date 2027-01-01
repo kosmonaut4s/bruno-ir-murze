@@ -4,8 +4,10 @@ import * as T from 'three';
 import { GLTFLoader } from './vendor/loaders/GLTFLoader.js';
 import { Terrain } from './terrain3d.js';
 import { Nature } from './nature3d.js';
-import { glb, load, parts, time, alive, themed, dress } from './mat3d.js';
+import { glb, load, parts, time, alive, themed, dress, skinLook } from './mat3d.js';
+import { SKIN } from './temos3d.js';
 import { Bloom } from './bloom3d.js';
+import { growth } from './portretai3d.js';
 
 const Base = window.SodasWorld, iso = Base.iso, A = window.SodasAssets;
 const YAW = Math.PI / 4, PITCH = .72, UP = 1.5, UNIT = 45.25, TAN = Math.tan(17.5 * Math.PI / 180); // UNIT – vieno langelio kraštinė „iso“ taškais, kai z = 1
@@ -44,28 +46,35 @@ P.load = function () {
 // ---------- Kamera ----------
 P.resize = function () {
   const r = this.cv.getBoundingClientRect(); this.W = r.width || 1; this.H = r.height || 1; this.dpr = Math.min(window.devicePixelRatio || 1, LOW ? 1.5 : 2) * (this.dq || 1); if (this.dq < .72 && this.sun) this.sun.castShadow = false; // silpnas įrenginys: kai ir mažesnės raiškos neužtenka – be judančių šešėlių
-  this.gl.setPixelRatio(this.dpr); this.gl.setSize(this.W, this.H, false); this.ov.width = Math.round(this.W * this.dpr); this.ov.height = Math.round(this.H * this.dpr); this.cm.aspect = this.W / this.H; this.clamp();
+  this.gl.setPixelRatio(this.dpr); this.gl.setSize(this.W, this.H, false); this.od = Math.min(window.devicePixelRatio || 1, (this.dq || 1) < .8 ? 2 : 3); this.ov.width = Math.round(this.W * this.od); this.ov.height = Math.round(this.H * this.od); // užrašai – visa ekrano raiška, nors 3D piešiamas mažesne
+  this.cm.aspect = this.W / this.H; this.clamp();
 };
-P.clamp = function () { Base.prototype.clamp.call(this); this.cam.pitch = Math.max(.3, Math.min(UP, this.cam.pitch)); this.aim(); };
+P.clamp = function () { const c0 = this.cam, m = this.mk; if (!this.holding && !this.tw && !this.ex && (!m || Math.hypot(c0.x - m[0], c0.y - m[1]) > .01) && !this.pointers.size) this.lh = this.terr.up(...Object.values(this.toTile(c0.x, c0.y))); // kamera perkelta kitur – iškart to aukšto lygyje
+  Base.prototype.clamp.call(this); this.mk = [c0.x, c0.y]; this.cam.pitch = Math.max(.3, Math.min(UP, this.cam.pitch)); this.aim(); };
 const SUN = new T.Vector3(17, 15, -7).normalize(), SR = new T.Vector3(0, 1, 0).cross(SUN).normalize(), SU = SUN.clone().cross(SR); // saulė iš šono: šešėliai matomi šalia daiktų
-P.gardenPose = function (c) { const t = this.toTile(c.x, c.y); return { x: t.x, z: t.y, yaw: c.yaw, pitch: c.pitch, d: this.H / (2 * TAN * UNIT * c.z) }; };
+P.gardenPose = function (c) { const t = this.toTile(c.x, c.y); return { x: t.x, y: this.lh || 0, z: t.y, yaw: c.yaw, pitch: c.pitch, d: this.H / (2 * TAN * UNIT * c.z) }; };
 P.gpu = function () { // „Daugiau“ apačioje: kuo piešiama ir ar visos programos susikompiliavo – kai telefone kažko nesimato, užtenka ekrano nuotraukos
   const x = this.gl.getContext(), e = x.getExtension('WEBGL_debug_renderer_info'), bad = this.gl.info.programs.filter(p => p.diagnostics && !p.diagnostics.runnable).length, n = String(x.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : x.RENDERER)).replace(/[<>&]/g, '');
   return `3D vaizdas · ${n}${bad ? ' · neveikia piešimo programų: ' + bad : ''}`;
 };
 P.aim = function () { // kamera iš cam: atstumas toks, kad langelis centre būtų tokio dydžio kaip 2D
   if (this.kino) return this.kinoAim(); if (this.ex) return this.exAim(); if (this.fly) return this.flyAim(this.fly.w, this.cam);
-  const c = this.cam, t = this.toTile(c.x, c.y), d = this.H / (2 * TAN * UNIT * c.z), h = Math.cos(c.pitch) * d;
-  this.cm.position.set(t.x + Math.sin(c.yaw) * h, Math.sin(c.pitch) * d, t.y + Math.cos(c.yaw) * h); this.cm.fov = 35; this.cm.near = Math.max(.1, d * .05); this.cm.far = d * 3 + 200; this.scene.fog.near = d + 22; this.scene.fog.far = d + 150; this.cm.lookAt(t.x, 0, t.y); this.cm.updateProjectionMatrix(); this.cm.updateMatrixWorld();
+  const c = this.cam, t = this.toTile(c.x, c.y), d = this.H / (2 * TAN * UNIT * c.z), h = Math.cos(c.pitch) * d, l = this.lh || 0;
+  this.cm.position.set(t.x + Math.sin(c.yaw) * h, l + Math.sin(c.pitch) * d, t.y + Math.cos(c.yaw) * h); this.cm.fov = 35; this.cm.near = Math.max(.1, d * .05); this.cm.far = d * 3 + 200; this.scene.fog.near = d + 22; this.scene.fog.far = d + 150; this.cm.lookAt(t.x, l, t.y); this.cm.updateProjectionMatrix(); this.cm.updateMatrixWorld();
 };
 const V = new T.Vector3(), V2 = new T.Vector2();
 P.castAt = function (sx, sy) { V2.set(sx / this.W * 2 - 1, 1 - sy / this.H * 2); this.ray.setFromCamera(V2, this.cm); return this.ray; };
 P.ground = function (sx, sy) { // langelio taškas po pirštu – ant tikros žemės
-  const r = this.castAt(sx, sy).ray, dy = Math.min(-.03, r.direction.y); let h = 0, x = 0, y = 0;
-  for (let i = 0; i < 4; i++) { const k = (r.origin.y - h) / -dy; x = r.origin.x + r.direction.x * k; y = r.origin.z + r.direction.z * k; h = this.terr.height(x, y); }
-  return { x, y };
+  const T0 = this.terr, r = this.castAt(sx, sy).ray, dy = Math.min(-.03, r.direction.y), hit = l => { let h = l, x = 0, y = 0; for (let i = 0; i < 4; i++) { const k = (r.origin.y - h) / -dy; x = r.origin.x + r.direction.x * k; y = r.origin.z + r.direction.z * k; h = T0.local(x, y) + l; } return { x, y, h: l }; };
+  for (const l of T0.floor) { if (l > r.origin.y) continue; const g = hit(l), i = Math.floor(g.x), j = Math.floor(g.y); if (Math.abs(g.x) < 78 && Math.abs(g.y) < 78 && T0.kind(i, j) && T0.up(g.x, g.y) === l) return g; } // nuo viršutinio aukšto žemyn – pirma pataikyta sala
+  return hit(this.lh || 0);
 };
-P.screenToWorld = function (sx, sy) { const g = this.ground(sx, sy); return iso(g.x, g.y); };
+P.plane = function (sx, sy, l) { const r = this.castAt(sx, sy).ray, k = (r.origin.y - l) / -Math.min(-.03, r.direction.y); return iso(r.origin.x + r.direction.x * k, r.origin.z + r.direction.z * k); };
+P.screenToWorld = function (sx, sy) { const g = this.ground(sx, sy), p = iso(g.x, g.y); p.l = g.h + this.terr.local(g.x, g.y); return p; };
+P.level = function (dt) { // vaizdo centras užslinko ant kito aukšto: kamera tolygiai pasislenka pagal savo žiūrėjimo liniją – vaizdas nešokteli
+  const c = this.cam; if (this.ex || this.kino || this.fly || this.trip || this.tw) return; const g = this.ground(this.W / 2, this.H / 2), d = (g.h - (this.lh || 0)) * (this.anim ? 1 - Math.exp(-Math.min(dt, .1) * 5) : 1); if (Math.abs(d) < .0005) { this.lh = g.h; return; }
+  const k = d / Math.tan(c.pitch), t = this.toTile(c.x, c.y), p = iso(t.x + Math.sin(c.yaw) * k, t.y + Math.cos(c.yaw) * k); this.lh = (this.lh || 0) + d; c.x = p.x; c.y = p.y; this.holding = true; this.clamp(); this.holding = false;
+};
 P.project = function (x, h, y) { V.set(x, h, y).project(this.cm); return { x: (V.x + 1) / 2 * this.W, y: (1 - V.y) / 2 * this.H, on: V.z < 1 }; };
 P.worldToScreen = function (wx, wy) { const t = this.toTile(wx, wy); return this.project(t.x, this.terr.height(t.x, t.y), t.y); };
 P.view = function (yaw, pitch) { const c = this.cam, d = Math.atan2(Math.sin(yaw - c.yaw), Math.cos(yaw - c.yaw)); this.tv = { a: c.yaw, b: c.yaw + d, p: c.pitch, q: pitch, t: 0 }; };
@@ -75,8 +84,8 @@ P.buttons = function () { // sukti, iš viršaus, įprastas vaizdas
   b.onclick = e => { const k = (e.target.closest('button') || { dataset: {} }).dataset.k, c = this.cam, y = this.tv ? this.tv.b : c.yaw; if (k === 'v') e.target.closest('button').setAttribute('aria-expanded', b.classList.toggle('on')); if (k === 'w') this.exStart('bruno'); if (k === 'l') this.view(y - YAW, c.pitch); if (k === 'r') this.view(y + YAW, c.pitch); if (k === 't') this.view(y, UP); if (k === 'n') { this.view(YAW, PITCH); this.glide(this.fitView(this.zoneBox('flower_garden')), .5); } };
   document.body.appendChild(b);
 };
-P.zoomAt = function (sx, sy, z) { const a = this.screenToWorld(sx, sy); this.cam.z = z; this.clamp(); this.hold(a, sx, sy); };
-P.hold = function (a, sx, sy) { const b = this.screenToWorld(sx, sy); this.cam.x += a.x - b.x; this.cam.y += a.y - b.y; this.clamp(); }; // žemės taškas a lieka po pirštu
+P.zoomAt = function (sx, sy, z) { const a = this.screenToWorld(sx, sy); this.cam.z = z; this.holding = true; this.clamp(); this.hold(a, sx, sy); };
+P.hold = function (a, sx, sy) { const b = this.plane(sx, sy, a.l || 0); this.cam.x += a.x - b.x; this.cam.y += a.y - b.y; this.holding = true; this.clamp(); this.holding = false; }; // žemės taškas a lieka po pirštu
 
 // Lietimas: kaip src/world.js bindInput, tik slinkimas – „paimta žemė“, du pirštai dar ir suka; pele – dešinys mygtukas suka
 P.bindInput = function () {
@@ -131,25 +140,27 @@ P.drop = function (k) { const o = this.obj.get(k); if (!o) return; this.scene.re
 P.async = function (path, id, part) { // tuščia grupė, kurioje modelis atsiranda įkeltas; geometrija bendra – drop() jos netrina
   const r = new T.Group(); r.userData = { glb: true }; glb(path).then(o => { r.add(part ? dress(o.clone(), part) : o.clone()); r.userData.top = null; this.dressSig = ''; this.shade = this.dirty = true; }).catch(e => console.warn('3D modelis neįkeltas:', id, e.message || e)); return r;
 };
-P.decoModel = function (id) { // dydis – kaip 2D paveikslo (wu), kad mamos išdėliotos dekoracijos nesikeistų
-  const r = this.async('decorations/' + id, id, 'dec'), a = A.reg[`decorations/${id}/world`] || {}, w = (this.c.DEC[id].wu || a.wu || 48) * Math.max(1, a.h / a.w || 1) / UNIT; glb('decorations/' + id).then(o => { const s = o.userData.sz || (o.userData.sz = new T.Box3().setFromObject(o).getSize(new T.Vector3())); r.children.forEach(m => m.scale.setScalar(w / Math.max(s.x, s.y, s.z))); }).catch(() => { }); return r;
+P.partAt = function (kind, d) { const c = this.c, s = c.skinAt && d ? c.skinAt(c.area(d.x, d.y) || '') : '', v = SKIN[s]; return v ? skinLook(kind, s, v) : kind; }; // daiktas dažomas pagal salą, ant kurios stovi
+P.decoModel = function (id, d) { // dydis – kaip 2D paveikslo (wu), kad mamos išdėliotos dekoracijos nesikeistų
+  const r = this.async('decorations/' + id, id, this.partAt('dec', d)), a = A.reg[`decorations/${id}/world`] || {}, w = (this.c.DEC[id].wu || a.wu || 48) * Math.max(1, a.h / a.w || 1) / UNIT; glb('decorations/' + id).then(o => { const s = o.userData.sz || (o.userData.sz = new T.Box3().setFromObject(o).getSize(new T.Vector3())); r.children.forEach(m => m.scale.setScalar(w / Math.max(s.x, s.y, s.z))); }).catch(() => { }); return r;
 };
 const KIND = { main: ['bruno_namelis', 'murzes_namelis', 'siltnamis', 'sandelis', 'vandens_bokstas'], animals: ['vistide', 'karvide', 'avide', 'kiaulide', 'ozkide', 'anciu_namelis', 'zasu_namelis', 'triuside', 'avilys'] };
-P.buildModel = function (id, lv) { const r = this.async(lv ? `buildings/${KIND.main.includes(id) ? 'main' : KIND.animals.includes(id) ? 'animals' : 'production'}/${id}_lv${lv >= 10 ? 10 : lv >= 7 ? 7 : lv >= 4 ? 4 : 1}` : 'buildings/statybviete', id, 'bld'); r.userData.big = id === 'observatorija' || id === 'studija' || id === 'pastas' ? 1.7 : 1.3; return r; };
+P.buildModel = function (id, lv, d) { const r = this.async(lv ? `buildings/${KIND.main.includes(id) ? 'main' : KIND.animals.includes(id) ? 'animals' : 'production'}/${id}_lv${lv >= 10 ? 10 : lv >= 7 ? 7 : lv >= 4 ? 4 : 1}` : 'buildings/statybviete', id, this.partAt('bld', d)); r.userData.big = id === 'observatorija' || id === 'studija' || id === 'pastas' ? 1.7 : 1.3; return r; };
 P.box = function (o) { const b = new T.Box3().setFromObject(o), s = b.getSize(new T.Vector3()); s.top = b.max.y; return s; };
 P.turn = d => (d.r != null ? d.r : d.flip ? 90 : 0) * Math.PI / 180;
 P.put = function (o, d) { const [x, y] = centre(d); o.position.set(x, this.terr.height(x, y), y); o.rotation.y = this.turn(d); o.scale.setScalar((d.sc || 1) * (o.userData.big || 1)); };
 P.sync = function () {
   const c = this.c, s = c.s, pu = this.place && this.place.uid, mv = this.moving(), seen = new Set(), ids = ['home', ...this.isles().map(I => I.id)]; let ch = this.terr.update(ids);
+  const sk = d => { const s = c.skinAt ? c.skinAt(c.area(d.x, d.y) || '') : ''; return s && '@' + s; };
   const want = (k, sig, make, d, hit) => { seen.add(k); let o = this.obj.get(k); const ps = sig + '|' + [d.x, d.y, d.ox, d.oy, d.flip, d.r, d.sc]; if (o && o.userData.sig === ps && !ch) return; if (!o || o.userData.sg !== sig) { this.drop(k); o = make(); this.obj.set(k, o); this.scene.add(o); } Object.assign(o.userData, { sig: ps, sg: sig, hit }); this.put(o, d); this.shade = true; };
-  for (const b of c.D.buildings) { const st = s.buildings[b.id]; if (s.zones[b.zone] && pu !== 'b:' + b.id) want('b:' + b.id, 'lv' + (st.lv || 0), () => this.buildModel(b.id, st.lv || 0), st, { t: 'building', id: b.id }); }
-  for (const d of s.decos) if (d.uid !== pu) want(d.uid, d.id, () => this.decoModel(d.id), d, { t: 'deco', uid: d.uid });
+  for (const b of c.D.buildings) { const st = s.buildings[b.id]; if (s.zones[b.zone] && pu !== 'b:' + b.id) want('b:' + b.id, 'lv' + (st.lv || 0) + sk(st), () => this.buildModel(b.id, st.lv || 0, st), st, { t: 'building', id: b.id }); }
+  for (const d of s.decos) if (d.uid !== pu) want(d.uid, d.id + sk(d), () => this.decoModel(d.id, d), d, { t: 'deco', uid: d.uid });
   if (this.finds) this.finds(want);
   for (const k of [...this.obj.keys()]) if (!seen.has(k)) { this.drop(k); this.shade = true; }
   // augalai: viena InstancedMesh kiekvienai rūšiai ir stadijai
   const by = {}, live = [], bl = this.bloom = this.bloom || new Bloom(this.scene); for (const k in s.beds) { const b = s.beds[k]; if (b.plant && !mv.has(k)) { const st = c.stage(b), g = b.plant + '|' + st, e = [...k.split(',').map(Number), b]; (by[g] = by[g] || []).push(e); live.push([e[0], e[1], b, st]); } }
   for (const [x, y, st] of bl.track(live).slice(0, 12)) this.burst(x, y, st === 3 ? 'particles/sparkle' : 'particles/leaf', 5); // paaugo – blizgučiai
-  bl.fill(live.filter(e => e[3] > 1).map(([x, y, b, st]) => [x + .5, this.terr.height(x + .5, y + .5), y + .5, b.plant, c.P[b.plant].type, st === 3])); this.nat.extra = bl.spots; bl.m.uniforms.px.value = this.cv.height / (2 * TAN);
+  bl.fill(live.filter(e => e[3] > 1).map(([x, y, b, st]) => [x + .5, this.terr.height(x + .5, y + .5), y + .5, b.plant, c.P[b.plant].type, st === 3, c.P[b.plant].mg && c.P[b.plant].mg.c])); this.nat.extra = bl.spots; bl.m.uniforms.px.value = this.cv.height / (2 * TAN);
   const X = new T.Matrix4(), Qn = new T.Quaternion(), S1 = new T.Vector3(1, 1, 1), Y = new T.Vector3(0, 1, 0);
   for (const [k, m] of this.inst) if (!by[k]) { this.scene.remove(m); m.children.forEach(q => q.dispose()); this.inst.delete(k); this.shade = true; }
   for (const k in by) {
@@ -157,10 +168,10 @@ P.sync = function () {
     if (m) { this.scene.remove(m); m.children.forEach(q => q.dispose()); } m = new T.Group(); m.userData = { sig }; for (const [g, mat] of pt) { const q = new T.InstancedMesh(g, mat, L.length); q.castShadow = q.receiveShadow = true; q.userData = { beds: L }; m.add(q); }
     const gr = new T.InstancedBufferAttribute(new Float32Array(L.length * 3), 3); L.forEach(([x, y], i) => { const [t, z] = bl.born(x, y, this.anim ? this.t : 0); gr.setXYZ(i, t, st === '3' ? 1 : 0, z); });
     for (const q of m.children) q.geometry.setAttribute('grow', gr);
-    L.forEach(([x, y, b], i) => { const w = c.tileKind(x, y) === 'water', u = x + .5 + (w && b.ox || 0), v = y + .5 + (w && b.oy || 0); X.compose(new T.Vector3(u, w ? -.12 : this.terr.height(u, v) - .01, v), Qn.setFromAxisAngle(Y, id === 'flower_sunflower' ? YAW + Math.sin(x * 2.1 + y * 1.3) * .35 : x * 2.1 + y * 1.3), S1); m.children.forEach(q => q.setMatrixAt(i, X)); }); m.children.forEach(q => q.computeBoundingSphere()); this.inst.set(k, m); this.scene.add(m); this.shade = true;
+    L.forEach(([x, y, b], i) => { const w = c.tileKind(x, y) === 'water', u = x + .5 + (w && b.ox || 0), v = y + .5 + (w && b.oy || 0); X.compose(new T.Vector3(u, w ? -.12 + this.terr.up(u, v) : this.terr.height(u, v) - .01, v), Qn.setFromAxisAngle(Y, id === 'flower_sunflower' ? YAW + Math.sin(x * 2.1 + y * 1.3) * .35 : x * 2.1 + y * 1.3), S1); m.children.forEach(q => q.setMatrixAt(i, X)); }); m.children.forEach(q => q.computeBoundingSphere()); this.inst.set(k, m); this.scene.add(m); this.shade = true;
   }
-  const BR = [...c.ISL.filter(I => s.zones[I.id]), ...c.LINKS.filter(L => c.linkOpen(L))]; for (const id in this.bridges) if (!BR.some(I => I.id === id)) { this.scene.remove(this.bridges[id].parent); delete this.bridges[id]; }
-  for (const I of BR) if (!this.bridges[I.id]) { const { ta, tb } = this.deck(I), n = Math.hypot(ta[0] - tb[0], ta[1] - tb[1]), g = new T.Group(), b = this.bridgeModel(n, I.br, I.ring || I.link); b.userData.born = I.link && this.t > 8 ? this.t + 2 : -9; g.add(b); g.position.set(tb[0], .12, tb[1]); g.rotation.y = Math.atan2(-(ta[1] - tb[1]), ta[0] - tb[0]); this.scene.add(g); this.bridges[I.id] = b; }
+  const BR = [...c.ISL.filter(I => s.zones[I.id]), ...c.LINKS.filter(L => c.linkOpen(L))]; for (const id in this.bridges) if (!BR.some(I => I.id === id)) { this.bridgeDrop(id); }
+  for (const I of BR) if (!this.bridges[I.id]) { if (this.cableMake && this.cableMake(I)) continue; const { ta, tb } = this.deck(I), n = Math.hypot(ta[0] - tb[0], ta[1] - tb[1]), g = new T.Group(), b = this.bridgeModel(n, I.br, I.ring || I.link); b.userData.born = I.link && this.t > 8 ? this.t + 2 : -9; g.add(b); g.position.set(tb[0], .12 + this.terr.up(...tb), tb[1]); g.rotation.y = Math.atan2(-(ta[1] - tb[1]), ta[0] - tb[0]); this.scene.add(g); this.bridges[I.id] = b; }
   this.chim = []; for (const [k, o] of this.obj) { const d = k.startsWith('b:') && o.getObjectByName('dumai'); if (d) { o.updateMatrixWorld(true); this.chim.push(d.getWorldPosition(new T.Vector3())); } }
   const ns = ch + '|' + JSON.stringify([s.decos.map(d => [d.x, d.y]), c.D.buildings.map(b => [s.buildings[b.id].x, s.buildings[b.id].y]), ids]); if (ch || ns !== this.ns) { this.ns = ns; this.nat.update(ids).catch(e => console.warn('gamta:', e.message || e)); }
 };
@@ -189,8 +200,8 @@ P.petStep = function (dt) {
   alive.push.value[0].z = alive.push.value[1].z = 0; if (this.pets) for (const p of this.pets.list) {
     const o = this.models[p.who]; if (!o) continue; const u = o.userData, dx = p.x - (u.x == null ? p.x : u.x), dy = p.y - (u.y == null ? p.y : u.y); u.x = p.x; u.y = p.y;
     if (Math.hypot(dx, dy) > .002) { const a = Math.atan2(-dy, dx); u.ang += Math.atan2(Math.sin(a - u.ang), Math.cos(a - u.ang)) * Math.min(1, dt * 9); }
-    o.visible = !p.hidden || this.pets.list.some(q => q.greet); const on = this.c.isBridge(Math.floor(p.x), Math.floor(p.y)); o.position.set(p.x, on ? .16 : Math.max(-.12, this.terr.height(p.x, p.y)), p.y); o.rotation.y = u.ang;
-    const e = this.ex && this.ex.p === p ? this.ex : null; if (e) { o.visible = true; o.position.y = e.h; u.sh.position.y = .02 + this.exFloor(e) - e.h; } if (p.kc) { o.position.y += p.kh; u.sh.position.y = .02 - p.kh; if (p.ka != null) u.ang += Math.atan2(Math.sin(p.ka - u.ang), Math.cos(p.ka - u.ang)) * Math.min(1, dt * 9); } let n = e ? e.clip : p.kc || CLIP[p.state] || 'look'; const v = dt > 0 ? Math.hypot(dx, dy) / dt : 0, r = e ? e.ride : p.ride && p.ride.d ? p.ride : null;
+    o.visible = !p.hidden || this.pets.list.some(q => q.greet); const on = this.c.isBridge(Math.floor(p.x), Math.floor(p.y)); const lf = this.terr.up(p.x, p.y); o.position.set(p.x, on ? .16 + lf : Math.max(-.12 + lf, this.terr.height(p.x, p.y)), p.y); const cb = on && this.cableSeat && this.cableSeat(p); if (cb) o.position.set(cb[0], cb[1], cb[2]); o.rotation.y = u.ang;
+    const e = this.ex && this.ex.p === p ? this.ex : null; if (e) { o.visible = true; o.position.y = e.h; u.sh.position.y = .02 + this.exFloor(e) - e.h; } if (p.kc) { o.position.y += p.kh; u.sh.position.y = .02 - p.kh; if (p.ka != null) u.ang += Math.atan2(Math.sin(p.ka - u.ang), Math.cos(p.ka - u.ang)) * Math.min(1, dt * 9); } let n = e ? e.clip : p.kc || CLIP[p.state] || 'look'; const v = dt > 0 ? Math.hypot(dx, dy) / dt : 0, r = e ? e.ride && !e.ride.lift ? e.ride : null : p.ride && p.ride.d ? p.ride : null; if (cb && cb[3] && !e) n = 'sit'; if (e && e.ride && e.ride.lift) u.sh.position.y = .02;
     if (r) { const q = this.rideFun(r.d, r.t, p.who, [r.x, r.y]); if (q) { o.visible = true; o.position.set(q.x, q.h, q.y); u.sh.position.y = .02; n = q.clip; if (Math.hypot(...q.f) > .01) { const a = Math.atan2(-q.f[1], q.f[0]); u.ang += Math.atan2(Math.sin(a - u.ang), Math.cos(a - u.ang)) * Math.min(1, dt * 9); } } } else if (!e && p.state === 'jump' && this.anim) o.position.y += Math.abs(Math.sin(this.t * 5)) * .3;
     if (o.visible && this.anim) alive.push.value[p.who === 'bruno' ? 0 : 1].set(o.position.x, o.position.z, Math.max(0, 1 - Math.max(0, o.position.y - this.terr.height(o.position.x, o.position.z)) * 2)); // augalai prasiskiria
     if (!r && n === 'walk' && v > 1.15) n = 'run'; if (!u.act[n]) n = 'look';
@@ -207,27 +218,28 @@ P.farmStep = function (dt) { // ūkio gyvūnai: vaikšto po žolę prie savo nam
     const free = (x, y) => { const i = Math.floor(x), j = Math.floor(y); if (a.sw) return this.terr.wet(i, j) && this.terr.wet(Math.floor(x + .3), Math.floor(y + .3)) && this.terr.wet(Math.floor(x - .3), Math.floor(y - .3)); return c.zoneAt(i, j) && (c.tileKind(i, j) === 'grass' || c.tileKind(i, j) === 'path') && !c.occupied(i, j); };
     if (a.st) { if (this.anim && (a.left -= dt) < 0) for (let i = 0; i < 6; i++) { const q = Math.random() * 6.28, r = .9 + Math.random() * 2.2, w = a.sw && a.sw[Math.floor(Math.random() * a.sw.length)], x = w ? w[0] + Math.random() : a.home.x + .5 + Math.cos(q) * r, y = w ? w[1] + Math.random() : a.home.y + .5 + Math.sin(q) * r; if (free(x, y) && !this.life.farm.some(b => b !== a && Math.hypot((b.tu || b.u) - x, (b.tv || b.v) - y) < .6)) { a.tu = x; a.tv = y; a.st = 0; break; } a.left = 1; } }
     else { const dx = a.tu - a.u, dy = a.tv - a.v, d = Math.hypot(dx, dy), v = a.h.sp / UNIT * dt; if (d < v + .01) { a.st = 1; a.eat = Math.random() < .7; a.left = 2 + Math.random() * 5; } else { a.u += dx / d * v; a.v += dy / d * v; const g = Math.atan2(dx, dy) - a.ang; a.ang += Math.atan2(Math.sin(g), Math.cos(g)) * Math.min(1, dt * 5); } }
-    const p = iso(a.u, a.v), t = this.t + a.ph, w = !a.st, jy = this.t < a.joy ? Math.sin((a.joy - this.t) / .6 * Math.PI) * .22 : 0; a.x = p.x; a.y = p.y; a.o.position.set(a.u, (a.sw ? -.2 + Math.sin(t * 2) * .012 : this.terr.height(a.u, a.v)) + jy, a.v); if (a.sw && w && this.ring && Math.random() < dt * .8) this.ring(a.u, a.v, .4); a.o.rotation.y = a.ang; const small = a.h.w < 26, f = small ? 13 : 8;
+    const p = iso(a.u, a.v), t = this.t + a.ph, w = !a.st, jy = this.t < a.joy ? Math.sin((a.joy - this.t) / .6 * Math.PI) * .22 : 0; a.x = p.x; a.y = p.y; a.o.position.set(a.u, (a.sw ? -.2 + this.terr.up(a.u, a.v) + Math.sin(t * 2) * .012 : this.terr.height(a.u, a.v)) + jy, a.v); if (a.sw && w && this.ring && Math.random() < dt * .8) this.ring(a.u, a.v, .4); a.o.rotation.y = a.ang; const small = a.h.w < 26, f = small ? 13 : 8;
     a.m.position.y = w && !a.sw ? Math.abs(Math.sin(t * f * .5)) * (a.h.hop ? .12 : .018) : 0; a.m.rotation.z = w ? Math.sin(t * f * .5) * (small ? .07 : .03) : 0; if (!a.g && !a.g0 && a.m.children.length) { a.g = this.gait(a.m, a.f); a.g0 = 1; } if (a.g) { a.g.x = t * f; a.g.y += ((w && !a.sw ? 1 : 0) - a.g.y) * Math.min(1, dt * 7); const e = !w && a.eat && this.anim ? (small ? .55 + .45 * Math.sin(t * 6) : .88 + .12 * Math.sin(t * 3)) : 0; a.g.z += (e - a.g.z) * Math.min(1, dt * (small ? 9 : 3)); }
     a.m.rotation.x = !a.g && !w && a.eat && this.anim ? (small ? Math.max(0, Math.sin(t * 5)) * .3 : .09 + Math.sin(t * 2) * .02) : 0;
   }
 };
 P.render = function (dt) {
   this.t += dt; this.terr.time.value = time.value = this.anim ? this.t : 0; if (this.anim) { this.nat.step(this.t); this.nat.life(this.t, this.chim || [], !this.c.weather().rain); } this.skyStep(dt); this.ov.style.transform = this.cv.style.transform; const cam = this.cam;
-  if (this.drag && this.place) { const d = this.drag, r = this.cv.getBoundingClientRect(), v = 420 * dt, ex = d.x < r.left + 44 ? -1 : d.x > r.right - 44 ? 1 : 0, ey = d.y < r.top + 150 ? -1 : d.y > r.bottom - 230 ? 1 : 0; if (ex || ey) { const a = this.screenToWorld(this.W / 2 + ex * v, this.H / 2 + ey * v); cam.x = a.x; cam.y = a.y; this.clamp(); this.dragPlace(); } }
+  if (this.drag && this.place) { const d = this.drag, r = this.cv.getBoundingClientRect(), v = 420 * dt, ex = d.x < r.left + 44 ? -1 : d.x > r.right - 44 ? 1 : 0, ey = d.y < r.top + 150 ? -1 : d.y > r.bottom - 230 ? 1 : 0; if (ex || ey) { const a = this.plane(this.W / 2 + ex * v, this.H / 2 + ey * v, this.lh || 0); cam.x = a.x; cam.y = a.y; this.clamp(); this.dragPlace(); } }
   if (this.rv) this.revealTick(dt); if (this.fin) this.finaleTick(dt);
-  if (this.tw) { const w = this.tw, q = Math.min(1, (w.t += dt) / w.d), e = q * q * (3 - 2 * q); cam.x = w.a.x + (w.b.x - w.a.x) * e; cam.y = w.a.y + (w.b.y - w.a.y) * e; cam.z = w.a.z * Math.pow(w.b.z / w.a.z, e); this.clamp(); if (q >= 1) this.tw = null; }
+  if (this.tw) { const w = this.tw, q = Math.min(1, (w.t += dt) / w.d), e = q * q * (3 - 2 * q); cam.x = w.a.x + (w.b.x - w.a.x) * e; cam.y = w.a.y + (w.b.y - w.a.y) * e; cam.z = w.a.z * Math.pow(w.b.z / w.a.z, e); if (w.h == null) { w.h = this.lh || 0; w.g = this.terr.up(...Object.values(this.toTile(w.b.x, w.b.y))); } this.lh = w.h + (w.g - w.h) * e; this.clamp(); if (q >= 1) this.tw = null; }
   if (this.tv) { const v = this.tv, q = Math.min(1, v.t += dt * 2.4), e = q * q * (3 - 2 * q); cam.yaw = v.a + (v.b - v.a) * e; cam.pitch = v.p + (v.q - v.p) * e; this.clamp(); if (q >= 1) this.tv = null; }
   if (this.dirty || (this.syT = (this.syT || 0) + dt) > .25) { this.dirty = false; this.syT = 0; this.sync(); }
-  if (this.ex) this.exStep(dt); this.flyStep(dt); if (this.kino) this.kinoStep(dt); this.cloudStep(dt); const cz = this.kino ? 1 : this.ex && this.fly ? this.ex.old.z : cam.z; this.marks(); this.petStep(dt); this.farmStep(dt); if (this.anim) this.lifeStep(dt); this.guestStep(dt); this.aim(); this.nat.cull(this.cm.position, cz);
+  this.level(dt); if (this.ex) this.exStep(dt); this.flyStep(dt); if (this.cableStep) this.cableStep(dt); if (this.kino) this.kinoStep(dt); this.cloudStep(dt); const cz = this.kino ? 1 : this.ex && this.fly ? this.ex.old.z : cam.z; this.marks(); this.petStep(dt); this.farmStep(dt); if (this.anim) this.lifeStep(dt); this.guestStep(dt); this.aim(); this.nat.cull(this.cm.position, cz);
   for (const id in this.bridges) { const b = this.bridges[id]; b.count = this.rv && this.rv.I.id === id ? Math.round(b.userData.n * Math.max(0, Math.min(1, (this.rv.t - 1.6) / 2.4))) : b.userData.born > 0 ? Math.round(b.userData.n * Math.max(0, Math.min(1, (this.t - b.userData.born) / 3))) : b.userData.n; for (const m of b.children) m.count = m.userData.at ? m.userData.at.filter(a => a < b.count).length : b.count; }
   const mill = this.obj.get('b:malunas'), sp = mill && mill.getObjectByName('sparnai'); if (sp && this.anim) sp.rotation.z -= dt * .8;
-  const t = this.kino && this.kino.focus || this.toTile(cam.x, cam.y), R = Math.pow(1.3, Math.round(Math.log(Math.min(46, Math.max(9, 14 / cz))) / Math.log(1.3))), s = this.sun; // šešėlis – tik matomai vietai, perskaičiuojamas pasikeitus
-  if (this.shade || !this.sh || Math.hypot(t.x - this.sh[0], t.y - this.sh[1]) > R * .25 || R !== this.sh[2]) { this.sh = [t.x, t.y, R]; const px = 2.6 * R / s.shadow.mapSize.x, rl = t.x * SR.x + t.y * SR.z, ul = t.x * SU.x + t.y * SU.z, c = s.target.position.set(t.x, 0, t.y).addScaledVector(SR, Math.round(rl / px) * px - rl).addScaledVector(SU, Math.round(ul / px) * px - ul); s.position.copy(c).addScaledVector(SUN, 45); s.shadow.normalBias = px * 1.6; /* centras – ant šešėlio taškų tinklelio, kad kraštai nemirgėtų stumiant vaizdą */ s.target.updateMatrixWorld(); Object.assign(s.shadow.camera, { left: -R * 1.3, right: R * 1.3, top: R * 1.3, bottom: -R * 1.3, near: 1, far: 110 }); s.shadow.camera.updateProjectionMatrix(); this.gl.shadowMap.needsUpdate = true; this.shade = false; }
-  this.gl.render(this.scene, this.cm); this.labels(dt);
+  const t = this.kino && this.kino.focus || this.toTile(cam.x, cam.y), R = Math.pow(1.3, Math.round(Math.log(Math.min(46, Math.max(9, 14 / cz))) / Math.log(1.3))), s = this.sun, lh = this.ex ? this.ex.h : t.h != null ? t.h : this.lh || 0; // šešėlis – tik matomai vietai, perskaičiuojamas pasikeitus
+  if (this.shade || !this.sh || Math.hypot(t.x - this.sh[0], t.y - this.sh[1]) > R * .25 || R !== this.sh[2] || Math.abs(lh - this.sh[3]) > R * .2) { this.sh = [t.x, t.y, R, lh]; const px = 2.6 * R / s.shadow.mapSize.x, rl = t.x * SR.x + t.y * SR.z, ul = t.x * SU.x + lh * SU.y + t.y * SU.z, c = s.target.position.set(t.x, lh, t.y).addScaledVector(SR, Math.round(rl / px) * px - rl).addScaledVector(SU, Math.round(ul / px) * px - ul); s.position.copy(c).addScaledVector(SUN, 45); s.shadow.normalBias = px * 1.6; /* centras – ant šešėlio taškų tinklelio, kad kraštai nemirgėtų stumiant vaizdą */ s.target.updateMatrixWorld(); Object.assign(s.shadow.camera, { left: -R * 1.3, right: R * 1.3, top: R * 1.3, bottom: -R * 1.3, near: 1, far: 110 }); s.shadow.camera.updateProjectionMatrix(); this.gl.shadowMap.needsUpdate = true; this.shade = false; }
+  this.gl.render(this.scene, this.cm); const d3 = this.dpr; this.dpr = this.od; this.labels(dt); this.dpr = d3;
 };
 // Lysvės ženklelis: derliaus paveikslas matomas nuo pasėjimo – mama žino, kas auga ir kiek nuims. Iš toli – tik paveikslas, arčiau – laikas, iš arti – ir pavadinimas.
-const BADGE = new Map(), BQ = 4;
+P.growth = function (id) { return growth(this.gl, this.c.P[id]); };
+const BADGE = new Map(), BQ = 5;
 P.bedBubble = function (g, b, x, y) {
   if (this.photo || this.vis) return null; const c = this.c, p = c.P[b.plant], pr = c.progress(b), z = this.cam.z, ok = pr >= 1, dry = !ok && b.water < p.water, lv = this.ex || z > 1 ? 2 : z > .65 ? 1 : 0, im = A.img(`plants/${p.id}/icon`), fq = Math.round(pr * 20) / 20;
   const name = lv > 1 ? `${p.name} ×${p.harvestYield}` : '', sub = !lv ? '' : ok ? (lv > 1 ? 'Galima nuimti ✔' : `×${p.harvestYield} ✔`) : (dry ? '💧 ' : '⏱ ') + fmtT(c.remaining(b)), key = [p.id, name, sub, ok, dry, fq, !!im].join('|'); let e = BADGE.get(key);
@@ -238,7 +250,7 @@ P.bedBubble = function (g, b, x, y) {
     if (im) { const iw = im.width || 1, ih = im.height || 1, s = Math.min(I / iw, I / ih); q.drawImage(im, 2.5 + (I - iw * s) / 2, (h - (lv && !ok ? 3 : 0) - ih * s) / 2, iw * s, ih * s); } else { q.font = F(13); q.textAlign = 'center'; q.fillStyle = '#000'; q.fillText(p.emoji, 2.5 + I / 2, h / 2 + 4.5); }
     q.textAlign = 'left'; q.fillStyle = '#5a3517'; if (name) { q.font = F(7.5); q.fillText(name, I + 6, 9); } if (sub) { q.font = F(8); q.fillStyle = ok ? '#3a8a1c' : '#5a3517'; q.fillText(sub, I + 6, lv > 1 ? 18 : ok ? 14 : 12); }
     if (lv && !ok) { q.fillStyle = '#e6dcc8'; A.rr(q, 5, h - 4.6, w - 10, 2.6, 1.3); q.fill(); q.fillStyle = '#6cc43a'; A.rr(q, 5, h - 4.6, Math.max(2.6, (w - 10) * fq), 2.6, 1.3); q.fill(); }
-    e = { cv, w, h, P0 }; BADGE.set(key, e); if (BADGE.size > 300) BADGE.delete(BADGE.keys().next().value);
+    e = { cv, w, h, P0 }; BADGE.set(key, e); if (BADGE.size > 140) BADGE.delete(BADGE.keys().next().value);
   }
   const x0 = x - e.w / 2, y0 = y - e.h - 4; g.drawImage(e.cv, x0 - e.P0, y0 - e.P0, e.cv.width / BQ, e.cv.height / BQ); return [x0, y0, x0 + e.w, y0 + e.h + 4];
 };
@@ -255,7 +267,7 @@ P.labels = function (dt) { // užrašai, lentelės ir dalelės – 2D drobėje v
   }
   for (const q of s.treasures.spots) if (!kn && s.zones[c.zoneAt(q.x, q.y)]) add(at(q.x + .5, .1, q.y + .5, () => this.drawSparkle(g, 0, 0, this.anim ? this.t * 1000 : 0)), { t: 'treasure', x: q.x, y: q.y, q: q.q });
   const ph = this.photo || kn || this.vis; this.signs = [];
-  if (!ph && !this.ex && !this.rv && !this.fin) for (const Z of [...c.D.zones.zones.filter(q => !s.zones[q.id]), ...c.ISL.filter(I => !s.zones[I.id])]) { const m = this.zoneCenter(Z.id), p = this.project(m.x, 2.4, m.y); if (!p.on) continue; const wh = this.cam, w0 = this.screenToWorld; g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); this.cam = { z: 1 }; this.screenToWorld = (x, y) => ({ x, y }); const r = this.lockSign(g, Z, p.x, p.y); this.cam = wh; this.screenToWorld = w0; add(r, { t: Z.island ? 'island' : 'zone', id: Z.id }); } // lentelė piešiama ekrano taškais
+  if (!ph && !this.ex && !this.rv && !this.fin) for (const Z of [...c.D.zones.zones.filter(q => !s.zones[q.id]), ...c.ISL.filter(I => !s.zones[I.id])]) { const m = this.zoneCenter(Z.id), p = this.project(m.x, 2.4 + this.terr.up(m.x, m.y), m.y); if (!p.on) continue; const wh = this.cam, w0 = this.screenToWorld; g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); this.cam = { z: 1 }; this.screenToWorld = (x, y) => ({ x, y }); const r = this.lockSign(g, Z, p.x, p.y); this.cam = wh; this.screenToWorld = w0; add(r, { t: Z.island ? 'island' : 'zone', id: Z.id }); } // lentelė piešiama ekrano taškais
   this.fx = this.fx.filter(f => (f.t += dt) < f.life);
   for (const f of this.fx) { // dalelės: o – langelis, x/y – poslinkis nuo jo
     const q = f.t / f.life, w = f.o || this.toTile(f.x, f.y), p = this.project(w[0] == null ? w.x : w[0], this.terr.height(w[0] == null ? w.x : w[0], w[0] == null ? w.y : w[1]), w[0] == null ? w.y : w[1]), X = f.o ? f.x : 0, Yy = f.o ? f.y : 0, d = this.dpr; g.setTransform(d * z, 0, 0, d * z, p.x * d, p.y * d); g.globalAlpha = 1 - q * q;
@@ -273,5 +285,5 @@ for (const n of ['floatText', 'burst', 'dust']) P[n] = function (x, y, ...a) { c
   U.v_nustatymai = function () { const v = v0.call(this); if (!L) { L = []; fetch('assets3d/manifests/LICENSES.json').then(r => r.json()).then(d => { L = (d.assets || d).filter(e => e.license === 'CC-BY'); this.render(); }).catch(() => { L = null; }); } if (L && L.length) v.html += `<details class="note"><summary>3D modelių autoriai</summary>${L.map(e => `<a href="${esc(e.source)}" target="_blank" rel="noopener">${esc(e.name)}</a> – ${esc(e.author)}`).join('<br>')}<br>Licencija <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC-BY 3.0</a>, modeliai pritaikyti sodui. Tekstūros – Poly Haven (CC0).</details>`; return v; };
 }
 const pre = A.preload; A.preload = ids => pre.call(A, ids.filter(id => !/^(world|characters)\//.test(id) || /sky/.test(id))); // 2D reljefo ir gyvūnų paveikslų (~5 MB) 3D nepiešia
-window.SodasWorld = World3D; await import('./dangus3d.js'); await import('./life3d.js'); await import('./walk3d.js'); await import('./debesys3d.js'); await import('./sveciai3d.js'); await import('./radiniai3d.js'); await import('./kino3d.js'); await import('./stiliai3d.js'); await import('./kaimynai3d.js');
+window.SodasWorld = World3D; await import('./dangus3d.js'); await import('./life3d.js'); await import('./isvaizdos3d.js'); await import('./walk3d.js'); await import('./debesys3d.js'); await import('./keltuvas3d.js'); await import('./sveciai3d.js'); await import('./radiniai3d.js'); await import('./kino3d.js'); await import('./stiliai3d.js'); await import('./kaimynai3d.js');
 const sc = document.createElement('script'); sc.src = 'src/main.js'; document.body.appendChild(sc);

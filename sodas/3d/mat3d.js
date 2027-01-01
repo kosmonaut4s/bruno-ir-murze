@@ -29,12 +29,15 @@ export const flat = detail(new T.MeshLambertMaterial({ vertexColors: true }));
 const leafTex = new T.TextureLoader().load('assets3d/materials/leaf.webp'); Object.assign(leafTex, { colorSpace: T.SRGBColorSpace, flipY: false, anisotropy: 4 });
 export const leaf = new T.MeshLambertMaterial({ vertexColors: true, map: leafTex, alphaTest: .42, side: T.DoubleSide });
 leaf.onBeforeCompile = s => { // lapija: normalės nuo kamuolio centro (švelni šviesa), vėjas
-  s.uniforms.wt = time; s.vertexShader = 'uniform float wt;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+  s.uniforms.wt = time; s.uniforms.push = alive.push; s.vertexShader = 'uniform float wt; uniform vec3 push[4];\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
     vec4 wp = vec4(position, 1.);
     #ifdef USE_INSTANCING
     wp = instanceMatrix * wp;
     #endif
-    wp = modelMatrix * wp; float wh = clamp(position.y, 0., 1.6); transformed.xz += vec2(sin(wt * 1.5 + wp.x * .9 + wp.z * .6), cos(wt * 1.2 + wp.z * .9)) * .022 * wh + vec2(sin(wt * 3.1 + wp.x * 7. + wp.y * 5.)) * .006;`);
+    wp = modelMatrix * wp; float wh = clamp(position.y, 0., 1.6); transformed.xz += vec2(sin(wt * 1.5 + wp.x * .9 + wp.z * .6), cos(wt * 1.2 + wp.z * .9)) * .022 * wh + vec2(sin(wt * 3.1 + wp.x * 7. + wp.y * 5.)) * .006;
+    #ifdef USE_INSTANCING
+    { float h = wp.y - instanceMatrix[3].y; if (h > 0. && h < .7) { vec3 f = vec3(0.); for (int i = 0; i < 4; i++) if (i != 2) { vec2 d = wp.xz - push[i].xy; float l = length(d) + .001, q = (1. - smoothstep(.15, .6, l)) * h * (1. - h / .7) * push[i].z; f += vec3(d.x / l, -.6, d.y / l) * q; } transformed += transpose(mat3(instanceMatrix)) * f / dot(instanceMatrix[0].xyz, instanceMatrix[0].xyz); } } // žolė prasiskiria prieš Bruno, Murzę ir kamuolį
+    #endif`);
   s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', T.ShaderChunk.normal_fragment_begin.replace(/float faceDirection = [^;]+;/, 'float faceDirection = 1.0;'));
 };
 export const glass = new T.MeshPhongMaterial({ color: '#c4eef4', transparent: true, opacity: .3, depthWrite: false, side: T.DoubleSide, specular: '#ffffff', shininess: 60 });
@@ -50,8 +53,8 @@ export const water = new T.MeshPhongMaterial({ color: '#3fb8e6', transparent: tr
 
 // ---------- Augalai: „plant“ (lapai, žiedlapiai), „stem“ (stiebai, žemė), „fruit“ (blizgūs vaisiai) – visi trys juda kartu ----------
 // grow (kiekvienam augalui): x – gimimo laikas (0 – be animacijos), y – subrendęs, z – kiek ūgio užauga (1 – nuo žemės). alive.push: Bruno, Murzė, paskutinis palietimas (x, y, laikas)
-export const alive = { wt: time, push: { value: [new T.Vector3(0, 0, 0), new T.Vector3(0, 0, 0), new T.Vector3(0, 0, -99)] } };
-const SWAY = `uniform float wt; uniform vec3 push[3]; attribute vec3 grow; varying float vRipe;
+export const alive = { wt: time, push: { value: [new T.Vector3(0, 0, 0), new T.Vector3(0, 0, 0), new T.Vector3(0, 0, -99), new T.Vector3(0, 0, 0)] } }; // [3] – kamuolys
+const SWAY = `uniform float wt; uniform vec3 push[4]; attribute vec3 grow; varying float vRipe;
 vec3 sway(vec3 p, mat4 im, float leafy) {
   vec3 o = im[3].xyz; float sc = dot(im[0].xyz, im[0].xyz), age = wt - grow.x, ph = o.x * 1.7 + o.z * 2.3; vRipe = grow.y * (.5 + .5 * sin(wt * 2.2 + ph));
   if (wt == 0.) return p;
@@ -60,7 +63,7 @@ vec3 sway(vec3 p, mat4 im, float leafy) {
   vec2 f = k * (vec2(.07, .03) * gust + (.035 + .09 * gust) * vec2(sin(wt * 1.8 + ph), .7 * cos(wt * 1.45 + ph)));
   f += leafy * min(h, .5) * (.012 + .02 * gust) * vec2(sin(wt * 5.2 + p.x * 11. + p.y * 8. + ph), cos(wt * 4.6 + p.z * 11. + ph));
   vec3 w = (im * vec4(p, 1.)).xyz; float down = 0.;
-  for (int i = 0; i < 2; i++) { vec2 d = w.xz - push[i].xy; float l = length(d) + .001, q = (1. - smoothstep(.12, .62, l)) * min(h, .5) * push[i].z; f += d / l * q * .75; down += q * .35; }
+  for (int i = 0; i < 4; i++) if (i != 2) { vec2 d = w.xz - push[i].xy; float l = length(d) + .001, q = (1. - smoothstep(.12, .62, l)) * min(h, .5) * push[i].z; f += d / l * q * .75; down += q * .35; }
   float a = wt - push[2].z; if (a < 2.5) { float l = length(o.xz - push[2].xy); f += k * .5 * exp(-a * 2.4) * (1. - smoothstep(.4, 1.6, l)) * vec2(sin(a * 17.), cos(a * 14.)); }
   return p + (transpose(mat3(im)) * vec3(f.x, -down, f.y)) / sc;
 }
@@ -84,12 +87,14 @@ export const plant = lively(named(new T.MeshLambertMaterial({ vertexColors: true
 export const fruit = lively(named(new T.MeshPhongMaterial({ vertexColors: true, specular: '#8a8478', shininess: 55 }), 'fruit'), '0.', s => { // subrendęs vaisius švelniai švyti, kraštas šviesesnis
   s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * (.05 + .16 * vRipe) + vec3(1., .95, .8) * pow(1. - max(dot(normalize(vViewPosition), normal), 0.), 3.) * .10;');
 });
-const MAT = { flat, leaf, glass, glow, neon, water, stem, plant, fruit };
+export const aura = lively(named(new T.MeshBasicMaterial({ vertexColors: true }), 'aura'), '0.', s => { s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.), .1 + .35 * vRipe);'); }); // stebuklingų augalų švytinčios dalys
+const MAT = { flat, leaf, glass, glow, neon, aura, water, stem, plant, fruit };
 
 // ---------- Stiliai: tas pats modelis, kita paletė. Dalys: isl (augmenija, uolos, tiltai), gnd (žemė), bld (pastatai), dec (dekoracijos). tk 0 – įprasta išvaizda, 1 – visa tema ----------
 // tp: 0 šviesūs ir pilki, 1 raudoni (stogai), 2 rudi (mediena, dirva), 3 geltoni, 4 žali, 5 mėlyni ir violetiniai, 6 kraštų švytėjimas; tf: x – švytėjimas, y – raštas (1 taškai, 2 juostos, 3 bėganti šviesa)
 const looks = {}; for (const p of ['isl', 'gnd', 'bld', 'dec']) looks[p] = { tk: { value: 0 }, tf: { value: new T.Vector2() }, tp: { value: Array.from({ length: 7 }, () => new T.Color()) }, wt: time };
 export { looks };
+export function skinLook(kind, id, s) { const k = kind + ':' + id; if (!looks[k]) { const L = looks[k] = { tk: { value: 1 }, tf: { value: new T.Vector2(s.f[0], s.f[1]) }, tp: { value: s.p.map(c => new T.Color(c)) }, wt: time }; L.kind = kind; } return k; } // salos išvaizda (temos3d.js): sava paletė, ta pati programa
 const THEME = `uniform float tk; uniform vec2 tf; uniform vec3 tp[7]; varying vec3 tW;
 vec3 theme(vec3 c) { if (tk <= 0.) return c; float a = max(c.r, max(c.g, c.b)), i = min(c.r, min(c.g, c.b)), d = a - i, s = d / (a + 1e-4), l = dot(c, vec3(.3, .59, .11));
   float h = d < 1e-4 ? 0. : a == c.r ? (c.g - c.b) / d : a == c.g ? 2. + (c.b - c.r) / d : 4. + (c.r - c.g) / d; // −1…5
@@ -99,18 +104,18 @@ vec3 motif(vec3 c) { if (tf.y == 1.) { vec2 q = fract(vec2(tW.x + tW.z, tW.y * 1
 `;
 const VAR = new WeakMap();
 export function themed(m, part) { // medžiagos variantas daliai (programa bendra, skiriasi tik spalvos); stiklas, švytėjimas ir vanduo – savi
-  if (!looks[part] || m === glass || m === water || !m.isMeshLambertMaterial && !m.isMeshPhongMaterial) return m; let P = VAR.get(m); if (!P) VAR.set(m, P = {}); if (P[part]) return P[part];
+  const kind = part.split(':')[0]; if (!looks[part] || m === glass || m === water || !m.isMeshLambertMaterial && !m.isMeshPhongMaterial) return m; let P = VAR.get(m); if (!P) VAR.set(m, P = {}); if (P[part]) return P[part];
   const v = P[part] = m.clone(), b = m.onBeforeCompile, key = 'tema' + (m === flat ? 'f' : m === leaf ? 'l' : m.name + b.toString().length + !!m.map); v.name = m.name;
-  v.onBeforeCompile = s => { b.call(v, s); Object.assign(s.uniforms, looks[part]); s.vertexShader = 'varying vec3 tW;\n' + s.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+  v.onBeforeCompile = s => { b.call(v, s); const { tk, tf, tp, wt } = looks[part]; Object.assign(s.uniforms, { tk, tf, tp, wt }); s.vertexShader = 'varying vec3 tW;\n' + s.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
     { vec4 q = vec4(transformed, 1.);
     #ifdef USE_INSTANCING
     q = instanceMatrix * q;
     #endif
     tW = (modelMatrix * q).xyz; }`);
-    s.fragmentShader = (/uniform float wt;/.test(s.fragmentShader) ? '' : 'uniform float wt;\n') + THEME + s.fragmentShader.replace('#include <alphatest_fragment>', `diffuseColor.rgb = ${part === 'bld' || part === 'dec' ? 'motif(theme(diffuseColor.rgb))' : 'theme(diffuseColor.rgb)'};\n#include <alphatest_fragment>`)
+    s.fragmentShader = (/uniform float wt;/.test(s.fragmentShader) ? '' : 'uniform float wt;\n') + THEME + s.fragmentShader.replace('#include <alphatest_fragment>', `diffuseColor.rgb = ${kind === 'bld' || kind === 'dec' ? 'motif(theme(diffuseColor.rgb))' : 'theme(diffuseColor.rgb)'};\n#include <alphatest_fragment>`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-    if (tf.x > 0.) { float r = pow(1. - abs(dot(normalize(vViewPosition), normal)), 2.6); totalEmissiveRadiance += tp[6] * tf.x * tk * (r${part === 'gnd' ? ' * .15' : ''}${part === 'gnd' ? '' : ' + (tf.y == 3. ? .9 * smoothstep(.985, 1., sin(tW.y * 2.2 - wt * 1.3 + tW.x * .15)) : 0.)'}); }`); };
-  v.customProgramCacheKey = () => key + (part === 'bld' || part === 'dec' ? 1 : part === 'gnd' ? 2 : 3); return v;
+    if (tf.x > 0.) { float r = pow(1. - abs(dot(normalize(vViewPosition), normal)), 2.6); totalEmissiveRadiance += tp[6] * tf.x * tk * (r${kind === 'gnd' ? ' * .15' : ''}${kind === 'gnd' ? '' : ' + (tf.y == 3. ? .9 * smoothstep(.985, 1., sin(tW.y * 2.2 - wt * 1.3 + tW.x * .15)) : 0.)'}); }`); };
+  v.customProgramCacheKey = () => key + (kind === 'bld' || kind === 'dec' ? 1 : kind === 'gnd' ? 2 : 3); return v;
 }
 export const dress = (o, part) => { o.traverse(m => { if (m.isMesh) m.material = themed(m.material, part); }); return o; };
 

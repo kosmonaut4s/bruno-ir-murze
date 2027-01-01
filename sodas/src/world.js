@@ -457,6 +457,7 @@
     for (const I of isles) if (fr(I)) this.drawIsle(ctx, I, I.id === nx, off);
     if (this.tufts && !this.lod) this.layer(ctx, 'tufts', this.tufts, g => this.drawTufts(g, k)); // ant žemės, po salų tiltais ir daiktais – kaip podėlio kuokštai
     const fenceDraw = f => { const im = A.img('world/terrain/fence_' + f.type); if (!im) return; const w = 42, h = w * im.height / im.width * .8; ctx.drawImage(im, f.x - w * (f.type === 'a' ? .515 : .485), f.y - h * .68, w, h); };
+    if (this.skins2) this.skins2(ctx, off); // salų išvaizdos (isvaizdos.js)
     for (const I of IS) if (s.zones[I.id]) { // atvertų salų žemė (dirva, takai) ir tiltai – po namų, prieš daiktus (gyvūnai eina per tiltą viršum jo)
       this.drawGround(ctx, I, ik[I.id], off);
       const d = this.deck(I), mine = rv && rv.I === I; if (off(d.x0, d.y0, d.w, d.h)) continue;

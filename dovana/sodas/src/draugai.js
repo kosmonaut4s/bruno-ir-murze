@@ -95,7 +95,7 @@
     return LAY[id] = { D2, B, path, kind, plots, decos, need, zones: [...D.zones.zones, ...D.zones.islands] };
   }
   const cropsOf = {};
-  function crop(D, id, z, L, r) { const I = D.zones.islands.find(q => q.id === z), al = I && I.allow && I.allow.types, T = z === 'orchard' ? ['tree', 'berry'] : z === 'murze_corner' ? ['berry'] : al || NB[id].like, q = [id, z, Math.min(30, L)].join(), A = cropsOf[q] || (cropsOf[q] = D.plants.filter(p => (!p.amb || id === 'aldona') && T.includes(p.type) && p.zone !== 'pond' && p.unlockLevel <= L + 2 && p.water > 0)); return pick(A, r); }
+  function crop(D, id, z, L, r) { const I = D.zones.islands.find(q => q.id === z), al = I && I.allow && I.allow.types, T = z === 'orchard' ? ['tree', 'berry'] : z === 'murze_corner' ? ['berry'] : al || NB[id].like, q = [id, z, Math.min(30, L)].join(), A = cropsOf[q] || (cropsOf[q] = D.plants.filter(p => !p.mg && (!p.amb || id === 'aldona') && T.includes(p.type) && p.zone !== 'pond' && p.unlockLevel <= L + 2 && p.water > 0)); return pick(A, r); }
   P.nbGarden = function (id, wall) { // pilnas kaimyno sodas šiai akimirkai – atskiras Core, mamos įrašo neliečia
     const L = this.nbLevel(id, wall), Y = layout(this.D, id), open = z => L >= Y.need[z], BL = Y.B.filter(o => open(o.z) && o.lv <= L + 1), D2 = Object.assign({}, Y.D2, { buildings: BL.map(o => Object.assign({}, this.B[o.b], { zone: o.z, tile: bspot(id, o, wall), unlockLevel: o.lv })) });
     for (const h of ['bruno_namelis', 'murzes_namelis']) D2.buildings.push(Object.assign({}, this.B[h], { zone: '-', tile: [-99, -99] }));
@@ -132,7 +132,7 @@
     return { t: o.t, gain: g, all, left: Object.keys(J).length, item };
   };
   P.nbAsk = function (id, wall) { // ko kaimynas prašo atnešti (kas 8 val.); vis iš to, ką mama gali užauginti
-    const s = this.s, slot = Math.floor(wall / ASK), L = this.D.plants.filter(p => !p.amb && p.zone !== 'pond' && this.zOpen(p) && p.unlockLevel <= s.level && p.growthTime <= 3600), p = pick(L, rn(id, 'ask', slot)), n = 2 + Math.floor(rn(id, 'an', slot) * 4);
+    const s = this.s, slot = Math.floor(wall / ASK), L = this.D.plants.filter(p => !p.amb && !p.mg && p.zone !== 'pond' && this.zOpen(p) && p.unlockLevel <= s.level && p.growthTime <= 3600), p = pick(L, rn(id, 'ask', slot)), n = 2 + Math.floor(rn(id, 'an', slot) * 4);
     return { id: p.id, n, karma: 5 + this.lv('pastas'), have: s.inv[p.id] || 0, done: this.nb().n[id].ask === slot, slot, next: (slot + 1) * ASK };
   };
   P.nbGive = function (id, wall) {
@@ -161,7 +161,7 @@
     if (near) L.sort((a, q) => Math.hypot(a[0] - near[0], a[1] - near[1]) - Math.hypot(q[0] - near[0], q[1] - near[1])); while (o.length < n && L.length) { const i = near ? 0 : Math.floor(r() * L.length), [q] = L.splice(i, 1); if (near || o.every(p => Math.hypot(p[0] - q[0], p[1] - q[1]) > 2.5)) o.push(q); } return o;
   };
   P.nbLeave = function (id, wall, at) { // kaimynas padeda dėžutę: sėklos, monetos, dekoracija ar žvaigždė
-    const b = this.nb(), L = b.sup || (b.sup = []), s = this.s; if (L.length >= 4) return null; const q = this.nbSpots(1, this.rng, at || NB[id].at)[0]; if (!q) return null; const r = this.rng(), D = this.D.decorations.filter(d => !d.style && !d.amb && d.cost && d.cost <= 60 + s.level * 20 && (d.unlockLevel || 1) <= s.level), p = pick(this.D.plants.filter(p => !p.amb && this.zOpen(p) && p.unlockLevel <= s.level), this.rng());
+    const b = this.nb(), L = b.sup || (b.sup = []), s = this.s; if (L.length >= 4) return null; const q = this.nbSpots(1, this.rng, at || NB[id].at)[0]; if (!q) return null; const r = this.rng(), D = this.D.decorations.filter(d => !d.style && !d.amb && d.cost && d.cost <= 60 + s.level * 20 && (d.unlockLevel || 1) <= s.level), p = pick(this.D.plants.filter(p => !p.amb && !p.mg && this.zOpen(p) && p.unlockLevel <= s.level), this.rng());
     const g = r < .12 && D.length ? { k: 'deco', id: pick(D, this.rng()).id, n: 1 } : r < .2 ? { k: 'star', n: 1 } : r < .5 ? { k: 'coins', n: 20 + 10 * s.level + 5 * this.nbFriend(id) } : { k: 'seed', id: p.id, n: 2 + Math.floor(this.nbFriend(id) / 3) }; g.f = id; g.u = 'g' + s.uid++; [g.x, g.y] = q; g.t = wall; L.push(g); this.emit('nbleave', { id, u: g.u }); return g;
   };
   P.nbOpen = function (u) { const L = this.nb().sup || [], i = L.findIndex(g => g.u === u); if (i < 0) return null; const [g] = L.splice(i, 1); if (g.k === 'coins') this.s.coins += g.n; else if (g.k === 'star') this.s.stars += g.n; else this.add(g.k + ':' + g.id, g.n); this.count('surprise', g.f); this.nb().n[g.f].fr += 1; return g; };
@@ -279,7 +279,7 @@
   const wx = P.weather; P.weather = function (w) { const o = this.s && this.s.nb && this.s.nb.wx, t = w || this.s && this.s.lastWall || Date.now(); return o && t < o.until && t >= o.from ? Object.assign({ id: o.id, next: o.until, mine: 1 }, Core.WX[o.id]) : wx.call(this, w); };
   P.setWeather = function (id, wall) { const b = this.nb(), L = this.lv('observatorija'); if (!L || !Core.WX[id]) return false; if (b.wx && wall < b.wx.cd) return this.fail('Observatorija dar ilsisi'); b.wx = { id, from: Math.min(wall, this.s.lastWall || wall), until: wall + (1.5 + .25 * L) * HR, cd: wall + 8 * HR }; this.count('wx'); this.emit('wxset', { id }); return true; };
   P.wish = function (wall) { const b = this.nb(), d = Core.dayKey(wall), L = this.lv('observatorija'); if (!L || b.wish === d) return null; b.wish = d; this.count('wish'); const r = this.rng(), k0 = r < .4 ? { karma: 5 + L } : r < .75 ? { coins: 60 + 40 * L } : { stars: 1 }; if (k0.karma) this.addKarma(k0.karma); this.reward(k0); return k0; };
-  P.parcel = function (wall) { const b = this.nb(), d = Core.dayKey(wall), L = this.lv('pastas'); if (!L || b.post === d) return null; b.post = d; this.count('parcel'); const p = pick(this.D.plants.filter(p => !p.amb && this.zOpen(p) && p.unlockLevel <= this.s.level), this.rng()), g = { coins: 30 + 25 * L, seed: p.id, n: 1 + Math.ceil(L / 3) }; this.s.coins += g.coins; this.add('seed:' + p.id, g.n); return g; };
+  P.parcel = function (wall) { const b = this.nb(), d = Core.dayKey(wall), L = this.lv('pastas'); if (!L || b.post === d) return null; b.post = d; this.count('parcel'); const p = pick(this.D.plants.filter(p => !p.amb && !p.mg && this.zOpen(p) && p.unlockLevel <= this.s.level), this.rng()), g = { coins: 30 + 25 * L, seed: p.id, n: 1 + Math.ceil(L / 3) }; this.s.coins += g.coins; this.add('seed:' + p.id, g.n); return g; };
   P.fish = function (ok) { // žvejyba: laiku patraukus – 1–3 žuvys
     if (!this.lv('lieptas')) return 0; const n = ok ? Math.min(this.space(), 1 + (this.rng() < .3 + .03 * this.lv('lieptas') ? 1 : 0) + (this.rng() < .1 ? 1 : 0)) : 0; if (ok && n < 1) return this.fail('Sandėlis pilnas!'); if (n) { this.add('fish', n); this.count('fish', null, n); this.gainXp(3); } return n;
   };
