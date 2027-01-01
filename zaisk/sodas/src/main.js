@@ -23,7 +23,7 @@
     pull() { // Mamos namų letenėlės -> sodo monetos; pirmą kartą sodo monetos pridedamos prie letenėlių
       const m = this.read(), s = core.s; if (!m) return;
       if (!s.walletMerged) { m.paws += Math.max(0, Math.floor(s.coins)); s.walletMerged = 1; localStorage.setItem(WKEY, JSON.stringify(m)); }
-      s.coins = m.paws;
+      s.coins = m.paws; this.credits = Math.floor(m.credits) || 0;
       // draugystė: Mamos namų care[who].xp (lygis = ⌊√(xp/30)⌋+1) -> sodo širdelės, kad sodo lygis sutaptų; 1 širdelė = 3 XP
       m.care = m.care || {}; let ch = !s.friendMerged;
       for (const who of ['bruno', 'murze']) {
@@ -32,6 +32,11 @@
         s.pets[who].hearts = this.heartsBase[who] = heartsFor(c.xp);
       }
       if (ch) { s.friendMerged = 1; localStorage.setItem(WKEY, JSON.stringify(m)); }
+    },
+    note(k, a) { // mamos atsakymas apie naujovę – į Mamos namų knygos kopiją; ją Mamos namai patys nusiunčia
+      const m = this.read(); if (!m) return false;
+      (m.book = m.book || {})['sodas_' + k] = { a, d: new Date().toISOString() }; (m.sync = m.sync || {}).dirty = 1;
+      try { localStorage.setItem(WKEY, JSON.stringify(m)); return true; } catch (e) { return false; }
     },
     heartsBase: {},
     push() { // sodo monetos ir naujos širdelės -> Mamos namai (keičiami tik šie laukai)

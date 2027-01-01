@@ -33,20 +33,19 @@
     $('#pb-store').onclick = () => { const p = this.g.world.place; if (p.uid && !p.uid.startsWith('b:')) { this.c.storeDeco(p.uid); this.toast('Padėta į sandėlį'); } this.endPlace(); };
     $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') this.closeModal(); });
     $('#b-dig').onclick = () => this.setTool('dig');
-    $('#h-wx').onclick = () => { const W = window.SodasCore.WX, w = this.c.weather(), m = Math.max(1, Math.round((w.next - Date.now()) / 60000));
-      this.modal(`<h2>${w.e} Oras: ${w.n}</h2><p>Oras keičiasi kas 40 min. (dabartinis dar ~${m} min.). Sodink tai, kam oras palankus: auga 1,5 karto greičiau ir derlius +1.</p>` + Object.values(W).map(x => `<p>${x.e} <b>${x.n}</b> – ${x.tip}.</p>`).join(''), [['Supratau', '', null]]); };
+    $('#hud').addEventListener('click', e => { const b = e.target.closest('[data-cur]'); if (b) this.toast(`${b.dataset.cur}: ${num(this.purse()[b.querySelector('b').id])} – ${b.dataset.tip}`); });
     $('#tb-cost').textContent = window.SodasCore.DIG_COST;
     $('#toolbar').addEventListener('click', e => { const b = e.target.closest('[data-tool]'); if (b) this.setTool(this.g.world.tool === b.dataset.tool ? null : b.dataset.tool); }); // aktyvų dar kartą – išjungia
     $('#tb-done').onclick = () => this.endTool();
   }
 
   // ---------- Kopfzeile, laufend ----------
+  UI.prototype.purse = function () { const c = this.c; return { 'h-coins': c.s.coins, 'h-stars': c.s.stars, 'h-dust': c.dust(), 'h-karma': Math.floor(c.nb().karma), 'h-amb': c.amb(), 'h-credits': this.g.wallet.credits || 0 }; }; // visos mamos valiutos viršuje
   UI.prototype.update = function () {
     const c = this.c, s = c.s;
     $('#h-lvl').textContent = s.level;
     $('#h-xp').style.setProperty('--p', Math.min(1, s.xp / c.need(s.level))); $('#h-xpt').textContent = `${num(s.xp)} / ${num(c.need(s.level))} XP`;
-    for (const [e, v] of [['#h-coins', s.coins], ['#h-stars', s.stars]]) { const t = v >= 1e6 ? (v / 1e6).toFixed(v >= 1e7 ? 0 : 1).replace('.', ',') + ' mln' : num(v), b = $(e); if (b.textContent !== t) { b.textContent = t; b.style.setProperty('--n', t.length); } } // --n – skaitmenų kiekis: šriftas mažėja, kad didelis skaičius tilptų rėmelyje
-    const wx = c.weather(); if (this.wxId !== wx.id) { if (this.wxId) this.note(`${wx.e} ${wx.n}: ${wx.tip}.`); this.wxId = wx.id; $('#h-wxi').src = A.url('ui/' + wx.ic) || ''; $('#h-wxt').textContent = wx.deg + '°'; }
+    for (const [e, v] of Object.entries(this.purse())) { const t = v >= 1e6 ? (v / 1e6).toFixed(v >= 1e7 ? 0 : 1).replace('.', ',') + ' mln' : num(v), b = $('#' + e); if (b.textContent !== t) { b.textContent = t; b.style.setProperty('--n', t.length); } } // --n – skaitmenų kiekis: šriftas mažėja, kad didelis skaičius tilptų rėmelyje
     const st = c.stored(), cap = c.capacity();
     $('#p-store').textContent = `📦 ${st} / ${cap}`; $('#p-store').style.color = st >= cap ? '#c0301e' : '';
     const ready = c.readyBeds().length + (c.honey() >= 1 ? 1 : 0) + c.makers().filter(id => c.stock(id) >= 1).length + (s.craft && s.gt >= s.craft.t0 + s.craft.dur ? 1 : 0);
@@ -702,7 +701,7 @@
     let seen = null; try { seen = localStorage.getItem(K); } catch (e) { }
     const mark = () => { try { localStorage.setItem(K, N.v); } catch (e) { } };
     if (seen === N.v) return; if (fresh) return mark(); // naujam sodui – tik įvadas
-    this.modal(`<h2>✨ Kas naujo sode</h2><div class="lines news">${N.items.slice().reverse().map(i => `<div>${esc(i)}</div>`).join('')}</div>`, [['Puiku!', '', null]], mark);
+    this.modal(`<h2>✨ Kas naujo sode</h2><div class="lines news">${N.items.slice().reverse().map(i => `<div>${esc(i)}</div>`).join('')}</div>`, N.test && this.v_naujoves ? [['🔎 Išbandyti', '', () => this.open('naujoves')], ['Vėliau', 'gray', null]] : [['Puiku!', '', null]], mark);
     setTimeout(() => { for (let e = document.querySelector('.lines.news'); e; e = e.parentElement) e.scrollTop = e.scrollHeight; }, 50); // seniausios viršuje, naujausios apačioje – atsidaro prie „Puiku!“ (mamos prašymu)
   };
   UI.prototype.report = function (r) {

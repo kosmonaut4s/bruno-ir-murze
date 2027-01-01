@@ -168,7 +168,7 @@
       case 'perk': this.toast(`${Core.UPGR[e.id][1]} ${Core.UPGR[e.id][0]}: ${e.n} lygis!`); break;
       case 'ringup': play('fanfare'); this.note(`${Core.RING[e.id][3]} ${c.Z[e.id].name}: premija padidėjo iki ${e.n} lygio!`); break;
       case 'lucky': this.toast(e.star ? '🍀 Laimė! +1 ⭐' : `🌱 Dosni žemė: +1 ${c.P[e.item].name}`); break;
-      case 'wxset': this.wxId = null; this.toast(`${Core.WX[e.id].e} ${Core.WX[e.id].n} – kaip prašei!`); break;
+      case 'wxset': this.toast(`${Core.WX[e.id].e} ${Core.WX[e.id].n} – kaip prašei!`); break;
       case 'rank': this.modal(`<h2>🏆 Naujas sodo lygis!</h2><p>Tavo sodas dabar – <b>${Core.RANKS[e.r]}</b>.</p><div class="lines"><div>📦 Sandėlis didesnis: +10 vietų</div></div>`, [['Valio!', '', null]]); break;
       case 'nbfin': this.modal(`<h2>🎆 Trijų sodų šventė!</h2><div class="lines"><div class="say">${face('aldona', 48)}<span><b>Aldona:</b> Nuo šiol mes – viena šeima!</span></div><div class="say">${face('jonas', 48)}<span><b>Jonas:</b> O darbų sode visada bus. Ir gerai!</span></div></div><p>Istorija tęsiasi: gausi vis naujų užduočių, o sodas augs iki <b>${Core.RANKS[Core.RANKS.length - 1]}</b>.</p>`, [['Valio!', '', () => typeof w.finale === 'function' && w.finale()]]); break;
     }

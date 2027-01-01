@@ -84,7 +84,7 @@ const hammer = () => { // plaktukas: medinis kotas, plieninė galva
 };
 
 // ---------- Scenos ----------
-const SCENES = {
+export const SCENES = {
   rytas(k) { // iš debesų žemyn: Murzė pabunda, Bruno atbėga
     const tall = this.W < this.H, d = tall ? 5 : 3.8, h0 = this.c.s.buildings.bruno_namelis, s = this.kinoSpot(h0.x + .5, h0.y + 1.5, d), g = this.terr.height(s.x, s.y), side = [Math.cos(s.yaw), -Math.sin(s.yaw)], a = k.act = this.kinoCast(); k.in = 0; k.dur = 9;
     const B = [s.x - side[0] * .5, s.y - side[1] * .5], M = [s.x + side[0] * .5, s.y + side[1] * .5]; let from = B, far = 0; // Bruno atbėga laisvu tiesiu keliu, geriausia – iš gilumos
@@ -173,12 +173,12 @@ const ev = U.event; U.event = function (e) { // langai ir pranešimai – kaip v
   if (e.type === 'level') w.kinoStart('lygis', e.level); else if (e.type === 'zone') { if (!w.kinoStart('zona', e) && w.kino && w.anim) w.kq = ['zona', e]; } else if (e.type === 'style' && e.id && !w.vis) { if (w.anim) this.close(); w.kinoStart('stilius', e); } else if (e.type === 'upgrade' && LOOKS.includes(e.lv)) w.kinoStart('statyba', e);
 };
 const rv = P.reveal; P.reveal = function (id, done) { this.kinoStop(true); rv.call(this, id, done); if (this.rv) { this.rv.end = 11.4; this.kinoStart('sala'); } };
-const FEST = 'sodas_kino_svente', DAY = 'sodas_kino_rytas', rd = P.render; P.kinoWait = 12; // rytas – kartą per dieną, pirmą kartą atidarius sodą, kai jau yra gyvūnai ir medžiai. Jei mama spėjo ką nors paliesti ar kraunasi per ilgai – šįkart nerodoma
+const FEST = 'sodas_kino_svente', DAY = 'sodas_kino_rytas', EVE = 'sodas_kino_vakaras', rd = P.render; P.kinoWait = 12; // rytas – kartą per dieną, pirmą kartą atidarius sodą, kai jau yra gyvūnai ir medžiai. Jei mama spėjo ką nors paliesti ar kraunasi per ilgai – šįkart nerodoma
 addEventListener('pointerdown', () => { P.kinoWait = 0; }, { capture: true, once: true });
 P.render = function (dt) {
   if (this.kinoWait > 0 && !document.hidden) {
-    this.kinoWait -= dt; const now = new Date().toDateString(); let seen = true; try { seen = localStorage.getItem(DAY) === now; } catch (e) { }
-    let fst = false; try { fst = localStorage.getItem(FEST) !== '1' && this.c.s.level >= 2; } catch (e) { } if (seen && !fst || !this.anim || this.rv) this.kinoWait = 0; else if (this.t > .3 && !window.SodasAssets.pending && this.nat.g.children.length > 5 && this.models.bruno && this.models.murze) { this.kinoWait = 0; if (this.kinoStart(fst ? 'svente' : 'rytas')) try { localStorage.setItem(DAY, now); localStorage.setItem(FEST, '1'); } catch (e) { } }
+    this.kinoWait -= dt; const now = new Date().toDateString(); let seen = true; try { seen = localStorage.getItem(DAY) === now; } catch (e) { } let eve = new Date().getHours() >= 17; try { eve = eve && localStorage.getItem(EVE) !== now; } catch (e) { eve = false; } if (eve) seen = false; // vakare – šviesų šou (3d/sviesos3d.js), irgi kartą per dieną
+    let fst = false; try { fst = localStorage.getItem(FEST) !== '1' && this.c.s.level >= 2; } catch (e) { } if (seen && !fst || !this.anim || this.rv) this.kinoWait = 0; else if (this.t > .3 && !window.SodasAssets.pending && this.nat.g.children.length > 5 && this.models.bruno && this.models.murze) { this.kinoWait = 0; if (this.kinoStart(fst ? 'svente' : eve ? 'sviesos' : 'rytas')) try { if (eve && !fst) localStorage.setItem(EVE, now); localStorage.setItem(DAY, now); localStorage.setItem(FEST, '1'); } catch (e) { } }
   }
   return rd.call(this, dt);
 };

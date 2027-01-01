@@ -11787,10 +11787,12 @@ const cloudFill = async code => {
   const el = () => document.getElementById('cbody');
   try {
     const d = await cloudPull(code); if (!el()) return;
-    const n = Object.values(d.book).filter(x => x && x.a).length;
+    const nj = Object.entries(d.book).filter(([k, x]) => k.startsWith('sodas_') && x && x.a).sort((a, b) => String(b[1].d).localeCompare(String(a[1].d))); // mamos atsakymai apie sodo naujoves (sodo 3d/naujoves3d.js)
+    const n = Object.entries(d.book).filter(([k, x]) => !k.startsWith('sodas_') && x && x.a).length;
     // 2.1.19: skaitoma kaip tikra knyga – viršelis, po skyrių lape, verčiama mygtukais ar braukiant
     const pages = [`<div class="rbcover"><div class="rbc-in"><small>Šeimos prisiminimai</small><h2>Mamos knyga</h2><div class="rbc-orn"></div><b class="raw">${esc(d.name)}</b><p>Atsakyta ${n} iš ${BOOK_N}</p><p class="rbc-d">Atnaujinta ${d.updated ? new Date(d.updated).toLocaleString(LOC) : '—'}</p></div></div>`];
     BOOK.forEach(([ic, name, qs], c) => { const a = qs.map((q, i) => [c * 10 + i + 1, q, (d.book[c + '_' + i] || {})]).filter(x => x[2].a); if (a.length) pages.push(`<div class="rbch"><small>${c + 1} skyrius</small><h3>${esc(name)}</h3></div>${a.map(([no, q, x]) => `<div class="rbq"><span>${no}.</span> ${esc(q)}</div><p class="rba"><span class="raw">${esc(x.a)}</span></p><p class="rbd">${esc(x.d || '')}</p>`).join('')}`); });
+    if (nj.length) pages.splice(1, 0, `<div class="rbch"><small>Sodas</small><h3>Ką mama sako apie naujoves</h3></div>${nj.map(([, x]) => `<p class="rba"><span class="raw">${esc(x.a)}</span></p><p class="rbd">${esc(new Date(x.d).toLocaleString(LOC))}</p>`).join('')}`);
     if (!n) pages.push('<div class="rbch"><h3>Mama dar nieko neparašė.</h3></div>');
     RB.p = pages; RB.i = Math.min(RB.i || 0, pages.length - 1);
     el().className = 'rbook'; el().innerHTML = `<div class="rbpage" id="rbp"></div><div class="rbnav"><button class="btn" onclick="A.rbGo(-1)" aria-label="Ankstesnis lapas">‹</button><span id="rbn"></span><button class="btn" onclick="A.rbGo(1)" aria-label="Kitas lapas">›</button></div>`;
@@ -17718,7 +17720,7 @@ document.addEventListener('pointerdown', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && !matchMedia('(display-mode: fullscreen)').matches) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
 }, true);
-const APP_VERSION = '2.0.511';
+const APP_VERSION = '2.0.512';
 // Automatiniai atnaujinimai: nauja versija įsijungia pagrindiniame ekrane arba nepastebimai, kai programėlė nueina į foną.
 // Niekada žaidimo viduryje. Progresas saugomas telefone, todėl perkrovimas jo nepaliečia.
 let swReg = null, latestVersion = null, swUpdated = false;
