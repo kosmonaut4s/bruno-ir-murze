@@ -343,7 +343,7 @@
     for (const [x, y] of list) for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) if (pt(x + dx, y + dy) || c.isBridge(x + dx, y + dy)) add(x + dx, y + dy);
     g.save();
     const all = [...F].map(k => k.split(',').map(Number)), by = {};
-    for (const [x, y] of all) { const v = c.isBridge(x, y) ? 'p' : c.pathOf(x, y) || 'p'; (by[v] = by[v] || []).push([x, y]); }
+    for (const [x, y] of all) { const v = c.isBridge(x, y) ? 'p' : (c.pathOf(x, y) || 'p').replace('1', ''); (by[v] = by[v] || []).push([x, y]); }
     this.blob(g, all, [[.40, tone([.78, .62, .45], 1)]]); // bendras žemės kraštas visiems takams
     for (const v in by) { // kiekviena rūšis – savo užpildas; akmenukai/žvyras/plokštės/drožlės – kartojama tekstūra (~2 langeliai)
       let f = dp || tone([.985, .94, .86], 1);
@@ -351,7 +351,7 @@
       this.blob(g, by[v], [[.60, f]]);
     }
     for (const [x, y] of list) { // smėlio taškeliai ir akmenukai (pagal langelį – kiekvieną kartą tie patys)
-      if (c.pathOf(x, y) && c.pathOf(x, y) !== 'p') continue; // kitos rūšys – tekstūroje jau yra
+      if (c.pathOf(x, y) && !/^p1?$/.test(c.pathOf(x, y))) continue; // kitos rūšys – tekstūroje jau yra
       let h = (x * 73856093 ^ y * 83492791) >>> 0; const rnd = () => (h = (h * 1103515245 + 12345) >>> 0) / 4294967296;
       for (let i = 0; i < 8; i++) { const q = iso(x + .5 + (rnd() - .5) * .45, y + .5 + (rnd() - .5) * .45); g.fillStyle = i % 2 ? tone([.7, .5, .35], .5) : tone([1.5, 1.5, 1.45], .7); g.beginPath(); g.ellipse(q.x, q.y, .6 + rnd() * .5, .4 + rnd() * .25, 0, 0, 7); g.fill(); }
       for (let i = rnd() < .7 ? 1 + (rnd() < .4) : 0; i > 0; i--) {

@@ -78,7 +78,7 @@
       const s = Math.min(w, h) * (opt.iconScale || 0.8);
       const ic = opt.icon && A.img(opt.icon);
       if (ic) ctx.drawImage(ic, x - s / 2, y0 + (h - s) / 2, s, s);
-      else if (opt.emoji) { ctx.fillStyle = '#000'; ctx.font = `${Math.round(s * .8)}px "Segoe UI Emoji","Noto Color Emoji",sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(opt.emoji, x, y0 + h / 2 + 1); }
+      else if (opt.emoji) { ctx.fillStyle = '#000'; ctx.font = `${Math.round(s * .8)}px Baloo,"Segoe UI Emoji","Noto Color Emoji",sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(opt.emoji, x, y0 + h / 2 + 1); }
       if (A.showIds && opt.id) { ctx.font = '5px sans-serif'; ctx.fillStyle = '#5a2c0e'; ctx.textAlign = 'center'; ctx.fillText(opt.id, x, y0 - 2); }
       ctx.restore();
       return [x0, y0, x0 + w, y0 + h];

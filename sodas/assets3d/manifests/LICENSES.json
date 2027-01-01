@@ -444,5 +444,19 @@
   "attribution": null,
   "date": "2027-01-01",
   "changes": "suderintos spalvos, nulygintas šviesumas, dirvai – vagos (tools/zeme3d.py)"
+ },
+ {
+  "files": [
+   "assets/fonts/ikonos.woff2",
+   "assets/original-icons/fluent3d/*"
+  ],
+  "name": "Fluent Emoji 3D",
+  "author": "Microsoft Corporation",
+  "source": "https://github.com/microsoft/fluentui-emoji",
+  "download": "https://cdn.jsdelivr.net/npm/@lobehub/fluent-emoji-3d@1.1.0/",
+  "license": "MIT",
+  "attribution": "autorystė įrašyta šrifte",
+  "date": "2027-01-01",
+  "changes": "sumažinta iki 96 px ir sudėta į šriftą (tools/ikonos.py)"
  }
 ]

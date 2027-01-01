@@ -343,7 +343,7 @@
     this.setTile(x, y, 'g'); this.emit('grass', { x, y });
     return true;
   };
-  Core.PATHS = ['p', 'pc', 'pg', 'ps', 'pw', 'pa', 'w']; // w – vanduo (tik pagrindinėje saloje)
+  Core.PATHS = ['p', 'pc', 'pg', 'ps', 'pw', 'pa', 'w', 'p1', 'pc1', 'pg1', 'ps1', 'pw1', 'pa1']; // w – vanduo (tik pagrindinėje saloje); …1 – siauras takelis (3D)
   Core.prototype.pathOf = function (x, y) { return this.tileKind(x, y) === 'path' ? (this.s.tiles || {})[k(x, y)] || 'p' : null; };
   Core.prototype.layPath = function (x, y, v) {
     v = Core.PATHS.includes(v) ? v : 'p';

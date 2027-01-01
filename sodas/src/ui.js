@@ -615,8 +615,8 @@
     if (t && w.cam.z < .9) w.zoomAt(w.W / 2, w.H * .45, .9); // iš toli langelis tik 29×14 px – pirštas užkabintų kelis (ir kasimas kainuoja)
     $('#toolbar').classList.remove('hidden'); $('#side').classList.add('hidden');
     document.querySelectorAll('#toolbar [data-tool]').forEach(b => b.classList.toggle('on', b.dataset.tool === t));
-    $('#tb-hint').innerHTML = HINT[t || ''] + (t ? '<small>Vienu pirštu – slinkti · palaikyk ir vesk – daug langelių</small>' : '') + (t === 'path' ? '<span class="pk">' + PK.map(([v, n]) => `<button data-pk="${v}" class="${(this.pathKind || 'p') === v ? 'on' : ''}">${n}</button>`).join('') + '</span>' : '');
-    if (!this.pkBound) { this.pkBound = 1; $('#tb-hint').addEventListener('click', e => { const b = e.target.closest('[data-pk]'); if (b) { this.pathKind = b.dataset.pk; this.setTool('path'); } }); }
+    $('#tb-hint').innerHTML = HINT[t || ''] + (t ? '<small>Vienu pirštu – slinkti · palaikyk ir vesk – daug langelių</small>' : '') + (t === 'path' ? '<span class="pk">' + PK.map(([v, n]) => `<button data-pk="${v}" class="${(this.pathKind || 'p').replace('1', '') === v ? 'on' : ''}">${n}</button>`).join('') + '</span>' + (w.terr && this.pathKind !== 'w' ? `<span class="pk">${[['', 'Platus takas'], ['1', 'Siauras takelis']].map(([v, n]) => `<button data-pn="${v}" class="${(this.slim || '') === v ? 'on' : ''}" aria-pressed="${(this.slim || '') === v}">${n}</button>`).join('')}</span>` : '') : '');
+    if (!this.pkBound) { this.pkBound = 1; $('#tb-hint').addEventListener('click', e => { const b = e.target.closest('[data-pk],[data-pn]'); if (b) { if (b.dataset.pn != null) this.slim = b.dataset.pn; const v = b.dataset.pk || (this.pathKind || 'p').replace('1', ''); this.pathKind = v === 'w' ? v : v + (this.slim || ''); this.setTool('path'); } }); }
   };
   UI.prototype.endTool = function () { this.g.world.tool = null; $('#toolbar').classList.add('hidden'); $('#side').classList.remove('hidden'); };
   UI.prototype.toolAt = function (x, y, drag) {
