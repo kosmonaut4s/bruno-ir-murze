@@ -43,6 +43,7 @@ P.exStep = function (dt) {
     const q = turn(A(-dx, -dy) - e.yaw); if ((e.free -= dt) < 0 && Math.abs(q) < 2.3) e.yaw += q * Math.min(1, dt * .9 * run); // kamera pamažu atsisuka už nugaros
     if ((e.ft -= dt) < 0) { e.ft = 1; dispatchEvent(new Event('wheel')); const I = this.c.islandOf(Math.floor(p.x), Math.floor(p.y)); if (I && this.c.visit(I.id)) window.SodasGame.save(); } // wheel – kad main.js nelaikytų ramybės (15 kadrų), kol pirštas laiko vairalazdę
   }
+  if (run && !e.air && (e.stp = (e.stp || 0) + e.v * dt) > .85) { e.stp = 0; say(this.terr.kind(Math.floor(p.x), Math.floor(p.y)) === 'path' ? 'step' : 'stepG'); this.bloomStep && this.bloomStep(p.x, p.y, e.who); } // žingsnelis: garsas ir pražystantis pėdsakas
   e.still = run || e.act || e.air ? 0 : e.still + dt; const f = this.exFloor(e); // aukštis: šuolis, kritimas, laipteliai
   if (e.air) { e.vy -= GR * dt; e.h += e.vy * dt; if (e.h <= f && e.vy < 0) { e.h = f; e.air = false; } } else if (e.h > f + .22) { e.air = true; e.vy = 0; } else e.h += (f - e.h) * Math.min(1, dt * 14);
   if (e.act && (e.act.left -= dt) < 0) e.act = null; e.clip = e.air ? 'hop' : run ? 'walk' : e.act ? e.act.clip : e.still > 18 ? 'lie' : e.still > 6 ? e.who === 'murze' && e.still > 12 ? 'groom' : 'sit' : 'look';

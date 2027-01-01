@@ -377,7 +377,7 @@
     const st = this.c.s.settings;
     const t = (k, label, emo = '⚙️') => row(`<span class="emo">${emo}</span>`, label, st[k] ? 'Įjungta' : 'Išjungta', btn('set', st[k] ? 'Išjungti' : 'Įjungti', { k }, 'small'));
     const AU = window.SodasAudio, off = (emo, label, txt) => row(`<span class="emo">${emo}</span>`, label, txt + ' Mamos namuose (Nustatymai → ' + label + ')'),
-      snd = !AU ? '' : (AU.homeOff() ? off('🔊', 'Garsai', 'Išjungti') : t('sound', 'Garsai', '🔊') + t('birds', 'Paukščių čiulbėjimas', '🐦')) + (AU.homeOff('music') ? off('🎵', 'Rami muzika', 'Išjungta') : t('music', 'Rami muzika', '🎵'));
+      snd = !AU ? '' : (AU.homeOff() ? off('🔊', 'Garsai', 'Išjungti') : t('sound', 'Garsai', '🔊') + t('birds', 'Paukščių čiulbėjimas', '🐦')) + (AU.homeOff('music') ? off('🎵', 'Rami muzika', 'Išjungta') : t('music', 'Rami muzika', '🎵') + (st.music !== false ? (q => row('<span class="emo">🎼</span>', 'Sodo melodijos', (q.name ? `Dabar groja „${q.name}“. ` : '') + `Atrasta ${q.n} iš ${q.all}` + (q.next ? ' – kitos atsiras bežaidžiant' : ''), btn('nextsong', 'Kita', {}, 'small')))(AU.song()) : ''));
     return { title: 'Daugiau', html: row(ic('ui/btn_map', '🗺️'), 'Žemėlapis', 'Visos salos ir teritorijos', btn('goto', 'Atidaryti', { to: 'zemelapis' }, 'small'))
       + row('<span class="emo">📷</span>', 'Nuotrauka', 'Nufotografuok savo sodą', btn('photo', 'Fotografuoti', {}, 'small')) + '<h3>Nustatymai</h3>' + row('<span class="emo">🌊</span>', 'Animacijos', (st.anim ? 'Įjungtos' : 'Išjungtos') + ' – vanduo ir krioklys, vėjas, skrydžiai, kino scenos', btn('set', st.anim ? 'Išjungti' : 'Įjungti', { k: 'anim' }, 'small')) + snd + t('fps30', 'Taupus režimas (30 FPS)') +
       row('<span class="emo">🏷️</span>', 'Rodyti trūkstamų grafikų ID', 'Kūrėjui: ant laikinų vaizdų rodomas failo pavadinimas', btn('ids', A.showIds ? 'Išjungti' : 'Įjungti', {}, 'small')) +
@@ -463,6 +463,7 @@
       case 'goto': return this.open(d.to);
       case 'photo': this.close(); return this.snap();
       case 'sort': this.invSort = this.invSort === 'n' ? 'name' : 'n'; return this.render();
+      case 'nextsong': window.SodasAudio.nextSong(); this.toast('Tuoj skambės kita melodija 🎵'); return;
       case 'set': c.s.settings[d.k] = !c.s.settings[d.k]; g.applySettings(); if (window.SodasAudio) window.SodasAudio.apply(d.k); return done(true);
       case 'ids': A.showIds = !A.showIds; return this.render();
       case 'export': { const blob = new Blob([c.serialize()], { type: 'application/json' }), u = URL.createObjectURL(blob), l = document.createElement('a'); l.href = u; l.download = 'sodas-' + new Date().toISOString().slice(0, 10) + '.json'; l.click(); setTimeout(() => URL.revokeObjectURL(u), 2000); return; }
