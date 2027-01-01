@@ -311,9 +311,9 @@
     const kind = this.tileKind(x, y);
     if (kind === 'path') return this.fail('Čia takas – pirma jį užsėk žole');
     if (kind !== 'grass' || this.occupied(x, y)) return this.fail('Čia kasti negalima');
-    if (this.s.coins < Core.DIG_COST) return this.fail('Trūksta monetų');
+    const cost = this.digCost ? this.digCost() : Core.DIG_COST; if (this.s.coins < cost) return this.fail('Trūksta monetų');
     const z = this.zoneAt(x, y);
-    this.s.coins -= Core.DIG_COST; this.s.beds[k(x, y)] = { bought: true, z, paid: Core.DIG_COST, dug: 1 };
+    this.s.coins -= cost; this.s.beds[k(x, y)] = { bought: true, z, paid: cost, dug: 1 };
     this.count('dig'); this.countAt('dig', z); this.emit('bed', { x, y, dug: true });
     return true;
   };

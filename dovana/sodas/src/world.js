@@ -709,7 +709,7 @@
   };
   World.prototype.toolState = function (x, y) { // 'ok' – įrankis čia suveiks, 'done' – jau taip yra, 'no' – negalima
     const c = this.c, s = c.s, K = c.constructor, t = this.tool, kind = c.tileKind(x, y), b = s.beds[x + ',' + y], occ = c.occupied(x, y), ed = c.canEdit(x, y);
-    if (t === 'dig') return b && !K.SLOT_ZONES[b.z] ? 'done' : ed && kind === 'grass' && !occ && s.coins >= K.DIG_COST ? 'ok' : 'no';
+    if (t === 'dig') return b && !K.SLOT_ZONES[b.z] ? 'done' : ed && kind === 'grass' && !occ && s.coins >= c.digCost() ? 'ok' : 'no';
     if (t === 'path') return ed && kind === 'path' ? 'done' : ed && kind === 'grass' && !b && occ !== 'building' ? 'ok' : 'no';
     if (b) return !b.plant && !K.SLOT_ZONES[b.z] ? 'ok' : 'no';
     return ed && kind === 'path' ? 'ok' : ed && kind === 'grass' ? 'done' : 'no';

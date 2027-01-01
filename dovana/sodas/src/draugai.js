@@ -157,7 +157,7 @@
   // ---------- Staigmenos ir pokštai (guli mamos sode; nieko tikro neužima ir negadina) ----------
   const PSL = 9 * HR, PR = Core.PRANKS = { zole: ['🌿', 'Juokingos piktžolės', 'Išrauk'], balos: ['🫧', 'Violetinės gličių balutės', 'Nuvalyk'], dazai: ['🎨', 'Dažų dėmės', 'Nuplauk'], nykst: ['🤪', 'Nykštukai iškištais liežuviais', 'Išnešk'] };
   P.nbSpots = function (n, r, near) { // laisvi pagrindinės salos langeliai: žolė ar takas, ne tilto galva
-    const b = this.nb(), T0 = new Set([...(b.sup || []).map(q => k(q.x, q.y)), ...(b.pr ? b.pr.q : []), ...(b.ah ? b.ah.q : [])]), L = this.HC.filter(([x, y]) => this.s.zones[this.zoneAt(x, y)] && this.walkable(x, y) && !this.s.beds[k(x, y)] && !this.HEAD[k(x, y)] && !T0.has(k(x, y))), o = [];
+    const b = this.nb(), T0 = new Set([...(b.sup || []).map(q => k(q.x, q.y)), ...(b.pr ? b.pr.q : []), ...(b.ah ? b.ah.q : []), ...(this.s.px ? [...this.s.px.q, this.s.px.shop] : [])]), L = this.HC.filter(([x, y]) => this.s.zones[this.zoneAt(x, y)] && this.walkable(x, y) && !this.s.beds[k(x, y)] && !this.HEAD[k(x, y)] && !T0.has(k(x, y))), o = [];
     if (near) L.sort((a, q) => Math.hypot(a[0] - near[0], a[1] - near[1]) - Math.hypot(q[0] - near[0], q[1] - near[1])); while (o.length < n && L.length) { const i = near ? 0 : Math.floor(r() * L.length), [q] = L.splice(i, 1); if (near || o.every(p => Math.hypot(p[0] - q[0], p[1] - q[1]) > 2.5)) o.push(q); } return o;
   };
   P.nbLeave = function (id, wall, at) { // kaimynas padeda dėžutę: sėklos, monetos, dekoracija ar žvaigždė

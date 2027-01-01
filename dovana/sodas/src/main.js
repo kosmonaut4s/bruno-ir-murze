@@ -39,6 +39,10 @@
       try { localStorage.setItem(WKEY, JSON.stringify(m)); return true; } catch (e) { return false; }
     },
     heartsBase: {},
+    addCredits(n) { // kiaušiniai ir paslaptinga parduotuvė; iškart į Mamos namus
+      const m = this.read(), v = m && (Math.floor(m.credits) || 0) + n; if (!m || v < 0) return false; m.credits = v; (m.sync = m.sync || {}).dirty = 1;
+      try { localStorage.setItem(WKEY, JSON.stringify(m)); this.credits = v; return true; } catch (e) { return false; }
+    },
     push() { // sodo monetos ir naujos širdelės -> Mamos namai (keičiami tik šie laukai)
       const m = this.read(), s = core.s; if (!m || !s.walletMerged) return;
       let ch = m.paws !== s.coins; m.paws = Math.max(0, Math.floor(s.coins));
@@ -50,6 +54,7 @@
       if (ch) localStorage.setItem(WKEY, JSON.stringify(m));
     }
   };
+  core.bank = { get: () => wallet.credits == null ? null : wallet.credits, add: n => wallet.addCredits(n) };
   const XP_PER_HEART = 3;
   function heartsFor(xp) { // Mamos namų lygis ir pažanga jame -> tiek pat sodo lygio pagal širdelių slenksčius
     const T = D.characters.hearts, L = Math.min(T.length, Math.floor(Math.sqrt(Math.max(0, xp) / 30)) + 1);

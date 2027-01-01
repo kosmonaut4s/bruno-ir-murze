@@ -1,9 +1,9 @@
-// Stebuklingi augalai (plants.json „mg“): 25 rūšys penkiose pakopose, perkamos už stebuklų dulkes, monetas ir žvaigždes. Kol subrendęs augalas stovi sode, veikia jo galia (viena rūšis – vieną kartą).
+// Stebuklingi augalai (plants.json „mg“): 25 rūšys penkiose pakopose ir 6 šviesos augalai (pakopa 6 – tik iš kiaušinių ir paslaptingos parduotuvės, paslaptis.js), perkamos už stebuklų dulkes, monetas ir žvaigždes. Kol subrendęs augalas stovi sode, veikia jo galia (viena rūšis – vieną kartą).
 (function () {
   'use strict';
   const node = typeof module !== 'undefined' && module.exports, Core = node ? require('./draugai.js') : window.SodasCore, P = Core.prototype, k = (x, y) => x + ',' + y;
   // pakopa: pavadinimas, kiek skirtingų ankstesnės pakopos augalų jau turi būti užauginta
-  const TIER = Core.TIER = [null, { n: 'Retas', e: '💠', need: 0 }, { n: 'Epinis', e: '🔮', need: 2 }, { n: 'Legendinis', e: '👑', need: 3 }, { n: 'Brunčesko', e: '🐶', need: 3 }, { n: 'Murzelino', e: '🐱', need: 3 }];
+  const TIER = Core.TIER = [null, { n: 'Retas', e: '💠', need: 0 }, { n: 'Epinis', e: '🔮', need: 2 }, { n: 'Legendinis', e: '👑', need: 3 }, { n: 'Brunčesko', e: '🐶', need: 3 }, { n: 'Murzelino', e: '🐱', need: 3 }, { n: 'Šviesos augalai', e: '💡', need: 0 }];
   const TXT = { dust: 'dulkių randi {p} dažniau', seed: '{p} tikimybė nuskynus gauti sėklą', rain: 'visos lysvės palaistomos pačios', amber: 'gintarėlių kasdien: +{n}', fetch: 'Bruno pats nuneša prinokusį derlių', coins: 'Bruno kasdien iškasa monetų', double: '{p} tikimybė gauti dvigubą derlių', all: 'kitų stebuklingų augalų galios {p} stipresnės' };
   const pt = P.perkText; P.perkText = function (q, v) { return TXT[q] ? TXT[q].replace('{n}', Math.round(v)).replace('{p}', Math.round(v * 100) + ' %') : pt.call(this, q, q === 'cap' || q === 'off' ? Math.round(v) : v); };
   const st = c => c.s.mg || (c.s.mg = { dust: 0, got: {}, day: '' });
@@ -15,16 +15,16 @@
   const mine = (c, q) => { const on = c.mgOn(); let v = 0, m = 1; for (const id in on) { const g = on[id].mg; if (g.k === q) v += g.v; if (g.k === 'all' && q !== 'all') m += g.v; } return v && v * m; };
   const perk = P.perk; P.perk = function (q) { const a = perk.call(this, q); if (this.nbId || !this.s.mg) return a; const v = mine(this, q); return a + (q === 'cap' ? Math.round(v) : v); };
   P.mgWhy = function (id) {
-    const p = this.P[id], g = p && p.mg, s = this.s; if (!g) return 'nėra'; const T = TIER[g.t], have = g.t > 1 ? this.mgList(g.t - 1).filter(q => this.mgGot(q.id)).length : 0;
+    const p = this.P[id], g = p && p.mg, s = this.s; if (!g) return 'nėra'; if (g.t === 6) return 'Sėklų ieškok kiaušiniuose ir paslaptingoje parduotuvėje'; const T = TIER[g.t], have = g.t > 1 ? this.mgList(g.t - 1).filter(q => this.mgGot(q.id)).length : 0;
     return s.level < p.unlockLevel ? `Reikia ${p.unlockLevel} sodo lygio` : have < T.need ? `Pirma užaugink ${T.need} „${TIER[g.t - 1].n}“ augalus (turi ${have})` : this.dust() < g.dust ? `Trūksta ${g.dust - this.dust()} dulkių` : s.coins < p.seedCost ? `Trūksta monetų: ${p.seedCost - s.coins}` : s.stars < g.stars ? `Trūksta žvaigždžių: ${g.stars - s.stars}` : '';
   };
   P.buyMyth = function (id) { const w = this.mgWhy(id); if (w) return this.fail(w); const p = this.P[id]; st(this).dust -= p.mg.dust; this.s.coins -= p.seedCost; this.s.stars -= p.mg.stars; this.add('seed:' + id, 1); this.count('mgbuy', id); return true; };
-  { const o = P.fertCost; P.fertCost = function (p) { return p.mg ? 150 * p.mg.t : o.call(this, p); }; }
+  { const o = P.fertCost; P.fertCost = function (p) { return p.mg ? 150 * (p.mg.t === 6 ? 2 : p.mg.t) : o.call(this, p); }; }
   { const o = P.fxApply; P.fxApply = function (x, y) { o.call(this, x, y); if (this.s.mg && this.perk('rain')) this.autoWater(this.s.beds[k(x, y)]); }; }
   { const o = P.fulfill; P.fulfill = function (id) { const r = o.call(this, id); if (r && this.s.level >= 4) this.addDust(1); return r; }; }
   { const o = P.harvest; P.harvest = function (x, y) {
     const b = this.s.beds[k(x, y)], id = b && b.plant, r = o.call(this, x, y); if (!r || !id || this.nbId) return r; const p = this.P[id], R = () => this.rng();
-    if (p.mg) { const g = st(this); this.addDust(p.mg.t); if (!g.got[id]) { g.got[id] = 1; this.emit('myth', { id, x, y }); } return r; }
+    if (p.mg) { const g = st(this); this.addDust(p.mg.t === 6 ? 2 : p.mg.t); if (!g.got[id]) { g.got[id] = 1; this.emit('myth', { id, x, y }); } return r; }
     if (this.s.level >= 4 && R() < .06 * (1 + this.perk('dust'))) this.addDust(1);
     if (!this.s.mg) return r;
     const q = this.perk('seed'), d = this.perk('double'); if (q && R() < q) { this.add('seed:' + id, 1); this.emit('lucky', { x, y, seed: id }); }
@@ -49,7 +49,7 @@
       + TIER.map((T, t) => !T ? '' : `<h3 class="mgt t${t}">${T.e} ${T.n}</h3>${T.need ? `<p class="note">Atsiveria užauginus ${T.need} „${TIER[t - 1].n}“ augalus.</p>` : ''}<div class="mgs">` + c.mgList(t).map(p => {
         const g = p.mg, w = c.mgWhy(p.id), seed = s.inv['seed:' + p.id] || 0, got = c.mgGot(p.id), far = /^(Reikia|Pirma)/.test(w);
         return `<div class="mgc t${t}${far && !got ? ' far' : ''}${on[p.id] ? ' on' : ''}"><div class="mgi">${pic(p)}${got ? '<i>✔</i>' : ''}</div><b>${esc(p.name)}</b><em>${c.perkText(g.k, g.v)}</em><small>${esc(g.txt)}</small>${on[p.id] ? '<span class="mgon">✨ Galia veikia</span>' : seed ? `<span class="mgon s">🌱 Turi sėklą – bakstelk tuščią lysvę</span>` : ''}`
-          + `<small class="mgp">⏱ auga ${K.fmtT(p.growthTime)} · derlius ×${p.harvestYield}, 🪙 ${p.harvestValue}/vnt.</small>${seed || on[p.id] ? '' : btn('mgbuy', `✨ ${g.dust} · 🪙 ${p.seedCost}${g.stars ? ` · ⭐ ${g.stars}` : ''}`, { id: p.id }, 'small', !!w) + (w ? `<small class="mgw">${w}</small>` : '')}</div>`;
+          + `<small class="mgp">⏱ auga ${K.fmtT(p.growthTime)} · derlius ×${p.harvestYield}, 🪙 ${p.harvestValue}/vnt.</small>${seed || on[p.id] ? '' : t === 6 ? btn('pg-eik', '🎪 Parduotuvė', { to: 'paslaptis' }, 'small') + `<small class="mgw">${w}</small>` : btn('mgbuy', `✨ ${g.dust} · 🪙 ${p.seedCost}${g.stars ? ` · ⭐ ${g.stars}` : ''}`, { id: p.id }, 'small', !!w) + (w ? `<small class="mgw">${w}</small>` : '')}</div>`;
       }).join('') + '</div>').join('');
   };
   const va = U.v_augalai; U.v_augalai = function (o, tab) { if (o.bed) return va.call(this, o); const tabs = [['atlasas', '📖 Atlasas'], ['stebuklai', '✨ Stebuklų knyga']]; if (!tab) return { title: 'Augalai', tabs }; return tab === 'stebuklai' ? { title: 'Stebuklų knyga', tabs, html: this.stebuklai() } : Object.assign(va.call(this, o), { tabs }); };

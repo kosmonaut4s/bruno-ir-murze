@@ -2,7 +2,7 @@
 // Piešinys – tos pačios ikonos iš šrifto (tools/ikonos.py), sudėtos iš lempučių. Viskas – tik vaizdas; judina vaizdo plokštė, todėl telefonas nekaista.
 import * as T from 'three';
 import { time } from './mat3d.js';
-const P = window.SodasWorld.prototype, U = window.SodasUI.prototype, LOW = matchMedia('(pointer:coarse)').matches, R = Math.random, M = 400, OFF = 'sodas_sviesos_off', G = () => window.SodasGame, cl = (v, a, b) => Math.max(a, Math.min(b, v));
+const P = window.SodasWorld.prototype, U = window.SodasUI.prototype, LOW = matchMedia('(pointer:coarse)').matches, R = Math.random, M = 700, OFF = 'sodas_sviesos_off', G = () => window.SodasGame, cl = (v, a, b) => Math.max(a, Math.min(b, v));
 const say = (k, ...a) => { const S = window.SodasAudio; if (S) k === 'chime' ? S.chime && S.chime(...a) : S.play(k); }, auto = () => { try { return !localStorage.getItem(OFF); } catch (e) { return true; } }, esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
 // ---------- Sluoksnis: kelio taškeliai (vienas Points), trys spinduliai ir trys lempučių paveikslai ----------
@@ -33,6 +33,11 @@ P.glow = async function (e, x, y, o = {}) { // ikona iš šviesų virš vietos; 
   i.t = 0; i.d = (o.hold || 2.4) + 1.4; i.u.m.value = m; i.o.scale.setScalar(s); i.h = g + (o.h || .7) + s * .62; i.o.position.set(x, i.h, y); F.n = (F.n || 0) + 1; for (let j = 0; j < 14; j++) { const a = j * .45; this.spark && this.spark(x, g + .15, y, ['gold', 'pink', 'blue', 'green', 'lila'][j % 5], [Math.cos(a) * .9, .9 + R() * .9, Math.sin(a) * .9], 1.5, .14, 2); } return true;
 };
 P.lamp = function (x, y, c = '#ffd45e', d = 3) { const F = this.glo; if (gone(this)) return; const b = F.B.reduce((a, b) => a.d - a.t < b.d - b.t ? a : b); b.t = 0; b.d = d; b.u.c.value.set(c); b.o.position.set(x, this.terr.height(x, y) + .06, y); };
+P.salute = function (x, y) { // šviesų saliutas: raketa pakyla ir pražysta rutuliu iš žiburių
+  const F = this.glo; if (gone(this)) return; const g = this.terr.height(x, y), H = g + 3.2 + R() * 1.4, z = cl(.5 / this.cam.z, .22, .8), C = ['#ffd45e', '#ff6fc0', '#6fd8ff', '#a8ff8a', '#c49aff', '#ff9a5a'], c1 = rgb.set(C[R() * 6 | 0]).toArray(), c2 = rgb.set(C[R() * 6 | 0]).toArray(), T0 = time.value; for (let i = 0; i < 7; i++) dot(F, next(F), [x, g + .2, y], [x, H - i * .16, y], c1, [T0 + i * .03, .7, .02, z * (1 - i * .1)]);
+  for (let i = 0; i < 54; i++) { const u = 1 - 2 * (i + .5) / 54, w = Math.sqrt(1 - u * u), a = i * 2.4, r = i % 3 ? 1.9 : 1.1; dot(F, next(F), [x, H, y], [x + w * Math.cos(a) * r, H + u * r, y + w * Math.sin(a) * r], i % 3 ? c1 : c2, [T0 + .72, .55, .5 + R() * .5, z * .8]); } setTimeout(() => { say('chime', 5, 1); this.lamp(x, y, C[R() * 6 | 0], 1.6); }, 720);
+};
+P.salutes = function (n = 7) { const q = this.ex ? this.ex.p : this.toTile(this.cam.x, this.cam.y); for (let i = 0; i < n; i++) setTimeout(() => { const a = i * 2.4, r = 1 + 2.6 * (i / n); this.salute(q.x + Math.cos(a) * r, q.y + Math.sin(a) * r); }, i * 420); };
 P.trail = function (x, y, from, c = '#ffc21f') { // kometa bėga pažeme ir palieka šviesų taką; pabaigoje – spindulys
   const F = this.glo; if (gone(this)) return; const q = this.toTile(this.cam.x, this.cam.y), a = from || (this.ex ? [this.ex.p.x, this.ex.p.y] : [q.x, q.y]), D = Math.hypot(x - a[0], y - a[1]); F.C = [{ a, b: [x, y], t: 0, d: cl(D * .13, .7, 2.2), n: 0, c, D }];
 };
@@ -47,7 +52,7 @@ const ls = P.lifeStep; P.lifeStep = function (dt) { ls.call(this, dt); this.glow
 const EV = { order: ['🪙', 'turgelis'], claim: ['🎁'], find: ['🔮'], lucky: ['🍀'], myth: ['🌟'], dust: ['✨'], good: ['💛'], rank: ['👑'], star: ['⭐'], upgrade: ['🔨'], gift: ['💕'], pet: ['❤️', '', 25], ringup: ['🌍'], nbfin: ['🎉'], dangerHit: ['💪', '', 12], prankdone: ['😄'], craftStart: ['🧁'], nbmsg: ['💌', 'pastas', 60] }, seen = {}; // ikona, pastatas, kas kiek sekundžių ne dažniau
 const ev = U.event; U.event = function (e, ...a) {
   const r = ev.call(this, e, ...a), w = this.g.world, F = w.glo; if (!F || !auto()) return r; const V = EV[e.type], t = w.t;
-  if (e.type === 'harvest') { F.hv = t - (F.ht || -9) < 1.5 ? F.hv + 1 : 1; F.ht = t; if (F.hv === 8) this.glowAt('🧺', e); return r; } // didelis derlius – pintinė
+  if (e.type === 'myth' || e.type === 'rank') w.salutes(5); if (e.type === 'harvest') { F.hv = t - (F.ht || -9) < 1.5 ? F.hv + 1 : 1; F.ht = t; if (F.hv === 8) this.glowAt('🧺', e); return r; } // didelis derlius – pintinė
   if (V && t - (seen[e.type] === undefined ? -99 : seen[e.type]) > (V[2] || 3)) { seen[e.type] = t; this.glowAt(V[0], e, V[1]); } return r;
 };
 U.glowAt = function (e, o, b) { // vieta: pats įvykis, gyvūnas, pastatas arba ekrano vidurys; palaukia, kol baigsis scena ar langas
@@ -68,7 +73,7 @@ P.hintAt = function () { // kas laukia arčiausiai: derlius, statybos
 let touch = performance.now(); for (const n of ['pointerdown', 'keydown']) addEventListener(n, () => { touch = performance.now(); }, true);
 P.idleGlow = function () { // mama nieko neliečia: po 9 s šviesa parodo, kas laukia, o kartais – juokelis; ilgiau ramybėje – nieko (telefonas ilsisi)
   const F = this.glo, now = performance.now(), i = now - touch, ui = G().ui; if (i < 9000 || i > 19000 || F.C.length || F.J.length || !auto() || this.tool || this.place || this.painting || ui.cur || document.hidden || !document.querySelector('#modal').classList.contains('hidden') || document.getElementById('njbar')) return;
-  if (now - (F.joke || (F.joke = now - 2e5)) > 240000) { F.joke = now; return void this.joke(); } if (now - F.hint > 75000) { const p = this.hintAt(); F.hint = now; if (p) this.trail(p[0], p[1]); }
+  if (now - (F.joke || (F.joke = now - 2e5)) > 240000) { F.joke = now; return void this.joke(); } if (now - F.hint > 75000) { const a = ui.svHint(); F.hint = now; if (a && a.x != null && (!this.ex || this.hintAt())) this.trail(a.x + .5, a.y + .5); } // Švieselė pasako, kas dabar verta, ir nuskrenda parodyti
 };
 
 // ---------- Juokeliai ----------
@@ -90,13 +95,13 @@ P.joke = function (id) { const b = pet('bruno'), m = pet('murze'); if (gone(this
 const row = (e, t, s, b) => `<div class="row"><div class="ico"><span class="emo">${e}</span></div><div class="txt"><b>${t}</b><small>${s}</small></div>${b}</div>`, btn = (a, t, d = '', cls = '') => `<button class="btn small ${cls}" data-act="${a}" ${d}>${t}</button>`;
 U.v_sviesos = function () {
   const w = this.g.world, to = (k, t) => btn('sv-kelias', t, `data-to="${k}"`, 'alt'), q = this.c.questOpen().find(e => !e.claimed && e.q && e.q.goal);
-  return { title: 'Šviesos', html: row('🪩', 'Didysis šviesų šou', 'Sutemsta, ir visas sodas sušvinta', btn('sviesos', 'Žiūrėti')) + row('💌', 'Parašyk šviesomis', 'Tavo žodis sužibs danguje', btn('sv-zodis', 'Rašyti')) + row('😄', 'Šviesų juokelis', 'Kas bus – staigmena', btn('sv-juokas', 'Prajuokink'))
+  return { title: 'Šviesos', html: row('🪩', 'Didysis šviesų šou', 'Sutemsta, ir visas sodas sušvinta', btn('sviesos', 'Žiūrėti')) + row('🎆', 'Šviesų saliutas', 'Virš sodo pražysta žiburių gėlės', btn('sv-saliutas', 'Paleisti')) + row('💌', 'Parašyk šviesomis', 'Tavo žodis sužibs danguje', btn('sv-zodis', 'Rašyti')) + row('😄', 'Šviesų juokelis', 'Kas bus – staigmena', btn('sv-juokas', 'Prajuokink'))
     + `<h3>Šviesa, parodyk kelią</h3><div class="rchips">${(q ? to('uzduotis', '📜 Užduotis') : '') + to('derlius', '🧺 Derlius') + to('bruno', '🐶 Bruno') + to('murze', '🐱 Murzė') + (w.sites && w.sites.length ? to('statybos', '🏗️ Statybos') : '')}</div>`
     + row('💡', 'Šviesos pačios', 'Švyti, kai kas nors nutinka, rodo kelią ir juokauja', btn('sv-auto', auto() ? 'Įjungta' : 'Išjungta', `aria-pressed="${auto()}"`, auto() ? '' : 'gray')) };
 };
 const a2 = U.act; U.act = function (a, d, ...r) {
   const w = this.g.world; if (!/^sv-/.test(a)) return a2.call(this, a, d, ...r); if (a === 'sv-auto') { try { auto() ? localStorage.setItem(OFF, '1') : localStorage.removeItem(OFF); } catch (e) { } return this.render(); }
-  if (!w.anim) return this.toast('Šviesos rodomos, kai įjungtos animacijos (Daugiau → Animacijos)'); this.close(); if (a === 'sv-juokas') return void (w.joke() || this.toast('Bruno ir Murzė dabar užsiėmę – pabandyk po minutėlės'));
+  if (!w.anim) return this.toast('Šviesos rodomos, kai įjungtos animacijos (Daugiau → Animacijos)'); this.close(); if (a === 'sv-saliutas') return w.salutes(9); if (a === 'sv-juokas') return void (w.joke() || this.toast('Bruno ir Murzė dabar užsiėmę – pabandyk po minutėlės'));
   if (a === 'sv-zodis') { this.modal(`<h2>💌 Parašyk šviesomis</h2><p>Vienas ar du trumpi žodžiai</p><p><input id="sv-in" maxlength="14" aria-label="Žodis danguje" placeholder="Pvz.: Myliu" style="width:100%;box-sizing:border-box;font:inherit;font-size:20px;text-align:center;padding:10px;border-radius:14px;border:2px solid #c9a56a;background:#fff;color:#3a2412"></p>`, [['Sužibink!', '', () => { const t = ($in.value || '').trim(); if (t) w.kinoStart('sviesos', { text: t }); }], ['Vėliau', 'gray', null]]); const $in = document.getElementById('sv-in'); return; }
   const k = d.to, p = k === 'bruno' || k === 'murze' ? pet(k) : null; if (k === 'uzduotis') { const q = this.c.questOpen().find(e => !e.claimed && e.q && e.q.goal); return q && this.showStep(q.q); } if (k === 'statybos') return this.act('nj-site', { id: w.sites[0].s.id });
   const h = p ? [p.x, p.y] : k === 'derlius' ? w.hintAt() : null; if (!h) return this.toast(k === 'derlius' ? 'Derlius dar auga 🌱' : 'Dabar ilsisi namelyje'); const q = w.toTile(w.cam.x, w.cam.y), c = { ...w.cam }; w.focus(h[0], h[1], Math.max(w.cam.z, 1.2)); w.gt = null; const b = { x: w.cam.x, y: w.cam.y, z: w.cam.z }; Object.assign(w.cam, { x: c.x, y: c.y, z: c.z }); w.glide(b, 1.1); w.trail(h[0], h[1], [q.x, q.y]);

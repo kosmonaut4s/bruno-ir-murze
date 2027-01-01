@@ -5,7 +5,7 @@
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const num = n => Math.floor(n).toLocaleString('lt-LT');
   // 2026-12-09: dažniausi jaustukai languose -> ChatGPT piktogramos ui/ic (tik tekste, ne žymų atributuose)
-  const EI = { '🪙': 'coin', '🔒': 'lock', '🌱': 'sprout', '✔': 'check', '✅': 'check', '⭐': 'star', '🌴': 'island', '💧': 'drop', '🧺': 'basket', '✋': 'tap', '❤': 'heart', '📦': 'crate', '🧪': 'fert', '⛏': 'pick', '🎉': 'party', '🍯': 'honey', '⏱': 'timer', '🪵': 'logs', '🌿': 'leaf', '🏠': 'house', '🏡': 'house', '🛠': 'tools', '✨': 'dust', '💛': 'karma', '🟠': 'amber', '💎': 'credit', '📜': 'scroll', '☀': 'sun', '🎁': 'gift', '🪩': 'disco', '🎥': 'kamera', '🐾': 'eiti', '⬇': 'zemyn' };
+  const EI = { '🪙': 'coin', '🔒': 'lock', '🌱': 'sprout', '✔': 'check', '✅': 'check', '⭐': 'star', '🌴': 'island', '💧': 'drop', '🧺': 'basket', '✋': 'tap', '❤': 'heart', '📦': 'crate', '🧪': 'fert', '⛏': 'pick', '🎉': 'party', '🍯': 'honey', '⏱': 'timer', '🪵': 'logs', '🌿': 'leaf', '🏠': 'house', '🏡': 'house', '🛠': 'tools', '✨': 'dust', '💛': 'karma', '🟠': 'amber', '💎': 'credit', '📜': 'scroll', '☀': 'sun', '🎁': 'gift', '🪩': 'disco', '🎥': 'kamera', '🐾': 'eiti', '⬇': 'zemyn', '🥚': 'kiausinis', '🎪': 'palapine' };
   const EIRX = new RegExp('(<[^>]*>)|(' + Object.keys(EI).join('|') + ')️?', 'gu');
   const eic = h => String(h).replace(EIRX, (m, tag, e) => tag || (A.has('ui/ic/' + EI[e]) ? `<img class="ei" src="${A.url('ui/ic/' + EI[e])}" alt="${e}">` : m));
   const ic = (id, emoji) => A.has(id) ? `<img src="${A.url(id)}" alt="">` : `<span class="emo">${emoji || '❔'}</span>`;
@@ -34,13 +34,13 @@
     $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') this.closeModal(); });
     $('#b-dig').onclick = () => this.setTool('dig');
     $('#hud').addEventListener('click', e => { const b = e.target.closest('[data-cur]'); if (b) this.toast(`${b.dataset.cur}: ${num(this.purse()[b.querySelector('b').id])} – ${b.dataset.tip}`); });
-    $('#tb-cost').textContent = window.SodasCore.DIG_COST;
+    $('#tb-cost').textContent = window.SodasCore.DIG_COST; // tikslią kainą įrašo setTool ir kasimas
     $('#toolbar').addEventListener('click', e => { const b = e.target.closest('[data-tool]'); if (b) this.setTool(this.g.world.tool === b.dataset.tool ? null : b.dataset.tool); }); // aktyvų dar kartą – išjungia
     $('#tb-done').onclick = () => this.endTool();
   }
 
   // ---------- Kopfzeile, laufend ----------
-  UI.prototype.purse = function () { const c = this.c; return { 'h-coins': c.s.coins, 'h-stars': c.s.stars, 'h-dust': c.dust(), 'h-karma': Math.floor(c.nb().karma), 'h-amb': c.amb(), 'h-credits': this.g.wallet.credits || 0 }; }; // visos mamos valiutos viršuje
+  UI.prototype.purse = function () { const c = this.c; return { 'h-coins': c.s.coins, 'h-stars': c.s.stars, 'h-dust': c.dust(), 'h-karma': Math.floor(c.nb().karma), 'h-amb': c.amb(), 'h-credits': c.credits() }; }; // visos mamos valiutos viršuje
   UI.prototype.update = function () {
     const c = this.c, s = c.s;
     $('#h-lvl').textContent = s.level;
@@ -275,7 +275,7 @@
     const job = (t, emo, title, sub) => `<div data-act="tool" data-t="${t}">${row(ic('ui/tool_' + t, emo), title, sub, '<span class="btn">Pradėti</span>')}</div>`; // visa eilutė – didelis mygtukas
     if (tab === 'darbai') {
       html = '<p class="note">Sodas – tavo! Kask lysves, tiesk takus ir vėl sėk žolę, kur tik nori. Gretimos lysvės susijungia į vieną didelį daržą.</p>' +
-        job('dig', '⛏️', 'Kasti lysves', `Bakstelk ar vesk pirštu per žolę · 🪙 ${Core.DIG_COST} už langelį`) +
+        job('dig', '⛏️', 'Kasti lysves', `Bakstelk ar vesk pirštu per žolę · 🪙 ${c.digCost()} už langelį`) +
         job('path', '🧱', 'Tiesti takus', 'Vesk pirštu per žolę · nemokamai') +
         job('grass', '🌿', 'Užsėti žole', 'Tuščia lysvė ar takas vėl taps žole · už lysvę grąžinama pusė kainos');
     } else if (tab === 'lysves') {
@@ -607,13 +607,13 @@
   UI.prototype.endPlace = function () { this.g.world.place = null; $('#placebar').classList.add('hidden'); };
 
   // ---------- Sodo darbai: kasti, tiesti takus, užsėti žole (vienu pirštu – bakstelint ar vedant) ----------
-  const HINT = { dig: `Bakstelk ar vesk pirštu per žolę – iškasi lysvę (🪙\u00a0${window.SodasCore.DIG_COST}\u00a0už\u00a0langelį)`, path: 'Vesk pirštu per žolę – nutiesi taką', grass: 'Bakstelk tuščią lysvę ar taką – vėl užaugs žolė', '': 'Pasirink darbą. Sodą slink pirštu.' };
+  const HINT = { dig: `Bakstelk ar vesk pirštu per žolę – iškasi lysvę`, path: 'Vesk pirštu per žolę – nutiesi taką', grass: 'Bakstelk tuščią lysvę ar taką – vėl užaugs žolė', '': 'Pasirink darbą. Sodą slink pirštu.' };
   const PK = [['p', 'Žemė'], ['pa', 'Smėlis'], ['pc', 'Akmenukai'], ['pg', 'Žvyras'], ['ps', 'Akmenys'], ['pw', 'Drožlės'], ['w', 'Vanduo']]; // takų rūšys (Core.PATHS)
   UI.prototype.setTool = function (t) { // t null – juosta lieka, įrankis išjungtas
     this.close(); if (this.g.world.place) this.endPlace(); this.moveMode = false;
     const w = this.g.world; w.tool = t || null;
     if (t && w.cam.z < .9) w.zoomAt(w.W / 2, w.H * .45, .9); // iš toli langelis tik 29×14 px – pirštas užkabintų kelis (ir kasimas kainuoja)
-    $('#toolbar').classList.remove('hidden'); $('#side').classList.add('hidden');
+    $('#toolbar').classList.remove('hidden'); $('#side').classList.add('hidden'); $('#tb-cost').textContent = this.c.digCost();
     document.querySelectorAll('#toolbar [data-tool]').forEach(b => b.classList.toggle('on', b.dataset.tool === t));
     $('#tb-hint').innerHTML = HINT[t || ''] + (t ? '<small>Vienu pirštu – slinkti · palaikyk ir vesk – daug langelių</small>' : '') + (t === 'path' ? '<span class="pk">' + PK.map(([v, n]) => `<button data-pk="${v}" class="${(this.pathKind || 'p').replace('1', '') === v ? 'on' : ''}">${n}</button>`).join('') + '</span>' + (w.terr && this.pathKind !== 'w' ? `<span class="pk">${[['', 'Platus takas'], ['1', 'Siauras takelis']].map(([v, n]) => `<button data-pn="${v}" class="${(this.slim || '') === v ? 'on' : ''}" aria-pressed="${(this.slim || '') === v}">${n}</button>`).join('')}</span>` : '') : '');
     if (!this.pkBound) { this.pkBound = 1; $('#tb-hint').addEventListener('click', e => { const b = e.target.closest('[data-pk],[data-pn]'); if (b) { if (b.dataset.pn != null) this.slim = b.dataset.pn; const v = b.dataset.pk || (this.pathKind || 'p').replace('1', ''); this.pathKind = v === 'w' ? v : v + (this.slim || ''); this.setTool('path'); } }); }
@@ -625,7 +625,7 @@
       const ok = t === 'dig' ? c.canEdit(x, y) && kind === 'grass' && !occ : t === 'path' ? c.canEdit(x, y) && (kind === 'grass' && (!occ || occ === 'deco') || kind === 'path' && c.pathOf(x, y) !== (this.pathKind || 'p') || kind === 'water' && c.s.tiles[x + ',' + y] === 'w' && this.pathKind !== 'w') && (this.pathKind !== 'w' || !occ && c.area(x, y) === 'home')
         : t === 'grass' && (b ? !b.plant && !Core.SLOT_ZONES[c.bedDef(x, y).zone] : c.canEdit(x, y) && (kind === 'path' || c.s.tiles[x + ',' + y] === 'w'));
       if (!ok) return false;
-      if (t === 'dig' && c.s.coins < Core.DIG_COST) { if (!this.noCoins) { this.noCoins = 1; this.toast('Trūksta monetų'); } return false; } // vienas pranešimas per brūkšnį
+      if (t === 'dig' && c.s.coins < c.digCost()) { if (!this.noCoins) { this.noCoins = 1; this.toast('Trūksta monetų'); } return false; } // vienas pranešimas per brūkšnį
     }
     const n = c.events.length, r = t === 'dig' ? c.dig(x, y) : t === 'path' ? c.layPath(x, y, this.pathKind || 'p') : t === 'grass' && c.grassOver(x, y);
     if (r) {
@@ -740,7 +740,7 @@
       case 'collect': this.toast(`+${e.n} ${c.itemInfo(e.id).emoji} ${c.itemInfo(e.id).name}`); break;
       case 'craftStart': this.toast('Gamyba pradėta 🛠️'); break;
       case 'upgrade': this.toast(`${c.B[e.id].name}: ${e.lv} lygis! 🎉`); break;
-      case 'bed': w.dirty = true; if (e.dug) { dust('dig'); coin(`-${window.SodasCore.DIG_COST} 🪙`); } else this.toast('Nauja lysvė! 🌱'); break;
+      case 'bed': w.dirty = true; if (e.dug) { dust('dig'); coin(`-${(c.s.beds[e.x + ',' + e.y] || {}).paid || 5} 🪙`); $('#tb-cost').textContent = c.digCost(); } else this.toast('Nauja lysvė! 🌱'); break;
       case 'grass': w.dirty = true; w.reWater(); dust('grass'); if (e.coins) coin(`+${e.coins} 🪙`); break;
       case 'path': w.dirty = true; if (e.w) w.reWater(); dust('path'); break;
       case 'bedMove': w.dirty = true; break;
@@ -776,6 +776,6 @@
     if (this.cur && e.type !== 'fail') this.render();
   };
 
-  UI.kit = { esc, btn, row, fmtT };
+  UI.kit = { esc, btn, row, fmtT, eic };
   window.SodasUI = UI;
 })();

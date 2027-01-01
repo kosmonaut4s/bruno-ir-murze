@@ -127,7 +127,7 @@
     }
     return act.call(this, a, d, el);
   };
-  document.addEventListener('submit', e => { if (e.target.matches('.nbf')) { e.preventDefault(); window.SodasGame.ui.act('nbsend', { id: e.target.dataset.id }); } });
+  document.addEventListener('submit', e => { if (e.target.matches('.nbf:not(.svq)')) { e.preventDefault(); window.SodasGame.ui.act('nbsend', { id: e.target.dataset.id }); } });
   const ss = U.showStep; U.showStep = function (q) { // „Rodyk“ kaimynų istorijai
     const g = q.goal, [t, at] = g.t.split('@'), c = this.c, w = this.g.world; if (!/^[ne]_\d/.test(q.id)) return ss.call(this, q);
     const to = { nbvisit: 1, help: 1, helpk: 1, helpall: 1, give: 1, good: 1, karma: 1 }[t] ? ['kaimynai', { tab: 'kaimynai' }] : { style: 1, styleon: 1 }[t] ? ['kaimynai', { tab: 'stiliai' }] : t === 'nbwrite' ? ['laiskai', { id: 'aldona' }] : null, b = { fish: 'lieptas', wx: 'observatorija', wish: 'observatorija', fishfood: 'dirbtuves' }[t];

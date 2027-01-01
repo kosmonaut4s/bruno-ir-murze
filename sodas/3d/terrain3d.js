@@ -217,12 +217,22 @@ function geo(p, i) { const g = new T.BufferGeometry(); g.setAttribute('position'
 
 const NOISE = `float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);} float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}`;
 function waterMaterial(time) {
-  return new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, uniforms: { t: time, c1: { value: new T.Vector3(.38, .80, .84) }, c2: { value: new T.Vector3(.10, .50, .72) }, sp: { value: 0 } }, // c1 – seklu, c2 – gilu, sp – blizgučiai (stiliai)
-    vertexShader: `attribute float sh; attribute vec2 q, nn; attribute vec3 fl; varying float s; varying vec2 w, m; varying vec3 f; uniform float t; void main(){ vec3 p=position; p.y+=(sin(p.x*2.3+t*1.4)+cos(p.z*2.9-t*1.1))*.012*(1.-fl.x); p.xz+=nn*sin((q.x+q.y)*3.1+fl.y*.7-t*2.)*.05*smoothstep(.6,3.,fl.y); w=q; m=nn; f=fl; s=sh; gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.); }`,
-    fragmentShader: `varying float s; varying vec2 w, m; varying vec3 f; uniform float t, sp; uniform vec3 c1, c2; ${NOISE}
+  return new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, uniforms: { t: time, c1: { value: new T.Vector3(.38, .80, .84) }, c2: { value: new T.Vector3(.10, .50, .72) }, sp: { value: 0 } }, defines: matchMedia('(pointer:coarse)').matches ? {} : { SMULKU: 1 }, // SMULKU – antras bangelių sluoksnis (telefone taupoma); c1 – seklu, c2 – gilu, sp – blizgučiai (stiliai)
+    vertexShader: `attribute float sh; attribute vec2 q, nn; attribute vec3 fl; varying float s; varying vec2 w, m; varying vec3 f, wp; uniform float t; void main(){ vec3 p=position; p.y+=(sin(p.x*2.3+t*1.4)+cos(p.z*2.9-t*1.1))*.012*(1.-fl.x); p.xz+=nn*sin((q.x+q.y)*3.1+fl.y*.7-t*2.)*.05*smoothstep(.6,3.,fl.y); w=q; m=nn; f=fl; s=sh; wp=(modelMatrix*vec4(p,1.)).xyz; gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.); }`,
+    fragmentShader: `varying float s; varying vec2 w, m; varying vec3 f, wp; uniform float t, sp; uniform vec3 c1, c2; ${NOISE}
       void main(){ float go=f.x, v=f.y, still=1.-go; vec2 p=w; float a=n2(p*2.2+vec2(t*.25,t*.5)),b=n2(p*3.1-vec2(t*.3,-t*.35));
       vec3 c=mix(c1,c2,smoothstep(.45,1.,s)); c*=.95+.1*mix(.5,a,still); // ta pati spalva tvenkinyje ir krioklyje
       float r=abs(n2(p*1.6+vec2(a*.9-t*.12,b*.9+t*.1))-.5); c+=((1. - smoothstep(.0, .16, r))*.07*vec3(.8,1.,1.)+pow(a*b,3.)*.5)*still;
+      if(still>.01){ // ramus vanduo: bangelių nuolydis atspindi dangų ir saulę, seklumoje – šviesos tinklas, gilumoje – burtų spalvos ir žvaigždės
+        vec2 k1=p*1.9+vec2(t*.11,-t*.07); float n0=n2(k1); vec2 gr=vec2(n2(k1+vec2(.3,0.))-n0,n2(k1+vec2(0.,.3))-n0)*1.5;
+        #ifdef SMULKU
+        vec2 k2=p*5.3-vec2(t*.21,t*.13); float n3=n2(k2); gr+=vec2(n2(k2+vec2(.3,0.))-n3,n2(k2+vec2(0.,.3))-n3)*.7;
+        #endif
+        vec3 N=normalize(vec3(-gr.x,1.6,-gr.y)), V=normalize(cameraPosition-wp), R=reflect(-V,N); float h=n2(p*.42+vec2(t*.035,a*.25)), deep=smoothstep(.5,.95,s), ca=1.-min(1.,(abs(n2(p*2.7+vec2(t*.2+b*.6,-t*.13))-.5)+abs(n2(p*3.4-vec2(t*.16,t*.1+a*.6))-.5))*2.1);
+        vec3 mg=.5+.5*cos(6.283*(h*1.5+t*.025+vec3(.55,.28,.0))), sky=mix(vec3(.95,.70,.86),vec3(.30,.62,.95),smoothstep(.1,.85,R.y)); sky=mix(sky,vec3(1.),.5*smoothstep(.55,.8,n2(R.xz*4.+vec2(t*.03,0.))));
+        c*=mix(1.,.82,deep); c=mix(c,mg*vec3(.75,.85,1.15),.30*deep*still); c+=vec3(.75,1.,.9)*pow(ca,4.)*.34*(1.-.75*deep)*still;
+        c=mix(c,sky,clamp(.10+1.1*pow(1.-max(dot(N,V),0.),3.),0.,.62)*still); float sun=max(dot(R,normalize(vec3(-.4,.78,.42))),0.); c+=vec3(1.,.95,.8)*(pow(sun,160.)*1.1+pow(sun,22.)*.10)*still;
+        vec2 g=floor(p*2.6), q=fract(p*2.6)-.5; float z=h2(g); q-=(vec2(h2(g+3.),h2(g+7.))-.5)*.5; float tw=pow(.5+.5*sin(t*1.3+z*80.),8.)*step(.6,z); c+=mix(vec3(1.,.95,.75),mg+.35,.5)*tw*(exp(-dot(q,q)*90.)+.8*max(0.,1.-abs(q.x*q.y)*900.)*max(0.,1.-length(q)*3.4))*still; }
       float al=mix(w.x,w.y,m.x*m.x/(dot(m,m)+1e-4)), y=v<0.?.95+1.9*v:1.9*sqrt(max(0.,v+.25)); // krisdamas vanduo greitėja – raštas ištįsta
       float st=n2(vec2(al*3.3,y*1.1-t*1.3))*.5+n2(vec2(al*8.7+3.,y*1.6-t*2.))*.32+n2(vec2(al*19.,y*2.6-t*2.9))*.18, fall=smoothstep(.2,6.,v);
       c*=1.-.14*(1. - smoothstep(.25, .5, st))*go; c=mix(c,vec3(.86,.96,1.),smoothstep(.5,.82,st+fall*.1)*go*mix(.22,.72,smoothstep(-.8,3.5,v)));
