@@ -18617,6 +18617,25 @@
   "bytes": 319776
  },
  {
+  "id": "banginis",
+  "category": "environment",
+  "path": "assets3d/environment/life/banginis.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 3583,
+  "materials": 3,
+  "textures": [],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.54,
+   0.362,
+   0.898
+  ],
+  "bytes": 82512
+ },
+ {
   "id": "bite",
   "category": "environment",
   "path": "assets3d/environment/life/bite.glb",

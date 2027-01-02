@@ -1,7 +1,7 @@
 // Pasakiškas sodas: laumelės, sklandančios švieselės, pražystantys gyvūnų pėdsakai ir burtų sūkurys skinant. Tik vaizdas – nieko nesaugoma. Modeliai – tools/magija3d.py.
 import * as T from 'three';
 import { parts, time } from './mat3d.js';
-const P = window.SodasWorld.prototype, LOW = matchMedia('(pointer:coarse)').matches, R = Math.random, N = LOW ? 150 : 260, AIR = LOW ? 46 : 90, STEPS = 28, COL = { gold: '#ffe28a', pink: '#ffa8dc', blue: '#9ad8ff', green: '#c0ff9a', lila: '#d4b0ff' }, CK = Object.keys(COL);
+const P = window.SodasWorld.prototype, LOW = matchMedia('(pointer:coarse)').matches, R = Math.random, N = LOW ? 340 : 600, AIR = LOW ? 46 : 90, STEPS = 28, COL = { gold: '#ffe28a', pink: '#ffa8dc', blue: '#9ad8ff', green: '#c0ff9a', lila: '#d4b0ff' }, CK = Object.keys(COL);
 P.fayInit = function () {
   const F = this.fay = { L: [], q: 0, step: 0, old: {} }; for (let i = 0; i < (LOW ? 3 : 4); i++) { const o = this.critter('laumele', .95); F.L.push({ o, u: 1, c: CK[i + 1], ph: i * 2.1, joy: 0, tr: 0 }); }
   // Blizgučiai: vienas Points visiems; kiekvienas skrenda pats (pradžia, greitis, gimimo laikas), judina vaizdo plokštė. Pirmi AIR – švieselės ore aplink kamerą

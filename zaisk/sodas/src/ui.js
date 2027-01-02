@@ -655,16 +655,17 @@
   // 📷 Sodo nuotrauka – kaip kambario nuotrauka Mamos namuose: į tą patį albumą (IndexedDB „bruno_murze“), skiltį „Mano nuotraukos“
   UI.prototype.snap = async function () {
     if (this.snapBusy) return; this.snapBusy = true; // dvigubas palietimas – viena nuotrauka; atleidžiama, kai nuotrauka baigta
-    const w = this.g.world, src = w.cv, W = Math.min(1080, src.width), H = Math.round(W * src.height / src.width), now = Date.now();
-    let data;
+    const w = this.g.world, src = w.cv, now = Date.now(); let W = Math.min(1080, src.width), H = Math.round(W * src.height / src.width), data, big = '';
     try {
+      if (w.shot) { this.toast('📸 Fotografuoju labai ryškiai…'); await new Promise(r => setTimeout(r, 60)); const c8 = w.shot(), k = Math.min(1, 3840 / Math.max(c8.width, c8.height)); big = `${c8.width} × ${c8.height}`; W = Math.round(c8.width * k); H = Math.round(c8.height * k); let c4 = c8; if (k < 1) { c4 = document.createElement('canvas'); c4.width = W; c4.height = H; c4.getContext('2d').drawImage(c8, 0, 0, W, H); this.shotBlob = await new Promise(r => c8.toBlob(r, 'image/jpeg', .92)); } else this.shotBlob = null; data = c4.toDataURL('image/jpeg', .9); } // 3D sode – 4K į albumą, kompiuteryje siunčiama 8K
+      else {
       const sky = await new Promise(r => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = 'assets/garden/world/sky_bg.webp'; });
       w.photo = true; w.render(0); w.photo = false; w.dirty = true; // vienas kadras be užrašų virš lysvių
       const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
       const gr = x.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#8fd0f0'); gr.addColorStop(.55, '#c6ebf7'); gr.addColorStop(1, '#eaf7e2'); x.fillStyle = gr; x.fillRect(0, 0, W, H);
       if (sky) { const k = Math.max(W / sky.width, H / sky.height); x.drawImage(sky, (W - sky.width * k) / 2, (H - sky.height * k) / 2, sky.width * k, sky.height * k); } // dangus – kaip #sky (cover)
       x.drawImage(src, 0, 0, W, H);
-      data = cv.toDataURL('image/jpeg', .88);
+      data = cv.toDataURL('image/jpeg', .88); }
     } catch (e) { w.photo = false; this.snapBusy = false; return this.toast('Šį kartą nufotografuoti nepavyko. Pabandyk dar kartą.'); }
     if (this.c.s.settings.anim) { const fl = document.createElement('div'); fl.className = 'snapfl'; document.body.appendChild(fl); setTimeout(() => fl.remove(), 700); }
     let saved = true;
@@ -674,8 +675,8 @@
       db.close();
     } catch (e) { saved = false; }
     const share = () => { // tik pačiai paspaudus „Siųsti“: telefono „Bendrinti“ meniu, kitaip – į atsisiuntimus
-      const bin = atob(data.split(',')[1]), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
-      const f = new File([u], `sodas-${new Date(now).toISOString().slice(0, 10)}.jpg`, { type: 'image/jpeg' });
+      const bin = this.shotBlob ? '' : atob(data.split(',')[1]), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+      const f = new File([this.shotBlob || u], `sodas-${new Date(now).toISOString().slice(0, 10)}.jpg`, { type: 'image/jpeg' });
       if (navigator.canShare && navigator.canShare({ files: [f] })) return navigator.share({ files: [f], title: 'Bruno ir Murzės sodas' }).catch(() => { });
       const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
       this.toast('Nuotrauka išsaugota į atsisiuntimų aplanką');

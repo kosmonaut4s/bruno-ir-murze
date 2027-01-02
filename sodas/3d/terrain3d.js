@@ -1,7 +1,7 @@
 // 3D žemė: salos viršus (kauburėliai, krantai, lysvės), uolėta apačia, vanduo ir kriokliai – iš core būsenos (tileKind, beds, tiles), nieko nesaugo.
 // Ašys: langelis (x, y) → three (x, aukštis, y). Viskas skaičiuojama iš tų pačių langelių, kuriuos naudoja core.
 import * as T from 'three';
-import { flat as rockFlat, det, soil as SOIL, HEAD, themed } from './mat3d.js';
+import { flat as rockFlat, det, soil as SOIL, HEAD, themed, wave } from './mat3d.js';
 import { SKIN, paintSkin, FORM } from './temos3d.js';
 
 const G = 190, OFF = 50, SUB = 3; // pagalbinis tinklelis (visi namų ir salų langeliai), padalos langelyje
@@ -202,8 +202,8 @@ const LAWN = 'vec2 gu = dUv * .42; vec3 gt = texture(gc, vec3(gu, 0.)).rgb / tex
 const tinted = (h, k) => { const c = new T.Color(h || '#fff'); return new T.Vector4(c.r, c.g, c.b, h ? k : 0); };
 function ground(map, ctl, sk) { // žemė: žolė ar salos raštas, ant jos – danga pagal kaukes (control); riba – žolės stiebeliais, todėl ryški bet kokiu atstumu
   const green = !sk || sk.det === 6 || sk.det === 10, m = new T.MeshLambertMaterial({ map }); m.customProgramCacheKey = () => 'zeme' + (green ? '' : sk.det); m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, det, SOIL, { w1: { value: ctl[0] }, w2: { value: ctl[1] }, kp: { value: tinted(sk && sk.pt, .55) }, ks: { value: tinted(sk && sk.so, .5) } }); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 dUv; varying vec3 dPos;').replace('#include <begin_vertex>', '#include <begin_vertex>\ndUv = position.xz; dPos = position;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + HEAD + 'uniform mediump sampler2DArray gc, gn; uniform sampler2D w1, w2; uniform vec4 kp, ks;').replace('#include <color_fragment>', `#include <color_fragment>
+    Object.assign(s.uniforms, det, SOIL, { wave, w1: { value: ctl[0] }, w2: { value: ctl[1] }, kp: { value: tinted(sk && sk.pt, .55) }, ks: { value: tinted(sk && sk.so, .5) } }); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 dUv; varying vec3 dPos;').replace('#include <begin_vertex>', '#include <begin_vertex>\ndUv = position.xz; dPos = position;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + HEAD + 'uniform mediump sampler2DArray gc, gn; uniform sampler2D w1, w2; uniform vec4 kp, ks, wave;').replace('#include <color_fragment>', `#include <color_fragment>
   ${green ? LAWN : `vec2 gq = dUv * .55; diffuseColor.rgb *= mix(vec3(1.), 2. * texture(dc, vec3(gq, ${sk.det}.)).rgb, .7); vec3 gm = texture(dn, vec3(gq, ${sk.det}.)).xyz; vec3 gt = texture(gc, vec3(dUv * .42, 0.)).rgb / .4;`}
   vec2 cu = vec2(vMapUv.x, 1. - vMapUv.y); vec4 A = texture2D(w1, cu), B = texture2D(w2, cu); float k = 1., w = A.x, k2 = 0., wb = 0.;
 #define MASK(v, n) if (v > w) { k2 = k; wb = w; k = n; w = v; } else if (v > wb) { k2 = n; wb = v; }
@@ -214,6 +214,7 @@ function ground(map, ctl, sk) { // žemė: žolė ar salos raštas, ant jos – 
   vec4 kt = k == 7. ? ks : kp; lc = mix(lc, lc / textureLod(gc, vec3(.5, .5, k), 12.).rgb * kt.rgb, kt.a); float on = smoothstep(.44, .56, w - rag);
   diffuseColor.rgb *= 1. - .38 * smoothstep(.0, .5, w) * (1. - on); diffuseColor.rgb = mix(diffuseColor.rgb, lc * mix(.72, 1., smoothstep(.5, .95, w - rag * .5)), on); // šešėlis po žole ties kraštu
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.67, .76, .76), .42 * B.w);`)
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nif (wave.w > 0.) { float wd = length(dUv - wave.xy) - wave.z; totalEmissiveRadiance += wave.w * .68 * (exp(-wd * wd * 2.2) * .9 + (wd < 0. ? .3 * exp(wd * .55) : 0.)) * (.55 + .45 * cos(vec3(0., 2.1, 4.2) + wd * 1.1 + wave.z * .5)) * (.35 + .9 * gt.g); }')
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = on > .5 ? bump(normal, -vViewPosition, su, lm * 2. - 1.) : bump(normal, -vViewPosition, gq, gm * 2. - 1.);'); }; return m;
 }
 function geo(p, i) { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setIndex(i); return g; }
