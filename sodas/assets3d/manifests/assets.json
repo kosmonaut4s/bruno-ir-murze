@@ -25024,7 +25024,7 @@
   "path": "assets3d/environment/terrain/tolima1.glb",
   "priority": 2,
   "status": "INTEGRATED",
-  "polygons": 3810,
+  "polygons": 3892,
   "materials": 2,
   "textures": [
    "../../materials/leaf.png"
@@ -25034,10 +25034,10 @@
   "skins": 0,
   "dimensions": [
    6.079,
-   6.64,
+   5.364,
    5.859
   ],
-  "bytes": 253064
+  "bytes": 257364
  },
  {
   "id": "tolima2",
@@ -25045,7 +25045,7 @@
   "path": "assets3d/environment/terrain/tolima2.glb",
   "priority": 2,
   "status": "INTEGRATED",
-  "polygons": 2678,
+  "polygons": 2760,
   "materials": 2,
   "textures": [
    "../../materials/leaf.png"
@@ -25055,10 +25055,10 @@
   "skins": 0,
   "dimensions": [
    4.554,
-   5.893,
+   5.019,
    4.666
   ],
-  "bytes": 180404
+  "bytes": 184704
  },
  {
   "id": "tolima3",

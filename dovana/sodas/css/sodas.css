@@ -504,6 +504,7 @@ body.tools :is(#p-collect,#nav){visibility:hidden}#toolbar button[data-tool=dig]
 #sheet.sow{width:min(640px,86vw)}#sheet.sow>header{min-height:36px;height:38px}#sheet.sow .sw-cats{grid-template-columns:repeat(8,1fr);gap:4px}#sheet.sow .sw-cats button{height:42px;font-size:11px;min-width:0}#sheet.sow .sw-list{grid-template-columns:repeat(5,1fr)}#sheet.sow #sh-body{min-height:84px}#sheet.sow .sw-list button{min-height:84px;font-size:13px}#sheet.sow .sw-fx{display:inline-block;margin:0 8px 0 0}#sheet.sow #sh-foot{padding:4px 14px 8px}#sheet.sow .sw-go>*,#sheet.sow .sw-bed>*{min-height:40px}
 #toolbar{max-width:560px;padding:9px 12px 10px}#toolbar button{min-height:44px;flex-direction:row;gap:5px}#tb-hint{font-size:14px}
 #modal .box{max-height:96vh;max-width:560px}
+#svb{left:auto;right:calc(env(safe-area-inset-right,0px) + 96px);width:min(330px,50vw)}
 }
 @media (max-width:699px) and (min-height:501px){#sheet{bottom:calc(80px + var(--safe-b))}#sheet.sow{max-height:calc(100vh - 196px - var(--safe-b));max-height:calc(100dvh - 196px - var(--safe-b))}}
 @media (min-width:700px) and (max-width:870px) and (min-height:501px){#side :is(#b-build,#b-show){left:82px!important}}

@@ -9,7 +9,7 @@ const busy = w => w.vis || w.visB || w.rv || w.fin || w.kino && !w.kino.out;
 const move = (w, at) => { // pasaulis keičiasi, kai jį uždengia debesys
   const c = w.c, L = w.pets, I = c.Z[at]; if (w.kino) w.kinoStop(true); c.at = at; w.swapCore(c, L); document.body.classList.toggle('away', !!at);
   const h = I ? I.head : [c.s.buildings.bruno_namelis.x, c.s.buildings.bruno_namelis.y + 1]; L.list.forEach((p, i) => { const q = L.freeNear(h[0] + (I ? i * 2 - 1 : i), h[1] - (I ? 1 : 0)) || h; Object.assign(p, { x: q[0] + .5, y: q[1] + .5, path: [], ride: null, plan: null, want: null, next: null, busy: false, greet: false, hidden: false }); L.set(p, 'happy', 3); });
-  for (const m of w.nat.far) { const o = m.userData.o0 || (m.userData.o0 = [m.position.x, m.position.z]); m.position.x = o[0] + (I ? I.o[0] - 6 : 0); m.position.z = o[1] + (I ? I.o[1] - 14 : 0); } // tolimos salelės – aplink tą vietą, kur esama
+  for (const m of w.nat.far) { const o = m.userData.o0 || (m.userData.o0 = [m.position.x, m.position.z]); m.position.x = o[0] + (I ? I.o[0] - 6 : 0); m.position.z = o[1] + (I ? I.o[1] - 14 : 0); m.visible = !I || m.userData.big === 2; } // žalios salelės tolimame pasaulyje ne savo vietoje, lieka tik balionai; namie – tolimos salelės – aplink tą vietą, kur esama
   if (w.ship) { w.scene.remove(w.ship); w.ship = null; }
   if (I) { const s = w.ship = new T.Group(), [k, y] = SEAT[at] || [1.1, .15]; s.userData = { y }; s.position.set(h[0] + .5, y, h[1] + 2.3); s.rotation.y = -.6; w.scene.add(s); glb('laivai/' + at).then(o => { const m = o.clone(); m.scale.setScalar(k); s.add(m); w.shade = true; }).catch(e => console.warn('laivas:', e.message || e)); }
   w.cam.yaw = I ? .3 : Math.PI / 4; w.cam.pitch = .72; w.lh = 0; if (w.guests) w.guests.next = w.t + 30;
