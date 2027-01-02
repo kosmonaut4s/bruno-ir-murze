@@ -23,9 +23,20 @@ for (const n of ['glide', 'fitZone', 'focus', 'reveal', 'finale']) { const f = P
 // ---------- Kur galima eiti ----------
 P.exOpen = function (x, y) { const c = this.c, i = Math.floor(x), j = Math.floor(y), z = c.zoneAt(i, j); if (this.terr.cable(x, y)) return false; if (!z) { const k = this.terr.extra.get(i + ',' + j); return k === 'grass' && this.terr.extraCells().some(e => e[0] === i && e[1] === j); } return (!!c.s.zones[z] || c.roadOpen(i, j)) && c.tileKind(i, j) !== 'water'; };
 P.exThings = function () { // apvalūs kliuviniai: pastatai, dekoracijos (ant žemų galima užšokti), medžių kamienai
-  const L = []; for (const [k, o] of this.obj) { const u = o.userData; if (!o.children.length || u.find) continue; /* staigmenos ir pokštai kelio neužtveria */ if (u.wb !== u.sig) { const b = this.box(o); u.wb = u.sig; u.wr = u.hit.t === 'building' ? Math.min(1.05, Math.min(b.x, b.z) * .46) : Math.min(.6, Math.max(b.x, b.z) * .42); u.wt = b.top; } L.push({ x: o.position.x, y: o.position.z, r: u.wr, top: u.wt, hit: u.hit, k }); }
+  const L = []; for (const [k, o] of this.obj) { const u = o.userData; if (!o.children.length || u.find) continue; /* staigmenos ir pokštai kelio neužtveria */ if (u.wb !== u.sig) { const b = this.box(o); u.wb = u.sig; u.wr = u.hit.t === 'building' ? Math.min(1.05, Math.min(b.x, b.z) * .46) : Math.min(.6, Math.max(b.x, b.z) * .42); u.wt = b.top; u.wx = b.x * .4; u.wz = b.z * .4; } L.push({ x: o.position.x, y: o.position.z, r: u.wr, top: u.wt, hit: u.hit, k, hx: u.wx, hz: u.wz }); }
   for (const [x, y, r] of this.nat.trunks || []) L.push({ x, y, r, top: 1e9 }); return L;
 };
+// Kietų daiktų langeliai – Bruno, Murzei, kaimynams, svečiams ir ūkio gyvūnams (core.walkable): kas 1,2 s iš tikrų modelių dydžių
+P.solidStep = function () {
+  if (this.sdC !== this.c) { if (this.sdC) this.sdC.solid = null; this.sdC = this.c; this.sdT = 0; this.sd = new Set(); this.sdL = []; this.c.solid = (x, y) => this.sd.has(x + ',' + y); }
+  if (this.t < this.sdT) return; this.sdT = this.t + 1.2; const S = new Set(), L = this.sdL = this.exThings();
+  for (const o of L) { const b = o.hit && o.hit.t === 'building', hx = b ? o.hx + .1 : o.r + .1, hy = b ? o.hz + .1 : hx; for (let y = Math.floor(o.y - hy); y <= o.y + hy; y++) for (let x = Math.floor(o.x - hx); x <= o.x + hx; x++) { const dx = Math.abs(x + .5 - o.x), dy = Math.abs(y + .5 - o.y); if (b ? dx < hx && dy < hy : Math.hypot(dx, dy) < hx) S.add(x + ',' + y); } } this.sd = S;
+};
+P.hitsThing = function (x0, y0, x1, y1) { // ar tiesi linija tikrai kliudo modelį (tiksliau nei langeliais); iš vidaus – galima išeiti
+  const mx = (x0 + x1) / 2, my = (y0 + y1) / 2, l = Math.hypot(x1 - x0, y1 - y0), n = Math.ceil(l * 6), L = (this.sdL || []).filter(o => Math.hypot(o.x - mx, o.y - my) < l / 2 + 2); let out = false;
+  for (let i = 0; i <= n; i++) { const x = x0 + (x1 - x0) * i / (n || 1), y = y0 + (y1 - y0) * i / (n || 1), b = L.some(o => o.hit && o.hit.t === 'building' ? Math.abs(o.x - x) < o.hx && Math.abs(o.y - y) < o.hz : Math.hypot(o.x - x, o.y - y) < o.r + .05); if (!b) out = true; else if (out || i === n) return true; } return false;
+};
+P.climb = function (x, y) { let h = 0; for (const o of this.sdL || []) { const d = Math.hypot(o.x - x, o.y - y); if (d < o.r && o.hit) h = Math.max(h, (Math.min(o.top, this.terr.height(x, y) + 1.5) - this.terr.height(x, y)) * Math.min(1, (1 - d / o.r) * 2.5)); } return h; }; // vienintelis kelias per daiktą – perlipa viršumi
 P.exFree2 = function (e, x, y) { // ar galima atsistoti taške (iš kliuvinio vidaus – tik tolyn)
   for (const [i, j] of [[.2, 0], [-.2, 0], [0, .2], [0, -.2]]) if (!this.exOpen(x + i, y + j)) return false;
   for (const o of e.things) { const d = Math.hypot(o.x - x, o.y - y); if (d < o.r + .14 && e.h < o.top - .1 && d < Math.hypot(o.x - e.p.x, o.y - e.p.y)) return false; } return true;

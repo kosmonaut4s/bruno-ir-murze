@@ -166,5 +166,89 @@
   "4": "assets3d/buildings/production/observatorija_lv4.glb",
   "7": "assets3d/buildings/production/observatorija_lv7.glb",
   "10": "assets3d/buildings/production/observatorija_lv10.glb"
+ },
+ "fontanas": {
+  "1": "assets3d/buildings/production/fontanas_lv1.glb",
+  "4": "assets3d/buildings/production/fontanas_lv4.glb",
+  "7": "assets3d/buildings/production/fontanas_lv7.glb",
+  "10": "assets3d/buildings/production/fontanas_lv10.glb"
+ },
+ "nykstukai": {
+  "1": "assets3d/buildings/production/nykstukai_lv1.glb",
+  "4": "assets3d/buildings/production/nykstukai_lv4.glb",
+  "7": "assets3d/buildings/production/nykstukai_lv7.glb",
+  "10": "assets3d/buildings/production/nykstukai_lv10.glb"
+ },
+ "kalykla": {
+  "1": "assets3d/buildings/production/kalykla_lv1.glb",
+  "4": "assets3d/buildings/production/kalykla_lv4.glb",
+  "7": "assets3d/buildings/production/kalykla_lv7.glb",
+  "10": "assets3d/buildings/production/kalykla_lv10.glb"
+ },
+ "muziejus": {
+  "1": "assets3d/buildings/production/muziejus_lv1.glb",
+  "4": "assets3d/buildings/production/muziejus_lv4.glb",
+  "7": "assets3d/buildings/production/muziejus_lv7.glb",
+  "10": "assets3d/buildings/production/muziejus_lv10.glb"
+ },
+ "uostas": {
+  "1": "assets3d/buildings/production/uostas_lv1.glb",
+  "4": "assets3d/buildings/production/uostas_lv4.glb",
+  "7": "assets3d/buildings/production/uostas_lv7.glb",
+  "10": "assets3d/buildings/production/uostas_lv10.glb"
+ },
+ "burtu_bokstas": {
+  "1": "assets3d/buildings/production/burtu_bokstas_lv1.glb",
+  "4": "assets3d/buildings/production/burtu_bokstas_lv4.glb",
+  "7": "assets3d/buildings/production/burtu_bokstas_lv7.glb",
+  "10": "assets3d/buildings/production/burtu_bokstas_lv10.glb"
+ },
+ "feju_namelis": {
+  "1": "assets3d/buildings/production/feju_namelis_lv1.glb",
+  "4": "assets3d/buildings/production/feju_namelis_lv4.glb",
+  "7": "assets3d/buildings/production/feju_namelis_lv7.glb",
+  "10": "assets3d/buildings/production/feju_namelis_lv10.glb"
+ },
+ "sunu_akademija": {
+  "1": "assets3d/buildings/production/sunu_akademija_lv1.glb",
+  "4": "assets3d/buildings/production/sunu_akademija_lv4.glb",
+  "7": "assets3d/buildings/production/sunu_akademija_lv7.glb",
+  "10": "assets3d/buildings/production/sunu_akademija_lv10.glb"
+ },
+ "kaciu_pilis": {
+  "1": "assets3d/buildings/production/kaciu_pilis_lv1.glb",
+  "4": "assets3d/buildings/production/kaciu_pilis_lv4.glb",
+  "7": "assets3d/buildings/production/kaciu_pilis_lv7.glb",
+  "10": "assets3d/buildings/production/kaciu_pilis_lv10.glb"
+ },
+ "ledo_rusys": {
+  "1": "assets3d/buildings/production/ledo_rusys_lv1.glb",
+  "4": "assets3d/buildings/production/ledo_rusys_lv4.glb",
+  "7": "assets3d/buildings/production/ledo_rusys_lv7.glb",
+  "10": "assets3d/buildings/production/ledo_rusys_lv10.glb"
+ },
+ "raganos_katilas": {
+  "1": "assets3d/buildings/production/raganos_katilas_lv1.glb",
+  "4": "assets3d/buildings/production/raganos_katilas_lv4.glb",
+  "7": "assets3d/buildings/production/raganos_katilas_lv7.glb",
+  "10": "assets3d/buildings/production/raganos_katilas_lv10.glb"
+ },
+ "skrydziu_centras": {
+  "1": "assets3d/buildings/production/skrydziu_centras_lv1.glb",
+  "4": "assets3d/buildings/production/skrydziu_centras_lv4.glb",
+  "7": "assets3d/buildings/production/skrydziu_centras_lv7.glb",
+  "10": "assets3d/buildings/production/skrydziu_centras_lv10.glb"
+ },
+ "perlu_sodykla": {
+  "1": "assets3d/buildings/production/perlu_sodykla_lv1.glb",
+  "4": "assets3d/buildings/production/perlu_sodykla_lv4.glb",
+  "7": "assets3d/buildings/production/perlu_sodykla_lv7.glb",
+  "10": "assets3d/buildings/production/perlu_sodykla_lv10.glb"
+ },
+ "drakono_lizdas": {
+  "1": "assets3d/buildings/production/drakono_lizdas_lv1.glb",
+  "4": "assets3d/buildings/production/drakono_lizdas_lv4.glb",
+  "7": "assets3d/buildings/production/drakono_lizdas_lv7.glb",
+  "10": "assets3d/buildings/production/drakono_lizdas_lv10.glb"
  }
 }

@@ -694,5 +694,185 @@
   "assets3d/plants/flowers/myth_purrose_s2.glb",
   "assets3d/plants/flowers/myth_purrose_s3.glb",
   "assets3d/plants/flowers/myth_purrose_s4.glb"
+ ],
+ "myth_lightlettuce": [
+  "assets3d/plants/vegetables/myth_lightlettuce_s1.glb",
+  "assets3d/plants/vegetables/myth_lightlettuce_s2.glb",
+  "assets3d/plants/vegetables/myth_lightlettuce_s3.glb",
+  "assets3d/plants/vegetables/myth_lightlettuce_s4.glb"
+ ],
+ "myth_lightdandelion": [
+  "assets3d/plants/flowers/myth_lightdandelion_s1.glb",
+  "assets3d/plants/flowers/myth_lightdandelion_s2.glb",
+  "assets3d/plants/flowers/myth_lightdandelion_s3.glb",
+  "assets3d/plants/flowers/myth_lightdandelion_s4.glb"
+ ],
+ "myth_lightlantern": [
+  "assets3d/plants/berries/myth_lightlantern_s1.glb",
+  "assets3d/plants/berries/myth_lightlantern_s2.glb",
+  "assets3d/plants/berries/myth_lightlantern_s3.glb",
+  "assets3d/plants/berries/myth_lightlantern_s4.glb"
+ ],
+ "myth_lightlotus": [
+  "assets3d/plants/flowers/myth_lightlotus_s1.glb",
+  "assets3d/plants/flowers/myth_lightlotus_s2.glb",
+  "assets3d/plants/flowers/myth_lightlotus_s3.glb",
+  "assets3d/plants/flowers/myth_lightlotus_s4.glb"
+ ],
+ "myth_lightcomet": [
+  "assets3d/plants/herbs/myth_lightcomet_s1.glb",
+  "assets3d/plants/herbs/myth_lightcomet_s2.glb",
+  "assets3d/plants/herbs/myth_lightcomet_s3.glb",
+  "assets3d/plants/herbs/myth_lightcomet_s4.glb"
+ ],
+ "myth_lightaurora": [
+  "assets3d/plants/trees/myth_lightaurora_s1.glb",
+  "assets3d/plants/trees/myth_lightaurora_s2.glb",
+  "assets3d/plants/trees/myth_lightaurora_s3.glb",
+  "assets3d/plants/trees/myth_lightaurora_s4.glb"
+ ],
+ "fly_feju_1": [
+  "assets3d/plants/flowers/fly_feju_1_s1.glb",
+  "assets3d/plants/flowers/fly_feju_1_s2.glb",
+  "assets3d/plants/flowers/fly_feju_1_s3.glb",
+  "assets3d/plants/flowers/fly_feju_1_s4.glb"
+ ],
+ "fly_feju_2": [
+  "assets3d/plants/berries/fly_feju_2_s1.glb",
+  "assets3d/plants/berries/fly_feju_2_s2.glb",
+  "assets3d/plants/berries/fly_feju_2_s3.glb",
+  "assets3d/plants/berries/fly_feju_2_s4.glb"
+ ],
+ "fly_feju_3": [
+  "assets3d/plants/trees/fly_feju_3_s1.glb",
+  "assets3d/plants/trees/fly_feju_3_s2.glb",
+  "assets3d/plants/trees/fly_feju_3_s3.glb",
+  "assets3d/plants/trees/fly_feju_3_s4.glb"
+ ],
+ "fly_sunu_1": [
+  "assets3d/plants/flowers/fly_sunu_1_s1.glb",
+  "assets3d/plants/flowers/fly_sunu_1_s2.glb",
+  "assets3d/plants/flowers/fly_sunu_1_s3.glb",
+  "assets3d/plants/flowers/fly_sunu_1_s4.glb"
+ ],
+ "fly_sunu_2": [
+  "assets3d/plants/berries/fly_sunu_2_s1.glb",
+  "assets3d/plants/berries/fly_sunu_2_s2.glb",
+  "assets3d/plants/berries/fly_sunu_2_s3.glb",
+  "assets3d/plants/berries/fly_sunu_2_s4.glb"
+ ],
+ "fly_sunu_3": [
+  "assets3d/plants/trees/fly_sunu_3_s1.glb",
+  "assets3d/plants/trees/fly_sunu_3_s2.glb",
+  "assets3d/plants/trees/fly_sunu_3_s3.glb",
+  "assets3d/plants/trees/fly_sunu_3_s4.glb"
+ ],
+ "fly_kaciu_1": [
+  "assets3d/plants/flowers/fly_kaciu_1_s1.glb",
+  "assets3d/plants/flowers/fly_kaciu_1_s2.glb",
+  "assets3d/plants/flowers/fly_kaciu_1_s3.glb",
+  "assets3d/plants/flowers/fly_kaciu_1_s4.glb"
+ ],
+ "fly_kaciu_2": [
+  "assets3d/plants/berries/fly_kaciu_2_s1.glb",
+  "assets3d/plants/berries/fly_kaciu_2_s2.glb",
+  "assets3d/plants/berries/fly_kaciu_2_s3.glb",
+  "assets3d/plants/berries/fly_kaciu_2_s4.glb"
+ ],
+ "fly_kaciu_3": [
+  "assets3d/plants/trees/fly_kaciu_3_s1.glb",
+  "assets3d/plants/trees/fly_kaciu_3_s2.glb",
+  "assets3d/plants/trees/fly_kaciu_3_s3.glb",
+  "assets3d/plants/trees/fly_kaciu_3_s4.glb"
+ ],
+ "fly_ledo_1": [
+  "assets3d/plants/flowers/fly_ledo_1_s1.glb",
+  "assets3d/plants/flowers/fly_ledo_1_s2.glb",
+  "assets3d/plants/flowers/fly_ledo_1_s3.glb",
+  "assets3d/plants/flowers/fly_ledo_1_s4.glb"
+ ],
+ "fly_ledo_2": [
+  "assets3d/plants/berries/fly_ledo_2_s1.glb",
+  "assets3d/plants/berries/fly_ledo_2_s2.glb",
+  "assets3d/plants/berries/fly_ledo_2_s3.glb",
+  "assets3d/plants/berries/fly_ledo_2_s4.glb"
+ ],
+ "fly_ledo_3": [
+  "assets3d/plants/trees/fly_ledo_3_s1.glb",
+  "assets3d/plants/trees/fly_ledo_3_s2.glb",
+  "assets3d/plants/trees/fly_ledo_3_s3.glb",
+  "assets3d/plants/trees/fly_ledo_3_s4.glb"
+ ],
+ "fly_raganu_1": [
+  "assets3d/plants/flowers/fly_raganu_1_s1.glb",
+  "assets3d/plants/flowers/fly_raganu_1_s2.glb",
+  "assets3d/plants/flowers/fly_raganu_1_s3.glb",
+  "assets3d/plants/flowers/fly_raganu_1_s4.glb"
+ ],
+ "fly_raganu_2": [
+  "assets3d/plants/berries/fly_raganu_2_s1.glb",
+  "assets3d/plants/berries/fly_raganu_2_s2.glb",
+  "assets3d/plants/berries/fly_raganu_2_s3.glb",
+  "assets3d/plants/berries/fly_raganu_2_s4.glb"
+ ],
+ "fly_raganu_3": [
+  "assets3d/plants/trees/fly_raganu_3_s1.glb",
+  "assets3d/plants/trees/fly_raganu_3_s2.glb",
+  "assets3d/plants/trees/fly_raganu_3_s3.glb",
+  "assets3d/plants/trees/fly_raganu_3_s4.glb"
+ ],
+ "fly_kosmoso_1": [
+  "assets3d/plants/flowers/fly_kosmoso_1_s1.glb",
+  "assets3d/plants/flowers/fly_kosmoso_1_s2.glb",
+  "assets3d/plants/flowers/fly_kosmoso_1_s3.glb",
+  "assets3d/plants/flowers/fly_kosmoso_1_s4.glb"
+ ],
+ "fly_kosmoso_2": [
+  "assets3d/plants/berries/fly_kosmoso_2_s1.glb",
+  "assets3d/plants/berries/fly_kosmoso_2_s2.glb",
+  "assets3d/plants/berries/fly_kosmoso_2_s3.glb",
+  "assets3d/plants/berries/fly_kosmoso_2_s4.glb"
+ ],
+ "fly_kosmoso_3": [
+  "assets3d/plants/trees/fly_kosmoso_3_s1.glb",
+  "assets3d/plants/trees/fly_kosmoso_3_s2.glb",
+  "assets3d/plants/trees/fly_kosmoso_3_s3.glb",
+  "assets3d/plants/trees/fly_kosmoso_3_s4.glb"
+ ],
+ "fly_undiniu_1": [
+  "assets3d/plants/flowers/fly_undiniu_1_s1.glb",
+  "assets3d/plants/flowers/fly_undiniu_1_s2.glb",
+  "assets3d/plants/flowers/fly_undiniu_1_s3.glb",
+  "assets3d/plants/flowers/fly_undiniu_1_s4.glb"
+ ],
+ "fly_undiniu_2": [
+  "assets3d/plants/berries/fly_undiniu_2_s1.glb",
+  "assets3d/plants/berries/fly_undiniu_2_s2.glb",
+  "assets3d/plants/berries/fly_undiniu_2_s3.glb",
+  "assets3d/plants/berries/fly_undiniu_2_s4.glb"
+ ],
+ "fly_undiniu_3": [
+  "assets3d/plants/trees/fly_undiniu_3_s1.glb",
+  "assets3d/plants/trees/fly_undiniu_3_s2.glb",
+  "assets3d/plants/trees/fly_undiniu_3_s3.glb",
+  "assets3d/plants/trees/fly_undiniu_3_s4.glb"
+ ],
+ "fly_drakonu_1": [
+  "assets3d/plants/flowers/fly_drakonu_1_s1.glb",
+  "assets3d/plants/flowers/fly_drakonu_1_s2.glb",
+  "assets3d/plants/flowers/fly_drakonu_1_s3.glb",
+  "assets3d/plants/flowers/fly_drakonu_1_s4.glb"
+ ],
+ "fly_drakonu_2": [
+  "assets3d/plants/berries/fly_drakonu_2_s1.glb",
+  "assets3d/plants/berries/fly_drakonu_2_s2.glb",
+  "assets3d/plants/berries/fly_drakonu_2_s3.glb",
+  "assets3d/plants/berries/fly_drakonu_2_s4.glb"
+ ],
+ "fly_drakonu_3": [
+  "assets3d/plants/trees/fly_drakonu_3_s1.glb",
+  "assets3d/plants/trees/fly_drakonu_3_s2.glb",
+  "assets3d/plants/trees/fly_drakonu_3_s3.glb",
+  "assets3d/plants/trees/fly_drakonu_3_s4.glb"
  ]
 }

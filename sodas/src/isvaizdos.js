@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   const node = typeof module !== 'undefined' && module.exports, Core = node ? require('./stebuklai.js') : window.SodasCore, P = Core.prototype;
-  const TIER = Core.SKT = [null, { n: 'Paprasta', lv: 5, coins: 500, dust: 3, br: 1 }, { n: 'Reta', lv: 8, coins: 1500, dust: 8, br: 1 }, { n: 'Epinė', lv: 12, coins: 4000, dust: 20, br: 2 }, { n: 'Legendinė', lv: 16, coins: 9000, dust: 40, br: 2 }, { n: 'Stebuklinga', lv: 20, coins: 18000, dust: 80, br: 3 }];
+  const TIER = Core.SKT = [null, { n: 'Paprasta', lv: 5, coins: 500, dust: 3, br: 1 }, { n: 'Graži', lv: 8, coins: 1500, dust: 8, br: 1 }, { n: 'Reta', lv: 12, coins: 4000, dust: 20, br: 2 }, { n: 'Ypatinga', lv: 16, coins: 9000, dust: 40, br: 2 }, { n: 'Pasakiška', lv: 20, coins: 18000, dust: 80, br: 3 }];
   // [pavadinimas, jaustukas, pakopa, premija, kiek už salą, papildoma sąlyga {good – gerumo lygis, isl – atvertos salos, myth – užauginti stebuklai, harv – nuskinta iš viso}, aprašas]
   const SK = Core.SKINS = Object.fromEntries(Object.entries({
     pavasaris: ['Tulpių pavasaris', '🌷', 1, 'speed', .01, {}, 'Žydintys medeliai, tulpės ir vėjo malūnas.'],

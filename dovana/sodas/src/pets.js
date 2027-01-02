@@ -165,8 +165,8 @@
       if (dist.get(x + ',' + y) < d) continue; // veralteter Eintrag
       for (const [dx, dy] of D4) {
         const nx = x + dx, ny = y + dy, key = nx + ',' + ny;
-        if (!c.walkable(nx, ny, true)) continue; // walkable atmeta ne langelius (ir salose – neigiamos koordinatės); true – atvertos salos kelias ir tiltas praeinami ir per daiktą (kitaip lieka saloje)
-        const nd = d + (p.who === 'bruno' && c.tileKind(nx, ny) === 'path' ? 2 : 3);
+        const free = c.walkable(nx, ny); if (!free && !c.walkable(nx, ny, true)) continue; // per daiktą – tik kai kito kelio nėra (+60; 3D tada perlipa per viršų); walkable atmeta ne langelius (ir salose – neigiamos koordinatės); true – atvertos salos kelias ir tiltas praeinami ir per daiktą (kitaip lieka saloje)
+        const nd = d + (p.who === 'bruno' && c.tileKind(nx, ny) === 'path' ? 2 : 3) + (free ? 0 : 60);
         if (dist.has(key) && dist.get(key) <= nd) continue;
         dist.set(key, nd); prev.set(key, [x, y]); (Q[nd] = Q[nd] || []).push([nx, ny]);
       }

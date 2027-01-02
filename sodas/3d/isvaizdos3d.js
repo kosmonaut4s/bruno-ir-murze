@@ -3,7 +3,7 @@ import * as T from 'three';
 import { time, alive } from './mat3d.js';
 import { SKIN, NEW } from './temos3d.js';
 const P = window.SodasWorld.prototype, LOW = matchMedia('(pointer:coarse)').matches, clamp = (v, a, b) => v < a ? a : v > b ? b : v, TAU = Math.PI * 2, R = Math.random, play = n => window.SodasAudio && window.SodasAudio.play(n);
-const isles = c => c.skIsles ? c.skIsles() : [];
+const isles = c => c.at ? [c.at] : c.skIsles ? c.skIsles() : [];
 
 // ---------- Perdažymas: kamera nuplaukia, augalai ir medžiai iššoka ratu nuo salos vidurio ----------
 P.skinWave = function (L) {

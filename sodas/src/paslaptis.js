@@ -20,6 +20,9 @@
     const lt = mgPool(this, p => p.mg.t === 6), li = lt.filter(no); put(pick(li.length ? li : lt, R())); put(pick(lt, R())); const mg = mgPool(this, p => p.mg.t < 6), mn = mg.filter(no).sort((a, b) => a.mg.t - b.mg.t); put(mn[0] || pick(mg, R())); put(pick(mn.slice(1), R()) || pick(mg, R()));
     L.push({ k: 'amb', n: 20, c: 1 }, { k: 'dust', n: 25, c: 1 }, { k: 'star', n: 5, c: 1 }); const deal = pick(L.filter(o => o.c > 1), R()); if (deal) { deal.old = deal.c; deal.c = Math.ceil(deal.c / 2); } g.stock = L; this.emit('pxday', {}); return true;
   };
+  // Palapinė ne visada sode: iš kiekvienų dviejų dienų ateina vieną (kartais abi), trims valandoms tarp 9 ir 21 val.; kada – niekas nežino
+  const H = (n, i) => { const v = Math.sin(n * 127.1 + i * 311.7) * 43758.5453; return v - Math.floor(v); };
+  P.pxOpen = function (wall) { const t = new Date(wall), n = Math.round(Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()) / 864e5), q = Math.floor(n / 2), h = t.getHours() + t.getMinutes() / 60, a = 9 + H(n, 2) * 9; return !!px(this).stock.length && (n % 2 === (H(q, 0) < .5 ? 0 : 1) || H(q, 1) < .25) && h >= a && h < a + 3; };
   P.eggs = function () { return this.s.px ? this.s.px.q : []; };
   P.eggTake = function (q) { // grąžina, kas buvo viduje; radus visus – dar vienas kreditas
     const g = px(this), i = g.q.indexOf(q); if (i < 0) return null; g.q.splice(i, 1); const r = Object.assign({}, g.r.pop()); this.pxGive(r); r.left = g.q.length; r.bonus = r.left ? 0 : 1; if (r.bonus) this.addCredits(1); this.count('egg'); const [x, y] = q.split(',').map(Number); this.emit('egg', { x, y, left: r.left }); return r;
@@ -27,10 +30,11 @@
   P.pxFee = function () { return px(this).free ? 0 : FEE; };
   P.pxPlan = function () { const g = px(this), fee = g.in ? 0 : this.pxFee(), sum = g.want.reduce((a, i) => a + (g.stock[i] && !g.stock[i].sold ? g.stock[i].c : 0), 0), have = this.credits(); return { fee, sum, all: fee + sum, have, left: have - fee - sum }; };
   P.pxWant = function (i) { const g = px(this), j = g.want.indexOf(i); if (!g.stock[i] || g.stock[i].sold) return; j < 0 ? g.want.push(i) : g.want.splice(j, 1); };
-  P.pxEnter = function () { const g = px(this); if (g.in) return true; if (!g.stock.length) return this.fail('Parduotuvė dar neatvyko'); const f = this.pxFee(); if (f && !this.addCredits(-f)) return this.fail('Įėjimui trūksta B&M kredito'); g.free = 0; g.in = 1; this.count('pxin'); return true; }; // in išsaugomas: užlūžus telefonui sumokėtas apsilankymas nedingsta
+  P.pxEnter = function (wall = Date.now()) { const g = px(this); if (g.in) return true; if (!this.pxOpen(wall)) return this.fail('Palapinės čia nebėra…'); const f = this.pxFee(); if (f && !this.addCredits(-f)) return this.fail('Įėjimui trūksta B&M kredito'); g.free = 0; g.in = 1; this.count('pxin'); return true; }; // in išsaugomas: užlūžus telefonui sumokėtas apsilankymas nedingsta
   P.pxLeave = function () { px(this).in = 0; };
   P.pxBuy = function (i) { const g = px(this), o = g.stock[i]; if (!g.in || !o || o.sold) return false; if (!this.addCredits(-o.c)) return this.fail(`Trūksta ${o.c - this.credits()} B&M kred.`); o.sold = 1; g.want = g.want.filter(j => j !== i); this.pxGive(o); this.count('pxbuy', o.id || o.k); return true; };
-  { const o = P.nbTick; P.nbTick = function (wall) { const r = o.call(this, wall); if (!(this.s.nb && this.s.nb.fake)) this.pxDay(wall); return r; }; }
+  { const o = P.nbTick; P.nbTick = function (wall) { const r = o.call(this, wall); if (!(this.s.nb && this.s.nb.fake)) this.pxDay(wall); const on = this.pxOpen(wall); if (on !== !!this.pxo) { this.pxo = on; if (s1(this)) this.emit("pxtent", { on }); } return r; }; }
+  const s1 = c => !(c.s.nb && c.s.nb.fake);
 
   // ---------- Švieselės patarimai: kas dabar svarbiausia. e – ikona, t – sakinys, b/a/d – mygtukas, x,y – kur rodyti ----------
   P.advice = function (wall) {
@@ -45,7 +49,7 @@
     if (dry.length) add('💧', `Ištroškusių lysvių: ${dry.length}. Palaistyti augalai auga greičiau.`, ...go(dry[0][0], 'Parodyk'));
     const nb = s.nb || {}; if (nb.pr && nb.pr.q.length) add('🎩', 'Bambeklis prikrėtė išdaigų. Sutvarkykime!', ...go(nb.pr.q[0].split(',').map(Number), 'Parodyk')); if (nb.sup && nb.sup.length) add('🎁', 'Kaimynai paliko staigmeną!', ...go([nb.sup[0].x, nb.sup[0].y], 'Parodyk')); if (nb.ah && nb.ah.q.length) add('🟠', `Sode guli gintarėlių: ${nb.ah.q.length}.`, ...go(nb.ah.q[0].split(',').map(Number), 'Parodyk'));
     if (s.level >= 2) for (const id of this.nbIds()) { const a = this.nbAsk(id, wall); if (!a.done && a.have >= a.n) { add('💛', `${Core.NB[id].name} prašo: ${this.P[a.id].name} ×${a.n}. Tu tiek turi!`, 'Pas kaimynus', 'pg-eik', { to: 'kaimynai' }); break; } }
-    const pl2 = s.px && s.px.stock.length && this.pxPlan(); if (pl2 && (s.px.free ? s.px.stock.length : pl2.sum && pl2.left >= 0)) add('🎪', s.px.free ? 'Atvyko paslaptinga parduotuvė. Pirmas apsilankymas nemokamas!' : 'Tavo parduotuvės sąrašui kreditų jau užtenka!', 'Pažiūrėti', 'pg-eik', { to: 'paslaptis' });
+    const pl2 = s.px && this.pxOpen(wall) && this.pxPlan(); if (pl2 && (s.px.free ? s.px.stock.length : pl2.sum && pl2.left >= 0)) add('🎪', s.px.free ? 'Sode kažkur pasirodė paslaptinga palapinė. Pirmas apsilankymas nemokamas!' : 'Paslaptinga palapinė dar čia, o tavo sąrašui kreditų užtenka!', 'Pažiūrėti', 'pg-eik', { to: 'paslaptis' });
     const q = this.questOpen().find(e => !e.claimed && e.p[0] < e.p[1] && e.q.goal); if (q) add('📜', `Užduotis „${q.q.title || q.q.name}“: ${q.p[0]} iš ${q.p[1]}.`, 'Kaip?', 'pg-uzd', { id: q.q.id });
     if (!L.length) add('💛', 'Viskas padaryta. Sodas žydi, ir tu gali pailsėti!', 'Prajuokink', 'pg-juok'); return L;
   };
@@ -76,10 +80,11 @@
     const c = this.c, L = c.advice(now()), q = this.svQ, B = a => a.b ? btn(a.a, a.b, a.d, 'small') : '', g = px(c);
     return { title: 'Švieselė', html: `<div class="svh">${face}<p>${q ? `<small class="raw">${esc(q.q)}</small>` + esc(q.r.t) : 'Labas! Aš Švieselė. Parodysiu, ką sode verta padaryti dabar.'}${q && q.r.b ? `<br>${B(q.r)}` : ''}</p></div><form class="nbf svq"><input id="sv-q" maxlength="80" autocomplete="off" placeholder="Paklausk manęs…" aria-label="Klausimas Švieselei">${btn('pg-ask', 'Klausti')}</form>`
       + `<div class="rchips">${['Ką man daryti?', 'Kaip gauti kreditų?', 'Kaip auginti šviesą?', 'Pralinksmink'].map(t => btn('pg-ask', t, { q: t }, 'small alt')).join('')}</div><h3>Dabar verta</h3>` + L.slice(0, 4).map(a => row(emo(a.e), a.t, '', B(a))).join('')
-      + (g.n ? `<h3>Dienos paslaptys</h3>${row(emo('🥚'), `Rasta kiaušinių: ${g.n - g.q.length} iš ${g.n}`, g.q.length ? 'Radusi visus, gausi dar vieną kreditą' : 'Visi rasti! Rytoj bus naujų', g.q.length ? btn('pg-kiaus', 'Padėk rasti', {}, 'small alt') : '<span class="okk">✔</span>')}${row(emo('🎪'), 'Paslaptinga parduotuvė', g.free ? 'Pirmas apsilankymas nemokamas' : `Įėjimas kiekvieną kartą: ${FEE} kreditas`, btn('pg-eik', 'Vitrina', { to: 'paslaptis' }, 'small'))}` : '') };
+      + (g.n ? `<h3>Dienos paslaptys</h3>${row(emo('🥚'), `Rasta kiaušinių: ${g.n - g.q.length} iš ${g.n}`, g.q.length ? 'Radusi visus, gausi dar vieną kreditą' : 'Visi rasti! Rytoj bus naujų', g.q.length ? btn('pg-kiaus', 'Padėk rasti', {}, 'small alt') : '<span class="okk">✔</span>')}${c.pxOpen(now()) ? row(emo('🎪'), 'Paslaptinga parduotuvė', 'Ji kažkur sode! Paskubėk, netrukus vėl dings', btn('pg-eik', 'Užeiti', { to: 'paslaptis' }, 'small')) : row(emo('🌙'), 'Paslaptinga parduotuvė', 'Kur ji dabar? Niekas nežino. Ji ateina ir dingsta, kada nori')}` : '') };
   };
   U.v_paslaptis = function () {
     const c = this.c, g = px(c), p = c.pxPlan(), head = t => `<div class="svh pxh"><img class="svf" src="${A.url('ui/palapine')}" alt=""><p><b>Turi ${cr(p.have)}</b>${t}</p></div>`; if (!g.stock.length) return { title: 'Paslaptinga parduotuvė', html: head('Palapinė atvyks, kai sodas pasieks 2 lygį.') };
+    if (!g.in && !c.pxOpen(now())) return { title: 'Paslaptinga parduotuvė', html: head('Čia liko tik žvaigždžių dulkės… Palapinė dingo.').replace('class="svf"', 'class="svf" style="opacity:.25;filter:blur(2px)"') + '<p class="note">Ji pasirodo netikėtai ir ilgai neužsibūna. Kai išgirsi varpelius, apsidairyk sode.</p>' };
     const L = g.stock.map((o, i) => { const [ic, t] = what(c, o), m = o.k === 'seed' && c.P[o.id].mg, w = g.want.includes(i), s = m ? `${c.perkText(m.k, m.v)}${m.t === 6 ? ' · šviesos augalas' : ` · knygoje ✨ ${m.dust}, 🪙 ${c.P[o.id].seedCost}${m.stars ? `, ⭐ ${m.stars}` : ''}`}` : 'Tik vieną kartą per dieną';
       return row(ic, `${t} ${o.old ? `<i class="pxd">Dienos nuolaida</i>` : ''}`, `${s}<br><b class="pxc">${o.old ? `<s>${o.old}</s> ` : ''}${cr(o.c)}</b>`, o.sold ? '<span class="okk">✔ Tavo</span>' : g.in ? btn('pg-buy', 'Pirkti', { i }, 'small', p.have < o.c) : `<button class="btn small ${w ? '' : 'alt'}" data-act="pg-want" data-i="${i}" aria-pressed="${w}">${w ? '✔ Sąraše' : 'Noriu'}</button>`, w ? 'pxw' : ''); }).join('');
     if (g.in) return { title: 'Paslaptinga parduotuvė', html: head('Tu viduje. Rinkis ramiai – išėjus vėl reikės mokėti už įėjimą.') + L + `<p>${btn('pg-out', 'Išeiti', {}, 'gray')}</p>` };
@@ -104,6 +109,7 @@
       case 'pg-eik': return this.open(d.to, { tab: d.tab, bid: d.bid, id: d.bid });
       case 'pg-eit': this.close(); return w.focus(+d.x + .5, +d.y + .5, Math.max(w.cam.z, 1.4));
       case 'pg-kiaus': { const q = c.eggs()[0]; if (!q) return this.toast('Šiandien visi kiaušiniai rasti 🥚'); if (!w.terr) return this.eggOpen(q); const [x, y] = q.split(',').map(Number); this.close(); return w.focus(x + .5, y + .5, Math.max(w.cam.z, 1.5)); }
+      case 'pg-palap': { const q = c.pxOpen(now()) && px(c).shop; if (!q || !w.terr) return this.open('paslaptis'); const [x, y] = q.split(',').map(Number); this.close(); return w.focus(x + .5, y + .5, Math.max(w.cam.z, 1.1)); }
       case 'pg-uzd': { const q = c.questOpen().find(e => e.q.id === d.id); return q && this.showStep(q.q); }
       case 'pg-tema': { const r = c.advice(now()).find(r => r.e === d.k); return r ? this.act(r.a, r.d) : this.toast(d.k === '💧' ? 'Visi augalai palaistyti 💧' : d.k === '🌱' ? 'Visos lysvės užsodintos 🌱' : 'Derlius dar auga 🌱'); }
       case 'pg-juok': this.close(); if (!w.joke || !w.joke()) this.toast('Bruno sako: kodėl morka nesijuokia? Nes ji – šaknyje rimta!', 5000); return;
@@ -115,6 +121,7 @@
     }
   };
   document.addEventListener('submit', e => { if (e.target.classList.contains('svq')) { e.preventDefault(); G().ui.act('pg-ask', {}); } });
-  { const ev = U.event; U.event = function (e) { if (e.type === 'pxday') { this.saveSoon = 1; this.g.world.dirty = true; setTimeout(() => this.svSay('Šiąnakt paslėpiau penkis kiaušinius, o parduotuvė atsivežė naujų prekių!', { b: 'Ieškoti', a: 'pg-kiaus', d: {} }), 6000); } return ev.call(this, e); }; }
+  { const ev = U.event; U.event = function (e) { if (e.type === 'pxday') { this.saveSoon = 1; this.g.world.dirty = true; setTimeout(() => this.svSay('Šiąnakt sode paslėpiau penkis kiaušinius!', { b: 'Ieškoti', a: 'pg-kiaus', d: {} }), 6000); } return ev.call(this, e); }; }
+  { const ev = U.event; U.event = function (e) { if (e.type !== 'pxtent') return ev.call(this, e); const w = this.g.world; w.dirty = true; if (w.c.at) return; if (e.on) { const S = window.SodasAudio; S && S.chime && S.chime(5, 1); setTimeout(() => this.svSay('Ar girdi varpelius? Sode pasirodė kažkas paslaptingo…', { b: 'Apsidairyti', a: 'pg-palap', d: {} }, 14000), 2500); } else if (this.cur && this.cur.name === 'paslaptis') this.render(); }; }
   { const b = $('#b-sv'); if (b) b.onclick = () => G().ui.open('sviesele'); }
 })();

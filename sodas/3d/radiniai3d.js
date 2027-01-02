@@ -6,7 +6,7 @@ P.finds = function (want) { // kviečia world3d.js sync()
   for (const g of b.sup || []) put(g.u, 'dovana', g.x, g.y, { t: 'sup', u: g.u });
   if (b.pr) for (const q of b.pr.q) put('p' + q, 'pokstas_' + b.pr.k, ...q.split(','), { t: 'prank', q });
   if (b.ah) for (const q of b.ah.q) put('a' + q, 'gintaras', ...q.split(','), { t: 'amb', q });
-  const g = this.c.s.px; if (g) { g.q.forEach(q => put('e' + q, 'kiausinis' + (1 + q.charCodeAt(0) % 3), ...q.split(','), { t: 'egg', q })); if (g.shop) put('px' + g.shop, 'parduotuve', ...g.shop.split(','), { t: 'px' }); } // dienos kiaušiniai ir paslaptinga parduotuvė (src/paslaptis.js)
+  const g = this.c.s.px; if (g) { g.q.forEach(q => put('e' + q, 'kiausinis' + (1 + q.charCodeAt(0) % 3), ...q.split(','), { t: 'egg', q })); if (g.shop && this.c.pxOpen(Date.now())) put('px' + g.shop, 'parduotuve', ...g.shop.split(','), { t: 'px' }); } // dienos kiaušiniai ir paslaptinga parduotuvė (src/paslaptis.js)
 };
 const rd = P.render; P.render = function (dt) { // staigmena pašokinėja, gintaras sukasi ir žėri, pokštai kvatoja
   if (this.anim && !this.vis) { this.gT = (this.gT || 0) + dt; const tw = this.gT > .9; if (tw) this.gT = 0; for (const [k, o] of this.obj) { const m = k[0] === 'g' && o.userData.find; if (!m) continue; const t = this.t + o.userData.ph, z = o.userData.z, y0 = o.userData.y0 == null ? o.userData.y0 = o.position.y : o.userData.y0; if (Math.abs(o.position.y - y0) > .4) o.userData.y0 = o.position.y;

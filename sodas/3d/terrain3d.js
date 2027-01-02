@@ -4,7 +4,7 @@ import * as T from 'three';
 import { flat as rockFlat, det, soil as SOIL, HEAD, themed } from './mat3d.js';
 import { SKIN, paintSkin, FORM } from './temos3d.js';
 
-const G = 132, OFF = 50, SUB = 3; // pagalbinis tinklelis (visi namų ir salų langeliai), padalos langelyje
+const G = 190, OFF = 50, SUB = 3; // pagalbinis tinklelis (visi namų ir salų langeliai), padalos langelyje
 export const WATER_Y = -.13;
 const gi = (x, y) => (y + OFF) * G + x + OFF;
 export const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
@@ -38,7 +38,7 @@ export class Terrain {
   floors() { // aukštai: kiekvieno langelio aukštis – artimiausios salos (data/zones.json „up“); keltuvų takas kyla tiesiai nuo krašto iki krašto
     const c = this.c, up = id => c.Z[id] && c.Z[id].up || 0; this.lev.fill(0); this.rt.fill(0); this.routes = [];
     let q = []; const seen = new Uint8Array(G * G), put = (x, y, h) => { const k = gi(x, y); if (x < -OFF || y < -OFF || x >= G - OFF || y >= G - OFF || seen[k]) return; seen[k] = 1; this.lev[k] = h; q.push([x, y, h]); };
-    for (const id of ['home', ...c.ISL.map(I => I.id)]) for (const [x, y] of this.cellsOf(id)) put(x, y, up(id)); while (q.length) { const L = q; q = []; for (const [x, y, h] of L) for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) put(x + i, y + j, h); }
+    for (const id of ['home', ...[...c.ISL, ...c.FLY].map(I => I.id)]) for (const [x, y] of this.cellsOf(id)) put(x, y, up(id)); while (q.length) { const L = q; q = []; for (const [x, y, h] of L) for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) put(x + i, y + j, h); }
     for (const I of [...c.ISL, ...c.LINKS]) { const a = I.head, b = I.land, h0 = this.lev[gi(...a)], h1 = this.lev[gi(...b)]; if (h0 === h1) continue; this.routes.push({ id: I.id, I, a: [a[0] + .5, a[1] + .5], b: [b[0] + .5, b[1] + .5], h0, h1 }); for (const [x, y] of I.deck) this.rt[gi(x, y)] = this.routes.length; }
     this.floor = [...new Set([0, ...c.ISL.map(I => I.up || 0)])].sort((a, b) => b - a);
   }

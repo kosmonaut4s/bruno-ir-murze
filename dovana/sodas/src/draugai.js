@@ -95,7 +95,7 @@
     return LAY[id] = { D2, B, path, kind, plots, decos, need, zones: [...D.zones.zones, ...D.zones.islands] };
   }
   const cropsOf = {};
-  function crop(D, id, z, L, r) { const I = D.zones.islands.find(q => q.id === z), al = I && I.allow && I.allow.types, T = z === 'orchard' ? ['tree', 'berry'] : z === 'murze_corner' ? ['berry'] : al || NB[id].like, q = [id, z, Math.min(30, L)].join(), A = cropsOf[q] || (cropsOf[q] = D.plants.filter(p => !p.mg && (!p.amb || id === 'aldona') && T.includes(p.type) && p.zone !== 'pond' && p.unlockLevel <= L + 2 && p.water > 0)); return pick(A, r); }
+  function crop(D, id, z, L, r) { const I = D.zones.islands.find(q => q.id === z), al = I && I.allow && I.allow.types, T = z === 'orchard' ? ['tree', 'berry'] : z === 'murze_corner' ? ['berry'] : al || NB[id].like, q = [id, z, Math.min(30, L)].join(), A = cropsOf[q] || (cropsOf[q] = D.plants.filter(p => !p.mg && !p.fly && (!p.amb || id === 'aldona') && T.includes(p.type) && p.zone !== 'pond' && p.unlockLevel <= L + 2 && p.water > 0)); return pick(A, r); }
   P.nbGarden = function (id, wall) { // pilnas kaimyno sodas šiai akimirkai – atskiras Core, mamos įrašo neliečia
     const L = this.nbLevel(id, wall), Y = layout(this.D, id), open = z => L >= Y.need[z], BL = Y.B.filter(o => open(o.z) && o.lv <= L + 1), D2 = Object.assign({}, Y.D2, { buildings: BL.map(o => Object.assign({}, this.B[o.b], { zone: o.z, tile: bspot(id, o, wall), unlockLevel: o.lv })) });
     for (const h of ['bruno_namelis', 'murzes_namelis']) D2.buildings.push(Object.assign({}, this.B[h], { zone: '-', tile: [-99, -99] }));

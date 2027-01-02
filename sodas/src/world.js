@@ -495,7 +495,7 @@
           const g = tag(b); // plote – vienas užrašas priekiniame kampe (kitaip 14 vienodų laikmačių kalnas), virš matomo augalo, ne kadro
           if (water || !same(x + 1, y, g) && !same(x, y + 1, g)) bub(this.bedBubble(ctx, b, p.x, (r ? r[1] + (m ? m.top * (r[3] - r[1]) : 0) : p.y - 20) - 2), x, y);
         });
-        else if (cam.z > .55 && (water || !emptySoil(x + 1, y) && !emptySoil(x, y + 1))) push(dd, () => bub(this.bubble(ctx, p.x, p.y - 6, '+ Sodinti', 'go'), x, y)); // didelame plote – vienas užrašas priekiniame kampe
+        else if (cam.z > .55 && !this.c.s.settings.noicons && (water || !emptySoil(x + 1, y) && !emptySoil(x, y + 1))) push(dd, () => bub(this.bubble(ctx, p.x, p.y - 6, '+ Sodinti', 'go'), x, y)); // didelame plote – vienas užrašas priekiniame kampe
       }
     }
     // Gebäude
@@ -911,7 +911,7 @@
         if ((a.left -= dt) > 0) continue;
         if (a.sw) { const p = inPond(a.zone); a.tx = p.x; a.ty = p.y; a.st = 0; continue; } // lėtai plaukia į kitą tvenkinėlio vietą (elipsė iškila – kelias neišeina į krantą)
         for (let n = 0; n < 6; n++) { const x = a.home.x + Math.floor(Math.random() * 7) - 3, y = a.home.y + Math.floor(Math.random() * 7) - 2;
-          if (c.zoneAt(x, y) === a.zone && c.walkable(x, y) && !(x === a.home.x && y === a.home.y)) { const q = iso(x + .2 + Math.random() * .6, y + .2 + Math.random() * .6); a.tx = q.x; a.ty = q.y; a.st = 0; break; } }
+          if (c.zoneAt(x, y) === a.zone && c.walkable(x, y) && !(x === a.home.x && y === a.home.y)) { const q = iso(x + .2 + Math.random() * .6, y + .2 + Math.random() * .6), e = T(q.x, q.y); if (!c.clearWay(u + .5, v + .5, e[0] + .5, e[1] + .5)) continue; a.tx = q.x; a.ty = q.y; a.st = 0; break; } }
         if (a.st) a.left = 1;
       } else {
         const dx = a.tx - a.x, dy = a.ty - a.y, d = Math.hypot(dx, dy), sp = a.h.sp * (a.sw ? .5 : 1) * dt; // plaukia lėčiau nei vaikšto
@@ -1028,7 +1028,7 @@
     if (!D) {
       if (this.dzNext == null) this.dzNext = t + 120 + R() * 120;
       if (t < this.dzNext || this.rv || this.place || this.tool) return;
-      const lo = this.screenToWorld(this.W * .3, this.H * .35), hi = this.screenToWorld(this.W * .7, this.H * .55), kind = R() < .5 ? 'crows' : 'storm';
+      const lo = this.screenToWorld(this.W * .3, this.H * .35), hi = this.screenToWorld(this.W * .7, this.H * .55), kind = R() < .5 && !this.c.lv('drakono_lizdas') ? 'crows' : 'storm';
       D = this.dz = { kind, x: lo.x + R() * (hi.x - lo.x), y: lo.y + R() * (hi.y - lo.y), hp: kind === 'storm' ? 6 : 5, t0: t, hit: -9, end: 0 };
       D.max = D.hp; c.emit('danger', { kind });
     }
@@ -1486,7 +1486,7 @@
     ctx.drawImage(e.cv, x0 - e.P, y0 - e.P, e.cv.width / BS, e.cv.height / BS);
     return [x0, y0, x0 + e.w, y0 + e.h + 4];
   };
-  World.prototype.bedBubble = function (ctx, b, x, y) {
+  World.prototype.bedBubble = function (ctx, b, x, y) { if (this.c.s.settings.noicons) return null;
     const c = this.c, p = c.P[b.plant], pr = c.progress(b);
     if (pr >= 1) return this.bubble(ctx, x, y, `${p.emoji} ×${p.harvestYield} ✔`, 'ok');
     if (this.cam.z > .7) return this.bubble(ctx, x, y, (b.water < p.water ? '💧 ' : '⏱ ') + fmtT(c.remaining(b)), '', pr);

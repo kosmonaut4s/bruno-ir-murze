@@ -3,7 +3,7 @@
   'use strict';
   const node = typeof module !== 'undefined' && module.exports, Core = node ? require('./draugai.js') : window.SodasCore, P = Core.prototype, k = (x, y) => x + ',' + y;
   // pakopa: pavadinimas, kiek skirtingų ankstesnės pakopos augalų jau turi būti užauginta
-  const TIER = Core.TIER = [null, { n: 'Retas', e: '💠', need: 0 }, { n: 'Epinis', e: '🔮', need: 2 }, { n: 'Legendinis', e: '👑', need: 3 }, { n: 'Brunčesko', e: '🐶', need: 3 }, { n: 'Murzelino', e: '🐱', need: 3 }, { n: 'Šviesos augalai', e: '💡', need: 0 }];
+  const TIER = Core.TIER = [null, { n: 'Retas', e: '💠', need: 0 }, { n: 'Ypatingas', e: '🔮', need: 2 }, { n: 'Pasakiškas', e: '👑', need: 3 }, { n: 'Brunčesko', e: '🐶', need: 3 }, { n: 'Murzelino', e: '🐱', need: 3 }, { n: 'Šviesos augalai', e: '💡', need: 0 }];
   const TXT = { dust: 'dulkių randi {p} dažniau', seed: '{p} tikimybė nuskynus gauti sėklą', rain: 'visos lysvės palaistomos pačios', amber: 'gintarėlių kasdien: +{n}', fetch: 'Bruno pats nuneša prinokusį derlių', coins: 'Bruno kasdien iškasa monetų', double: '{p} tikimybė gauti dvigubą derlių', all: 'kitų stebuklingų augalų galios {p} stipresnės' };
   const pt = P.perkText; P.perkText = function (q, v) { return TXT[q] ? TXT[q].replace('{n}', Math.round(v)).replace('{p}', Math.round(v * 100) + ' %') : pt.call(this, q, q === 'cap' || q === 'off' ? Math.round(v) : v); };
   const st = c => c.s.mg || (c.s.mg = { dust: 0, got: {}, day: '' });

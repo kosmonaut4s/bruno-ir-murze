@@ -79,7 +79,7 @@
   };
   G.applySettings = function () {
     const st = core.s.settings;
-    document.body.classList.toggle('noanim', !st.anim);
+    document.body.classList.toggle('noanim', !st.anim); if (G.world.iconBtn) G.world.iconBtn();
     if (G.world.anim !== st.anim) G.world.dirty = true; // siūbuojantys kuokštai – į reljefo podėlį arba iš jo
     G.world.anim = G.pets.anim = st.anim;
   };

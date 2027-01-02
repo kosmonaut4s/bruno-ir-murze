@@ -25,13 +25,13 @@ P.setSites = function (L) { // L: [{id, zona, kas, zingsnis}] – iš interneto,
 const ls = P.lifeStep; P.lifeStep = function (dt) { // kranas sukasi, kibirkščiuoja burtai, dunksi plaktukai
   ls.call(this, dt); for (const o of this.sites) {
     if ((o.chk -= dt) < 0) { o.chk = 3; const c = this.c, q = o.q; if (!q || c.occupied(...q) || c.s.beds[q] || c.tileKind(...q) !== 'grass') { o.q = this.siteSpot(o.s.zona); if (o.q) { o.x = o.q[0] + .5; o.y = o.q[1] + .5; o.h = this.terr.height(o.x, o.y); o.g.position.set(o.x, o.h, o.y); this.shade = true; } } }
-    o.g.visible = !!o.q && !this.vis; if (!o.g.visible) continue; const t = o.t += dt, a = Math.sin(t * .35) * 1.5 + Math.sin(t * .13) * .9, u = .5 - .5 * Math.cos(t * .8);
+    o.g.visible = !!o.q && !this.vis && !this.c.at; if (!o.g.visible) continue; const t = o.t += dt, a = Math.sin(t * .35) * 1.5 + Math.sin(t * .13) * .9, u = .5 - .5 * Math.cos(t * .8);
     if (o.arm) o.arm.rotation.y = a; if (o.hook) { const r = .9 + .6 * Math.sin(t * .27); o.hook.position.set(Math.cos(a) * r, 2.4 - u * .55, -Math.sin(a) * r); o.hook.rotation.z = Math.sin(t * 1.9) * .1; }
     if (this.fay && (o.sp = (o.sp || 0) - dt) < 0) { o.sp = .16; const e = t * 1.7; this.spark(o.x + Math.cos(e) * .8, o.h + .1, o.y + Math.sin(e) * .8, ['gold', 'pink', 'blue', 'lila'][Math.floor(R() * 4)], [-Math.sin(e) * .3, .9 + R() * .9, Math.cos(e) * .3], 1.9, .13 + R() * .1, 1.5); }
   }
 };
 const lb = P.labels; P.labels = function (dt) { // lentelė virš statybų; palietus – kas čia bus
-  lb.call(this, dt); if (this.kino || this.photo || this.vis || this.ex) return; const g = this.ctx, d = this.dpr;
+  lb.call(this, dt); if (this.kino || this.photo || this.vis || this.ex || this.c.at) return; const g = this.ctx, d = this.dpr;
   for (const o of this.sites) { if (!o.q) continue; const p = this.project(o.x, o.h + 3.25, o.y); if (!p.on || p.x < -90 || p.x > this.W + 90 || p.y < 0 || p.y > this.H + 40) continue; const k = Math.max(1.5, Math.min(2.1, this.cam.z * 1.5)), z = this.cam.z; g.setTransform(d * k, 0, 0, d * k, p.x * d, p.y * d); this.cam.z = 1; const r = this.bubble(g, 0, 0, '🏗️ Tuoj čia bus fantastika!', 'buy'); this.cam.z = z; if (r) this.hits.unshift({ t: 'site', id: o.s.id, r: [p.x + r[0] * k, p.y + r[1] * k, p.x + r[2] * k, p.y + r[3] * k] }); }
 };
 const tap = U.tap; U.tap = function (h) { if (h && h.t === 'site') { const o = this.g.world.sites.find(e => e.s.id === h.id); return o && this.modal(`<h2>🏗️ ${esc(o.s.kas)}</h2><p>${o.s.zingsnis ? 'Dabar: ' + esc(o.s.zingsnis) + '.<br>' : ''}Tuoj čia bus fantastika! ✨</p>`, [['Gerai', '', null]]); } return tap.call(this, h); };

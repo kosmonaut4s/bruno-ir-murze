@@ -16,9 +16,9 @@
     this.events = [];
     // 2026-12-07 salos: langeliai už namų žemėlapio (tik ten, kur namuose nėra simbolio). IC "x,y" → {I, c: 'g' žolė | 'b' nusileidimas/denis}
     const home = (x, y) => { const c = (this.map[y] || '')[x]; return !!c && c !== '.'; };
-    this.ISL = []; this.IC = {}; this.ROAD = {}; this.HEAD = {}; this.HC = [];
+    this.ISL = []; this.FLY = []; this.IC = {}; this.ROAD = {}; this.HEAD = {}; this.HC = [];
     this.map.forEach((r, y) => { for (let x = 0; x < r.length; x++) if (home(x, y)) this.HC.push([x, y]); });
-    for (const raw of D.zones.islands || []) {
+    for (const raw of (D.zones.islands || []).concat(D.zones.fly || [])) { // fly – skrydžių salos (src/skrydziai.js): atskirai nuo ISL, jų žemėlapyje nesimato
       const I = Object.assign({ island: true, beds: [], unlockLevel: 0, cost: 0, stars: 0 }, raw, { deck: [], road: new Set(), cells: [] }), [ox, oy] = I.o;
       const cell = (x, y, c) => { if (!home(x, y)) { this.IC[k(x, y)] = { I, c }; I.cells.push([x, y]); } };
       I.mask.forEach((r, ly) => { for (let lx = 0; lx < r.length; lx++) if (r[lx] === 'g' || r[lx] === 'b') cell(ox + lx, oy + ly, r[lx]); });
@@ -26,7 +26,7 @@
       for (let i = 1; i < n; i++) { const x = I.land[0] + Math.sign(ex) * i, y = I.land[1] + Math.sign(ey) * i; I.deck.push([x, y]); cell(x, y, 'b'); }
       for (const [x0, y0, x1, y1] of raw.road) for (let x = Math.min(x0, x1); x <= Math.max(x0, x1); x++) for (let y = Math.min(y0, y1); y <= Math.max(y0, y1); y++) { I.road.add(k(x, y)); (this.ROAD[k(x, y)] = this.ROAD[k(x, y)] || []).push(I.id); }
       this.HEAD[k(I.head[0], I.head[1])] = I.id;
-      this.Z[I.id] = I; this.ISL.push(I);
+      this.Z[I.id] = I; (I.fly ? this.FLY : this.ISL).push(I);
     }
     this.LINKS = (D.zones.links || []).map(raw => { // tiltai tarp salų: atsiranda, kai atvertos abi; galvos – salų langeliai, ant kurių nieko nestatoma
       const L = Object.assign({ link: true }, raw, { deck: [] }), ex = L.head[0] - L.land[0], ey = L.head[1] - L.land[1], n = Math.max(Math.abs(ex), Math.abs(ey));
@@ -805,7 +805,12 @@
     if (this.occupied(x, y)) return false; // ne per lysves, pastatus ir dekoracijas
     // ir ne už pastatų (aukštas paveikslėlis uždengia langelius už jo)
     for (const id in this.s.buildings) { const b = this.s.buildings[id]; if (this.lv(id) && (x === b.x - 1 || x === b.x) && (y === b.y - 1 || y === b.y)) return false; }
-    return true;
+    return !(this.solid && this.solid(x, y)); // 3D: ir tikras pastato, medžio ar daikto plotis (3d/walk3d.js solidStep)
+  };
+  Core.prototype.clearWay = function (x0, y0, x1, y1) { // ar tiesia linija nueisi nekliudęs daikto; iš daikto vidaus – galima išeiti
+    const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 5); let out = false;
+    for (let i = 0; i <= n; i++) { const ok = this.walkable(Math.floor(x0 + (x1 - x0) * i / (n || 1)), Math.floor(y0 + (y1 - y0) * i / (n || 1))); if (ok) out = true; else if (out) return false; }
+    return out;
   };
   Core.prototype.spawnTreasures = function (day) {
     const s = this.s, keep = s.treasures.spots.filter(t => t.q), free = []; // užduočių lobiai (butelis) lieka
@@ -972,6 +977,8 @@
     return true;
   };
 
+  // Retumo lygiai – visiems augalams, pastatams ir dekoracijoms (laukas „rarity“): daugiau žvaigždučių – retesnis
+  Core.RARE = { common: { n: 'Paprastas', p: 'Paprasti', s: 1 }, uncommon: { n: 'Gražus', p: 'Gražūs', s: 2 }, rare: { n: 'Retas', p: 'Reti', s: 3 }, epic: { n: 'Ypatingas', p: 'Ypatingi', s: 4 }, legendary: { n: 'Pasakiškas', p: 'Pasakiški', s: 5 }, diamond: { n: 'Deimantinis', p: 'Deimantiniai', s: 6 } };
   Core.SAVE_VERSION = SAVE_VERSION;
   if (typeof module !== 'undefined') module.exports = Core; else root.SodasCore = Core;
 })(this);
