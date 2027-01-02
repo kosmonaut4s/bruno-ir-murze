@@ -250,5 +250,23 @@
   "4": "assets3d/buildings/production/drakono_lizdas_lv4.glb",
   "7": "assets3d/buildings/production/drakono_lizdas_lv7.glb",
   "10": "assets3d/buildings/production/drakono_lizdas_lv10.glb"
+ },
+ "darzine": {
+  "1": "assets3d/buildings/production/darzine_lv1.glb",
+  "4": "assets3d/buildings/production/darzine_lv4.glb",
+  "7": "assets3d/buildings/production/darzine_lv7.glb",
+  "10": "assets3d/buildings/production/darzine_lv10.glb"
+ },
+ "arklide": {
+  "1": "assets3d/buildings/production/arklide_lv1.glb",
+  "4": "assets3d/buildings/production/arklide_lv4.glb",
+  "7": "assets3d/buildings/production/arklide_lv7.glb",
+  "10": "assets3d/buildings/production/arklide_lv10.glb"
+ },
+ "alpaku_namelis": {
+  "1": "assets3d/buildings/production/alpaku_namelis_lv1.glb",
+  "4": "assets3d/buildings/production/alpaku_namelis_lv4.glb",
+  "7": "assets3d/buildings/production/alpaku_namelis_lv7.glb",
+  "10": "assets3d/buildings/production/alpaku_namelis_lv10.glb"
  }
 }

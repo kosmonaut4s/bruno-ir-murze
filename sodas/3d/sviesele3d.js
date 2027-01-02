@@ -1,6 +1,6 @@
 // Švieselė – mamos pagalbininkė: sklando ekrano šone, nuskrenda pirma, kai šviesa rodo kelią, ir palietus atveria savo langą (src/paslaptis.js). Modelis – tools/paslaptis3d.py.
 import * as T from 'three';
-const P = window.SodasWorld.prototype, V = new T.Vector3(), A = new T.Vector3(), PX = 74, AT = [.66, .3]; // dydis ekrane (px) ir vieta (−1…1)
+const P = window.SodasWorld.prototype, V = new T.Vector3(), A = new T.Vector3(), PX = 50, AT = [.66, .3]; // dydis ekrane (px) ir vieta (−1…1)
 const halo = () => { const S = 128, cv = document.createElement('canvas'), q = cv.getContext('2d'), g = q.createRadialGradient(64, 64, 4, 64, 64, 64); cv.width = cv.height = S; g.addColorStop(0, 'rgba(255,236,150,.95)'); g.addColorStop(.4, 'rgba(255,205,110,.42)'); g.addColorStop(.7, 'rgba(255,160,220,.14)'); g.addColorStop(1, 'rgba(255,160,220,0)'); q.fillStyle = g; q.fillRect(0, 0, S, S); const t = new T.CanvasTexture(cv); t.colorSpace = T.SRGBColorSpace; const o = new T.Sprite(new T.SpriteMaterial({ map: t, transparent: true, depthWrite: false })); o.raycast = () => { }; o.renderOrder = 3; return o; };
 P.svStep = function (dt) {
   if (!this.life.g || !this.glo) return; let F = this.svi; if (!F) { F = this.svi = { o: this.critter('sviesele', 1), h: halo(), p: new T.Vector3(), new: true, stay: 0, yaw: 0, tr: 0 }; this.scene.add(F.h); }

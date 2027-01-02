@@ -56,7 +56,7 @@
     last[k] = now; if (b) { b[0] = now; b[1] = d[4]; }
     return f;
   }
-  const FARM = { cow: ['moo'], hen: ['cluck'], duck: ['quack'], sheep: ['baa'], goat: ['goat'], pig: ['oink'], goose: ['goose', .72], rabbit: ['bunny', 1.4] }; // žąsis – antis žemiau, triušis – uostymas greičiau
+  const FARM = { cow: ['moo'], hen: ['cluck'], duck: ['quack'], sheep: ['baa'], goat: ['goat'], pig: ['oink'], goose: ['goose', .72], rabbit: ['bunny', 1.4], horse: ['bunny', .62], alpaca: ['bunny', .9] }; // žąsis – antis žemiau, triušis – uostymas greičiau
   function farm(kd, vol) { const f = FARM[kd]; return f ? play(f[0], { vol, rate: f[1] && f[1] * (.96 + Math.random() * .08) }) : ''; } // vol – patys prabylant tyliau
   function ev(e) { // iš UI.event – kiekvienas žaidimo įvykis
     const t = e.type, later = (k, ms) => setTimeout(() => play(k), ms);

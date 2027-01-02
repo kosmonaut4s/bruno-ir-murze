@@ -150,7 +150,7 @@
   "status": "INTEGRATED",
   "level": 10,
   "zone": "flower_garden",
-  "polygons": 8058,
+  "polygons": 8178,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -163,7 +163,7 @@
    1.489,
    1.495
   ],
-  "bytes": 492724
+  "bytes": 500192
  },
  {
   "id": "turgelis",
@@ -219,7 +219,7 @@
   "status": "INTEGRATED",
   "level": 7,
   "zone": "flower_garden",
-  "polygons": 5111,
+  "polygons": 5131,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -232,7 +232,7 @@
    1.295,
    1.068
   ],
-  "bytes": 343404
+  "bytes": 344560
  },
  {
   "id": "turgelis",
@@ -242,7 +242,7 @@
   "status": "INTEGRATED",
   "level": 10,
   "zone": "flower_garden",
-  "polygons": 5691,
+  "polygons": 5831,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -255,7 +255,7 @@
    1.295,
    1.08
   ],
-  "bytes": 385016
+  "bytes": 393612
  },
  {
   "id": "vandens_bokstas",
@@ -265,7 +265,7 @@
   "status": "INTEGRATED",
   "level": 1,
   "zone": "flower_garden",
-  "polygons": 1834,
+  "polygons": 1886,
   "materials": 4,
   "textures": [
    "../../materials/leaf.png"
@@ -274,11 +274,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.192,
-   1.937,
+   1.182,
+   1.955,
    1.053
   ],
-  "bytes": 100088
+  "bytes": 102676
  },
  {
   "id": "vandens_bokstas",
@@ -288,7 +288,7 @@
   "status": "INTEGRATED",
   "level": 4,
   "zone": "flower_garden",
-  "polygons": 2394,
+  "polygons": 2446,
   "materials": 4,
   "textures": [
    "../../materials/leaf.png"
@@ -297,11 +297,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.249,
-   1.958,
-   1.16
+   1.305,
+   1.965,
+   1.163
   ],
-  "bytes": 138416
+  "bytes": 141112
  },
  {
   "id": "vandens_bokstas",
@@ -311,7 +311,7 @@
   "status": "INTEGRATED",
   "level": 7,
   "zone": "flower_garden",
-  "polygons": 2566,
+  "polygons": 2618,
   "materials": 4,
   "textures": [
    "../../materials/leaf.png"
@@ -320,11 +320,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.249,
-   1.958,
-   1.188
+   1.305,
+   1.965,
+   1.215
   ],
-  "bytes": 149492
+  "bytes": 151968
  },
  {
   "id": "vandens_bokstas",
@@ -334,7 +334,7 @@
   "status": "INTEGRATED",
   "level": 10,
   "zone": "flower_garden",
-  "polygons": 2829,
+  "polygons": 2881,
   "materials": 5,
   "textures": [
    "../../materials/leaf.png"
@@ -343,11 +343,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.325,
-   2.188,
-   1.222
+   1.38,
+   2.195,
+   1.225
   ],
-  "bytes": 166912
+  "bytes": 169328
  },
  {
   "id": "avilys",
@@ -449,7 +449,7 @@
   "status": "INTEGRATED",
   "level": 1,
   "zone": "flower_garden",
-  "polygons": 8398,
+  "polygons": 8418,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -458,11 +458,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.795,
-   1.46,
+   1.818,
+   1.455,
    1.115
   ],
-  "bytes": 501032
+  "bytes": 501940
  },
  {
   "id": "dirbtuves",
@@ -472,7 +472,7 @@
   "status": "INTEGRATED",
   "level": 4,
   "zone": "flower_garden",
-  "polygons": 8990,
+  "polygons": 9010,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -481,11 +481,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.893,
-   1.466,
+   1.87,
+   1.455,
    1.249
   ],
-  "bytes": 539400
+  "bytes": 540276
  },
  {
   "id": "dirbtuves",
@@ -495,7 +495,7 @@
   "status": "INTEGRATED",
   "level": 7,
   "zone": "flower_garden",
-  "polygons": 9399,
+  "polygons": 9419,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -504,11 +504,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.893,
-   1.466,
+   1.87,
+   1.455,
    1.303
   ],
-  "bytes": 568988
+  "bytes": 569724
  },
  {
   "id": "dirbtuves",
@@ -518,7 +518,7 @@
   "status": "INTEGRATED",
   "level": 10,
   "zone": "flower_garden",
-  "polygons": 9545,
+  "polygons": 9685,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -527,11 +527,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.893,
-   1.466,
+   1.87,
+   1.455,
    1.303
   ],
-  "bytes": 578972
+  "bytes": 587148
  },
  {
   "id": "bruno_namelis",
@@ -794,7 +794,7 @@
   "status": "INTEGRATED",
   "level": 10,
   "zone": "greenhouse",
-  "polygons": 5980,
+  "polygons": 6100,
   "materials": 4,
   "textures": [
    "../../materials/leaf.png"
@@ -803,11 +803,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   2.12,
-   1.328,
+   2.138,
+   1.321,
    1.361
   ],
-  "bytes": 392760
+  "bytes": 400172
  },
  {
   "id": "vistide",
@@ -817,7 +817,7 @@
   "status": "INTEGRATED",
   "level": 1,
   "zone": "sala_ukis",
-  "polygons": 4335,
+  "polygons": 4347,
   "materials": 2,
   "textures": [
    "../../materials/leaf.png"
@@ -826,11 +826,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.399,
-   1.208,
+   1.375,
+   1.204,
    1.28
   ],
-  "bytes": 264516
+  "bytes": 264620
  },
  {
   "id": "vistide",
@@ -840,7 +840,7 @@
   "status": "INTEGRATED",
   "level": 4,
   "zone": "sala_ukis",
-  "polygons": 4787,
+  "polygons": 4799,
   "materials": 2,
   "textures": [
    "../../materials/leaf.png"
@@ -849,11 +849,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.462,
+   1.459,
    1.208,
    1.308
   ],
-  "bytes": 293476
+  "bytes": 293720
  },
  {
   "id": "vistide",
@@ -863,7 +863,7 @@
   "status": "INTEGRATED",
   "level": 7,
   "zone": "sala_ukis",
-  "polygons": 5017,
+  "polygons": 5029,
   "materials": 2,
   "textures": [
    "../../materials/leaf.png"
@@ -872,11 +872,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.462,
+   1.459,
    1.208,
    1.308
   ],
-  "bytes": 311740
+  "bytes": 312096
  },
  {
   "id": "vistide",
@@ -886,7 +886,7 @@
   "status": "INTEGRATED",
   "level": 10,
   "zone": "sala_ukis",
-  "polygons": 5216,
+  "polygons": 5348,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -895,11 +895,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.591,
+   1.581,
    1.463,
    1.308
   ],
-  "bytes": 325936
+  "bytes": 333596
  },
  {
   "id": "karvide",
@@ -909,7 +909,7 @@
   "status": "INTEGRATED",
   "level": 1,
   "zone": "sala_ukis",
-  "polygons": 4440,
+  "polygons": 4452,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -918,11 +918,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.652,
-   1.243,
+   1.625,
+   1.212,
    1.55
   ],
-  "bytes": 270204
+  "bytes": 270888
  },
  {
   "id": "karvide",
@@ -932,7 +932,7 @@
   "status": "INTEGRATED",
   "level": 4,
   "zone": "sala_ukis",
-  "polygons": 4772,
+  "polygons": 4784,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -941,11 +941,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.687,
-   1.243,
-   1.575
+   1.701,
+   1.221,
+   1.597
   ],
-  "bytes": 293120
+  "bytes": 293948
  },
  {
   "id": "karvide",
@@ -955,7 +955,7 @@
   "status": "INTEGRATED",
   "level": 7,
   "zone": "sala_ukis",
-  "polygons": 5364,
+  "polygons": 5376,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -964,11 +964,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.915,
-   1.573,
-   1.575
+   1.914,
+   1.551,
+   1.597
   ],
-  "bytes": 321316
+  "bytes": 322252
  },
  {
   "id": "karvide",
@@ -978,7 +978,7 @@
   "status": "INTEGRATED",
   "level": 10,
   "zone": "sala_ukis",
-  "polygons": 5605,
+  "polygons": 5617,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -988,10 +988,10 @@
   "skins": 0,
   "dimensions": [
    1.964,
-   1.573,
-   1.575
+   1.551,
+   1.597
   ],
-  "bytes": 336076
+  "bytes": 337016
  },
  {
   "id": "anciu_namelis",
@@ -1001,7 +1001,7 @@
   "status": "INTEGRATED",
   "level": 1,
   "zone": "sala_vaismedziai",
-  "polygons": 3919,
+  "polygons": 3939,
   "materials": 4,
   "textures": [
    "../../materials/leaf.png"
@@ -1010,11 +1010,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.338,
-   1.137,
-   1.409
+   1.38,
+   1.149,
+   1.423
   ],
-  "bytes": 233232
+  "bytes": 234360
  },
  {
   "id": "anciu_namelis",
@@ -1024,7 +1024,7 @@
   "status": "INTEGRATED",
   "level": 4,
   "zone": "sala_vaismedziai",
-  "polygons": 4231,
+  "polygons": 4251,
   "materials": 4,
   "textures": [
    "../../materials/leaf.png"
@@ -1033,11 +1033,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.417,
+   1.443,
    1.149,
-   1.409
+   1.423
   ],
-  "bytes": 254324
+  "bytes": 255452
  },
  {
   "id": "anciu_namelis",
@@ -1047,7 +1047,7 @@
   "status": "INTEGRATED",
   "level": 7,
   "zone": "sala_vaismedziai",
-  "polygons": 4359,
+  "polygons": 4379,
   "materials": 4,
   "textures": [
    "../../materials/leaf.png"
@@ -1056,11 +1056,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.435,
+   1.443,
    1.149,
-   1.409
+   1.423
   ],
-  "bytes": 262820
+  "bytes": 263948
  },
  {
   "id": "anciu_namelis",
@@ -1070,7 +1070,7 @@
   "status": "INTEGRATED",
   "level": 10,
   "zone": "sala_vaismedziai",
-  "polygons": 4540,
+  "polygons": 4560,
   "materials": 4,
   "textures": [
    "../../materials/leaf.png"
@@ -1079,11 +1079,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.441,
+   1.443,
    1.404,
-   1.409
+   1.423
   ],
-  "bytes": 274552
+  "bytes": 275736
  },
  {
   "id": "prekystalis",
@@ -1139,7 +1139,7 @@
   "status": "INTEGRATED",
   "level": 7,
   "zone": "sala_turgus",
-  "polygons": 5153,
+  "polygons": 5173,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -1152,7 +1152,7 @@
    1.299,
    1.078
   ],
-  "bytes": 349792
+  "bytes": 350752
  },
  {
   "id": "prekystalis",
@@ -1162,7 +1162,7 @@
   "status": "INTEGRATED",
   "level": 10,
   "zone": "sala_turgus",
-  "polygons": 5733,
+  "polygons": 5873,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -1173,9 +1173,9 @@
   "dimensions": [
    1.797,
    1.299,
-   1.089
+   1.092
   ],
-  "bytes": 391348
+  "bytes": 400028
  },
  {
   "id": "avide",
@@ -1185,7 +1185,7 @@
   "status": "INTEGRATED",
   "level": 1,
   "zone": "sala_ukis",
-  "polygons": 5664,
+  "polygons": 5684,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -1194,11 +1194,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.576,
-   1.072,
+   1.556,
+   1.056,
    1.311
   ],
-  "bytes": 341352
+  "bytes": 343740
  },
  {
   "id": "avide",
@@ -1208,7 +1208,7 @@
   "status": "INTEGRATED",
   "level": 4,
   "zone": "sala_ukis",
-  "polygons": 5976,
+  "polygons": 5996,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -1217,11 +1217,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.638,
-   1.072,
+   1.611,
+   1.056,
    1.311
   ],
-  "bytes": 362528
+  "bytes": 364664
  },
  {
   "id": "avide",
@@ -1231,7 +1231,7 @@
   "status": "INTEGRATED",
   "level": 7,
   "zone": "sala_ukis",
-  "polygons": 6104,
+  "polygons": 6124,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -1240,11 +1240,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.638,
-   1.072,
+   1.616,
+   1.056,
    1.311
   ],
-  "bytes": 370964
+  "bytes": 373076
  },
  {
   "id": "avide",
@@ -1254,7 +1254,7 @@
   "status": "INTEGRATED",
   "level": 10,
   "zone": "sala_ukis",
-  "polygons": 6285,
+  "polygons": 6305,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -1263,11 +1263,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.638,
-   1.327,
+   1.623,
+   1.311,
    1.311
   ],
-  "bytes": 382592
+  "bytes": 384756
  },
  {
   "id": "kiaulide",
@@ -1277,7 +1277,7 @@
   "status": "INTEGRATED",
   "level": 1,
   "zone": "sala_ukis",
-  "polygons": 4802,
+  "polygons": 4822,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -1286,11 +1286,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.644,
-   0.989,
+   1.614,
+   0.977,
    1.587
   ],
-  "bytes": 283032
+  "bytes": 283656
  },
  {
   "id": "kiaulide",
@@ -1300,7 +1300,7 @@
   "status": "INTEGRATED",
   "level": 4,
   "zone": "sala_ukis",
-  "polygons": 5114,
+  "polygons": 5134,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -1309,11 +1309,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.689,
-   0.989,
+   1.664,
+   0.99,
    1.587
   ],
-  "bytes": 304148
+  "bytes": 304856
  },
  {
   "id": "kiaulide",
@@ -1323,7 +1323,7 @@
   "status": "INTEGRATED",
   "level": 7,
   "zone": "sala_ukis",
-  "polygons": 5242,
+  "polygons": 5262,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -1332,11 +1332,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.689,
-   0.989,
+   1.68,
+   0.99,
    1.587
   ],
-  "bytes": 312420
+  "bytes": 313296
  },
  {
   "id": "kiaulide",
@@ -1346,7 +1346,7 @@
   "status": "INTEGRATED",
   "level": 10,
   "zone": "sala_ukis",
-  "polygons": 5423,
+  "polygons": 5443,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -1355,11 +1355,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.691,
-   1.244,
+   1.686,
+   1.245,
    1.587
   ],
-  "bytes": 324100
+  "bytes": 324840
  },
  {
   "id": "ozkide",
@@ -1369,7 +1369,7 @@
   "status": "INTEGRATED",
   "level": 1,
   "zone": "sala_vaismedziai",
-  "polygons": 3872,
+  "polygons": 3892,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -1378,11 +1378,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.537,
-   1.037,
-   1.336
+   1.468,
+   1.061,
+   1.33
   ],
-  "bytes": 241016
+  "bytes": 241444
  },
  {
   "id": "ozkide",
@@ -1392,7 +1392,7 @@
   "status": "INTEGRATED",
   "level": 4,
   "zone": "sala_vaismedziai",
-  "polygons": 4184,
+  "polygons": 4204,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -1401,11 +1401,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.598,
-   1.048,
-   1.336
+   1.561,
+   1.061,
+   1.33
   ],
-  "bytes": 261412
+  "bytes": 261864
  },
  {
   "id": "ozkide",
@@ -1415,7 +1415,7 @@
   "status": "INTEGRATED",
   "level": 7,
   "zone": "sala_vaismedziai",
-  "polygons": 4312,
+  "polygons": 4332,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -1424,11 +1424,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.598,
-   1.048,
-   1.336
+   1.579,
+   1.061,
+   1.33
   ],
-  "bytes": 269768
+  "bytes": 270196
  },
  {
   "id": "ozkide",
@@ -1438,7 +1438,7 @@
   "status": "INTEGRATED",
   "level": 10,
   "zone": "sala_vaismedziai",
-  "polygons": 4493,
+  "polygons": 4513,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -1447,11 +1447,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.598,
-   1.303,
-   1.336
+   1.586,
+   1.316,
+   1.33
   ],
-  "bytes": 281364
+  "bytes": 281480
  },
  {
   "id": "zasu_namelis",
@@ -1461,7 +1461,7 @@
   "status": "INTEGRATED",
   "level": 1,
   "zone": "sala_siltnamis",
-  "polygons": 5223,
+  "polygons": 5243,
   "materials": 4,
   "textures": [
    "../../materials/leaf.png"
@@ -1470,11 +1470,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.443,
-   1.111,
-   1.502
+   1.422,
+   1.097,
+   1.506
   ],
-  "bytes": 319892
+  "bytes": 320264
  },
  {
   "id": "zasu_namelis",
@@ -1484,7 +1484,7 @@
   "status": "INTEGRATED",
   "level": 4,
   "zone": "sala_siltnamis",
-  "polygons": 5535,
+  "polygons": 5555,
   "materials": 4,
   "textures": [
    "../../materials/leaf.png"
@@ -1493,11 +1493,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.485,
+   1.488,
    1.116,
-   1.502
+   1.506
   ],
-  "bytes": 341128
+  "bytes": 341416
  },
  {
   "id": "zasu_namelis",
@@ -1507,7 +1507,7 @@
   "status": "INTEGRATED",
   "level": 7,
   "zone": "sala_siltnamis",
-  "polygons": 5663,
+  "polygons": 5683,
   "materials": 4,
   "textures": [
    "../../materials/leaf.png"
@@ -1516,11 +1516,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.485,
+   1.488,
    1.116,
-   1.502
+   1.506
   ],
-  "bytes": 349484
+  "bytes": 349772
  },
  {
   "id": "zasu_namelis",
@@ -1530,7 +1530,7 @@
   "status": "INTEGRATED",
   "level": 10,
   "zone": "sala_siltnamis",
-  "polygons": 5844,
+  "polygons": 5864,
   "materials": 4,
   "textures": [
    "../../materials/leaf.png"
@@ -1541,9 +1541,9 @@
   "dimensions": [
    1.491,
    1.371,
-   1.502
+   1.506
   ],
-  "bytes": 361324
+  "bytes": 361584
  },
  {
   "id": "triuside",
@@ -1553,7 +1553,7 @@
   "status": "INTEGRATED",
   "level": 1,
   "zone": "sala_siltnamis",
-  "polygons": 4032,
+  "polygons": 4052,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -1562,11 +1562,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.561,
-   1.151,
+   1.5,
+   1.172,
    1.237
   ],
-  "bytes": 240196
+  "bytes": 241324
  },
  {
   "id": "triuside",
@@ -1576,7 +1576,7 @@
   "status": "INTEGRATED",
   "level": 4,
   "zone": "sala_siltnamis",
-  "polygons": 4344,
+  "polygons": 4364,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -1585,11 +1585,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.571,
-   1.151,
+   1.588,
+   1.172,
    1.237
   ],
-  "bytes": 261312
+  "bytes": 262384
  },
  {
   "id": "triuside",
@@ -1599,7 +1599,7 @@
   "status": "INTEGRATED",
   "level": 7,
   "zone": "sala_siltnamis",
-  "polygons": 4472,
+  "polygons": 4492,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -1608,11 +1608,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.571,
-   1.151,
+   1.591,
+   1.172,
    1.237
   ],
-  "bytes": 269892
+  "bytes": 270936
  },
  {
   "id": "triuside",
@@ -1622,7 +1622,7 @@
   "status": "INTEGRATED",
   "level": 10,
   "zone": "sala_siltnamis",
-  "polygons": 4653,
+  "polygons": 4673,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -1631,11 +1631,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.571,
-   1.406,
+   1.598,
+   1.427,
    1.237
   ],
-  "bytes": 281348
+  "bytes": 282308
  },
  {
   "id": "verpykla",
@@ -1645,7 +1645,7 @@
   "status": "INTEGRATED",
   "level": 1,
   "zone": "sala_turgus",
-  "polygons": 7588,
+  "polygons": 7600,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -1654,11 +1654,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.556,
-   1.42,
+   1.558,
+   1.407,
    1.428
   ],
-  "bytes": 467156
+  "bytes": 467984
  },
  {
   "id": "verpykla",
@@ -1668,7 +1668,7 @@
   "status": "INTEGRATED",
   "level": 4,
   "zone": "sala_turgus",
-  "polygons": 7900,
+  "polygons": 7912,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -1677,11 +1677,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.618,
-   1.425,
+   1.623,
+   1.419,
    1.428
   ],
-  "bytes": 488668
+  "bytes": 489380
  },
  {
   "id": "verpykla",
@@ -1691,7 +1691,7 @@
   "status": "INTEGRATED",
   "level": 7,
   "zone": "sala_turgus",
-  "polygons": 8060,
+  "polygons": 8072,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -1700,11 +1700,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.618,
-   1.425,
+   1.623,
+   1.419,
    1.428
   ],
-  "bytes": 500152
+  "bytes": 500812
  },
  {
   "id": "verpykla",
@@ -1714,7 +1714,7 @@
   "status": "INTEGRATED",
   "level": 10,
   "zone": "sala_turgus",
-  "polygons": 8202,
+  "polygons": 8334,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -1723,11 +1723,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.724,
-   1.425,
+   1.743,
+   1.419,
    1.428
   ],
-  "bytes": 509332
+  "bytes": 517652
  },
  {
   "id": "malunas",
@@ -1806,7 +1806,7 @@
   "status": "INTEGRATED",
   "level": 10,
   "zone": "sala_turgus",
-  "polygons": 7702,
+  "polygons": 7854,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -1819,7 +1819,7 @@
    3.03,
    1.481
   ],
-  "bytes": 486332
+  "bytes": 494860
  },
  {
   "id": "kompostine",
@@ -1842,7 +1842,7 @@
    0.695,
    0.713
   ],
-  "bytes": 48588
+  "bytes": 48644
  },
  {
   "id": "kompostine",
@@ -1865,7 +1865,7 @@
    0.679,
    0.742
   ],
-  "bytes": 84380
+  "bytes": 84352
  },
  {
   "id": "kompostine",
@@ -1888,7 +1888,7 @@
    0.679,
    0.955
   ],
-  "bytes": 111060
+  "bytes": 110976
  },
  {
   "id": "kompostine",
@@ -1911,7 +1911,7 @@
    0.694,
    0.945
   ],
-  "bytes": 137928
+  "bytes": 138040
  },
  {
   "id": "sekline",
@@ -1921,7 +1921,7 @@
   "status": "INTEGRATED",
   "level": 1,
   "zone": "flower_garden",
-  "polygons": 6825,
+  "polygons": 6837,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -1930,11 +1930,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.531,
-   1.206,
-   1.149
+   1.517,
+   1.18,
+   1.174
   ],
-  "bytes": 432828
+  "bytes": 434244
  },
  {
   "id": "sekline",
@@ -1944,7 +1944,7 @@
   "status": "INTEGRATED",
   "level": 4,
   "zone": "flower_garden",
-  "polygons": 7007,
+  "polygons": 7019,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -1953,11 +1953,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.587,
-   1.223,
-   1.149
+   1.59,
+   1.18,
+   1.174
   ],
-  "bytes": 444456
+  "bytes": 446152
  },
  {
   "id": "sekline",
@@ -1967,7 +1967,7 @@
   "status": "INTEGRATED",
   "level": 7,
   "zone": "flower_garden",
-  "polygons": 7435,
+  "polygons": 7447,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -1976,11 +1976,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.587,
-   1.223,
+   1.59,
+   1.18,
    1.199
   ],
-  "bytes": 475216
+  "bytes": 476744
  },
  {
   "id": "sekline",
@@ -1990,7 +1990,7 @@
   "status": "INTEGRATED",
   "level": 10,
   "zone": "flower_garden",
-  "polygons": 7695,
+  "polygons": 7827,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -1999,11 +1999,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.587,
-   1.223,
+   1.59,
+   1.18,
    1.199
   ],
-  "bytes": 491920
+  "bytes": 500748
  },
  {
   "id": "arbatine",
@@ -2013,7 +2013,7 @@
   "status": "INTEGRATED",
   "level": 1,
   "zone": "flower_garden",
-  "polygons": 8794,
+  "polygons": 8806,
   "materials": 4,
   "textures": [
    "../../materials/leaf.png"
@@ -2022,11 +2022,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.601,
-   1.462,
+   1.614,
+   1.454,
    1.733
   ],
-  "bytes": 517952
+  "bytes": 518368
  },
  {
   "id": "arbatine",
@@ -2036,7 +2036,7 @@
   "status": "INTEGRATED",
   "level": 4,
   "zone": "flower_garden",
-  "polygons": 9286,
+  "polygons": 9298,
   "materials": 4,
   "textures": [
    "../../materials/leaf.png"
@@ -2045,11 +2045,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.659,
-   1.462,
+   1.669,
+   1.454,
    1.733
   ],
-  "bytes": 548140
+  "bytes": 548584
  },
  {
   "id": "arbatine",
@@ -2059,7 +2059,7 @@
   "status": "INTEGRATED",
   "level": 7,
   "zone": "flower_garden",
-  "polygons": 9326,
+  "polygons": 9338,
   "materials": 4,
   "textures": [
    "../../materials/leaf.png"
@@ -2068,11 +2068,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.659,
-   1.462,
+   1.669,
+   1.454,
    1.748
   ],
-  "bytes": 551164
+  "bytes": 552068
  },
  {
   "id": "arbatine",
@@ -2082,7 +2082,7 @@
   "status": "INTEGRATED",
   "level": 10,
   "zone": "flower_garden",
-  "polygons": 9468,
+  "polygons": 9600,
   "materials": 4,
   "textures": [
    "../../materials/leaf.png"
@@ -2091,11 +2091,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.741,
-   1.462,
+   1.725,
+   1.454,
    1.748
   ],
-  "bytes": 560560
+  "bytes": 568912
  },
  {
   "id": "pastas",
@@ -2105,7 +2105,7 @@
   "status": "VALIDATED",
   "level": 1,
   "zone": "sala_draugu",
-  "polygons": 5118,
+  "polygons": 5142,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -2114,11 +2114,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.439,
-   1.324,
+   1.417,
+   1.313,
    1.209
   ],
-  "bytes": 284708
+  "bytes": 286616
  },
  {
   "id": "pastas",
@@ -2128,7 +2128,7 @@
   "status": "VALIDATED",
   "level": 4,
   "zone": "sala_draugu",
-  "polygons": 5962,
+  "polygons": 5986,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -2137,11 +2137,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.543,
-   1.323,
+   1.534,
+   1.328,
    1.21
   ],
-  "bytes": 339324
+  "bytes": 341032
  },
  {
   "id": "pastas",
@@ -2151,7 +2151,7 @@
   "status": "VALIDATED",
   "level": 7,
   "zone": "sala_draugu",
-  "polygons": 7048,
+  "polygons": 7072,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -2160,11 +2160,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.615,
-   1.406,
+   1.597,
+   1.421,
    1.21
   ],
-  "bytes": 408540
+  "bytes": 410280
  },
  {
   "id": "pastas",
@@ -2174,7 +2174,7 @@
   "status": "VALIDATED",
   "level": 10,
   "zone": "sala_draugu",
-  "polygons": 7275,
+  "polygons": 7419,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -2183,11 +2183,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.665,
-   1.406,
+   1.647,
+   1.421,
    1.21
   ],
-  "bytes": 422036
+  "bytes": 431160
  },
  {
   "id": "svetaine",
@@ -2210,7 +2210,7 @@
    1.354,
    1.349
   ],
-  "bytes": 420048
+  "bytes": 420832
  },
  {
   "id": "svetaine",
@@ -2233,7 +2233,7 @@
    1.354,
    1.349
   ],
-  "bytes": 442308
+  "bytes": 442812
  },
  {
   "id": "svetaine",
@@ -2243,7 +2243,7 @@
   "status": "VALIDATED",
   "level": 7,
   "zone": "sala_draugu",
-  "polygons": 8466,
+  "polygons": 8586,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -2256,7 +2256,7 @@
    1.354,
    1.349
   ],
-  "bytes": 495808
+  "bytes": 503528
  },
  {
   "id": "svetaine",
@@ -2266,7 +2266,7 @@
   "status": "VALIDATED",
   "level": 10,
   "zone": "sala_draugu",
-  "polygons": 8771,
+  "polygons": 8891,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -2279,7 +2279,7 @@
    1.389,
    1.453
   ],
-  "bytes": 514880
+  "bytes": 522656
  },
  {
   "id": "lieptas",
@@ -2300,7 +2300,7 @@
    1.255,
    0.813
   ],
-  "bytes": 57704
+  "bytes": 58236
  },
  {
   "id": "lieptas",
@@ -2321,7 +2321,7 @@
    1.255,
    0.813
   ],
-  "bytes": 87900
+  "bytes": 87788
  },
  {
   "id": "lieptas",
@@ -2342,7 +2342,7 @@
    1.3,
    1.224
   ],
-  "bytes": 103152
+  "bytes": 103320
  },
  {
   "id": "lieptas",
@@ -2352,7 +2352,7 @@
   "status": "VALIDATED",
   "level": 10,
   "zone": "sala_zveju",
-  "polygons": 2062,
+  "polygons": 2198,
   "materials": 2,
   "textures": [],
   "uv": false,
@@ -2363,7 +2363,7 @@
    1.3,
    1.224
   ],
-  "bytes": 120040
+  "bytes": 128416
  },
  {
   "id": "rukykla",
@@ -2386,7 +2386,7 @@
    1.58,
    1.033
   ],
-  "bytes": 352936
+  "bytes": 352712
  },
  {
   "id": "rukykla",
@@ -2409,7 +2409,7 @@
    1.603,
    1.085
   ],
-  "bytes": 384704
+  "bytes": 384200
  },
  {
   "id": "rukykla",
@@ -2419,7 +2419,7 @@
   "status": "VALIDATED",
   "level": 7,
   "zone": "sala_zveju",
-  "polygons": 7388,
+  "polygons": 7400,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -2430,9 +2430,9 @@
   "dimensions": [
    1.64,
    1.585,
-   1.16
+   1.148
   ],
-  "bytes": 426828
+  "bytes": 426984
  },
  {
   "id": "rukykla",
@@ -2442,7 +2442,7 @@
   "status": "VALIDATED",
   "level": 10,
   "zone": "sala_zveju",
-  "polygons": 7598,
+  "polygons": 7730,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -2453,9 +2453,9 @@
   "dimensions": [
    1.7,
    1.585,
-   1.16
+   1.148
   ],
-  "bytes": 441184
+  "bytes": 448528
  },
  {
   "id": "studija",
@@ -2465,7 +2465,7 @@
   "status": "VALIDATED",
   "level": 1,
   "zone": "sala_stiliu",
-  "polygons": 6214,
+  "polygons": 6226,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -2474,11 +2474,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.486,
-   1.45,
+   1.492,
+   1.423,
    1.189
   ],
-  "bytes": 344980
+  "bytes": 346620
  },
  {
   "id": "studija",
@@ -2488,7 +2488,7 @@
   "status": "VALIDATED",
   "level": 4,
   "zone": "sala_stiliu",
-  "polygons": 6740,
+  "polygons": 6752,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -2497,11 +2497,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.602,
-   1.45,
+   1.586,
+   1.435,
    1.209
   ],
-  "bytes": 369652
+  "bytes": 371712
  },
  {
   "id": "studija",
@@ -2511,7 +2511,7 @@
   "status": "VALIDATED",
   "level": 7,
   "zone": "sala_stiliu",
-  "polygons": 7352,
+  "polygons": 7364,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -2520,11 +2520,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.621,
-   1.431,
-   1.292
+   1.67,
+   1.435,
+   1.313
   ],
-  "bytes": 408992
+  "bytes": 411052
  },
  {
   "id": "studija",
@@ -2534,7 +2534,7 @@
   "status": "VALIDATED",
   "level": 10,
   "zone": "sala_stiliu",
-  "polygons": 7678,
+  "polygons": 7810,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -2543,11 +2543,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.687,
-   1.419,
-   1.283
+   1.709,
+   1.426,
+   1.3
   ],
-  "bytes": 429220
+  "bytes": 437600
  },
  {
   "id": "observatorija",
@@ -2649,18 +2649,18 @@
   "status": "VALIDATED",
   "level": 1,
   "zone": "flower_garden",
-  "polygons": 3708,
-  "materials": 2,
+  "polygons": 6744,
+  "materials": 3,
   "textures": [],
   "uv": false,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.36,
-   0.949,
-   1.36
+   1.6,
+   1.09,
+   1.6
   ],
-  "bytes": 217924
+  "bytes": 392128
  },
  {
   "id": "fontanas",
@@ -2670,8 +2670,8 @@
   "status": "VALIDATED",
   "level": 4,
   "zone": "flower_garden",
-  "polygons": 4130,
-  "materials": 3,
+  "polygons": 7190,
+  "materials": 4,
   "textures": [
    "../../materials/leaf.png"
   ],
@@ -2679,11 +2679,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.36,
-   0.997,
-   1.36
+   1.6,
+   1.144,
+   1.6
   ],
-  "bytes": 244028
+  "bytes": 420176
  },
  {
   "id": "fontanas",
@@ -2693,8 +2693,8 @@
   "status": "VALIDATED",
   "level": 7,
   "zone": "flower_garden",
-  "polygons": 5008,
-  "materials": 3,
+  "polygons": 7796,
+  "materials": 5,
   "textures": [
    "../../materials/leaf.png"
   ],
@@ -2702,11 +2702,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.36,
-   1.226,
-   1.36
+   1.6,
+   1.146,
+   1.6
   ],
-  "bytes": 307628
+  "bytes": 446880
  },
  {
   "id": "fontanas",
@@ -2716,8 +2716,8 @@
   "status": "VALIDATED",
   "level": 10,
   "zone": "flower_garden",
-  "polygons": 5618,
-  "materials": 3,
+  "polygons": 8566,
+  "materials": 6,
   "textures": [
    "../../materials/leaf.png"
   ],
@@ -2725,11 +2725,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.567,
-   1.32,
-   1.36
+   1.687,
+   1.139,
+   1.6
   ],
-  "bytes": 345804
+  "bytes": 494752
  },
  {
   "id": "nykstukai",
@@ -2739,8 +2739,8 @@
   "status": "VALIDATED",
   "level": 1,
   "zone": "bruno_playground",
-  "polygons": 3300,
-  "materials": 3,
+  "polygons": 5807,
+  "materials": 4,
   "textures": [
    "../../materials/leaf.png"
   ],
@@ -2748,11 +2748,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.348,
-   1.156,
-   1.3
+   1.757,
+   1.369,
+   1.767
   ],
-  "bytes": 220116
+  "bytes": 320848
  },
  {
   "id": "nykstukai",
@@ -2762,8 +2762,8 @@
   "status": "VALIDATED",
   "level": 4,
   "zone": "bruno_playground",
-  "polygons": 3916,
-  "materials": 3,
+  "polygons": 7219,
+  "materials": 4,
   "textures": [
    "../../materials/leaf.png"
   ],
@@ -2771,11 +2771,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.428,
-   1.203,
-   1.36
+   1.72,
+   1.399,
+   1.775
   ],
-  "bytes": 258264
+  "bytes": 393688
  },
  {
   "id": "nykstukai",
@@ -2785,8 +2785,8 @@
   "status": "VALIDATED",
   "level": 7,
   "zone": "bruno_playground",
-  "polygons": 4752,
-  "materials": 3,
+  "polygons": 8930,
+  "materials": 4,
   "textures": [
    "../../materials/leaf.png"
   ],
@@ -2794,11 +2794,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.439,
-   1.233,
-   1.42
+   1.72,
+   1.429,
+   1.775
   ],
-  "bytes": 313512
+  "bytes": 490916
  },
  {
   "id": "nykstukai",
@@ -2808,8 +2808,8 @@
   "status": "VALIDATED",
   "level": 10,
   "zone": "bruno_playground",
-  "polygons": 4894,
-  "materials": 3,
+  "polygons": 9288,
+  "materials": 5,
   "textures": [
    "../../materials/leaf.png"
   ],
@@ -2817,11 +2817,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.504,
-   1.263,
-   1.48
+   1.72,
+   1.459,
+   1.775
   ],
-  "bytes": 323112
+  "bytes": 508596
  },
  {
   "id": "kalykla",
@@ -2831,8 +2831,8 @@
   "status": "VALIDATED",
   "level": 1,
   "zone": "flower_garden",
-  "polygons": 6658,
-  "materials": 3,
+  "polygons": 6400,
+  "materials": 4,
   "textures": [
    "../../materials/leaf.png"
   ],
@@ -2840,11 +2840,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.489,
-   1.489,
-   1.25
+   1.461,
+   1.784,
+   1.229
   ],
-  "bytes": 365676
+  "bytes": 347088
  },
  {
   "id": "kalykla",
@@ -2854,8 +2854,8 @@
   "status": "VALIDATED",
   "level": 4,
   "zone": "flower_garden",
-  "polygons": 7196,
-  "materials": 3,
+  "polygons": 7110,
+  "materials": 4,
   "textures": [
    "../../materials/leaf.png"
   ],
@@ -2863,11 +2863,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.558,
-   1.497,
-   1.25
+   1.57,
+   1.816,
+   1.229
   ],
-  "bytes": 393812
+  "bytes": 388608
  },
  {
   "id": "kalykla",
@@ -2877,8 +2877,8 @@
   "status": "VALIDATED",
   "level": 7,
   "zone": "flower_garden",
-  "polygons": 7952,
-  "materials": 3,
+  "polygons": 9438,
+  "materials": 4,
   "textures": [
    "../../materials/leaf.png"
   ],
@@ -2886,11 +2886,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.574,
-   1.536,
-   1.25
+   1.544,
+   1.833,
+   1.263
   ],
-  "bytes": 433612
+  "bytes": 518020
  },
  {
   "id": "kalykla",
@@ -2900,8 +2900,8 @@
   "status": "VALIDATED",
   "level": 10,
   "zone": "flower_garden",
-  "polygons": 8445,
-  "materials": 3,
+  "polygons": 10250,
+  "materials": 5,
   "textures": [
    "../../materials/leaf.png"
   ],
@@ -2909,11 +2909,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.508,
-   1.625,
-   1.25
+   1.541,
+   1.884,
+   1.263
   ],
-  "bytes": 460896
+  "bytes": 569760
  },
  {
   "id": "muziejus",
@@ -2923,8 +2923,8 @@
   "status": "VALIDATED",
   "level": 1,
   "zone": "sala_turgus",
-  "polygons": 1944,
-  "materials": 3,
+  "polygons": 4046,
+  "materials": 4,
   "textures": [
    "../../materials/leaf.png"
   ],
@@ -2932,11 +2932,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.563,
-   1.202,
-   1.211
+   1.59,
+   1.25,
+   1.2
   ],
-  "bytes": 86852
+  "bytes": 200160
  },
  {
   "id": "muziejus",
@@ -2946,8 +2946,8 @@
   "status": "VALIDATED",
   "level": 4,
   "zone": "sala_turgus",
-  "polygons": 2262,
-  "materials": 3,
+  "polygons": 5352,
+  "materials": 4,
   "textures": [
    "../../materials/leaf.png"
   ],
@@ -2955,11 +2955,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.643,
-   1.25,
-   1.237
+   1.636,
+   1.28,
+   1.2
   ],
-  "bytes": 105404
+  "bytes": 283280
  },
  {
   "id": "muziejus",
@@ -2969,8 +2969,8 @@
   "status": "VALIDATED",
   "level": 7,
   "zone": "sala_turgus",
-  "polygons": 2460,
-  "materials": 3,
+  "polygons": 5750,
+  "materials": 4,
   "textures": [
    "../../materials/leaf.png"
   ],
@@ -2978,11 +2978,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.643,
-   1.28,
-   1.237
+   1.636,
+   1.31,
+   1.2
   ],
-  "bytes": 116684
+  "bytes": 304188
  },
  {
   "id": "muziejus",
@@ -2992,8 +2992,8 @@
   "status": "VALIDATED",
   "level": 10,
   "zone": "sala_turgus",
-  "polygons": 2728,
-  "materials": 3,
+  "polygons": 6224,
+  "materials": 4,
   "textures": [
    "../../materials/leaf.png"
   ],
@@ -3001,11 +3001,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.643,
-   1.554,
-   1.445
+   1.636,
+   1.61,
+   1.424
   ],
-  "bytes": 133948
+  "bytes": 338296
  },
  {
   "id": "uostas",
@@ -3015,7 +3015,7 @@
   "status": "VALIDATED",
   "level": 1,
   "zone": "sala_zveju",
-  "polygons": 2434,
+  "polygons": 4885,
   "materials": 2,
   "textures": [
    "../../materials/leaf.png"
@@ -3024,11 +3024,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.581,
-   1.179,
-   1.516
+   1.62,
+   1.177,
+   1.6
   ],
-  "bytes": 150544
+  "bytes": 313848
  },
  {
   "id": "uostas",
@@ -3038,7 +3038,7 @@
   "status": "VALIDATED",
   "level": 4,
   "zone": "sala_zveju",
-  "polygons": 2663,
+  "polygons": 5114,
   "materials": 2,
   "textures": [
    "../../materials/leaf.png"
@@ -3047,11 +3047,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.581,
-   1.238,
-   1.516
+   1.62,
+   1.236,
+   1.6
   ],
-  "bytes": 166200
+  "bytes": 329084
  },
  {
   "id": "uostas",
@@ -3061,7 +3061,7 @@
   "status": "VALIDATED",
   "level": 7,
   "zone": "sala_zveju",
-  "polygons": 3003,
+  "polygons": 6233,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -3070,11 +3070,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.581,
-   1.297,
-   1.516
+   1.62,
+   1.294,
+   1.6
   ],
-  "bytes": 183092
+  "bytes": 393152
  },
  {
   "id": "uostas",
@@ -3084,7 +3084,7 @@
   "status": "VALIDATED",
   "level": 10,
   "zone": "sala_zveju",
-  "polygons": 3193,
+  "polygons": 6555,
   "materials": 3,
   "textures": [
    "../../materials/leaf.png"
@@ -3093,11 +3093,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.588,
-   1.356,
-   1.516
+   1.62,
+   1.353,
+   1.6
   ],
-  "bytes": 194712
+  "bytes": 406608
  },
  {
   "id": "burtu_bokstas",
@@ -3107,8 +3107,8 @@
   "status": "VALIDATED",
   "level": 1,
   "zone": "sala_zvaigzdziu",
-  "polygons": 7226,
-  "materials": 4,
+  "polygons": 3662,
+  "materials": 5,
   "textures": [
    "../../materials/leaf.png"
   ],
@@ -3116,11 +3116,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.23,
-   2.177,
-   1.125
+   1.633,
+   2.344,
+   1.629
   ],
-  "bytes": 462208
+  "bytes": 183528
  },
  {
   "id": "burtu_bokstas",
@@ -3130,8 +3130,8 @@
   "status": "VALIDATED",
   "level": 4,
   "zone": "sala_zvaigzdziu",
-  "polygons": 8058,
-  "materials": 4,
+  "polygons": 5126,
+  "materials": 5,
   "textures": [
    "../../materials/leaf.png"
   ],
@@ -3139,11 +3139,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.285,
-   2.307,
-   1.125
+   1.625,
+   2.447,
+   1.632
   ],
-  "bytes": 516468
+  "bytes": 275828
  },
  {
   "id": "burtu_bokstas",
@@ -3153,8 +3153,8 @@
   "status": "VALIDATED",
   "level": 7,
   "zone": "sala_zvaigzdziu",
-  "polygons": 8094,
-  "materials": 4,
+  "polygons": 5410,
+  "materials": 5,
   "textures": [
    "../../materials/leaf.png"
   ],
@@ -3162,11 +3162,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.288,
-   2.307,
-   1.125
+   1.625,
+   2.447,
+   1.632
   ],
-  "bytes": 519848
+  "bytes": 291512
  },
  {
   "id": "burtu_bokstas",
@@ -3176,8 +3176,8 @@
   "status": "VALIDATED",
   "level": 10,
   "zone": "sala_zvaigzdziu",
-  "polygons": 8890,
-  "materials": 4,
+  "polygons": 5832,
+  "materials": 5,
   "textures": [
    "../../materials/leaf.png"
   ],
@@ -3185,11 +3185,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.364,
-   2.395,
-   1.239
+   1.625,
+   2.547,
+   1.632
   ],
-  "bytes": 571196
+  "bytes": 320216
  },
  {
   "id": "feju_namelis",
@@ -3199,8 +3199,8 @@
   "status": "VALIDATED",
   "level": 1,
   "zone": "sk_feju",
-  "polygons": 1440,
-  "materials": 4,
+  "polygons": 4412,
+  "materials": 5,
   "textures": [
    "../../materials/leaf.png"
   ],
@@ -3208,11 +3208,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.314,
-   1.054,
-   1.26
+   1.624,
+   1.046,
+   1.628
   ],
-  "bytes": 69604
+  "bytes": 225460
  },
  {
   "id": "feju_namelis",
@@ -3222,8 +3222,8 @@
   "status": "VALIDATED",
   "level": 4,
   "zone": "sk_feju",
-  "polygons": 1640,
-  "materials": 4,
+  "polygons": 4902,
+  "materials": 5,
   "textures": [
    "../../materials/leaf.png"
   ],
@@ -3231,11 +3231,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.361,
-   1.06,
-   1.26
+   1.626,
+   1.123,
+   1.629
   ],
-  "bytes": 80592
+  "bytes": 248200
  },
  {
   "id": "feju_namelis",
@@ -3245,8 +3245,8 @@
   "status": "VALIDATED",
   "level": 7,
   "zone": "sk_feju",
-  "polygons": 1968,
-  "materials": 4,
+  "polygons": 5998,
+  "materials": 5,
   "textures": [
    "../../materials/leaf.png"
   ],
@@ -3254,11 +3254,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.361,
-   1.11,
-   1.26
+   1.626,
+   1.163,
+   1.629
   ],
-  "bytes": 91752
+  "bytes": 311308
  },
  {
   "id": "feju_namelis",
@@ -3268,8 +3268,8 @@
   "status": "VALIDATED",
   "level": 10,
   "zone": "sk_feju",
-  "polygons": 2224,
-  "materials": 4,
+  "polygons": 6744,
+  "materials": 5,
   "textures": [
    "../../materials/leaf.png"
   ],
@@ -3277,11 +3277,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.361,
-   1.345,
-   1.26
+   1.626,
+   1.203,
+   1.629
   ],
-  "bytes": 106368
+  "bytes": 359352
  },
  {
   "id": "sunu_akademija",
@@ -3291,7 +3291,7 @@
   "status": "VALIDATED",
   "level": 1,
   "zone": "sk_sunu",
-  "polygons": 5832,
+  "polygons": 6936,
   "materials": 4,
   "textures": [
    "../../materials/leaf.png"
@@ -3300,11 +3300,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.442,
-   1.093,
-   1.261
+   1.51,
+   1.58,
+   1.213
   ],
-  "bytes": 328680
+  "bytes": 367512
  },
  {
   "id": "sunu_akademija",
@@ -3314,7 +3314,7 @@
   "status": "VALIDATED",
   "level": 4,
   "zone": "sk_sunu",
-  "polygons": 7138,
+  "polygons": 8924,
   "materials": 4,
   "textures": [
    "../../materials/leaf.png"
@@ -3323,11 +3323,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.486,
-   1.123,
-   1.261
+   1.577,
+   1.612,
+   1.213
   ],
-  "bytes": 412732
+  "bytes": 489072
  },
  {
   "id": "sunu_akademija",
@@ -3337,7 +3337,7 @@
   "status": "VALIDATED",
   "level": 7,
   "zone": "sk_sunu",
-  "polygons": 8372,
+  "polygons": 11018,
   "materials": 4,
   "textures": [
    "../../materials/leaf.png"
@@ -3346,11 +3346,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.542,
-   1.153,
-   1.401
+   1.577,
+   1.642,
+   1.321
   ],
-  "bytes": 498116
+  "bytes": 623528
  },
  {
   "id": "sunu_akademija",
@@ -3360,8 +3360,8 @@
   "status": "VALIDATED",
   "level": 10,
   "zone": "sk_sunu",
-  "polygons": 8516,
-  "materials": 4,
+  "polygons": 11408,
+  "materials": 5,
   "textures": [
    "../../materials/leaf.png"
   ],
@@ -3369,11 +3369,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.574,
-   1.573,
-   1.401
+   1.577,
+   1.672,
+   1.321
   ],
-  "bytes": 508492
+  "bytes": 642596
  },
  {
   "id": "kaciu_pilis",
@@ -3383,8 +3383,8 @@
   "status": "VALIDATED",
   "level": 1,
   "zone": "sk_kaciu",
-  "polygons": 2672,
-  "materials": 3,
+  "polygons": 4581,
+  "materials": 4,
   "textures": [
    "../../materials/leaf.png"
   ],
@@ -3392,11 +3392,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.435,
-   1.46,
-   1.155
+   1.703,
+   1.619,
+   1.708
   ],
-  "bytes": 159820
+  "bytes": 249300
  },
  {
   "id": "kaciu_pilis",
@@ -3406,8 +3406,8 @@
   "status": "VALIDATED",
   "level": 4,
   "zone": "sk_kaciu",
-  "polygons": 4342,
-  "materials": 3,
+  "polygons": 5701,
+  "materials": 4,
   "textures": [
    "../../materials/leaf.png"
   ],
@@ -3415,11 +3415,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.48,
-   1.522,
-   1.191
+   1.706,
+   1.696,
+   1.709
   ],
-  "bytes": 264912
+  "bytes": 317892
  },
  {
   "id": "kaciu_pilis",
@@ -3429,8 +3429,8 @@
   "status": "VALIDATED",
   "level": 7,
   "zone": "sk_kaciu",
-  "polygons": 5328,
-  "materials": 3,
+  "polygons": 6881,
+  "materials": 4,
   "textures": [
    "../../materials/leaf.png"
   ],
@@ -3438,11 +3438,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.48,
-   1.562,
-   1.191
+   1.709,
+   1.716,
+   1.713
   ],
-  "bytes": 331932
+  "bytes": 388768
  },
  {
   "id": "kaciu_pilis",
@@ -3452,8 +3452,8 @@
   "status": "VALIDATED",
   "level": 10,
   "zone": "sk_kaciu",
-  "polygons": 5676,
-  "materials": 3,
+  "polygons": 8185,
+  "materials": 4,
   "textures": [
    "../../materials/leaf.png"
   ],
@@ -3461,11 +3461,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.567,
-   1.966,
-   1.191
+   1.709,
+   1.756,
+   1.713
   ],
-  "bytes": 356952
+  "bytes": 466980
  },
  {
   "id": "ledo_rusys",
@@ -3475,18 +3475,18 @@
   "status": "VALIDATED",
   "level": 1,
   "zone": "sk_ledo",
-  "polygons": 4362,
+  "polygons": 5598,
   "materials": 3,
   "textures": [],
   "uv": false,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.286,
-   1.1,
-   1.297
+   1.711,
+   1.327,
+   1.72
   ],
-  "bytes": 288820
+  "bytes": 354104
  },
  {
   "id": "ledo_rusys",
@@ -3496,18 +3496,18 @@
   "status": "VALIDATED",
   "level": 4,
   "zone": "sk_ledo",
-  "polygons": 5100,
+  "polygons": 7495,
   "materials": 3,
   "textures": [],
   "uv": false,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.383,
-   1.1,
-   1.41
+   1.711,
+   1.327,
+   1.72
   ],
-  "bytes": 332568
+  "bytes": 470752
  },
  {
   "id": "ledo_rusys",
@@ -3517,18 +3517,18 @@
   "status": "VALIDATED",
   "level": 7,
   "zone": "sk_ledo",
-  "polygons": 5748,
+  "polygons": 8181,
   "materials": 3,
   "textures": [],
   "uv": false,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.459,
-   1.1,
-   1.544
+   1.711,
+   1.327,
+   1.726
   ],
-  "bytes": 378792
+  "bytes": 522048
  },
  {
   "id": "ledo_rusys",
@@ -3538,18 +3538,18 @@
   "status": "VALIDATED",
   "level": 10,
   "zone": "sk_ledo",
-  "polygons": 5972,
+  "polygons": 8551,
   "materials": 3,
   "textures": [],
   "uv": false,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.459,
-   1.565,
-   1.608
+   1.711,
+   1.327,
+   1.726
   ],
-  "bytes": 393372
+  "bytes": 541316
  },
  {
   "id": "raganos_katilas",
@@ -3559,8 +3559,8 @@
   "status": "VALIDATED",
   "level": 1,
   "zone": "sk_raganu",
-  "polygons": 3336,
-  "materials": 4,
+  "polygons": 6475,
+  "materials": 3,
   "textures": [
    "../../materials/leaf.png"
   ],
@@ -3568,11 +3568,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.334,
-   1.311,
-   1.429
+   1.704,
+   1.419,
+   1.71
   ],
-  "bytes": 173108
+  "bytes": 315708
  },
  {
   "id": "raganos_katilas",
@@ -3582,8 +3582,8 @@
   "status": "VALIDATED",
   "level": 4,
   "zone": "sk_raganu",
-  "polygons": 4526,
-  "materials": 4,
+  "polygons": 7587,
+  "materials": 3,
   "textures": [
    "../../materials/leaf.png"
   ],
@@ -3591,11 +3591,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.334,
-   1.339,
-   1.432
+   1.704,
+   1.449,
+   1.71
   ],
-  "bytes": 233644
+  "bytes": 387684
  },
  {
   "id": "raganos_katilas",
@@ -3605,7 +3605,7 @@
   "status": "VALIDATED",
   "level": 7,
   "zone": "sk_raganu",
-  "polygons": 4738,
+  "polygons": 8355,
   "materials": 4,
   "textures": [
    "../../materials/leaf.png"
@@ -3614,11 +3614,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.393,
-   1.364,
-   1.432
+   1.708,
+   1.479,
+   1.707
   ],
-  "bytes": 242828
+  "bytes": 426792
  },
  {
   "id": "raganos_katilas",
@@ -3628,7 +3628,7 @@
   "status": "VALIDATED",
   "level": 10,
   "zone": "sk_raganu",
-  "polygons": 5042,
+  "polygons": 8713,
   "materials": 4,
   "textures": [
    "../../materials/leaf.png"
@@ -3637,11 +3637,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.393,
-   1.452,
-   1.604
+   1.708,
+   1.509,
+   1.707
   ],
-  "bytes": 261384
+  "bytes": 444248
  },
  {
   "id": "skrydziu_centras",
@@ -3651,18 +3651,18 @@
   "status": "VALIDATED",
   "level": 1,
   "zone": "sk_kosmoso",
-  "polygons": 2080,
-  "materials": 3,
+  "polygons": 5310,
+  "materials": 4,
   "textures": [],
   "uv": false,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.353,
-   0.93,
-   1.36
+   1.6,
+   0.996,
+   1.6
   ],
-  "bytes": 116196
+  "bytes": 289296
  },
  {
   "id": "skrydziu_centras",
@@ -3672,18 +3672,18 @@
   "status": "VALIDATED",
   "level": 4,
   "zone": "sk_kosmoso",
-  "polygons": 2720,
-  "materials": 3,
+  "polygons": 5550,
+  "materials": 4,
   "textures": [],
   "uv": false,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.353,
-   1.002,
-   1.36
+   1.6,
+   1.04,
+   1.6
   ],
-  "bytes": 126984
+  "bytes": 293404
  },
  {
   "id": "skrydziu_centras",
@@ -3693,18 +3693,18 @@
   "status": "VALIDATED",
   "level": 7,
   "zone": "sk_kosmoso",
-  "polygons": 2870,
-  "materials": 3,
+  "polygons": 5875,
+  "materials": 4,
   "textures": [],
   "uv": false,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.353,
-   1.075,
-   1.36
+   1.6,
+   1.107,
+   1.6
   ],
-  "bytes": 136704
+  "bytes": 313872
  },
  {
   "id": "skrydziu_centras",
@@ -3714,18 +3714,18 @@
   "status": "VALIDATED",
   "level": 10,
   "zone": "sk_kosmoso",
-  "polygons": 3526,
-  "materials": 3,
+  "polygons": 6351,
+  "materials": 4,
   "textures": [],
   "uv": false,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.353,
-   1.147,
-   1.36
+   1.6,
+   1.173,
+   1.6
   ],
-  "bytes": 178736
+  "bytes": 341124
  },
  {
   "id": "perlu_sodykla",
@@ -3735,18 +3735,18 @@
   "status": "VALIDATED",
   "level": 1,
   "zone": "sk_undiniu",
-  "polygons": 1890,
-  "materials": 3,
+  "polygons": 3292,
+  "materials": 4,
   "textures": [],
   "uv": false,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.503,
-   0.588,
-   1.471
+   1.711,
+   0.739,
+   1.747
   ],
-  "bytes": 94068
+  "bytes": 175400
  },
  {
   "id": "perlu_sodykla",
@@ -3756,18 +3756,18 @@
   "status": "VALIDATED",
   "level": 4,
   "zone": "sk_undiniu",
-  "polygons": 2498,
-  "materials": 3,
+  "polygons": 4020,
+  "materials": 4,
   "textures": [],
   "uv": false,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.503,
-   0.616,
-   1.471
+   1.711,
+   0.771,
+   1.747
   ],
-  "bytes": 116464
+  "bytes": 215800
  },
  {
   "id": "perlu_sodykla",
@@ -3777,18 +3777,18 @@
   "status": "VALIDATED",
   "level": 7,
   "zone": "sk_undiniu",
-  "polygons": 5086,
-  "materials": 3,
+  "polygons": 5072,
+  "materials": 5,
   "textures": [],
   "uv": false,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.503,
-   0.644,
-   1.471
+   1.711,
+   1.135,
+   1.747
   ],
-  "bytes": 288328
+  "bytes": 261536
  },
  {
   "id": "perlu_sodykla",
@@ -3798,18 +3798,18 @@
   "status": "VALIDATED",
   "level": 10,
   "zone": "sk_undiniu",
-  "polygons": 5934,
-  "materials": 5,
+  "polygons": 5720,
+  "materials": 7,
   "textures": [],
   "uv": false,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.607,
-   1.227,
-   1.471
+   1.711,
+   1.135,
+   1.747
   ],
-  "bytes": 327280
+  "bytes": 307660
  },
  {
   "id": "drakono_lizdas",
@@ -3819,18 +3819,18 @@
   "status": "VALIDATED",
   "level": 1,
   "zone": "sk_drakonu",
-  "polygons": 2794,
-  "materials": 2,
+  "polygons": 4508,
+  "materials": 3,
   "textures": [],
   "uv": false,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.384,
-   0.954,
-   1.253
+   1.67,
+   1.039,
+   1.433
   ],
-  "bytes": 173664
+  "bytes": 221160
  },
  {
   "id": "drakono_lizdas",
@@ -3840,18 +3840,18 @@
   "status": "VALIDATED",
   "level": 4,
   "zone": "sk_drakonu",
-  "polygons": 3114,
-  "materials": 2,
+  "polygons": 5596,
+  "materials": 3,
   "textures": [],
   "uv": false,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.384,
-   1.022,
-   1.253
+   1.721,
+   1.1,
+   1.528
   ],
-  "bytes": 188496
+  "bytes": 276004
  },
  {
   "id": "drakono_lizdas",
@@ -3861,18 +3861,18 @@
   "status": "VALIDATED",
   "level": 7,
   "zone": "sk_drakonu",
-  "polygons": 4174,
-  "materials": 2,
+  "polygons": 6868,
+  "materials": 3,
   "textures": [],
   "uv": false,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.384,
-   1.09,
-   1.278
+   1.785,
+   1.161,
+   1.583
   ],
-  "bytes": 241032
+  "bytes": 339888
  },
  {
   "id": "drakono_lizdas",
@@ -3882,18 +3882,126 @@
   "status": "VALIDATED",
   "level": 10,
   "zone": "sk_drakonu",
-  "polygons": 4894,
+  "polygons": 7354,
   "materials": 3,
   "textures": [],
   "uv": false,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.425,
-   1.158,
-   1.429
+   1.904,
+   1.222,
+   1.583
   ],
-  "bytes": 265472
+  "bytes": 363864
+ },
+ {
+  "id": "darzine",
+  "category": "building",
+  "path": "assets3d/buildings/production/darzine_lv1.glb",
+  "priority": 2,
+  "status": "NOT STARTED",
+  "level": 1,
+  "zone": "sala_ukis"
+ },
+ {
+  "id": "darzine",
+  "category": "building",
+  "path": "assets3d/buildings/production/darzine_lv4.glb",
+  "priority": 2,
+  "status": "NOT STARTED",
+  "level": 4,
+  "zone": "sala_ukis"
+ },
+ {
+  "id": "darzine",
+  "category": "building",
+  "path": "assets3d/buildings/production/darzine_lv7.glb",
+  "priority": 2,
+  "status": "NOT STARTED",
+  "level": 7,
+  "zone": "sala_ukis"
+ },
+ {
+  "id": "darzine",
+  "category": "building",
+  "path": "assets3d/buildings/production/darzine_lv10.glb",
+  "priority": 2,
+  "status": "NOT STARTED",
+  "level": 10,
+  "zone": "sala_ukis"
+ },
+ {
+  "id": "arklide",
+  "category": "building",
+  "path": "assets3d/buildings/production/arklide_lv1.glb",
+  "priority": 2,
+  "status": "NOT STARTED",
+  "level": 1,
+  "zone": "sala_ukis"
+ },
+ {
+  "id": "arklide",
+  "category": "building",
+  "path": "assets3d/buildings/production/arklide_lv4.glb",
+  "priority": 2,
+  "status": "NOT STARTED",
+  "level": 4,
+  "zone": "sala_ukis"
+ },
+ {
+  "id": "arklide",
+  "category": "building",
+  "path": "assets3d/buildings/production/arklide_lv7.glb",
+  "priority": 2,
+  "status": "NOT STARTED",
+  "level": 7,
+  "zone": "sala_ukis"
+ },
+ {
+  "id": "arklide",
+  "category": "building",
+  "path": "assets3d/buildings/production/arklide_lv10.glb",
+  "priority": 2,
+  "status": "NOT STARTED",
+  "level": 10,
+  "zone": "sala_ukis"
+ },
+ {
+  "id": "alpaku_namelis",
+  "category": "building",
+  "path": "assets3d/buildings/production/alpaku_namelis_lv1.glb",
+  "priority": 2,
+  "status": "NOT STARTED",
+  "level": 1,
+  "zone": "sala_vaismedziai"
+ },
+ {
+  "id": "alpaku_namelis",
+  "category": "building",
+  "path": "assets3d/buildings/production/alpaku_namelis_lv4.glb",
+  "priority": 2,
+  "status": "NOT STARTED",
+  "level": 4,
+  "zone": "sala_vaismedziai"
+ },
+ {
+  "id": "alpaku_namelis",
+  "category": "building",
+  "path": "assets3d/buildings/production/alpaku_namelis_lv7.glb",
+  "priority": 2,
+  "status": "NOT STARTED",
+  "level": 7,
+  "zone": "sala_vaismedziai"
+ },
+ {
+  "id": "alpaku_namelis",
+  "category": "building",
+  "path": "assets3d/buildings/production/alpaku_namelis_lv10.glb",
+  "priority": 2,
+  "status": "NOT STARTED",
+  "level": 10,
+  "zone": "sala_vaismedziai"
  },
  {
   "id": "flower_daisy",
@@ -4365,18 +4473,18 @@
   "status": "INTEGRATED",
   "stage": 3,
   "stageName": "growing",
-  "polygons": 5343,
+  "polygons": 5373,
   "materials": 3,
   "textures": [],
   "uv": true,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.485,
+   0.482,
    1.203,
    0.505
   ],
-  "bytes": 214076
+  "bytes": 216860
  },
  {
   "id": "veg_peas",
@@ -5037,7 +5145,7 @@
   "status": "INTEGRATED",
   "stage": 3,
   "stageName": "growing",
-  "polygons": 4434,
+  "polygons": 4464,
   "materials": 3,
   "textures": [],
   "uv": true,
@@ -5048,7 +5156,7 @@
    1.213,
    0.517
   ],
-  "bytes": 165724
+  "bytes": 167556
  },
  {
   "id": "veg_tomato",
@@ -5541,7 +5649,7 @@
   "status": "INTEGRATED",
   "stage": 3,
   "stageName": "growing",
-  "polygons": 1874,
+  "polygons": 1924,
   "materials": 3,
   "textures": [],
   "uv": true,
@@ -5549,10 +5657,10 @@
   "skins": 0,
   "dimensions": [
    0.661,
-   0.492,
+   0.493,
    0.806
   ],
-  "bytes": 84700
+  "bytes": 88164
  },
  {
   "id": "berry_strawberry",
@@ -5562,7 +5670,7 @@
   "status": "INTEGRATED",
   "stage": 4,
   "stageName": "mature",
-  "polygons": 3490,
+  "polygons": 3510,
   "materials": 3,
   "textures": [],
   "uv": false,
@@ -5573,7 +5681,7 @@
    0.316,
    0.879
   ],
-  "bytes": 171412
+  "bytes": 172768
  },
  {
   "id": "herb_basil",
@@ -5709,7 +5817,7 @@
   "status": "INTEGRATED",
   "stage": 3,
   "stageName": "growing",
-  "polygons": 1920,
+  "polygons": 1940,
   "materials": 3,
   "textures": [],
   "uv": true,
@@ -5720,7 +5828,7 @@
    0.428,
    0.806
   ],
-  "bytes": 84444
+  "bytes": 86384
  },
  {
   "id": "veg_zucchini",
@@ -5730,7 +5838,7 @@
   "status": "INTEGRATED",
   "stage": 4,
   "stageName": "mature",
-  "polygons": 1980,
+  "polygons": 1990,
   "materials": 3,
   "textures": [],
   "uv": false,
@@ -5741,7 +5849,7 @@
    0.258,
    0.993
   ],
-  "bytes": 76560
+  "bytes": 76788
  },
  {
   "id": "flower_peony",
@@ -5884,11 +5992,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.639,
-   0.77,
+   0.643,
+   0.708,
    0.619
   ],
-  "bytes": 246740
+  "bytes": 246708
  },
  {
   "id": "berry_raspberry",
@@ -6220,11 +6328,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.624,
-   0.795,
+   0.641,
+   0.723,
    0.638
   ],
-  "bytes": 112936
+  "bytes": 112848
  },
  {
   "id": "berry_currant",
@@ -6549,7 +6657,7 @@
   "status": "INTEGRATED",
   "stage": 3,
   "stageName": "growing",
-  "polygons": 2911,
+  "polygons": 2941,
   "materials": 3,
   "textures": [],
   "uv": true,
@@ -6560,7 +6668,7 @@
    1.075,
    0.489
   ],
-  "bytes": 132200
+  "bytes": 134452
  },
  {
   "id": "berry_grapes",
@@ -6570,7 +6678,7 @@
   "status": "INTEGRATED",
   "stage": 4,
   "stageName": "mature",
-  "polygons": 7351,
+  "polygons": 7401,
   "materials": 3,
   "textures": [],
   "uv": true,
@@ -6581,7 +6689,7 @@
    0.999,
    0.522
   ],
-  "bytes": 354092
+  "bytes": 358340
  },
  {
   "id": "tree_pear",
@@ -6808,11 +6916,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.637,
-   0.646,
-   0.621
+   0.631,
+   0.634,
+   0.661
   ],
-  "bytes": 97936
+  "bytes": 97240
  },
  {
   "id": "berry_blueberry",
@@ -6969,7 +7077,7 @@
   "status": "INTEGRATED",
   "stage": 3,
   "stageName": "growing",
-  "polygons": 1848,
+  "polygons": 1868,
   "materials": 3,
   "textures": [],
   "uv": true,
@@ -6980,7 +7088,7 @@
    0.533,
    0.726
   ],
-  "bytes": 66780
+  "bytes": 68688
  },
  {
   "id": "veg_pumpkin",
@@ -6990,7 +7098,7 @@
   "status": "INTEGRATED",
   "stage": 4,
   "stageName": "mature",
-  "polygons": 1766,
+  "polygons": 1776,
   "materials": 3,
   "textures": [],
   "uv": false,
@@ -7001,7 +7109,7 @@
    0.545,
    0.893
   ],
-  "bytes": 57980
+  "bytes": 58460
  },
  {
   "id": "veg_potato",
@@ -7221,7 +7329,7 @@
   "status": "INTEGRATED",
   "stage": 3,
   "stageName": "growing",
-  "polygons": 1714,
+  "polygons": 1734,
   "materials": 3,
   "textures": [],
   "uv": true,
@@ -7232,7 +7340,7 @@
    0.451,
    0.726
   ],
-  "bytes": 60940
+  "bytes": 62768
  },
  {
   "id": "veg_watermelon",
@@ -7242,7 +7350,7 @@
   "status": "INTEGRATED",
   "stage": 4,
   "stageName": "mature",
-  "polygons": 1996,
+  "polygons": 2006,
   "materials": 3,
   "textures": [],
   "uv": false,
@@ -7253,7 +7361,7 @@
    0.418,
    0.893
   ],
-  "bytes": 66360
+  "bytes": 66960
  },
  {
   "id": "flower_catnip",
@@ -7732,11 +7840,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.633,
+   0.66,
    0.583,
-   0.622
+   0.617
   ],
-  "bytes": 202720
+  "bytes": 201232
  },
  {
   "id": "sky_cloudberry",
@@ -7809,7 +7917,7 @@
   "status": "INTEGRATED",
   "stage": 3,
   "stageName": "growing",
-  "polygons": 3829,
+  "polygons": 3859,
   "materials": 3,
   "textures": [],
   "uv": true,
@@ -7820,7 +7928,7 @@
    1.206,
    0.467
   ],
-  "bytes": 135948
+  "bytes": 138428
  },
  {
   "id": "veg_cucumber",
@@ -7893,18 +8001,18 @@
   "status": "INTEGRATED",
   "stage": 3,
   "stageName": "growing",
-  "polygons": 3181,
+  "polygons": 3211,
   "materials": 3,
   "textures": [],
   "uv": true,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.48,
+   0.483,
    1.003,
    0.484
   ],
-  "bytes": 119756
+  "bytes": 121924
  },
  {
   "id": "veg_pepper",
@@ -7977,18 +8085,18 @@
   "status": "INTEGRATED",
   "stage": 3,
   "stageName": "growing",
-  "polygons": 2878,
+  "polygons": 2908,
   "materials": 3,
   "textures": [],
   "uv": true,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.483,
+   0.485,
    1.058,
    0.497
   ],
-  "bytes": 107608
+  "bytes": 109384
  },
  {
   "id": "veg_eggplant",
@@ -8229,18 +8337,18 @@
   "status": "INTEGRATED",
   "stage": 3,
   "stageName": "growing",
-  "polygons": 5684,
+  "polygons": 5714,
   "materials": 3,
   "textures": [],
   "uv": true,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.486,
+   0.485,
    1.203,
    0.486
   ],
-  "bytes": 228640
+  "bytes": 231144
  },
  {
   "id": "veg_bean",
@@ -8740,11 +8848,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.631,
-   0.72,
+   0.641,
+   0.678,
    0.639
   ],
-  "bytes": 91256
+  "bytes": 92656
  },
  {
   "id": "berry_gooseberry",
@@ -8992,11 +9100,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.641,
-   0.767,
+   0.645,
+   0.706,
    0.622
   ],
-  "bytes": 241584
+  "bytes": 242536
  },
  {
   "id": "berry_blackberry",
@@ -9244,11 +9352,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.63,
-   0.823,
+   0.638,
+   0.741,
    0.618
   ],
-  "bytes": 142516
+  "bytes": 143160
  },
  {
   "id": "berry_seabuckthorn",
@@ -9329,10 +9437,10 @@
   "skins": 0,
   "dimensions": [
    0.631,
-   0.873,
+   0.77,
    0.612
   ],
-  "bytes": 83760
+  "bytes": 83764
  },
  {
   "id": "berry_hazel",
@@ -9489,18 +9597,18 @@
   "status": "INTEGRATED",
   "stage": 3,
   "stageName": "growing",
-  "polygons": 3787,
+  "polygons": 3817,
   "materials": 3,
   "textures": [],
   "uv": true,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.479,
+   0.478,
    1.007,
    0.494
   ],
-  "bytes": 149932
+  "bytes": 151228
  },
  {
   "id": "veg_chili",
@@ -9741,7 +9849,7 @@
   "status": "INTEGRATED",
   "stage": 3,
   "stageName": "growing",
-  "polygons": 1714,
+  "polygons": 1734,
   "materials": 3,
   "textures": [],
   "uv": true,
@@ -9752,7 +9860,7 @@
    0.483,
    0.726
   ],
-  "bytes": 60176
+  "bytes": 62396
  },
  {
   "id": "veg_melon",
@@ -9762,7 +9870,7 @@
   "status": "INTEGRATED",
   "stage": 4,
   "stageName": "mature",
-  "polygons": 1632,
+  "polygons": 1642,
   "materials": 3,
   "textures": [],
   "uv": false,
@@ -9773,7 +9881,7 @@
    0.456,
    0.893
   ],
-  "bytes": 51508
+  "bytes": 52056
  },
  {
   "id": "veg_artichoke",
@@ -10336,11 +10444,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.626,
+   0.649,
    0.531,
    0.61
   ],
-  "bytes": 76532
+  "bytes": 76644
  },
  {
   "id": "berry_cranberry",
@@ -10840,11 +10948,11 @@
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.638,
+   0.642,
    0.544,
    0.619
   ],
-  "bytes": 89928
+  "bytes": 89728
  },
  {
   "id": "berry_lingonberry",
@@ -11337,7 +11445,7 @@
   "status": "VALIDATED",
   "stage": 3,
   "stageName": "growing",
-  "polygons": 1835,
+  "polygons": 1855,
   "materials": 3,
   "textures": [],
   "uv": true,
@@ -11348,7 +11456,7 @@
    0.542,
    0.726
   ],
-  "bytes": 66068
+  "bytes": 67924
  },
  {
   "id": "veg_goldpumpkin",
@@ -11358,7 +11466,7 @@
   "status": "VALIDATED",
   "stage": 4,
   "stageName": "mature",
-  "polygons": 1753,
+  "polygons": 1763,
   "materials": 3,
   "textures": [],
   "uv": false,
@@ -11369,7 +11477,7 @@
    0.556,
    0.893
   ],
-  "bytes": 57668
+  "bytes": 58128
  },
  {
   "id": "flower_bluerose",
@@ -13416,7 +13524,7 @@
   "status": "VALIDATED",
   "stage": 2,
   "stageName": "sprout",
-  "polygons": 740,
+  "polygons": 860,
   "materials": 2,
   "textures": [],
   "uv": true,
@@ -13427,7 +13535,7 @@
    0.902,
    0.616
   ],
-  "bytes": 28584
+  "bytes": 36112
  },
  {
   "id": "myth_yarnvine",
@@ -13437,7 +13545,7 @@
   "status": "VALIDATED",
   "stage": 3,
   "stageName": "growing",
-  "polygons": 5276,
+  "polygons": 5446,
   "materials": 2,
   "textures": [],
   "uv": true,
@@ -13448,7 +13556,7 @@
    1.045,
    0.729
   ],
-  "bytes": 253704
+  "bytes": 267072
  },
  {
   "id": "myth_yarnvine",
@@ -13458,7 +13566,7 @@
   "status": "VALIDATED",
   "stage": 4,
   "stageName": "mature",
-  "polygons": 8868,
+  "polygons": 9088,
   "materials": 2,
   "textures": [],
   "uv": true,
@@ -13466,10 +13574,10 @@
   "skins": 0,
   "dimensions": [
    0.784,
-   0.959,
+   0.961,
    0.793
   ],
-  "bytes": 449728
+  "bytes": 466476
  },
  {
   "id": "myth_mooncat",
@@ -13836,7 +13944,7 @@
   "status": "VALIDATED",
   "stage": 2,
   "stageName": "sprout",
-  "polygons": 1048,
+  "polygons": 1178,
   "materials": 3,
   "textures": [],
   "uv": false,
@@ -13847,7 +13955,7 @@
    0.894,
    0.64
   ],
-  "bytes": 35448
+  "bytes": 43736
  },
  {
   "id": "myth_lightlantern",
@@ -13857,7 +13965,7 @@
   "status": "VALIDATED",
   "stage": 3,
   "stageName": "growing",
-  "polygons": 2960,
+  "polygons": 3140,
   "materials": 3,
   "textures": [],
   "uv": false,
@@ -13868,7 +13976,7 @@
    1.046,
    0.751
   ],
-  "bytes": 96216
+  "bytes": 107548
  },
  {
   "id": "myth_lightlantern",
@@ -13878,7 +13986,7 @@
   "status": "VALIDATED",
   "stage": 4,
   "stageName": "mature",
-  "polygons": 3910,
+  "polygons": 4140,
   "materials": 3,
   "textures": [],
   "uv": false,
@@ -13886,10 +13994,10 @@
   "skins": 0,
   "dimensions": [
    0.804,
-   0.959,
+   0.96,
    0.814
   ],
-  "bytes": 123936
+  "bytes": 138364
  },
  {
   "id": "myth_lightlotus",
@@ -14172,7 +14280,7 @@
   "status": "VALIDATED",
   "stage": 2,
   "stageName": "sprout",
-  "polygons": 301,
+  "polygons": 452,
   "materials": 2,
   "textures": [],
   "uv": true,
@@ -14180,10 +14288,10 @@
   "skins": 0,
   "dimensions": [
    0.467,
-   0.527,
+   0.501,
    0.465
   ],
-  "bytes": 14932
+  "bytes": 23808
  },
  {
   "id": "fly_feju_1",
@@ -14193,18 +14301,18 @@
   "status": "VALIDATED",
   "stage": 3,
   "stageName": "growing",
-  "polygons": 2202,
+  "polygons": 3634,
   "materials": 4,
   "textures": [],
   "uv": false,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.584,
+   0.594,
    0.751,
-   0.574
+   0.55
   ],
-  "bytes": 96164
+  "bytes": 160152
  },
  {
   "id": "fly_feju_1",
@@ -14214,18 +14322,18 @@
   "status": "VALIDATED",
   "stage": 4,
   "stageName": "mature",
-  "polygons": 2206,
+  "polygons": 5698,
   "materials": 4,
   "textures": [],
   "uv": false,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.677,
-   0.745,
-   0.634
+   0.723,
+   0.716,
+   0.731
   ],
-  "bytes": 88084
+  "bytes": 299600
  },
  {
   "id": "fly_feju_2",
@@ -14256,18 +14364,18 @@
   "status": "VALIDATED",
   "stage": 2,
   "stageName": "sprout",
-  "polygons": 876,
+  "polygons": 972,
   "materials": 2,
   "textures": [],
   "uv": true,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.467,
-   0.424,
-   0.465
+   0.527,
+   0.491,
+   0.482
   ],
-  "bytes": 32092
+  "bytes": 42472
  },
  {
   "id": "fly_feju_2",
@@ -14277,18 +14385,18 @@
   "status": "VALIDATED",
   "stage": 3,
   "stageName": "growing",
-  "polygons": 1718,
-  "materials": 2,
+  "polygons": 3952,
+  "materials": 3,
   "textures": [],
-  "uv": true,
+  "uv": false,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.636,
-   0.655,
-   0.656
+   0.976,
+   0.85,
+   1.006
   ],
-  "bytes": 63168
+  "bytes": 174152
  },
  {
   "id": "fly_feju_2",
@@ -14298,18 +14406,18 @@
   "status": "VALIDATED",
   "stage": 4,
   "stageName": "mature",
-  "polygons": 2325,
-  "materials": 2,
+  "polygons": 4536,
+  "materials": 3,
   "textures": [],
   "uv": false,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.789,
-   0.713,
-   0.829
+   1.363,
+   1.051,
+   1.544
   ],
-  "bytes": 78104
+  "bytes": 187256
  },
  {
   "id": "fly_feju_3",
@@ -14340,7 +14448,7 @@
   "status": "VALIDATED",
   "stage": 2,
   "stageName": "sprout",
-  "polygons": 1154,
+  "polygons": 2495,
   "materials": 2,
   "textures": [],
   "uv": true,
@@ -14348,10 +14456,10 @@
   "skins": 0,
   "dimensions": [
    0.467,
-   0.651,
+   0.655,
    0.465
   ],
-  "bytes": 43700
+  "bytes": 98588
  },
  {
   "id": "fly_feju_3",
@@ -14361,18 +14469,18 @@
   "status": "VALIDATED",
   "stage": 3,
   "stageName": "growing",
-  "polygons": 1622,
+  "polygons": 3477,
   "materials": 3,
   "textures": [],
   "uv": false,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.735,
-   1.004,
-   0.742
+   0.733,
+   1.047,
+   0.74
   ],
-  "bytes": 60792
+  "bytes": 134624
  },
  {
   "id": "fly_feju_3",
@@ -14382,18 +14490,18 @@
   "status": "VALIDATED",
   "stage": 4,
   "stageName": "mature",
-  "polygons": 1754,
+  "polygons": 3397,
   "materials": 3,
   "textures": [],
   "uv": false,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.902,
-   1.071,
-   0.935
+   0.916,
+   1.13,
+   0.925
   ],
-  "bytes": 68320
+  "bytes": 128232
  },
  {
   "id": "fly_sunu_1",
@@ -14424,18 +14532,18 @@
   "status": "VALIDATED",
   "stage": 2,
   "stageName": "sprout",
-  "polygons": 301,
+  "polygons": 688,
   "materials": 2,
   "textures": [],
   "uv": true,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.467,
-   0.527,
-   0.465
+   0.536,
+   0.592,
+   0.489
   ],
-  "bytes": 14932
+  "bytes": 35248
  },
  {
   "id": "fly_sunu_1",
@@ -14445,18 +14553,18 @@
   "status": "VALIDATED",
   "stage": 3,
   "stageName": "growing",
-  "polygons": 1616,
-  "materials": 3,
+  "polygons": 2148,
+  "materials": 2,
   "textures": [],
   "uv": true,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.596,
-   0.901,
-   0.574
+   0.662,
+   0.873,
+   0.592
   ],
-  "bytes": 67200
+  "bytes": 71360
  },
  {
   "id": "fly_sunu_1",
@@ -14466,18 +14574,18 @@
   "status": "VALIDATED",
   "stage": 4,
   "stageName": "mature",
-  "polygons": 1990,
+  "polygons": 3228,
   "materials": 3,
   "textures": [],
-  "uv": false,
+  "uv": true,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.723,
-   1.019,
-   0.656
+   0.827,
+   1.126,
+   0.715
   ],
-  "bytes": 77684
+  "bytes": 125992
  },
  {
   "id": "fly_sunu_2",
@@ -14508,7 +14616,7 @@
   "status": "VALIDATED",
   "stage": 2,
   "stageName": "sprout",
-  "polygons": 876,
+  "polygons": 1312,
   "materials": 2,
   "textures": [],
   "uv": true,
@@ -14516,10 +14624,10 @@
   "skins": 0,
   "dimensions": [
    0.467,
-   0.424,
+   0.384,
    0.465
   ],
-  "bytes": 32092
+  "bytes": 48724
  },
  {
   "id": "fly_sunu_2",
@@ -14529,18 +14637,18 @@
   "status": "VALIDATED",
   "stage": 3,
   "stageName": "growing",
-  "polygons": 2002,
-  "materials": 3,
+  "polygons": 6556,
+  "materials": 2,
   "textures": [],
   "uv": true,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.639,
-   0.615,
-   0.653
+   0.815,
+   0.569,
+   0.694
   ],
-  "bytes": 95844
+  "bytes": 335748
  },
  {
   "id": "fly_sunu_2",
@@ -14550,18 +14658,18 @@
   "status": "VALIDATED",
   "stage": 4,
   "stageName": "mature",
-  "polygons": 3061,
-  "materials": 3,
+  "polygons": 5852,
+  "materials": 2,
   "textures": [],
-  "uv": false,
+  "uv": true,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.778,
-   0.6,
-   0.836
+   0.999,
+   0.575,
+   0.864
   ],
-  "bytes": 156032
+  "bytes": 295208
  },
  {
   "id": "fly_sunu_3",
@@ -14592,7 +14700,7 @@
   "status": "VALIDATED",
   "stage": 2,
   "stageName": "sprout",
-  "polygons": 1154,
+  "polygons": 2097,
   "materials": 2,
   "textures": [],
   "uv": true,
@@ -14600,10 +14708,10 @@
   "skins": 0,
   "dimensions": [
    0.467,
-   0.651,
+   0.646,
    0.465
   ],
-  "bytes": 43560
+  "bytes": 82216
  },
  {
   "id": "fly_sunu_3",
@@ -14613,18 +14721,18 @@
   "status": "VALIDATED",
   "stage": 3,
   "stageName": "growing",
-  "polygons": 2280,
+  "polygons": 4564,
   "materials": 3,
   "textures": [],
   "uv": true,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.735,
-   1.004,
-   0.742
+   0.781,
+   1.028,
+   0.771
   ],
-  "bytes": 85996
+  "bytes": 194868
  },
  {
   "id": "fly_sunu_3",
@@ -14634,18 +14742,18 @@
   "status": "VALIDATED",
   "stage": 4,
   "stageName": "mature",
-  "polygons": 3162,
+  "polygons": 3907,
   "materials": 3,
   "textures": [],
   "uv": true,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.916,
-   1.071,
-   0.944
+   0.923,
+   1.087,
+   0.927
   ],
-  "bytes": 133176
+  "bytes": 156772
  },
  {
   "id": "fly_kaciu_1",
@@ -14676,18 +14784,18 @@
   "status": "VALIDATED",
   "stage": 2,
   "stageName": "sprout",
-  "polygons": 301,
+  "polygons": 720,
   "materials": 2,
   "textures": [],
   "uv": true,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.467,
-   0.527,
+   0.566,
+   0.565,
    0.465
   ],
-  "bytes": 14932
+  "bytes": 39716
  },
  {
   "id": "fly_kaciu_1",
@@ -14697,18 +14805,18 @@
   "status": "VALIDATED",
   "stage": 3,
   "stageName": "growing",
-  "polygons": 1514,
+  "polygons": 2104,
   "materials": 2,
   "textures": [],
   "uv": true,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.589,
-   0.847,
-   0.574
+   0.661,
+   0.87,
+   0.522
   ],
-  "bytes": 80208
+  "bytes": 100256
  },
  {
   "id": "fly_kaciu_1",
@@ -14718,18 +14826,18 @@
   "status": "VALIDATED",
   "stage": 4,
   "stageName": "mature",
-  "polygons": 1470,
+  "polygons": 2120,
   "materials": 2,
   "textures": [],
-  "uv": false,
+  "uv": true,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.701,
-   0.92,
-   0.634
+   0.801,
+   0.939,
+   0.617
   ],
-  "bytes": 61312
+  "bytes": 99332
  },
  {
   "id": "fly_kaciu_2",
@@ -14760,7 +14868,7 @@
   "status": "VALIDATED",
   "stage": 2,
   "stageName": "sprout",
-  "polygons": 876,
+  "polygons": 1304,
   "materials": 2,
   "textures": [],
   "uv": true,
@@ -14768,10 +14876,10 @@
   "skins": 0,
   "dimensions": [
    0.467,
-   0.424,
+   0.352,
    0.465
   ],
-  "bytes": 32092
+  "bytes": 69440
  },
  {
   "id": "fly_kaciu_2",
@@ -14781,18 +14889,18 @@
   "status": "VALIDATED",
   "stage": 3,
   "stageName": "growing",
-  "polygons": 4412,
+  "polygons": 2488,
   "materials": 2,
   "textures": [],
   "uv": true,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.639,
-   0.615,
-   0.661
+   0.79,
+   0.62,
+   0.79
   ],
-  "bytes": 197628
+  "bytes": 129312
  },
  {
   "id": "fly_kaciu_2",
@@ -14802,18 +14910,18 @@
   "status": "VALIDATED",
   "stage": 4,
   "stageName": "mature",
-  "polygons": 9188,
+  "polygons": 2776,
   "materials": 2,
   "textures": [],
-  "uv": false,
+  "uv": true,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.778,
-   0.623,
-   0.864
+   1.001,
+   0.636,
+   0.987
   ],
-  "bytes": 350660
+  "bytes": 145936
  },
  {
   "id": "fly_kaciu_3",
@@ -14844,18 +14952,18 @@
   "status": "VALIDATED",
   "stage": 2,
   "stageName": "sprout",
-  "polygons": 1154,
+  "polygons": 2312,
   "materials": 2,
   "textures": [],
   "uv": true,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.467,
-   0.651,
-   0.465
+   0.49,
+   0.645,
+   0.471
   ],
-  "bytes": 43560
+  "bytes": 89516
  },
  {
   "id": "fly_kaciu_3",
@@ -14865,18 +14973,18 @@
   "status": "VALIDATED",
   "stage": 3,
   "stageName": "growing",
-  "polygons": 3750,
-  "materials": 2,
+  "polygons": 4416,
+  "materials": 3,
   "textures": [],
   "uv": true,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.735,
-   1.004,
-   0.806
+   0.84,
+   1.006,
+   0.802
   ],
-  "bytes": 146876
+  "bytes": 211504
  },
  {
   "id": "fly_kaciu_3",
@@ -14886,18 +14994,18 @@
   "status": "VALIDATED",
   "stage": 4,
   "stageName": "mature",
-  "polygons": 5990,
-  "materials": 2,
+  "polygons": 4656,
+  "materials": 3,
   "textures": [],
   "uv": true,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.012,
-   1.071,
-   1.108
+   1.05,
+   1.047,
+   1.005
   ],
-  "bytes": 269152
+  "bytes": 210712
  },
  {
   "id": "fly_ledo_1",
@@ -14928,18 +15036,18 @@
   "status": "VALIDATED",
   "stage": 2,
   "stageName": "sprout",
-  "polygons": 301,
-  "materials": 2,
+  "polygons": 788,
+  "materials": 3,
   "textures": [],
-  "uv": true,
+  "uv": false,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.467,
-   0.527,
-   0.465
+   0.574,
+   0.601,
+   0.493
   ],
-  "bytes": 14988
+  "bytes": 36816
  },
  {
   "id": "fly_ledo_1",
@@ -14949,18 +15057,18 @@
   "status": "VALIDATED",
   "stage": 3,
   "stageName": "growing",
-  "polygons": 1706,
-  "materials": 3,
+  "polygons": 2932,
+  "materials": 4,
   "textures": [],
   "uv": false,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.589,
-   0.892,
-   0.574
+   0.659,
+   1.051,
+   0.497
   ],
-  "bytes": 71400
+  "bytes": 168300
  },
  {
   "id": "fly_ledo_1",
@@ -14970,18 +15078,18 @@
   "status": "VALIDATED",
   "stage": 4,
   "stageName": "mature",
-  "polygons": 1662,
-  "materials": 3,
+  "polygons": 2856,
+  "materials": 4,
   "textures": [],
   "uv": false,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.701,
-   1.001,
-   0.634
+   0.798,
+   1.168,
+   0.572
   ],
-  "bytes": 55632
+  "bytes": 161848
  },
  {
   "id": "fly_ledo_2",
@@ -15012,7 +15120,7 @@
   "status": "VALIDATED",
   "stage": 2,
   "stageName": "sprout",
-  "polygons": 876,
+  "polygons": 1888,
   "materials": 2,
   "textures": [],
   "uv": true,
@@ -15020,10 +15128,10 @@
   "skins": 0,
   "dimensions": [
    0.467,
-   0.424,
+   0.41,
    0.465
   ],
-  "bytes": 32092
+  "bytes": 75380
  },
  {
   "id": "fly_ledo_2",
@@ -15033,18 +15141,18 @@
   "status": "VALIDATED",
   "stage": 3,
   "stageName": "growing",
-  "polygons": 1980,
+  "polygons": 4282,
   "materials": 3,
   "textures": [],
-  "uv": false,
+  "uv": true,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.639,
-   0.632,
-   0.653
+   0.595,
+   0.667,
+   0.608
   ],
-  "bytes": 81240
+  "bytes": 185604
  },
  {
   "id": "fly_ledo_2",
@@ -15054,18 +15162,18 @@
   "status": "VALIDATED",
   "stage": 4,
   "stageName": "mature",
-  "polygons": 3926,
+  "polygons": 4454,
   "materials": 3,
   "textures": [],
   "uv": false,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.778,
-   0.68,
-   0.847
+   0.745,
+   0.719,
+   0.758
   ],
-  "bytes": 155068
+  "bytes": 174744
  },
  {
   "id": "fly_ledo_3",
@@ -15096,18 +15204,18 @@
   "status": "VALIDATED",
   "stage": 2,
   "stageName": "sprout",
-  "polygons": 1154,
-  "materials": 2,
+  "polygons": 1244,
+  "materials": 3,
   "textures": [],
-  "uv": true,
+  "uv": false,
   "animations": [],
   "skins": 0,
   "dimensions": [
    0.467,
-   0.651,
+   0.751,
    0.465
   ],
-  "bytes": 43700
+  "bytes": 71740
  },
  {
   "id": "fly_ledo_3",
@@ -15117,18 +15225,18 @@
   "status": "VALIDATED",
   "stage": 3,
   "stageName": "growing",
-  "polygons": 2047,
+  "polygons": 1868,
   "materials": 3,
   "textures": [],
   "uv": false,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.766,
-   1.034,
-   0.757
+   0.757,
+   1.196,
+   0.746
   ],
-  "bytes": 81128
+  "bytes": 104076
  },
  {
   "id": "fly_ledo_3",
@@ -15138,18 +15246,18 @@
   "status": "VALIDATED",
   "stage": 4,
   "stageName": "mature",
-  "polygons": 2220,
-  "materials": 3,
+  "polygons": 3248,
+  "materials": 4,
   "textures": [],
   "uv": false,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.946,
-   1.11,
-   0.953
+   0.932,
+   1.42,
+   0.917
   ],
-  "bytes": 88880
+  "bytes": 180852
  },
  {
   "id": "fly_raganu_1",
@@ -15180,7 +15288,7 @@
   "status": "VALIDATED",
   "stage": 2,
   "stageName": "sprout",
-  "polygons": 301,
+  "polygons": 560,
   "materials": 2,
   "textures": [],
   "uv": true,
@@ -15188,10 +15296,10 @@
   "skins": 0,
   "dimensions": [
    0.467,
-   0.527,
+   0.61,
    0.465
   ],
-  "bytes": 14932
+  "bytes": 27224
  },
  {
   "id": "fly_raganu_1",
@@ -15201,18 +15309,18 @@
   "status": "VALIDATED",
   "stage": 3,
   "stageName": "growing",
-  "polygons": 2122,
+  "polygons": 2192,
   "materials": 3,
   "textures": [],
   "uv": false,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.584,
-   0.862,
-   0.574
+   0.617,
+   0.944,
+   0.534
   ],
-  "bytes": 50896
+  "bytes": 61124
  },
  {
   "id": "fly_raganu_1",
@@ -15222,18 +15330,18 @@
   "status": "VALIDATED",
   "stage": 4,
   "stageName": "mature",
-  "polygons": 2078,
+  "polygons": 2132,
   "materials": 3,
   "textures": [],
   "uv": false,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.677,
-   0.946,
-   0.634
+   0.781,
+   0.959,
+   0.645
   ],
-  "bytes": 45880
+  "bytes": 51820
  },
  {
   "id": "fly_raganu_2",
@@ -15264,18 +15372,18 @@
   "status": "VALIDATED",
   "stage": 2,
   "stageName": "sprout",
-  "polygons": 876,
+  "polygons": 758,
   "materials": 2,
   "textures": [],
   "uv": true,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.467,
-   0.424,
+   0.474,
+   0.364,
    0.465
   ],
-  "bytes": 32092
+  "bytes": 44648
  },
  {
   "id": "fly_raganu_2",
@@ -15285,18 +15393,18 @@
   "status": "VALIDATED",
   "stage": 3,
   "stageName": "growing",
-  "polygons": 3960,
+  "polygons": 4462,
   "materials": 3,
   "textures": [],
-  "uv": false,
+  "uv": true,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.639,
-   0.62,
-   0.68
+   0.795,
+   0.507,
+   0.814
   ],
-  "bytes": 165560
+  "bytes": 193484
  },
  {
   "id": "fly_raganu_2",
@@ -15306,18 +15414,18 @@
   "status": "VALIDATED",
   "stage": 4,
   "stageName": "mature",
-  "polygons": 7409,
-  "materials": 3,
+  "polygons": 4630,
+  "materials": 4,
   "textures": [],
   "uv": false,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   1.199,
-   0.657,
-   1.193
+   0.994,
+   0.437,
+   1.017
   ],
-  "bytes": 267676
+  "bytes": 187960
  },
  {
   "id": "fly_raganu_3",
@@ -15348,7 +15456,7 @@
   "status": "VALIDATED",
   "stage": 2,
   "stageName": "sprout",
-  "polygons": 1154,
+  "polygons": 1003,
   "materials": 2,
   "textures": [],
   "uv": true,
@@ -15356,10 +15464,10 @@
   "skins": 0,
   "dimensions": [
    0.467,
-   0.651,
+   0.56,
    0.465
   ],
-  "bytes": 43504
+  "bytes": 50344
  },
  {
   "id": "fly_raganu_3",
@@ -15369,18 +15477,18 @@
   "status": "VALIDATED",
   "stage": 3,
   "stageName": "growing",
-  "polygons": 1962,
-  "materials": 3,
+  "polygons": 2073,
+  "materials": 2,
   "textures": [],
-  "uv": false,
+  "uv": true,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.735,
-   1.008,
-   0.742
+   0.683,
+   0.933,
+   0.619
   ],
-  "bytes": 69916
+  "bytes": 109880
  },
  {
   "id": "fly_raganu_3",
@@ -15390,18 +15498,18 @@
   "status": "VALIDATED",
   "stage": 4,
   "stageName": "mature",
-  "polygons": 2414,
+  "polygons": 2509,
   "materials": 3,
   "textures": [],
   "uv": false,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.902,
-   1.17,
-   0.945
+   0.886,
+   1.12,
+   0.803
   ],
-  "bytes": 87812
+  "bytes": 117224
  },
  {
   "id": "fly_kosmoso_1",
@@ -15432,18 +15540,18 @@
   "status": "VALIDATED",
   "stage": 2,
   "stageName": "sprout",
-  "polygons": 301,
-  "materials": 2,
+  "polygons": 566,
+  "materials": 4,
   "textures": [],
-  "uv": true,
+  "uv": false,
   "animations": [],
   "skins": 0,
   "dimensions": [
    0.467,
-   0.527,
+   0.591,
    0.465
   ],
-  "bytes": 14936
+  "bytes": 27540
  },
  {
   "id": "fly_kosmoso_1",
@@ -15453,18 +15561,18 @@
   "status": "VALIDATED",
   "stage": 3,
   "stageName": "growing",
-  "polygons": 822,
-  "materials": 3,
+  "polygons": 704,
+  "materials": 4,
   "textures": [],
   "uv": false,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.584,
-   0.928,
-   0.589
+   0.623,
+   0.972,
+   0.567
   ],
-  "bytes": 29264
+  "bytes": 34064
  },
  {
   "id": "fly_kosmoso_1",
@@ -15474,18 +15582,18 @@
   "status": "VALIDATED",
   "stage": 4,
   "stageName": "mature",
-  "polygons": 862,
-  "materials": 3,
+  "polygons": 672,
+  "materials": 4,
   "textures": [],
   "uv": false,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.677,
-   1.018,
-   0.691
+   0.707,
+   1.06,
+   0.757
   ],
-  "bytes": 25620
+  "bytes": 28144
  },
  {
   "id": "fly_kosmoso_2",
@@ -15516,7 +15624,7 @@
   "status": "VALIDATED",
   "stage": 2,
   "stageName": "sprout",
-  "polygons": 876,
+  "polygons": 1726,
   "materials": 2,
   "textures": [],
   "uv": true,
@@ -15524,10 +15632,10 @@
   "skins": 0,
   "dimensions": [
    0.467,
-   0.424,
+   0.561,
    0.465
   ],
-  "bytes": 32092
+  "bytes": 79832
  },
  {
   "id": "fly_kosmoso_2",
@@ -15537,18 +15645,18 @@
   "status": "VALIDATED",
   "stage": 3,
   "stageName": "growing",
-  "polygons": 2180,
+  "polygons": 3206,
   "materials": 3,
   "textures": [],
-  "uv": true,
+  "uv": false,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.639,
-   0.615,
-   0.677
+   0.55,
+   0.907,
+   0.7
   ],
-  "bytes": 99372
+  "bytes": 159176
  },
  {
   "id": "fly_kosmoso_2",
@@ -15558,18 +15666,18 @@
   "status": "VALIDATED",
   "stage": 4,
   "stageName": "mature",
-  "polygons": 4160,
+  "polygons": 3242,
   "materials": 3,
   "textures": [],
   "uv": false,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.836,
-   0.599,
-   0.897
+   0.718,
+   0.949,
+   0.957
   ],
-  "bytes": 180012
+  "bytes": 154616
  },
  {
   "id": "fly_kosmoso_3",
@@ -15600,7 +15708,7 @@
   "status": "VALIDATED",
   "stage": 2,
   "stageName": "sprout",
-  "polygons": 1154,
+  "polygons": 4314,
   "materials": 2,
   "textures": [],
   "uv": true,
@@ -15608,10 +15716,10 @@
   "skins": 0,
   "dimensions": [
    0.467,
-   0.651,
-   0.465
+   0.628,
+   0.49
   ],
-  "bytes": 43756
+  "bytes": 154784
  },
  {
   "id": "fly_kosmoso_3",
@@ -15621,18 +15729,18 @@
   "status": "VALIDATED",
   "stage": 3,
   "stageName": "growing",
-  "polygons": 2065,
+  "polygons": 4625,
   "materials": 3,
   "textures": [],
   "uv": false,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.766,
-   1.034,
-   0.757
+   0.815,
+   1.092,
+   0.826
   ],
-  "bytes": 84404
+  "bytes": 172264
  },
  {
   "id": "fly_kosmoso_3",
@@ -15642,18 +15750,18 @@
   "status": "VALIDATED",
   "stage": 4,
   "stageName": "mature",
-  "polygons": 2256,
+  "polygons": 4995,
   "materials": 3,
   "textures": [],
   "uv": false,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.946,
-   1.11,
-   0.953
+   1.019,
+   1.224,
+   1.027
   ],
-  "bytes": 95368
+  "bytes": 175796
  },
  {
   "id": "fly_undiniu_1",
@@ -15684,7 +15792,7 @@
   "status": "VALIDATED",
   "stage": 2,
   "stageName": "sprout",
-  "polygons": 301,
+  "polygons": 1180,
   "materials": 2,
   "textures": [],
   "uv": true,
@@ -15692,10 +15800,10 @@
   "skins": 0,
   "dimensions": [
    0.467,
-   0.527,
+   0.51,
    0.465
   ],
-  "bytes": 14964
+  "bytes": 72376
  },
  {
   "id": "fly_undiniu_1",
@@ -15705,18 +15813,18 @@
   "status": "VALIDATED",
   "stage": 3,
   "stageName": "growing",
-  "polygons": 4682,
-  "materials": 2,
+  "polygons": 3130,
+  "materials": 3,
   "textures": [],
   "uv": true,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.593,
-   0.855,
-   0.574
+   0.538,
+   0.769,
+   0.478
   ],
-  "bytes": 296968
+  "bytes": 202096
  },
  {
   "id": "fly_undiniu_1",
@@ -15726,18 +15834,18 @@
   "status": "VALIDATED",
   "stage": 4,
   "stageName": "mature",
-  "polygons": 4638,
-  "materials": 2,
+  "polygons": 3054,
+  "materials": 3,
   "textures": [],
   "uv": false,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.711,
-   0.909,
-   0.634
+   0.738,
+   0.758,
+   0.527
   ],
-  "bytes": 226796
+  "bytes": 155168
  },
  {
   "id": "fly_undiniu_2",
@@ -15768,7 +15876,7 @@
   "status": "VALIDATED",
   "stage": 2,
   "stageName": "sprout",
-  "polygons": 876,
+  "polygons": 420,
   "materials": 2,
   "textures": [],
   "uv": true,
@@ -15776,10 +15884,10 @@
   "skins": 0,
   "dimensions": [
    0.467,
-   0.424,
+   0.44,
    0.465
   ],
-  "bytes": 32092
+  "bytes": 21652
  },
  {
   "id": "fly_undiniu_2",
@@ -15789,18 +15897,18 @@
   "status": "VALIDATED",
   "stage": 3,
   "stageName": "growing",
-  "polygons": 2260,
-  "materials": 3,
+  "polygons": 3132,
+  "materials": 2,
   "textures": [],
   "uv": true,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.639,
-   0.615,
-   0.67
+   0.625,
+   0.643,
+   0.605
   ],
-  "bytes": 73444
+  "bytes": 103416
  },
  {
   "id": "fly_undiniu_2",
@@ -15810,18 +15918,18 @@
   "status": "VALIDATED",
   "stage": 4,
   "stageName": "mature",
-  "polygons": 3584,
-  "materials": 2,
+  "polygons": 3520,
+  "materials": 3,
   "textures": [],
   "uv": true,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.787,
-   0.615,
-   0.882
+   0.874,
+   0.692,
+   0.817
   ],
-  "bytes": 110924
+  "bytes": 122320
  },
  {
   "id": "fly_undiniu_3",
@@ -15852,7 +15960,7 @@
   "status": "VALIDATED",
   "stage": 2,
   "stageName": "sprout",
-  "polygons": 1154,
+  "polygons": 1728,
   "materials": 2,
   "textures": [],
   "uv": true,
@@ -15860,10 +15968,10 @@
   "skins": 0,
   "dimensions": [
    0.467,
-   0.651,
+   0.721,
    0.465
   ],
-  "bytes": 43784
+  "bytes": 92324
  },
  {
   "id": "fly_undiniu_3",
@@ -15873,18 +15981,18 @@
   "status": "VALIDATED",
   "stage": 3,
   "stageName": "growing",
-  "polygons": 2210,
-  "materials": 4,
+  "polygons": 3328,
+  "materials": 2,
   "textures": [],
-  "uv": false,
+  "uv": true,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.735,
-   1.004,
-   0.746
+   0.689,
+   1.142,
+   0.695
   ],
-  "bytes": 77628
+  "bytes": 186380
  },
  {
   "id": "fly_undiniu_3",
@@ -15894,18 +16002,18 @@
   "status": "VALIDATED",
   "stage": 4,
   "stageName": "mature",
-  "polygons": 4106,
-  "materials": 4,
+  "polygons": 3248,
+  "materials": 2,
   "textures": [],
   "uv": false,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.938,
-   1.071,
-   0.975
+   0.861,
+   1.231,
+   0.869
   ],
-  "bytes": 156624
+  "bytes": 166312
  },
  {
   "id": "fly_drakonu_1",
@@ -15936,18 +16044,18 @@
   "status": "VALIDATED",
   "stage": 2,
   "stageName": "sprout",
-  "polygons": 301,
+  "polygons": 686,
   "materials": 2,
   "textures": [],
   "uv": true,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.467,
-   0.527,
-   0.465
+   0.517,
+   0.561,
+   0.485
   ],
-  "bytes": 14964
+  "bytes": 35532
  },
  {
   "id": "fly_drakonu_1",
@@ -15957,18 +16065,18 @@
   "status": "VALIDATED",
   "stage": 3,
   "stageName": "growing",
-  "polygons": 818,
+  "polygons": 1530,
   "materials": 3,
   "textures": [],
   "uv": false,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.584,
-   0.835,
-   0.574
+   0.588,
+   0.936,
+   0.55
   ],
-  "bytes": 25200
+  "bytes": 61688
  },
  {
   "id": "fly_drakonu_1",
@@ -15978,7 +16086,7 @@
   "status": "VALIDATED",
   "stage": 4,
   "stageName": "mature",
-  "polygons": 1266,
+  "polygons": 1618,
   "materials": 3,
   "textures": [],
   "uv": false,
@@ -15986,10 +16094,10 @@
   "skins": 0,
   "dimensions": [
    0.677,
-   0.898,
-   0.634
+   1.063,
+   0.643
   ],
-  "bytes": 28084
+  "bytes": 52708
  },
  {
   "id": "fly_drakonu_2",
@@ -16020,18 +16128,18 @@
   "status": "VALIDATED",
   "stage": 2,
   "stageName": "sprout",
-  "polygons": 876,
+  "polygons": 1335,
   "materials": 2,
   "textures": [],
   "uv": true,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.467,
-   0.424,
-   0.465
+   0.511,
+   0.434,
+   0.515
   ],
-  "bytes": 32092
+  "bytes": 68616
  },
  {
   "id": "fly_drakonu_2",
@@ -16041,18 +16149,18 @@
   "status": "VALIDATED",
   "stage": 3,
   "stageName": "growing",
-  "polygons": 1460,
-  "materials": 3,
+  "polygons": 3279,
+  "materials": 2,
   "textures": [],
   "uv": true,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.639,
-   0.615,
-   0.653
+   0.909,
+   0.63,
+   0.915
   ],
-  "bytes": 50864
+  "bytes": 169228
  },
  {
   "id": "fly_drakonu_2",
@@ -16062,18 +16170,18 @@
   "status": "VALIDATED",
   "stage": 4,
   "stageName": "mature",
-  "polygons": 2216,
+  "polygons": 3199,
   "materials": 2,
   "textures": [],
   "uv": true,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.778,
-   0.616,
-   0.848
+   1.136,
+   0.6,
+   1.143
   ],
-  "bytes": 80216
+  "bytes": 163928
  },
  {
   "id": "fly_drakonu_3",
@@ -16104,7 +16212,7 @@
   "status": "VALIDATED",
   "stage": 2,
   "stageName": "sprout",
-  "polygons": 1154,
+  "polygons": 873,
   "materials": 2,
   "textures": [],
   "uv": true,
@@ -16112,10 +16220,10 @@
   "skins": 0,
   "dimensions": [
    0.467,
-   0.651,
+   0.802,
    0.465
   ],
-  "bytes": 43504
+  "bytes": 38488
  },
  {
   "id": "fly_drakonu_3",
@@ -16125,18 +16233,18 @@
   "status": "VALIDATED",
   "stage": 3,
   "stageName": "growing",
-  "polygons": 2418,
+  "polygons": 1781,
   "materials": 3,
   "textures": [],
   "uv": false,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.749,
-   1.004,
-   0.765
+   0.781,
+   1.287,
+   0.776
   ],
-  "bytes": 97440
+  "bytes": 76496
  },
  {
   "id": "fly_drakonu_3",
@@ -16146,18 +16254,18 @@
   "status": "VALIDATED",
   "stage": 4,
   "stageName": "mature",
-  "polygons": 4190,
+  "polygons": 1757,
   "materials": 3,
   "textures": [],
   "uv": false,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.967,
-   1.071,
-   1.013
+   0.976,
+   1.436,
+   0.969
   ],
-  "bytes": 155952
+  "bytes": 72400
  },
  {
   "id": "hen",
@@ -16320,6 +16428,44 @@
    0.214
   ],
   "bytes": 26492
+ },
+ {
+  "id": "horse",
+  "category": "animal",
+  "path": "assets3d/animals/horses/horse.glb",
+  "priority": 3,
+  "status": "VALIDATED",
+  "polygons": 2398,
+  "materials": 1,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.369,
+   0.884,
+   0.984
+  ],
+  "bytes": 131252
+ },
+ {
+  "id": "alpaca",
+  "category": "animal",
+  "path": "assets3d/animals/alpacas/alpaca.glb",
+  "priority": 3,
+  "status": "VALIDATED",
+  "polygons": 3124,
+  "materials": 1,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.351,
+   0.752,
+   0.686
+  ],
+  "bytes": 179688
  },
  {
   "id": "kiddie_pool",
@@ -17348,18 +17494,20 @@
   "priority": 3,
   "status": "VALIDATED",
   "wu": 66,
-  "polygons": 970,
+  "polygons": 3284,
   "materials": 4,
-  "textures": [],
+  "textures": [
+   "../materials/leaf.png"
+  ],
   "uv": false,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.912,
-   0.92,
-   0.72
+   0.825,
+   1.035,
+   0.753
   ],
-  "bytes": 45476
+  "bytes": 186120
  },
  {
   "id": "kaulo_statula",
@@ -17368,18 +17516,20 @@
   "priority": 3,
   "status": "VALIDATED",
   "wu": 60,
-  "polygons": 488,
+  "polygons": 4152,
   "materials": 3,
-  "textures": [],
+  "textures": [
+   "../materials/leaf.png"
+  ],
   "uv": false,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.571,
-   0.972,
-   0.5
+   0.88,
+   0.993,
+   0.923
   ],
-  "bytes": 26564
+  "bytes": 251128
  },
  {
   "id": "kamuoliu_kalnas",
@@ -17388,18 +17538,18 @@
   "priority": 3,
   "status": "VALIDATED",
   "wu": 66,
-  "polygons": 4886,
+  "polygons": 2256,
   "materials": 1,
   "textures": [],
-  "uv": false,
+  "uv": true,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.863,
-   0.85,
-   0.796
+   0.933,
+   0.89,
+   0.873
   ],
-  "bytes": 208528
+  "bytes": 129964
  },
  {
   "id": "sniego_senis",
@@ -17408,18 +17558,18 @@
   "priority": 3,
   "status": "VALIDATED",
   "wu": 64,
-  "polygons": 1310,
-  "materials": 1,
+  "polygons": 2591,
+  "materials": 2,
   "textures": [],
-  "uv": false,
+  "uv": true,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.853,
-   1.14,
-   0.55
+   0.911,
+   1.104,
+   0.92
   ],
-  "bytes": 52560
+  "bytes": 154252
  },
  {
   "id": "raganos_kepure",
@@ -17428,18 +17578,18 @@
   "priority": 3,
   "status": "VALIDATED",
   "wu": 66,
-  "polygons": 1210,
-  "materials": 4,
+  "polygons": 3454,
+  "materials": 2,
   "textures": [],
   "uv": false,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.888,
-   0.805,
-   0.88
+   0.96,
+   0.829,
+   0.999
   ],
-  "bytes": 55464
+  "bytes": 191296
  },
  {
   "id": "planeta",
@@ -17448,18 +17598,18 @@
   "priority": 3,
   "status": "VALIDATED",
   "wu": 66,
-  "polygons": 1228,
-  "materials": 3,
+  "polygons": 2014,
+  "materials": 2,
   "textures": [],
   "uv": false,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.975,
-   0.95,
-   0.827
+   1.006,
+   1.05,
+   0.89
   ],
-  "bytes": 66108
+  "bytes": 86484
  },
  {
   "id": "perlo_kriaukle",
@@ -17468,18 +17618,18 @@
   "priority": 3,
   "status": "VALIDATED",
   "wu": 66,
-  "polygons": 3308,
+  "polygons": 2184,
   "materials": 3,
   "textures": [],
-  "uv": false,
+  "uv": true,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.964,
-   0.476,
-   0.799
+   0.977,
+   0.535,
+   0.96
   ],
-  "bytes": 166556
+  "bytes": 135912
  },
  {
   "id": "drakono_kiausinis",
@@ -17488,18 +17638,100 @@
   "priority": 3,
   "status": "VALIDATED",
   "wu": 60,
-  "polygons": 1004,
-  "materials": 4,
+  "polygons": 2090,
+  "materials": 2,
   "textures": [],
   "uv": false,
   "animations": [],
   "skins": 0,
   "dimensions": [
-   0.773,
-   0.745,
-   0.76
+   1.002,
+   0.882,
+   0.862
   ],
-  "bytes": 31984
+  "bytes": 121988
+ },
+ {
+  "id": "sieno_kupeta",
+  "category": "decoration",
+  "path": "assets3d/decorations/sieno_kupeta.glb",
+  "priority": 3,
+  "status": "VALIDATED",
+  "wu": 62,
+  "polygons": 827,
+  "materials": 1,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.698,
+   0.672,
+   0.676
+  ],
+  "bytes": 41968
+ },
+ {
+  "id": "edzios",
+  "category": "decoration",
+  "path": "assets3d/decorations/edzios.glb",
+  "priority": 3,
+  "status": "VALIDATED",
+  "wu": 62,
+  "polygons": 1784,
+  "materials": 1,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.772,
+   0.581,
+   0.574
+  ],
+  "bytes": 105220
+ },
+ {
+  "id": "sieno_ritinys",
+  "category": "decoration",
+  "path": "assets3d/decorations/sieno_ritinys.glb",
+  "priority": 3,
+  "status": "VALIDATED",
+  "wu": 62,
+  "polygons": 2985,
+  "materials": 2,
+  "textures": [
+   "../materials/leaf.png"
+  ],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.858,
+   0.822,
+   0.541
+  ],
+  "bytes": 184596
+ },
+ {
+  "id": "sieno_vezimas",
+  "category": "decoration",
+  "path": "assets3d/decorations/sieno_vezimas.glb",
+  "priority": 3,
+  "status": "VALIDATED",
+  "wu": 80,
+  "polygons": 4878,
+  "materials": 1,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.723,
+   0.913,
+   1.211
+  ],
+  "bytes": 289580
  },
  {
   "id": "atkarpa",
@@ -17750,6 +17982,63 @@
   "bytes": 18180
  },
  {
+  "id": "pjove",
+  "category": "environment",
+  "path": "assets3d/environment/grass/pjove.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 1120,
+  "materials": 1,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.463,
+   0.488,
+   0.56
+  ],
+  "bytes": 67520
+ },
+ {
+  "id": "pradalge",
+  "category": "environment",
+  "path": "assets3d/environment/grass/pradalge.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 640,
+  "materials": 1,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.951,
+   0.156,
+   0.387
+  ],
+  "bytes": 35408
+ },
+ {
+  "id": "sienas",
+  "category": "environment",
+  "path": "assets3d/environment/grass/sienas.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 640,
+  "materials": 1,
+  "textures": [],
+  "uv": true,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.951,
+   0.156,
+   0.387
+  ],
+  "bytes": 35852
+ },
+ {
   "id": "zole",
   "category": "environment",
   "path": "assets3d/environment/grass/zole.glb",
@@ -17790,6 +18079,27 @@
    0.524
   ],
   "bytes": 2384
+ },
+ {
+  "id": "zole_brandi",
+  "category": "environment",
+  "path": "assets3d/environment/grass/zole_brandi.glb",
+  "priority": 2,
+  "status": "VALIDATED",
+  "polygons": 140,
+  "materials": 2,
+  "textures": [
+   "../../materials/leaf.png"
+  ],
+  "uv": false,
+  "animations": [],
+  "skins": 0,
+  "dimensions": [
+   0.561,
+   0.474,
+   0.472
+  ],
+  "bytes": 6964
  },
  {
   "id": "banginis_g",

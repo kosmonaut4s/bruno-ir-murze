@@ -984,7 +984,7 @@
     return [a.x - Math.max(14, w * .55), a.y - w * .9 - hop, a.x + Math.max(14, w * .55), a.y + 4];
   };
   // bakstelėtas ūkio gyvūnas: pašoka, sustoja ir atsiliepia savo balsu
-  const FARM_SAY = { hen: 'Kud-kudak!', cow: 'Mūūū!', duck: 'Kvak kvak!', sheep: 'Bėėė!', pig: 'Kriu kriu!', goat: 'Mėėė!', goose: 'Ga-ga-ga!', rabbit: '💕' };
+  const FARM_SAY = { hen: 'Kud-kudak!', cow: 'Mūūū!', duck: 'Kvak kvak!', sheep: 'Bėėė!', pig: 'Kriu kriu!', goat: 'Mėėė!', goose: 'Ga-ga-ga!', rabbit: '💕', horse: 'Yhahaha!', alpaca: 'Mmm!' };
   World.prototype.farmTap = function (key) {
     const a = this.life && (this.life.farm || []).find(f => f.key === key); if (!a || this.t < a.joy) return;
     a.joy = this.t + .6; a.st = 1; a.eat = 0; a.left = 1.5 + Math.random() * 2;

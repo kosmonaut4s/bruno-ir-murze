@@ -12,7 +12,7 @@ import { growth } from './portretai3d.js';
 const Base = window.SodasWorld, iso = Base.iso, A = window.SodasAssets;
 const YAW = Math.PI / 4, PITCH = .72, UP = 1.5, UNIT = 45.25, TAN = Math.tan(17.5 * Math.PI / 180); // UNIT – vieno langelio kraštinė „iso“ taškais, kai z = 1
 const CLIP = { walk: 'walk', chase_ball: 'run', stalk: 'walk', sit: 'sit', sleep: 'sleep', watch: 'sit', eat: 'eat', happy: 'wag', play: 'play', interact: 'wag', jump: 'hop', sniff: 'sniff', dig: 'dig', groom: 'groom' }; // kitos būsenos – look
-const PDIR = { vegetable: 'vegetables', flower: 'flowers', berry: 'berries', tree: 'trees', herb: 'herbs', mushroom: 'mushrooms', grain: 'grains' }, HERD = { hen: 'chickens', cow: 'cows', sheep: 'sheep', pig: 'pigs', duck: 'ducks', goat: 'goats', goose: 'geese', rabbit: 'rabbits' };
+const PDIR = { vegetable: 'vegetables', flower: 'flowers', berry: 'berries', tree: 'trees', herb: 'herbs', mushroom: 'mushrooms', grain: 'grains' }, HERD = { hen: 'chickens', cow: 'cows', sheep: 'sheep', pig: 'pigs', duck: 'ducks', goat: 'goats', goose: 'geese', rabbit: 'rabbits', horse: 'horses', alpaca: 'alpacas' };
 const LOW = matchMedia('(pointer:coarse)').matches; // telefonas: mažiau taškų, šešėlio ir uolų (nature3d.js)
 const centre = o => [o.x + .5 + (o.ox || 0), o.y + .5 + (o.oy || 0)];
 
@@ -79,7 +79,7 @@ P.project = function (x, h, y) { V.set(x, h, y).project(this.cm); return { x: (V
 P.worldToScreen = function (wx, wy) { const t = this.toTile(wx, wy); return this.project(t.x, this.terr.height(t.x, t.y), t.y); };
 P.view = function (yaw, pitch) { const c = this.cam, d = Math.atan2(Math.sin(yaw - c.yaw), Math.cos(yaw - c.yaw)); this.tv = { a: c.yaw, b: c.yaw + d, p: c.pitch, q: pitch, t: 0 }; };
 P.buttons = function () { // sukti, iš viršaus, įprastas vaizdas
-  const b = this.bar = document.createElement('div'); b.id = 'cam3d'; b.innerHTML = '<style>#cam3d{position:fixed;left:10px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px;z-index:3}#cam3d button{width:62px;height:62px;border-radius:50%;border:3px solid #a3713a;background:linear-gradient(#fffaf0,#f3e3c3);color:#5a3517;font:800 11.5px Baloo,sans-serif;line-height:1.05;box-shadow:0 3px 8px #0004}#cam3d b{display:block;font-size:26px;line-height:1;margin-bottom:1px}#cam3d [data-k=v]{display:none}@media(max-width:700px){#cam3d [data-k=v]{display:block}#cam3d:not(.on) .c{display:none}}</style>'
+  const b = this.bar = document.createElement('div'); b.id = 'cam3d'; b.innerHTML = '<style>#cam3d{position:fixed;left:10px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px;z-index:3}#cam3d button{width:62px;height:62px;border-radius:50%;border:3px solid #a3713a;background:linear-gradient(#fffaf0,#f3e3c3);color:#5a3517;font:800 11.5px Baloo,sans-serif;line-height:1.05;box-shadow:0 3px 8px #0004}#cam3d b{display:block;font-size:26px;line-height:1;margin-bottom:1px}#cam3d [data-k=v]{display:none}@media(max-width:700px),(max-height:500px){#cam3d [data-k=v]{display:block}#cam3d:not(.on) .c{display:none}}</style>'
     + [['l', '↺', 'Sukti'], ['r', '↻', 'Sukti'], ['t', '⬇', 'Iš viršaus'], ['n', '🏠', 'Įprastai'], ['v', '🎥', 'Vaizdas'], ['w', '🐾', 'Eiti'], ['i', '🏷️', 'Ženklai']].map(([k, i, t]) => `<button data-k="${k}"${'lrtn'.includes(k) ? ' class="c"' : ''}${k === 'v' ? ' aria-expanded="false"' : ''} aria-label="${k === 'l' ? 'Sukti į kairę' : k === 'r' ? 'Sukti į dešinę' : t}"><b>${i}</b>${t}</button>`).join('');
   b.onclick = e => { const k = (e.target.closest('button') || { dataset: {} }).dataset.k, c = this.cam, y = this.tv ? this.tv.b : c.yaw; if (k === 'v') e.target.closest('button').setAttribute('aria-expanded', b.classList.toggle('on')); if (k === 'w') this.exStart('bruno'); if (k === 'l') this.view(y - YAW, c.pitch); if (k === 'r') this.view(y + YAW, c.pitch); if (k === 't') this.view(y, UP); if (k === 'n') { this.view(YAW, PITCH); this.glide(this.fitView(this.zoneBox('flower_garden')), .5); } };
   b.addEventListener('click', e => { if (e.target.closest('[data-k=i]')) window.SodasGame.ui.icons(); }); document.body.appendChild(b); this.iconBtn();
@@ -93,7 +93,7 @@ P.bindInput = function () {
   const cv = this.cv, Q = this.pointers; let st = null, pin = null; const rel = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }, buzz = () => navigator.vibrate && navigator.vibrate(25);
   const two = () => { const [a, b] = [...Q.values()]; return { d: Math.hypot(a.x - b.x, a.y - b.y), a: Math.atan2(b.y - a.y, b.x - a.x), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };
   cv.addEventListener('contextmenu', e => e.preventDefault());
-  cv.addEventListener('pointerdown', e => {
+  let pan = false; cv.addEventListener('pointerdown', e => {
     cv.setPointerCapture(e.pointerId); const [sx, sy] = rel(e); Q.set(e.pointerId, { x: sx, y: sy }); this.tw = this.tv = null;
     if (this.rv) { this.revealEnd(); st = null; return; }
     if (Q.size === 1) {
@@ -107,6 +107,7 @@ P.bindInput = function () {
   });
   cv.addEventListener('pointermove', e => {
     if (!Q.has(e.pointerId)) return; const [sx, sy] = rel(e); Q.set(e.pointerId, { x: sx, y: sy });
+    if ((Q.size === 2 || st && st.moved && !st.paint && !st.grab) && !this.place && !pan) { pan = true; document.body.classList.add('pan'); } // slenkant sodą – skydeliai permatomi
     if (Q.size === 2 && pin) { const n = two(); this.cam.z = pin.z * n.d / pin.d; this.cam.yaw = pin.yaw + n.a - pin.a; this.clamp(); this.hold(pin.g, n.x, n.y); return; }
     if (!st || Q.size !== 1) return; const s = st, dx = sx - s.x, dy = sy - s.y;
     if (Math.hypot(dx, dy) > 8) { s.moved = true; clearTimeout(s.hold); clearTimeout(s.pt); } if (!s.moved) return;
@@ -121,6 +122,7 @@ P.bindInput = function () {
   const up = e => {
     if (!Q.delete(e.pointerId)) return; if (Q.size < 2) pin = null; this.drag = null;
     if (Q.size === 1 && st) { const [q] = [...Q.values()]; st.x = q.x; st.y = q.y; st.g = this.screenToWorld(q.x, q.y); }
+    if (!Q.size && pan) { pan = false; document.body.classList.remove('pan'); }
     if (!Q.size) { this.painting = false; this.hover = null; if (st) { const s = st; st = null; clearTimeout(s.hold); clearTimeout(s.pt); if (!s.moved && !s.grab && !s.rot && e.type === 'pointerup') this.tap(...rel(e)); } }
   };
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
@@ -145,7 +147,7 @@ P.partAt = function (kind, d) { const c = this.c, s = c.skinAt && d ? c.skinAt(c
 P.decoModel = function (id, d) { // dydis – kaip 2D paveikslo (wu), kad mamos išdėliotos dekoracijos nesikeistų
   const r = this.async('decorations/' + id, id, this.partAt('dec', d)), a = A.reg[`decorations/${id}/world`] || {}, w = (this.c.DEC[id].wu || a.wu || 48) * Math.max(1, a.h / a.w || 1) / UNIT; glb('decorations/' + id).then(o => { const s = o.userData.sz || (o.userData.sz = new T.Box3().setFromObject(o).getSize(new T.Vector3())); r.children.forEach(m => m.scale.setScalar(w / Math.max(s.x, s.y, s.z))); }).catch(() => { }); return r;
 };
-const KIND = { main: ['bruno_namelis', 'murzes_namelis', 'siltnamis', 'sandelis', 'vandens_bokstas'], animals: ['vistide', 'karvide', 'avide', 'kiaulide', 'ozkide', 'anciu_namelis', 'zasu_namelis', 'triuside', 'avilys'] };
+const KIND = { main: ['bruno_namelis', 'murzes_namelis', 'siltnamis', 'sandelis', 'vandens_bokstas'], animals: ['vistide', 'karvide', 'avide', 'kiaulide', 'ozkide', 'anciu_namelis', 'zasu_namelis', 'triuside', 'avilys', 'darzine', 'arklide', 'alpaku_namelis'] };
 P.buildModel = function (id, lv, d) { const r = this.async(lv ? `buildings/${KIND.main.includes(id) ? 'main' : KIND.animals.includes(id) ? 'animals' : 'production'}/${id}_lv${lv >= 10 ? 10 : lv >= 7 ? 7 : lv >= 4 ? 4 : 1}` : 'buildings/statybviete', id, this.partAt('bld', d)); r.userData.big = id === 'observatorija' || id === 'studija' || id === 'pastas' ? 1.7 : 1.3; return r; };
 P.box = function (o) { const b = new T.Box3().setFromObject(o), s = b.getSize(new T.Vector3()); s.top = b.max.y; return s; };
 P.turn = d => (d.r != null ? d.r : d.flip ? 90 : 0) * Math.PI / 180;
@@ -211,7 +213,7 @@ P.petStep = function (dt) {
 };
 P.farmStep = function (dt) { if (this.solidStep) this.solidStep(); // ūkio gyvūnai: vaikšto po žolę prie savo namelio, lesa, ilsisi; kiekis – core.herdN; bakstelėjimas – farmTap iš src/world.js
   const c = this.c, s = c.s, F = this.life.farm; if (!((this.fT = (this.fT || 0) - dt) > 0)) {
-    this.fT = 2; const want = {}; for (const b of c.D.buildings) { const lv = c.lv(b.id); if (b.herd && lv && s.zones[b.zone] && !c.at) for (let i = 0, n = c.herdN(b.id, lv); i < n; i++) want[b.id + i] = [b, i % 3 === 1 && { hen: 'rooster', rabbit: 'rabbit2' }[b.herd.kd] || b.herd.kd]; }
+    this.fT = 2; const want = {}; for (const b of c.D.buildings) { const lv = c.lv(b.id); if (b.herd && lv && s.zones[b.zone] && !c.at) for (let i = 0, n = c.herdN(b.id, lv); i < n; i++) want[b.id + i] = [b, i % 3 === 1 && { hen: 'rooster', rabbit: 'rabbit2', horse: 'horse2', alpaca: 'alpaca2' }[b.herd.kd] || b.herd.kd]; }
     for (const a of F) if (!want[a.key]) this.scene.remove(a.o); this.life.farm = F.filter(a => want[a.key]); const have = new Set(this.life.farm.map(a => a.key));
     for (const key in want) if (!have.has(key)) { const [b, f] = want[key], kd = b.herd.kd, m = this.async(`animals/${HERD[kd]}/${f}`, f), o = new T.Group(); o.add(m); o.userData.hit = { t: 'farm', key }; this.scene.add(o); const st = s.buildings[b.id], pond = b.herd.swim ? this.terr.xl.filter(e => e[2] === b.zone && this.terr.wet(e[0], e[1])) : [], q0 = pond[(i0 => i0 % pond.length)(+key.match(/\d+$/)[0] * 5 + 6)]; this.life.farm.push({ key, f, id: b.id, kd, h: b.herd, o, m, sw: q0 && pond, u: q0 ? q0[0] + .5 : st.x + .5, v: q0 ? q0[1] + .5 : st.y + 1.6, home: st, left: Math.random() * 2, ang: Math.random() * 6, ph: Math.random() * 6, st: 1, joy: 0 }); }
   }
@@ -287,5 +289,5 @@ for (const n of ['floatText', 'burst', 'dust']) P[n] = function (x, y, ...a) { c
   U.v_nustatymai = function () { const v = v0.call(this); if (!L) { L = []; fetch('assets3d/manifests/LICENSES.json').then(r => r.json()).then(d => { L = (d.assets || d).filter(e => e.license === 'CC-BY'); this.render(); }).catch(() => { L = null; }); } if (L && L.length) v.html += `<details class="note"><summary>3D modelių autoriai</summary>${L.map(e => `<a href="${esc(e.source)}" target="_blank" rel="noopener">${esc(e.name)}</a> – ${esc(e.author)}`).join('<br>')}<br>Licencija <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC-BY 3.0</a>, modeliai pritaikyti sodui. Tekstūros – Poly Haven (CC0).</details>`; return v; };
 }
 const pre = A.preload; A.preload = ids => pre.call(A, ids.filter(id => !/^(world|characters)\//.test(id) || /sky/.test(id))); // 2D reljefo ir gyvūnų paveikslų (~5 MB) 3D nepiešia
-window.SodasWorld = World3D; await import('./dangus3d.js'); await import('./life3d.js'); await import('./isvaizdos3d.js'); await import('./walk3d.js'); await import('./debesys3d.js'); await import('./keltuvas3d.js'); await import('./sveciai3d.js'); await import('./radiniai3d.js'); await import('./kino3d.js'); await import('./stiliai3d.js'); await import('./kaimynai3d.js'); await import('./magija3d.js'); await import('./sviesos3d.js'); await import('./naujoves3d.js'); await import('./sviesos_gyvos3d.js'); await import('./sviesele3d.js'); await import('./skrydziai3d.js');
+window.SodasWorld = World3D; await import('./dangus3d.js'); await import('./life3d.js'); await import('./isvaizdos3d.js'); await import('./walk3d.js'); await import('./debesys3d.js'); await import('./keltuvas3d.js'); await import('./sveciai3d.js'); await import('./radiniai3d.js'); await import('./kino3d.js'); await import('./stiliai3d.js'); await import('./kaimynai3d.js'); await import('./magija3d.js'); await import('./sviesos3d.js'); await import('./naujoves3d.js'); await import('./sviesos_gyvos3d.js'); await import('./sviesele3d.js'); await import('./skrydziai3d.js'); await import('./zole3d.js');
 const sc = document.createElement('script'); sc.src = 'src/main.js'; document.body.appendChild(sc);

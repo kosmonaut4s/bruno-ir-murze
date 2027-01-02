@@ -2,20 +2,20 @@
 import * as T from 'three';
 import { GLTFLoader } from './vendor/loaders/GLTFLoader.js';
 
-const LOW = matchMedia('(pointer:coarse)').matches, S = LOW ? 256 : 512, N = 17, px = () => new T.DataArrayTexture(new Uint8Array(N * 4).fill(128), 1, 1, N);
+const LOW = matchMedia('(pointer:coarse)').matches, S = LOW ? 256 : 512, N = 27, px = () => new T.DataArrayTexture(new Uint8Array(N * 4).fill(128), 1, 1, N);
 export const time = { value: 0 };
 const det = { dc: { value: px() }, dn: { value: px() } };
 export const soil = { gc: { value: px() }, gn: { value: px() } }; // žemės sluoksniai (tools/zeme3d.py): žolė, žemė, smėlis, akmenukai, žvyras, akmenys, drožlės, dirva
-function strip(url, key, U = det, N = 17, S = LOW ? 256 : 512) { // juosta su sluoksniais žemyn → tekstūrų masyvas
+function strip(url, key, U = det, n = N, S = LOW ? 256 : 512) { // juosta su sluoksniais žemyn → tekstūrų masyvas
   const im = new Image(); im.onload = () => {
-    const cv = document.createElement('canvas'), g = cv.getContext('2d', { willReadFrequently: true }); cv.width = S; cv.height = S * N; g.drawImage(im, 0, 0, S, S * N);
-    const t = new T.DataArrayTexture(new Uint8Array(g.getImageData(0, 0, S, S * N).data.buffer), S, S, N); Object.assign(t, { colorSpace: key === 'gc' ? T.SRGBColorSpace : T.NoColorSpace, wrapS: T.RepeatWrapping, wrapT: T.RepeatWrapping, minFilter: T.LinearMipmapLinearFilter, magFilter: T.LinearFilter, generateMipmaps: true, anisotropy: LOW ? 2 : 4, needsUpdate: true }); U[key].value = t; done();
+    const cv = document.createElement('canvas'), g = cv.getContext('2d', { willReadFrequently: true }); cv.width = S; cv.height = S * n; g.drawImage(im, 0, 0, S, S * n);
+    const t = new T.DataArrayTexture(new Uint8Array(g.getImageData(0, 0, S, S * n).data.buffer), S, S, n); Object.assign(t, { colorSpace: key === 'gc' ? T.SRGBColorSpace : T.NoColorSpace, wrapS: T.RepeatWrapping, wrapT: T.RepeatWrapping, minFilter: T.LinearMipmapLinearFilter, magFilter: T.LinearFilter, generateMipmaps: true, anisotropy: LOW ? 2 : 4, needsUpdate: true }); U[key].value = t; done();
   }; const A = window.SodasAssets, done = () => { if (A) A.pending--; }; if (A) A.pending++; im.onerror = done; im.src = url;
 }
 strip('assets3d/materials/detail_c.webp', 'dc'); strip('assets3d/materials/detail_n.webp', 'dn'); strip('assets3d/materials/zeme_c.webp', 'gc', soil, 8, LOW ? 768 : 1024); strip('assets3d/materials/zeme_n.webp', 'gn', soil, 8, 512);
 const HEAD = 'uniform mediump sampler2DArray dc, dn; varying vec2 dUv; varying vec3 dPos;\nvec3 bump(vec3 n, vec3 q, vec2 uv, vec3 m) { vec3 a = dFdx(q), b = dFdy(q); vec2 s = dFdx(uv), t = dFdy(uv); vec3 A = cross(b, n), B = cross(n, a), X = A * s.x + B * t.x, Y = A * s.y + B * t.y; float k = max(dot(X, X), dot(Y, Y)); return k < 1e-12 ? n : normalize(mat3(X / sqrt(k), Y / sqrt(k), n) * m); }\n';
 // iš arti – antras, smulkesnis tos pačios tekstūros sluoksnis (telefone ne: taupo šilumą)
-const FINE = LOW ? '' : '\n diffuseColor.rgb *= mix(vec3(1.), .4 + 1.2 * texture(dc, vec3(dq * 3.7 + .37, dl)).rgb, .7 * (1. - smoothstep(6., 22., length(vViewPosition))));';
+const FINE = LOW ? '' : '\n diffuseColor.rgb *= mix(vec3(1.), .4 + 1.2 * texture(dc, vec3(dq * 3.7 + .37, dl)).rgb, step(dl, 16.5) * .7 * (1. - smoothstep(6., 22., length(vViewPosition))));';
 // sluoksnis – viršūnės spalvos alfoje (0 – dažų ir glazūros potėpiai, koordinatės – iš padėties); detail(i, uv) padaugina spalvą ir palinksta normalę
 export function detail(m) {
   m.onBeforeCompile = s => {
@@ -80,7 +80,7 @@ const named = (m, name) => Object.assign(m, { name });
 // odelė ar lapo gyslos: sluoksnis viršūnės spalvos alfoje (255 – be jų), kiek stipriai – k. Alfa čia ne permatomumas
 const SKIN = (s, k) => { Object.assign(s.uniforms, det); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 dUv; varying vec3 dPos;').replace('#include <begin_vertex>', '#include <begin_vertex>\ndUv = uv; dPos = position;');
   s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + HEAD).replace('#include <map_fragment>', '#ifdef USE_MAP\n if (vColor.a > .99) diffuseColor *= texture2D(map, vMapUv);\n#endif')
-    .replace('#include <color_fragment>', `float dl = floor(vColor.a * 255. + .5) - 1.; float od = step(dl, 250.); dl = min(dl, 16.); diffuseColor.rgb *= vColor.rgb; diffuseColor.rgb *= mix(vec3(1.), max(vec3(0.), 1. + (2. * texture(dc, vec3(dUv, dl)).rgb - 1.) * ${k}), od);`)
+    .replace('#include <color_fragment>', `float dl = floor(vColor.a * 255. + .5) - 1.; float od = step(dl, 250.); dl = min(dl, 26.); diffuseColor.rgb *= vColor.rgb; diffuseColor.rgb *= mix(vec3(1.), max(vec3(0.), 1. + (2. * texture(dc, vec3(dUv, dl)).rgb - 1.) * ${k}), od);`)
     .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n if (od > .5) normal = bump(normal, -vViewPosition, dUv, texture(dn, vec3(dUv, dl)).xyz * 2. - 1.);`); };
 export const stem = lively(named(detail(new T.MeshLambertMaterial({ vertexColors: true })), 'stem'), '0.');
 export const plant = lively(named(new T.MeshLambertMaterial({ vertexColors: true, map: plantTex, alphaTest: .4, side: T.DoubleSide }), 'plant'), '1.', s => { SKIN(s, '1.15'); // normalės – iš modelio (abiem pusėms), saulė persišviečia pro lapą

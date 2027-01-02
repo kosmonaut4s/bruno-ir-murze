@@ -15,7 +15,7 @@ const flap = (o, a) => { const w = o.userData.w; if (w && w[0] && w[1]) { w[0].r
 
 // ---------- Atrakcionai: vieta daikto koordinatėse (tools/dekor3d.py play_tower, kiddie_pool) ----------
 // Ūkio gyvūnai be skeleto: kojas ir kaklą lenkia vaizdo plokštė. [klubo aukštis, kaklo pradžia z, kaklo pabaiga z, kaklo ašies y, lenkimo kampas, keturkojis]
-const GAIT = { cow: [.27, .16, .34, .42, .95, 1], goat: [.21, .08, .17, .3, 1, 1], sheep: [.14, .13, .22, .27, .75, 1], pig: [.11, .1, .2, .2, .45, 1], hen: [.085, .01, .05, .15, 1.9, 0], rooster: [.1, .01, .06, .18, 1.9, 0], goose: [.1, .02, .07, .17, 2.1, 0], duck: [.05, .02, .06, .13, 1.7, 0] };
+const GAIT = { horse: [.3, .17, .3, .47, 1, 1], alpaca: [.19, .12, .2, .36, 1.05, 1], cow: [.27, .16, .34, .42, .95, 1], goat: [.21, .08, .17, .3, 1, 1], sheep: [.14, .13, .22, .27, .75, 1], pig: [.11, .1, .2, .2, .45, 1], hen: [.085, .01, .05, .15, 1.9, 0], rooster: [.1, .01, .06, .18, 1.9, 0], goose: [.1, .02, .07, .17, 2.1, 0], duck: [.05, .02, .06, .13, 1.7, 0] };
 P.gait = function (m, f) { // grąžina valdiklį: x – žingsnio fazė, y – žingsnio stiprumas, z – kaklo lenkimas 0..1
   const g = GAIT[f]; if (!g) return null; const an = { value: new T.Vector3() }, A1 = { value: new T.Vector3(g[0], g[4], g[5]) }, A2 = { value: new T.Vector3(g[1], g[2], g[3]) };
   m.traverse(o => { if (!o.isMesh) return; const one = q => { const k = q.clone(); k.onBeforeCompile = s => { Object.assign(s.uniforms, { an, ga: A1, gb: A2 }); s.vertexShader = 'uniform vec3 an, ga, gb;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>

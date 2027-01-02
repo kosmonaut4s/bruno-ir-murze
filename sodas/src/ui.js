@@ -279,6 +279,7 @@
     if (tab === 'darbai') {
       html = '<p class="note">Sodas – tavo! Kask lysves, tiesk takus ir vėl sėk žolę, kur tik nori. Gretimos lysvės susijungia į vieną didelį daržą.</p>' +
         job('dig', '⛏️', 'Kasti lysves', `Bakstelk ar vesk pirštu per žolę · 🪙 ${c.digCost()} už langelį`) +
+        job('mow', '🌾', 'Pjauti žolę', 'Šviežia žolė ar šienas gyvūnams · nemokamai') +
         job('path', '🧱', 'Tiesti takus', 'Vesk pirštu per žolę · nemokamai') +
         job('grass', '🌿', 'Užsėti žole', 'Tuščia lysvė ar takas vėl taps žole · už lysvę grąžinama pusė kainos');
     } else if (tab === 'lysves') {
@@ -536,6 +537,7 @@
     else if (b) { w.focus(b.x + .5, b.y + .5, Math.max(w.cam.z, 1)); this.open('pastatas', { id: bid }); }
     else if (sh) this.open(sh[0], { tab: sh[1] });
     else w.fitZone('flower_garden');
+    if (t === 'mow' || t === 'hay') return this.setTool('mow'); if (t === 'feedherd') return this.open('zole');
     if (t === 'dig' || t === 'path' || t === 'plant' && !bed) this.setTool(t === 'path' ? 'path' : 'dig'); // sodinti nėra kur – pirma iškasti lysvę
   };
   UI.prototype.reveal = function (id) { // atvėrimas (§9): jau išsaugota (main.js), pasaulio animacija, tada langas; s.isl.r – parodyta, po perkrovimo nekartojama
@@ -617,12 +619,12 @@
     this.close(); if (this.g.world.place) this.endPlace(); this.moveMode = false;
     const w = this.g.world; w.tool = t || null;
     if (t && w.cam.z < .9) w.zoomAt(w.W / 2, w.H * .45, .9); // iš toli langelis tik 29×14 px – pirštas užkabintų kelis (ir kasimas kainuoja)
-    $('#toolbar').classList.remove('hidden'); $('#side').classList.add('hidden'); $('#tb-cost').textContent = this.c.digCost();
+    $('#toolbar').classList.remove('hidden'); document.body.classList.add('tools'); $('#side').classList.add('hidden'); $('#tb-cost').textContent = this.c.digCost();
     document.querySelectorAll('#toolbar [data-tool]').forEach(b => b.classList.toggle('on', b.dataset.tool === t));
     $('#tb-hint').innerHTML = HINT[t || ''] + (t ? '<small>Vienu pirštu – slinkti · palaikyk ir vesk – daug langelių</small>' : '') + (t === 'path' ? '<span class="pk">' + PK.map(([v, n]) => `<button data-pk="${v}" class="${(this.pathKind || 'p').replace('1', '') === v ? 'on' : ''}">${n}</button>`).join('') + '</span>' + (w.terr && this.pathKind !== 'w' ? `<span class="pk">${[['', 'Platus takas'], ['1', 'Siauras takelis']].map(([v, n]) => `<button data-pn="${v}" class="${(this.slim || '') === v ? 'on' : ''}" aria-pressed="${(this.slim || '') === v}">${n}</button>`).join('')}</span>` : '') : '');
     if (!this.pkBound) { this.pkBound = 1; $('#tb-hint').addEventListener('click', e => { const b = e.target.closest('[data-pk],[data-pn]'); if (b) { if (b.dataset.pn != null) this.slim = b.dataset.pn; const v = b.dataset.pk || (this.pathKind || 'p').replace('1', ''); this.pathKind = v === 'w' ? v : v + (this.slim || ''); this.setTool('path'); } }); }
   };
-  UI.prototype.endTool = function () { this.g.world.tool = null; $('#toolbar').classList.add('hidden'); $('#side').classList.remove('hidden'); };
+  UI.prototype.endTool = function () { this.g.world.tool = null; document.body.classList.remove('tools'); $('#toolbar').classList.add('hidden'); $('#side').classList.remove('hidden'); };
   UI.prototype.toolAt = function (x, y, drag) {
     const c = this.c, w = this.g.world, t = w.tool, Core = window.SodasCore, b = c.s.beds[x + ',' + y], kind = c.tileKind(x, y), occ = c.occupied(x, y);
     if (drag) { // vedant pirštu – tik ten, kur pavyks: be pranešimų lavinos
