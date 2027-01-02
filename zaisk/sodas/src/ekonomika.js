@@ -25,15 +25,24 @@
     this.count('fountain'); this.emit('bless', r); return r;
   };
 
-  // ---------- Nykštukų namelis: parą po derliaus patys pasodina tą patį augalą ----------
+  // ---------- Nykštukų namelis: lysvė atsimena paskutinį nuimtą augalą (b.last), nykštukai parą sodina jį – iškart arba vos tik užtenka letenėlių ----------
   P.gnomes = function () { return this.lv('nykstukai') > 0 && this.s.gt < eco(this).don; };
   P.gnomeCost = function () { return 60 + 3 * beds(this); };
   P.hireGnomes = function () { if (!need(this, 'nykstukai')) return false; if (this.gnomes()) return this.fail('Nykštukai jau dirba'); if (!pay(this, this.gnomeCost())) return false; eco(this).don = this.s.gt + 86400; this.count('gnome'); return true; };
   { const o = P.harvest; P.harvest = function (x, y) {
     const b = this.s.beds[x + ',' + y], id = b && b.plant, r = o.call(this, x, y); if (!r || !id) return r; const p = this.P[id];
     if (!p.mg && this.bless('yield') && this.space() > 0) this.add(id, 1);
-    if (!b.plant && !p.mg && !p.amb && this.gnomes()) { const free = this.rng() < .03 * this.lv('nykstukai'); if (free) this.add('seed:' + id, 1); if (this.s.inv['seed:' + id] > 0 || this.s.coins >= p.seedCost) this.plant(x, y, id); } return r;
+    if (!b.plant) { b.last = id; if (this.gnomes()) { if (!p.mg && !p.amb && this.rng() < .03 * this.lv('nykstukai')) this.add('seed:' + id, 1); this.gnomeSow(x, y); } } return r;
   }; }
+  { const o = P.digUp; P.digUp = function (x, y) { const r = o.call(this, x, y); if (r) delete this.s.beds[x + ',' + y].last; return r; }; } // iškasė pati – nori tuščios
+  P.gnomeWhy = function (x, y) { const b = this.s.beds[x + ',' + y], p = this.P[b.last]; return !p ? 'nežino' : this.canPlant(p.id, this.bedDef(x, y).zone) || (this.s.inv['seed:' + p.id] > 0 || this.s.coins >= p.seedCost ? '' : 'letenėlės'); };
+  P.gnomeSow = function (x, y) { return !this.gnomeWhy(x, y) && this.plant(x, y, this.s.beds[x + ',' + y].last) && (this.emit('gnome', { x, y }), true); };
+  P.gnomeWait = function () { const o = { all: 0, no: 0, need: 0 }; for (const q in this.s.beds) { const b = this.s.beds[q]; if (b.plant) continue; const [x, y] = q.split(',').map(Number); if (!this.bedDef(x, y) || !this.s.zones[this.bedDef(x, y).zone]) continue; const w = this.gnomeWhy(x, y); o.all++; if (w === 'nežino') o.no++; if (w === 'letenėlės') o.need += this.P[b.last].seedCost; } return o; };
+  P.gnomeWork = function () { // kas sekundę: pasodina iki šešių lysvių, kurios liko tuščios
+    if (!this.gnomes()) return 0; let n = 0, poor = 0; for (const q in this.s.beds) { const b = this.s.beds[q]; if (b.plant || !b.last) continue; const [x, y] = q.split(',').map(Number), d = this.bedDef(x, y); if (!d || !this.s.zones[d.zone]) continue; if (this.gnomeWhy(x, y) === 'letenėlės') poor++; else if (this.gnomeSow(x, y) && ++n >= 6) break; }
+    if (poor && !this.gnPoor) this.fail('Nykštukams trūksta letenėlių sėkloms'); this.gnPoor = poor > 0; return n;
+  };
+  { const o = P.tick; P.tick = function (dt, wall) { const r = o.call(this, dt, wall); if ((this.gnT = (this.gnT || 0) + dt) >= 1) { this.gnT = 0; this.gnomeWork(); } return r; }; }
 
   // ---------- B&M kalykla: letenėlės → kreditai, pigiau nei Mamos namų keitykloje (10 000), bet ribotai ----------
   P.mintCost = function () { return 9600 - 300 * Math.max(1, this.lv('kalykla')); };
@@ -88,7 +97,10 @@
   const row = (ico, t, s, b, cls) => `<div class="row ${cls || ''}"><div class="ico">${ico}</div><div class="txt"><b>${t}</b><small>${s}</small></div>${b || ''}</div>`, emo = e => `<span class="emo">${e}</span>`, pic = id => `<img src="${A.url(`plants/${id}/icon`)}" alt="">`, left = s => s >= 3600 ? Math.ceil(s / 3600) + ' val.' : Math.ceil(s / 60) + ' min.';
   const WIN = {
     fontanas(c) { const g = today(c, now()), b = g.bl && c.s.gt < g.bl.t && BLESS[g.bl.k], n = c.fountCost(now()), full = g.f >= c.fountMax(); return (b ? row(emo(b[0]), b[1], `${b[2]} – dar ${left(g.bl.t - c.s.gt)}`, '', 'pxw') : '') + row(emo('⛲'), 'Mesk letenėles į fontaną', full ? 'Fontanas ilsisi. Rytoj vėl!' : `Gausi vieną iš keturių palaimų. Šiandien dar: ${c.fountMax() - g.f}`, full ? '' : btn('ek-font', `🪙 ${num(n)}`, {}, 'small', c.s.coins < n)) + Object.values(BLESS).map(b => row(emo(b[0]), b[1], b[2])).join(''); },
-    nykstukai(c) { const on = c.gnomes(), n = c.gnomeCost(); return row(emo('🧑‍🌾'), on ? 'Nykštukai dirba!' : 'Pasamdyk nykštukus parai', on ? `Dar ${left(eco(c).don - c.s.gt)} Nuskynus derlių, jie iškart pasodina tą patį` : 'Kai nuskinsi derlių, jie iškart pasodins tą patį augalą. Sėklas perka iš tavo letenėlių', on ? '<span class="okk">✔</span>' : btn('ek-nyk', `🪙 ${num(n)}`, {}, 'small', c.s.coins < n)); },
+    nykstukai(c) {
+      const on = c.gnomes(), n = c.gnomeCost(), w = c.gnomeWait(); return row(emo('🧑‍🌾'), on ? 'Nykštukai dirba!' : 'Pasamdyk nykštukus parai', on ? `Dar ${left(eco(c).don - c.s.gt)} Nuskynus derlių, jie iškart pasodina tą patį` : 'Jie pasodins tą patį augalą, kurį nuskynei. Sėklas perka iš tavo letenėlių', on ? '<span class="okk">✔</span>' : btn('ek-nyk', `🪙 ${num(n)}`, {}, 'small', c.s.coins < n))
+        + (w.need ? row(emo('🪙'), 'Sėkloms trūksta letenėlių', `Laukiančioms lysvėms reikia dar ${num(Math.max(1, w.need - c.s.coins))}. Gausi letenėlių – nykštukai pasodins patys`) : '') + (w.no ? row(emo('🌱'), `Tuščios lysvės: ${w.no}`, 'Nykštukai nežino, kas jose augo. Pasodink jas kartą pati, o toliau jie atsimins') : '');
+    },
     kalykla(c) { const g = today(c, now()), n = c.mintCost(), full = g.k >= c.mintMax(); return row(emo('💎'), 'Nukalk B&amp;M kreditą', full ? 'Šiandien jau nukalta. Rytoj vėl!' : `Šiandien dar: ${c.mintMax() - g.k}. Turi 💎 ${c.credits()}`, full ? '<span class="okk">✔</span>' : btn('ek-kalk', `🪙 ${num(n)}`, {}, 'small', c.s.coins < n)) + (c.pxOpen(now()) ? `<p>${btn('pg-eik', '🎪 Paslaptinga parduotuvė', { to: 'paslaptis' }, 'alt small')}</p>` : ''); },
     muziejus(c) {
       const g = eco(c), L = c.D.plants.filter(p => !p.amb && !p.mg), can = L.filter(p => !g.mz[p.id] && (c.s.inv[p.id] || 0) > 0).sort((a, b) => Math.min(5, c.s.inv[b.id]) - Math.min(5, c.s.inv[a.id]) || c.musCost(a.id) - c.musCost(b.id)), N = c.musN(), full = N >= 10 * c.lv('muziejus');
@@ -100,6 +112,7 @@
   };
   // pastato darbas – iškart po jo aprašymo
   const vp = U.v_pastatas; U.v_pastatas = function (o) { const v = vp.call(this, o), f = WIN[o.id]; if (f && this.c.lv(o.id)) { const r = '<div class="row', h = v.html, i = h.indexOf(r, h.indexOf(r) + 5), j = i > 0 ? i : h.indexOf('<p>'); v.html = h.slice(0, j) + f(this.c) + h.slice(j); } return v; };
+  const ev = U.event; U.event = function (e) { if (e.type !== 'gnome') return ev.call(this, e); this.g.world.floatText(e.x, e.y, '🧑‍🌾 🌱'); this.g.save(); };
   const act = U.act; U.act = function (a, d, el) {
     if (!a.startsWith('ek-')) return act.call(this, a, d, el); const c = this.c, w = this.g.world, t = now(), done = (ok, s, m) => { if (ok) { play(s); w.dirty = true; this.g.save(); if (m) this.toast(m); } this.render(); };
     if (a === 'ek-font') { const r = c.fountain(t), b = r && BLESS[r.k]; if (r && w.salutes) w.salutes(4); return done(r, 'gift', b && `${b[0]} ${b[1]}: ${b[2]}${r.n ? ` (+${r.n})` : ''}!`); }
