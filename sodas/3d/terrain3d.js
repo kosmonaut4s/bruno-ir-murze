@@ -70,7 +70,7 @@ export class Terrain {
     for (const id in this.areas) if (!ids.includes(id)) { this.drop(id); ch = true; }
     return ch;
   }
-  drop(id) { const A = this.areas[id]; if (!A) return; this.scene.remove(A.group); A.group.traverse(o => { if (o.geometry) o.geometry.dispose(); }); if (A.map) A.map.dispose(); if (A.ctl) A.ctl.forEach(t => t.dispose()); if (A.top) A.top.material.dispose(); delete this.areas[id]; }
+  drop(id) { const A = this.areas[id]; if (!A) return; this.scene.remove(A.group); A.group.traverse(o => { if (o.geometry) o.geometry.dispose(); }); if (A.ctl) A.ctl.forEach(t => t.dispose()); if (A.top) A.top.material.dispose(); delete this.areas[id]; }
 
   lerp(F, x, y) { // reikšmė taške – tarp langelių centrų
     const u = x - .5, v = y - .5, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, k = gi(i, j);
@@ -132,12 +132,15 @@ export class Terrain {
     for (const [a, b] of rim) bot.i.push(a + n, b + n, a + 2 * n, b + n, b + 2 * n, a + 2 * n, a + 2 * n, b + 2 * n, a, b + 2 * n, b, a);
     const gt = geo(top.p, top.i); gt.setAttribute('uv', new T.Float32BufferAttribute(top.uv, 2)); gt.computeVertexNormals();
     const gb = geo(bot.p, bot.i); gb.setAttribute('color', new T.Float32BufferAttribute(bot.c, 4)); gb.setAttribute('uv', new T.Float32BufferAttribute(Array.from({ length: bot.p.length / 3 }, (_, i) => [(bot.p[i * 3] + bot.p[i * 3 + 2] * .8) * .5, (bot.p[i * 3 + 1] + bot.p[i * 3 + 2] * .3) * .5]).flat(), 2)); gb.computeVertexNormals();
-    const ctl = this.control(id, cells, box), map = new T.CanvasTexture(this.paint(box, sk)); map.colorSpace = T.SRGBColorSpace; map.anisotropy = 4;
+    const ctl = this.control(id, cells, box), map = this.painted(id, box, sk);
     const mt = new T.Mesh(gt, sk ? ground(map, ctl, sk) : themed(ground(map, ctl), 'gnd')), mb = new T.Mesh(gb, sk ? rockFlat : this.rockMat);
     mt.receiveShadow = true; mt.castShadow = false; group.add(mt, mb);
     this.addWater(group, cells, has, sk && this.waterOf(this.c.skinAt(id))); this.scene.add(group);
     if (old) this.drop(id);
     this.areas[id] = { group, sig, rim: edge, map, ctl, top: mt, box, cells };
+  }
+  painted(id, box, sk) { // raštas nepriklauso nuo lysvių ir takų, todėl iškasus lysvę neperpiešiamas
+    const P = this.pics || (this.pics = new Map()), k = box.join() + (sk ? this.c.skinAt(id) : ''), e = P.get(id); if (e && e.k === k) return e.map; if (e) e.map.dispose(); const map = new T.CanvasTexture(this.paint(box, sk)); map.colorSpace = T.SRGBColorSpace; map.anisotropy = 4; P.set(id, { k, map }); return map;
   }
   paint(box, sk) { // žolės atspalviai (ar salos išvaizdos raštas); smulkmenos – tekstūrose
     const P = sk ? 44 : 14, cv = document.createElement('canvas'), g = cv.getContext('2d'), R3 = (x, y, k) => hash(x + k * 17.3, y - k * 7.7); cv.width = (box[2] - box[0]) * P; cv.height = (box[3] - box[1]) * P; g.setTransform(P, 0, 0, P, -box[0] * P, -box[1] * P);

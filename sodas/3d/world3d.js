@@ -4,7 +4,7 @@ import * as T from 'three';
 import { GLTFLoader } from './vendor/loaders/GLTFLoader.js';
 import { Terrain } from './terrain3d.js';
 import { Nature, lo } from './nature3d.js';
-import { glb, load, parts, time, alive, themed, dress, skinLook } from './mat3d.js';
+import { glb, load, parts, time, alive, themed, dress, skinLook, twin } from './mat3d.js';
 import { SKIN } from './temos3d.js';
 import { Bloom } from './bloom3d.js';
 import { growth } from './portretai3d.js';
@@ -14,6 +14,10 @@ const YAW = Math.PI / 4, PITCH = .72, UP = 1.5, UNIT = 45.25, TAN = Math.tan(17.
 const CLIP = { walk: 'walk', chase_ball: 'run', stalk: 'walk', sit: 'sit', sleep: 'sleep', watch: 'sit', eat: 'eat', happy: 'wag', play: 'play', interact: 'wag', jump: 'hop', sniff: 'sniff', dig: 'dig', groom: 'groom' }; // kitos būsenos – look
 const PDIR = { vegetable: 'vegetables', flower: 'flowers', berry: 'berries', tree: 'trees', herb: 'herbs', mushroom: 'mushrooms', grain: 'grains' }, HERD = { hen: 'chickens', cow: 'cows', sheep: 'sheep', pig: 'pigs', duck: 'ducks', goat: 'goats', goose: 'geese', rabbit: 'rabbits', horse: 'horses', alpaca: 'alpacas' };
 const LOW = matchMedia('(pointer:coarse)').matches; // telefonas: mažiau taškų, šešėlio ir uolų (nature3d.js)
+// three kas kadrą iš naujo skaičiuoja visų ~2700 daiktų matricas; nejudančių – nebe (telefonui tai penktadalis kadro)
+{ const u = T.Object3D.prototype.updateMatrix; T.Object3D.prototype.updateMatrix = function () {
+  const p = this.position, q = this.quaternion, s = this.scale, o = this.was; if (o && o[10] === this.parent && o[0] === p.x && o[1] === p.y && o[2] === p.z && o[3] === q.x && o[4] === q.y && o[5] === q.z && o[6] === q.w && o[7] === s.x && o[8] === s.y && o[9] === s.z) return;
+  u.call(this); const w = o || (this.was = []); w[0] = p.x; w[1] = p.y; w[2] = p.z; w[3] = q.x; w[4] = q.y; w[5] = q.z; w[6] = q.w; w[7] = s.x; w[8] = s.y; w[9] = s.z; w[10] = this.parent; }; }
 const centre = o => [o.x + .5 + (o.ox || 0), o.y + .5 + (o.oy || 0)];
 
 function World3D(core, canvas) {
@@ -21,14 +25,15 @@ function World3D(core, canvas) {
   this.cam = { x: 0, y: 0, z: 1, yaw: YAW, pitch: PITCH };
   Object.assign(this, { fx: [], hits: [], signs: [], place: null, t: 0, pets: null, sel: null, dirty: true, onTap() { }, onPress: null, onHold: null, drag: null, water: null, pointers: new Map() });
   this.gl = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'low-power' });
-  this.gl.shadowMap.enabled = true; this.gl.shadowMap.type = T.PCFShadowMap; this.gl.shadowMap.autoUpdate = false;
+  this.gl.debug.checkShaderErrors = false; /* klaidų tikrinimas laukia vaizdo plokštės – stringa; ar programos veikia, rodo gpu() */ this.gl.shadowMap.enabled = true; this.gl.shadowMap.type = T.PCFShadowMap; this.gl.shadowMap.autoUpdate = false;
   this.scene = new T.Scene(); this.cm = new T.PerspectiveCamera(35, 1, 1, 900); this.ray = new T.Raycaster();
   this.scene.add(new T.HemisphereLight('#dcecff', '#8a9a68', 1.2));
   const sun = this.sun = new T.DirectionalLight('#ffe2b0', 3.5); sun.castShadow = true; sun.shadow.mapSize.setScalar(LOW ? 2048 : 4096); sun.shadow.bias = -.0004; this.scene.add(sun, sun.target); const fill = new T.DirectionalLight('#fff0d8', .9); fill.position.set(-2, 7, 16); this.scene.add(fill); // švelni šviesa pastatų priekiui – šešėlio nemeta
  
-  this.terr = new Terrain(core, this.scene); this.nat = new Nature(core, this.scene, this.terr); this.nat.done = () => { this.shade = true; }; this.scene.fog = new T.Fog('#cfe8f8', 60, 160); this.obj = new Map(); this.inst = new Map(); this.bridges = {}; this.models = {}; this.plantG = {}; this.life = { farm: [] };
+  this.terr = new Terrain(core, this.scene); this.nat = new Nature(core, this.scene, this.terr); this.nat.done = () => { this.shade = this.warm = true; }; this.scene.fog = new T.Fog('#cfe8f8', 60, 160); this.obj = new Map(); this.inst = new Map(); this.bridges = {}; this.models = {}; this.plantG = {}; this.life = { farm: [] };
   this.ov = document.createElement('canvas'); this.ov.id = 'world3d-ui'; this.ov.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none'; canvas.after(this.ov); this.ctx = this.ov.getContext('2d'); // užrašai virš 3D
   this.ghost = new T.Group(); this.tiles = new T.Group(); this.scene.add(this.ghost, this.tiles);
+  canvas.addEventListener('webglcontextrestored', () => { if (this.sky3) { this.scene.remove(this.sky3.m); this.sky3 = null; } this.shade = this.dirty = this.warm = true; }); // telefonas grįžus iš kitos programėlės kartais atima vaizdo atmintį: dangus nupiešiamas iš naujo, visa kita three atkuria pats
   this.load(); this.bindInput(); this.buttons(); this.resize();
 }
 World3D.prototype = Object.create(Base.prototype); World3D.prototype.constructor = World3D; World3D.iso = iso;
@@ -45,7 +50,7 @@ P.load = function () {
 
 // ---------- Kamera ----------
 P.resize = function () {
-  const r = this.cv.getBoundingClientRect(); this.W = r.width || 1; this.H = r.height || 1; this.dpr = Math.min(window.devicePixelRatio || 1, LOW ? 1.5 : 2) * (this.dq || 1); if (this.dq < .72 && this.sun) this.sun.castShadow = false; // silpnas įrenginys: kai ir mažesnės raiškos neužtenka – be judančių šešėlių
+  const r = this.cv.getBoundingClientRect(); this.W = r.width || 1; this.H = r.height || 1; this.dpr = Math.min(window.devicePixelRatio || 1, LOW ? 1.5 : 2) * (this.dq || 1); // šešėlių čia neišjungti: pasikeitus šviesoms perkompiliuojamos visos programos ir vaizdas sustingsta sekundėms
   this.gl.setPixelRatio(this.dpr); this.gl.setSize(this.W, this.H, false); this.od = Math.min(window.devicePixelRatio || 1, (this.dq || 1) < .8 ? 2 : 3); this.ov.width = Math.round(this.W * this.od); this.ov.height = Math.round(this.H * this.od); // užrašai – visa ekrano raiška, nors 3D piešiamas mažesne
   this.cm.aspect = this.W / this.H; this.clamp();
 };
@@ -54,7 +59,7 @@ P.clamp = function () { const c0 = this.cam, m = this.mk; if (!this.holding && !
 const SUN = new T.Vector3(17, 15, -7).normalize(), SR = new T.Vector3(0, 1, 0).cross(SUN).normalize(), SU = SUN.clone().cross(SR); // saulė iš šono: šešėliai matomi šalia daiktų
 P.gardenPose = function (c) { const t = this.toTile(c.x, c.y); return { x: t.x, y: this.lh || 0, z: t.y, yaw: c.yaw, pitch: c.pitch, d: this.H / (2 * TAN * UNIT * c.z) }; };
 P.gpu = function () { // „Daugiau“ apačioje: kuo piešiama ir ar visos programos susikompiliavo – kai telefone kažko nesimato, užtenka ekrano nuotraukos
-  const x = this.gl.getContext(), e = x.getExtension('WEBGL_debug_renderer_info'), bad = this.gl.info.programs.filter(p => p.diagnostics && !p.diagnostics.runnable).length, n = String(x.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : x.RENDERER)).replace(/[<>&]/g, '');
+  const x = this.gl.getContext(), e = x.getExtension('WEBGL_debug_renderer_info'), bad = this.gl.info.programs.filter(p => !x.getProgramParameter(p.program, x.LINK_STATUS)).length, n = String(x.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : x.RENDERER)).replace(/[<>&]/g, '');
   return `3D vaizdas · ${n}${bad ? ' · neveikia piešimo programų: ' + bad : ''}`;
 };
 P.aim = function () { // kamera iš cam: atstumas toks, kad langelis centre būtų tokio dydžio kaip 2D
@@ -141,7 +146,7 @@ P.pick = function (sx, sy, movable) { // kas po pirštu; lysvė laimi prieš ant
 // ---------- Vaizdas iš core būsenos ----------
 P.drop = function (k) { const o = this.obj.get(k); if (!o) return; this.scene.remove(o); if (!o.userData.glb) o.traverse(m => m.geometry && m.geometry.dispose()); this.obj.delete(k); };
 P.async = function (path, id, part) { // tuščia grupė, kurioje modelis atsiranda įkeltas; geometrija bendra – drop() jos netrina
-  const r = new T.Group(); r.userData = { glb: true }; glb(path).then(o => { r.add(part ? dress(o.clone(), part) : o.clone()); r.userData.top = null; this.dressSig = ''; this.shade = this.dirty = true; }).catch(e => console.warn('3D modelis neįkeltas:', id, e.message || e)); return r;
+  const r = new T.Group(); r.userData = { glb: true }; glb(path).then(o => { r.add(part ? dress(o.clone(), part) : o.clone()); r.userData.top = null; this.dressSig = ''; this.shade = this.dirty = this.warm = true; }).catch(e => console.warn('3D modelis neįkeltas:', id, e.message || e)); return r;
 };
 P.partAt = function (kind, d) { const c = this.c, s = c.skinAt && d ? c.skinAt(c.area(d.x, d.y) || '') : '', v = SKIN[s]; return v ? skinLook(kind, s, v) : kind; }; // daiktas dažomas pagal salą, ant kurios stovi
 P.decoModel = function (id, d) { // dydis – kaip 2D paveikslo (wu), kad mamos išdėliotos dekoracijos nesikeistų
@@ -153,7 +158,7 @@ P.box = function (o) { const b = new T.Box3().setFromObject(o), s = b.getSize(ne
 P.turn = d => (d.r != null ? d.r : d.flip ? 90 : 0) * Math.PI / 180;
 P.put = function (o, d) { const [x, y] = centre(d); o.position.set(x, this.terr.height(x, y), y); o.rotation.y = this.turn(d); o.scale.setScalar((d.sc || 1) * (o.userData.big || 1)); };
 P.sync = function () {
-  const c = this.c, s = c.s, pu = this.place && this.place.uid, mv = this.moving(), seen = new Set(), ids = [...(c.at ? [] : ['home']), ...this.isles().map(I => I.id)]; let ch = this.terr.update(ids);
+  const c = this.c, s = c.s, pu = this.place && this.place.uid, mv = this.moving(), seen = new Set(), ids = [...(c.at ? [] : ['home']), ...this.isles().map(I => I.id)]; const hold = LOW && this.painting && this.t < (this.tuT || 0); let ch = !hold && this.terr.update(ids); if (ch) this.tuT = this.t + .3; // vedant pirštu žemė perstatoma 3 kartus per sekundę, ne kas langelį
   const sk = d => { const s = c.skinAt ? c.skinAt(c.area(d.x, d.y) || '') : ''; return s && '@' + s; };
   const want = (k, sig, make, d, hit) => { seen.add(k); let o = this.obj.get(k); const ps = sig + '|' + [d.x, d.y, d.ox, d.oy, d.flip, d.r, d.sc]; if (o && o.userData.sig === ps && !ch) return; if (!o || o.userData.sg !== sig) { this.drop(k); o = make(); this.obj.set(k, o); this.scene.add(o); } Object.assign(o.userData, { sig: ps, sg: sig, hit }); this.put(o, d); this.shade = true; };
   for (const b of c.D.buildings) { const st = s.buildings[b.id]; if (s.zones[b.zone] && pu !== 'b:' + b.id && this.here(st.x, st.y)) want('b:' + b.id, 'lv' + (st.lv || 0) + sk(st), () => this.buildModel(b.id, st.lv || 0, st), st, { t: 'building', id: b.id }); }
@@ -167,8 +172,8 @@ P.sync = function () {
   const X = new T.Matrix4(), Qn = new T.Quaternion(), S1 = new T.Vector3(1, 1, 1), Y = new T.Vector3(0, 1, 0);
   for (const [k, m] of this.inst) if (!by[k]) { this.scene.remove(m); m.children.forEach(q => q.dispose()); this.inst.delete(k); this.shade = true; }
   for (const k in by) {
-    const L = by[k], sig = L.map(b => [b[0], b[1], b[2].ox, b[2].oy]).join(); let m = this.inst.get(k); if (m && m.userData.sig === sig && !ch) continue; const [id, st] = k.split('|'), pt = this.plantG[k]; if (!pt) { this.plantG[k] = []; parts(`plants/${PDIR[c.P[id].type]}/${id}_s${+st + 1}`).then(r => { this.plantG[k] = r.map(([g, m]) => { const q = new T.BufferGeometry(); q.setIndex(g.index); for (const n in g.attributes) q.setAttribute(n, g.attributes[n]); q.boundingSphere = g.boundingSphere; q.boundingBox = g.boundingBox; const f = m.name === 'fruit' ? q : lo(q, m, 17, true); return [q, m, f]; }); /* f – lengva kopija vaizdui iš toli, vaisiai lieka tikri */ this.dirty = true; }).catch(e => console.warn('augalas neįkeltas:', k, e.message || e)); continue; } if (!pt.length) continue;
-    if (m) { this.scene.remove(m); m.children.forEach(q => q.dispose()); } m = new T.Group(); m.userData = { sig }; for (const [g, mat, f] of pt) { const q = new T.InstancedMesh(g, mat, L.length); q.castShadow = q.receiveShadow = true; q.userData = { beds: L, hi: g, lo: f }; m.add(q); }
+    const L = by[k], sig = L.map(b => [b[0], b[1], b[2].ox, b[2].oy]).join(); let m = this.inst.get(k); if (m && m.userData.sig === sig && !ch) continue; const [id, st] = k.split('|'), pt = this.plantG[k]; if (!pt) { this.plantG[k] = []; parts(`plants/${PDIR[c.P[id].type]}/${id}_s${+st + 1}`).then(r => { this.plantG[k] = r.map(([g, m]) => { const q = new T.BufferGeometry(); q.setIndex(g.index); for (const n in g.attributes) q.setAttribute(n, g.attributes[n]); q.boundingSphere = g.boundingSphere; q.boundingBox = g.boundingBox; const f = m.name === 'fruit' ? LOW ? lo(q, m, 30, true) : q : lo(q, m, 17, true); return [q, m, f]; }); /* f – lengva kopija vaizdui iš toli, vaisiai lieka tikri */ this.dirty = true; }).catch(e => { console.warn('augalas neįkeltas:', k, e.message || e); setTimeout(() => { delete this.plantG[k]; this.dirty = true; }, 20000); }); continue; } if (!pt.length) continue;
+    if (m) { this.scene.remove(m); m.children.forEach(q => q.dispose()); } m = new T.Group(); m.userData = { sig }; for (const [g, mat, f] of pt) { const q = new T.InstancedMesh(g, twin(mat, g), L.length); q.castShadow = q.receiveShadow = true; q.userData = { beds: L, hi: g, lo: f }; m.add(q); }
     const gr = new T.InstancedBufferAttribute(new Float32Array(L.length * 3), 3); L.forEach(([x, y], i) => { const [t, z] = bl.born(x, y, this.anim ? this.t : 0); gr.setXYZ(i, t, st === '3' ? 1 : 0, z); });
     for (const q of m.children) { q.userData.hi.setAttribute('grow', gr); q.userData.lo.setAttribute('grow', gr); }
     L.forEach(([x, y, b], i) => { const w = c.tileKind(x, y) === 'water', u = x + .5 + (w && b.ox || 0), v = y + .5 + (w && b.oy || 0); X.compose(new T.Vector3(u, w ? -.12 + this.terr.up(u, v) : this.terr.height(u, v) - .01, v), Qn.setFromAxisAngle(Y, id === 'flower_sunflower' ? YAW + Math.sin(x * 2.1 + y * 1.3) * .35 : x * 2.1 + y * 1.3), S1); m.children.forEach(q => q.setMatrixAt(i, X)); }); m.children.forEach(q => q.computeBoundingSphere()); this.inst.set(k, m); this.scene.add(m); this.shade = true;
@@ -176,7 +181,7 @@ P.sync = function () {
   const BR = c.at ? [] : [...c.ISL.filter(I => s.zones[I.id]), ...c.LINKS.filter(L => c.linkOpen(L))]; for (const id in this.bridges) if (!BR.some(I => I.id === id)) { this.bridgeDrop(id); }
   for (const I of BR) if (!this.bridges[I.id]) { if (this.cableMake && this.cableMake(I)) continue; const { ta, tb } = this.deck(I), n = Math.hypot(ta[0] - tb[0], ta[1] - tb[1]), ry = Math.atan2(-(ta[1] - tb[1]), ta[0] - tb[0]), g = new T.Group(), b = this.bridgeModel(n, I.id, ry); b.userData.born = I.link && this.t > 8 ? this.t + 2 : -9; g.add(b); g.position.set(tb[0], .12 + this.terr.up(...tb), tb[1]); g.rotation.y = ry; this.scene.add(g); this.bridges[I.id] = b; }
   this.chim = []; for (const [k, o] of this.obj) { const d = k.startsWith('b:') && o.getObjectByName('dumai'); if (d) { o.updateMatrixWorld(true); this.chim.push(d.getWorldPosition(new T.Vector3())); } }
-  const ns = ch + '|' + JSON.stringify([s.decos.map(d => [d.x, d.y]), c.D.buildings.map(b => [s.buildings[b.id].x, s.buildings[b.id].y]), ids]); if (ch || ns !== this.ns) { this.ns = ns; this.nat.update(ids).catch(e => console.warn('gamta:', e.message || e)); }
+  const ns = ch + '|' + JSON.stringify([s.decos.map(d => [d.x, d.y]), c.D.buildings.map(b => [s.buildings[b.id].x, s.buildings[b.id].y]), ids]); if (ch || ns !== this.ns) { this.ns = ns; this.nat.update(ids).catch(e => { console.warn('gamta:', e.message || e); setTimeout(() => { this.ns = ''; }, 20000); }); }
 };
 const quad = new T.PlaneGeometry(.96, .96).rotateX(-Math.PI / 2), matOf = {}; const tint = c => matOf[c] || (matOf[c] = new T.MeshBasicMaterial({ color: c, transparent: true, opacity: .55, depthTest: false }));
 // Tiltas – gyvūnas (tools/gyvunu_tiltai3d.py): kūnas ištempiamas per visą ilgį, galva ir uodega – šone, žiūrovo pusėje. grow(k) – kiek jau nutįsęs (0–1)
@@ -228,19 +233,34 @@ P.farmStep = function (dt) { if (this.solidStep) this.solidStep(); // ūkio gyv�
   }
 };
 P.render = function (dt) {
+  const c0 = this.c; c0.memo = {}; try { this.frame(dt); } finally { c0.memo = null; } // memo – per kadrą nesikeičiantys skaičiavimai (stebuklai.js mgOn)
+};
+P.bootWait = function () { // už „Kraunamas sodas“ uždangos: pirmas kadras piešiamas tik paruošus visas programas – kitaip naršyklė lauktų jų po vieną ir stingtų
+  const t = performance.now(); if (!this.boot) { this.boot = t; A.pending++; } if (t - this.boot < 9000 && document.getElementById('boot') && (A.pending > 1 || !this.nat.g.children.length || this.warm || !this.gl.info.programs.every(p => p.isReady()))) return true;
+  this.boot = 0; A.pending--; return false;
+};
+P.frame = function (dt) {
   this.t += dt; this.terr.time.value = time.value = this.anim ? this.t : 0; if (this.anim) { this.nat.step(this.t); this.nat.life(this.t, this.chim || [], !this.c.weather().rain); } this.skyStep(dt); this.ov.style.transform = this.cv.style.transform; const cam = this.cam;
   if (this.drag && this.place) { const d = this.drag, r = this.cv.getBoundingClientRect(), v = 420 * dt, ex = d.x < r.left + 44 ? -1 : d.x > r.right - 44 ? 1 : 0, ey = d.y < r.top + 150 ? -1 : d.y > r.bottom - 230 ? 1 : 0; if (ex || ey) { const a = this.plane(this.W / 2 + ex * v, this.H / 2 + ey * v, this.lh || 0); cam.x = a.x; cam.y = a.y; this.clamp(); this.dragPlace(); } }
   if (this.rv) this.revealTick(dt); if (this.fin) this.finaleTick(dt);
   if (this.tw) { const w = this.tw, q = Math.min(1, (w.t += dt) / w.d), e = q * q * (3 - 2 * q); cam.x = w.a.x + (w.b.x - w.a.x) * e; cam.y = w.a.y + (w.b.y - w.a.y) * e; cam.z = w.a.z * Math.pow(w.b.z / w.a.z, e); if (w.h == null) { w.h = this.lh || 0; w.g = this.terr.up(...Object.values(this.toTile(w.b.x, w.b.y))); } this.lh = w.h + (w.g - w.h) * e; this.clamp(); if (q >= 1) this.tw = null; }
   if (this.tv) { const v = this.tv, q = Math.min(1, v.t += dt * 2.4), e = q * q * (3 - 2 * q); cam.yaw = v.a + (v.b - v.a) * e; cam.pitch = v.p + (v.q - v.p) * e; this.clamp(); if (q >= 1) this.tv = null; }
   if (this.dirty || (this.syT = (this.syT || 0) + dt) > .25) { this.dirty = false; this.syT = 0; this.sync(); }
-  this.level(dt); if (this.ex) this.exStep(dt); this.flyStep(dt); if (this.cableStep) this.cableStep(dt); if (this.kino) this.kinoStep(dt); this.cloudStep(dt); const cz = this.kino ? 1 : this.ex && this.fly ? this.ex.old.z : cam.z; this.marks(); this.petStep(dt); this.farmStep(dt); if (this.anim) this.lifeStep(dt); this.guestStep(dt); this.aim(); this.nat.cull(this.cm.position, cz); { const f = !this.ex && !this.kino && cam.z < (LOW ? .62 : .45) ? 'lo' : 'hi'; for (const m of this.inst.values()) for (const q of m.children) if (q.geometry !== q.userData[f]) q.geometry = q.userData[f]; }
+  this.level(dt); if (this.ex) this.exStep(dt); this.flyStep(dt); if (this.cableStep) this.cableStep(dt); if (this.kino) this.kinoStep(dt); this.cloudStep(dt); const cz = this.kino ? 1 : this.ex && this.fly ? this.ex.old.z : cam.z; this.marks(); this.petStep(dt); this.farmStep(dt); if (this.anim) this.lifeStep(dt); this.guestStep(dt); this.aim(); this.nat.cull(this.cm.position, cz); { const f = !this.ex && !this.kino && cam.z < (LOW ? .62 : .45) ? 'lo' : 'hi'; if (!(this.farL && this.farL.on)) for (const m of this.inst.values()) for (const q of m.children) if (q.geometry !== q.userData[f]) q.geometry = q.userData[f]; }
   for (const id in this.bridges) { const b = this.bridges[id]; b.count = this.rv && this.rv.I.id === id ? Math.round(b.userData.n * Math.max(0, Math.min(1, (this.rv.t - 1.6) / 2.4))) : b.userData.born > 0 ? Math.round(b.userData.n * Math.max(0, Math.min(1, (this.t - b.userData.born) / 3))) : b.userData.n; if (b.grow) { b.grow(b.count / b.userData.n); const U = b.userData, { h, u } = U.part, q = this.t * .9 + U.ph, o = b.parent.position; if (h) { let a = Math.atan2(this.cm.position.x - o.x, this.cm.position.z - o.z) - U.ry; a = Math.atan2(Math.sin(a), Math.cos(a) * U.side); a = Math.max(-1, Math.min(1, a)); h.rotation.set(this.anim ? Math.sin(q * .7) * .05 : 0, a + (this.anim ? Math.sin(q * .6) * .16 : 0), this.anim ? Math.sin(q * .43) * .07 : 0, 'YXZ'); } /* galva žiūri į žiūrovą */ if (this.anim && u) u.rotation.y = Math.sin(q * 1.3) * .06; } }
   const mill = this.obj.get('b:malunas'), sp = mill && mill.getObjectByName('sparnai'); if (sp && this.anim) sp.rotation.z -= dt * .8;
   const t = this.kino && this.kino.focus || this.toTile(cam.x, cam.y), R = Math.pow(1.3, Math.round(Math.log(Math.min(46, Math.max(9, 14 / cz))) / Math.log(1.3))), s = this.sun, lh = this.ex ? this.ex.h : t.h != null ? t.h : this.lh || 0; // šešėlis – tik matomai vietai, perskaičiuojamas pasikeitus
-  if (this.shade || !this.sh || Math.hypot(t.x - this.sh[0], t.y - this.sh[1]) > R * .25 || R !== this.sh[2] || Math.abs(lh - this.sh[3]) > R * .2) { this.sh = [t.x, t.y, R, lh]; const px = 2.6 * R / s.shadow.mapSize.x, rl = t.x * SR.x + t.y * SR.z, ul = t.x * SU.x + lh * SU.y + t.y * SU.z, c = s.target.position.set(t.x, lh, t.y).addScaledVector(SR, Math.round(rl / px) * px - rl).addScaledVector(SU, Math.round(ul / px) * px - ul); s.position.copy(c).addScaledVector(SUN, 45); s.shadow.normalBias = px * 1.6; /* centras – ant šešėlio taškų tinklelio, kad kraštai nemirgėtų stumiant vaizdą */ s.target.updateMatrixWorld(); Object.assign(s.shadow.camera, { left: -R * 1.3, right: R * 1.3, top: R * 1.3, bottom: -R * 1.3, near: 1, far: 110 }); s.shadow.camera.updateProjectionMatrix(); this.gl.shadowMap.needsUpdate = true; this.shade = false; }
-  this.gl.render(this.scene, this.cm); const d3 = this.dpr; this.dpr = this.od; this.labels(dt); this.dpr = d3;
+  if (this.shade && !(LOW && this.t - this.shT < .12) /* telefone judančio daikto šešėlis – 8 kartus per sekundę */ || !this.sh || Math.hypot(t.x - this.sh[0], t.y - this.sh[1]) > R * .25 || R !== this.sh[2] || Math.abs(lh - this.sh[3]) > R * .2) { this.sh = [t.x, t.y, R, lh]; this.shT = this.t; const px = 2.6 * R / s.shadow.mapSize.x, rl = t.x * SR.x + t.y * SR.z, ul = t.x * SU.x + lh * SU.y + t.y * SU.z, c = s.target.position.set(t.x, lh, t.y).addScaledVector(SR, Math.round(rl / px) * px - rl).addScaledVector(SU, Math.round(ul / px) * px - ul); s.position.copy(c).addScaledVector(SUN, 45); s.shadow.normalBias = px * 1.6; /* centras – ant šešėlio taškų tinklelio, kad kraštai nemirgėtų stumiant vaizdą */ s.target.updateMatrixWorld(); Object.assign(s.shadow.camera, { left: -R * 1.3, right: R * 1.3, top: R * 1.3, bottom: -R * 1.3, near: 1, far: 110 }); s.shadow.camera.updateProjectionMatrix(); this.gl.shadowMap.needsUpdate = true; this.shade = false; }
+  if (this.warm && !(this.warmT > this.t)) { this.warm = false; this.warmT = this.t + .5; this.scene.traverse(o => { if (o.isMesh && !Array.isArray(o.material) && !WARM.has(o.material)) { WARM.add(o.material); this.gl.compile(o, this.cm, this.scene); } }); } // naujų daiktų programos ruošiamos iš anksto, ne tada, kai daiktas pirmą kartą pasirodo ekrane
+  this.farStep(); if (this.boot !== 0 && this.bootWait()) return; this.gl.render(this.scene, this.cm); const d3 = this.dpr; this.dpr = this.od; this.labels(dt); this.dpr = d3;
 };
+// Visas sodas iš toli: pastatas ekrane vos kelių taškų, todėl telefone daiktai, tiltai, gyvūnai ir augalai keičiami labai lengvomis kopijomis. Kopijos daromos iš anksto, po truputį.
+P.farStep = function () {
+  if (!LOW) return; const F = this.farL || (this.farL = { on: false, t: 0, n: 0, q: [] }), on = !this.ex && !this.kino && !this.fly && this.cam.z < (F.on ? .3 : .27), each = f => { const go = (o, n) => o.traverse(m => { if (m.isMesh && !m.isSkinnedMesh && m.geometry.index) f(m, n); }); for (const o of this.obj.values()) go(o, 22); for (const id in this.bridges) if (this.bridges[id].grow) go(this.bridges[id], 36); /* keltuvų virvės plonos – kopijoje dingtų */ for (const a of this.life.farm) go(a.o, 9); for (const o of this.inst.values()) go(o, 12); };
+  if (F.on !== on || this.t > F.t) { F.t = this.t + .5; F.on = on; F.q.length = 0; each((m, n) => { const u = m.userData, g = u.near || (u.near = u.hi || m.geometry), k = tiny.get(g); if (!k) F.q.push([g, m.material, n]); if (!on) { if (!u.hi && m.geometry !== g) m.geometry = g; return; } if (k && m.geometry !== k) { if (g.attributes.grow) k.setAttribute('grow', g.attributes.grow); m.geometry = k; } }); }
+  const t0 = performance.now(); while (F.q.length && performance.now() - t0 < 2) { const [g, m, n] = F.q.pop(); if (!tiny.has(g)) tiny.set(g, lo(g, m, n, true, tiny)); }
+};
+const tiny = new WeakMap(), WARM = new WeakSet();
 // Lysvės ženklelis: derliaus paveikslas matomas nuo pasėjimo – mama žino, kas auga ir kiek nuims. Iš toli – tik paveikslas, arčiau – laikas, iš arti – ir pavadinimas.
 P.growth = function (id) { return growth(this.gl, this.c.P[id]); };
 const BADGE = new Map(), BQ = 5;

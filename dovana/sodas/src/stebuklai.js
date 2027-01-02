@@ -11,7 +11,8 @@
   P.addDust = function (n) { st(this).dust += n; this.emit('dust', { n }); return n; };
   P.mgGot = function (id) { return !!(this.s.mg && this.s.mg.got[id]); };
   P.mgList = function (t) { return this.D.plants.filter(p => p.mg && (!t || p.mg.t === t)); };
-  P.mgOn = function () { const o = {}; if (!this.s.mg || this.nbId) return o; for (const q in this.s.beds) { const b = this.s.beds[q], p = b.plant && this.P[b.plant]; if (p && p.mg && !o[p.id] && (b.regrow || this.progress(b) >= 1)) o[p.id] = p; } return o; }; // ataugantis po derliaus – jau subrendęs
+  P.mgOn = function () { const e = this.memo; return e ? e.mg || (e.mg = this.mgAll()) : this.mgAll(); };
+  P.mgAll = function () { const o = {}; if (!this.s.mg || this.nbId) return o; for (const q in this.s.beds) { const b = this.s.beds[q], p = b.plant && this.P[b.plant]; if (p && p.mg && !o[p.id] && (b.regrow || this.progress(b) >= 1)) o[p.id] = p; } return o; }; // ataugantis po derliaus – jau subrendęs
   const mine = (c, q) => { const on = c.mgOn(); let v = 0, m = 1; for (const id in on) { const g = on[id].mg; if (g.k === q) v += g.v; if (g.k === 'all' && q !== 'all') m += g.v; } return v && v * m; };
   const perk = P.perk; P.perk = function (q) { const a = perk.call(this, q); if (this.nbId || !this.s.mg) return a; const v = mine(this, q); return a + (q === 'cap' ? Math.round(v) : v); };
   P.mgWhy = function (id) {

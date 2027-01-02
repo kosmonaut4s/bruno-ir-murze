@@ -108,7 +108,7 @@
   core.startPopups(); // nutrūkęs lygio langas arba salų pristatymas jau ≥3 lygio žaidėjams – įvykiai pirmame kadre, po ataskaitos lango (eilėje)
 
   let last = performance.now(), saveT = 0, uiT = 0;
-  let slow = 0, touchT = performance.now(); for (const ev of ['pointerdown', 'pointermove', 'wheel', 'keydown']) addEventListener(ev, () => { touchT = performance.now(); }, { passive: true, capture: true });
+  let slow = 0, smooth = 0, downs = 0, touchT = performance.now(); for (const ev of ['pointerdown', 'pointermove', 'wheel', 'keydown']) addEventListener(ev, () => { touchT = performance.now(); }, { passive: true, capture: true });
   function frame(now) {
     requestAnimationFrame(frame);
     const dt = (now - last) / 1000, step = Math.min(.2, dt), idle = now - touchT;
@@ -120,7 +120,7 @@
     for (const e of core.events.splice(0)) { if (e.type === 'pet' || e.type === 'island' || e.type === 'finale') G.save(); ui.event(e); pets.event && pets.event(e); } // draugystė iškart į Mamos namus; sala – išsaugota prieš animaciją; Bruno ir Murzė reaguoja į viską
     world.render(step);
     if (boot && (now - t0 > 300 && !window.SodasAssets.pending || now - t0 > 12000)) { boot.style.transition = 'opacity .35s'; boot.style.opacity = 0; const b = boot; boot = null; setTimeout(() => b.remove(), 400); } // uždanga – kol pasikraus matomos grafikos (kitaip trumpai matyti seni jaustukai ir plokščios plytelės); lėtam tinklui – ne ilgiau 12 s
-    if (!calm && !core.s.settings.fps30) { slow = step > 1 / 40 ? slow + 1 : Math.max(0, slow - .5); if (slow > 90 && (world.dq || 1) > .7) { slow = 0; world.dq = (world.dq || 1) - .15; world.resize(); } } // ilgai strigčioja judinant – piešiam mažesne raiška (iki 70 %)
+    if (!calm && !core.s.settings.fps30 && now - t0 > 15000) { slow = step > 1 / 40 ? slow + 1 : Math.max(0, slow - .5); if (slow > 90 && (world.dq || 1) > .7) { slow = 0; world.dq = (world.dq || 1) - .15; world.resize(); smooth = 0; downs++; } smooth = step < 1 / 42 ? smooth + step : Math.max(0, smooth - step * 4); if (smooth > 25 && world.dq < 1 && downs < 4) { smooth = 0; world.dq = Math.min(1, world.dq + .15); world.resize(); } } // ilgai strigčioja judinant – piešiam mažesne raiška (iki 70 %)
     if ((uiT += step) > .25) { uiT = 0; ui.update(); }
     if ((saveT += step) > 15) { saveT = 0; G.save(); }
   }

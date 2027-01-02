@@ -20,7 +20,7 @@ P.mower = function () {
   const M = this.zl; if (M.w) return M.w; const o = new T.Group(), w = M.w = { o, hide: true, k: 0, ang: 0, p: [0, 0] }; o.visible = false; this.scene.add(o); glb('environment/grass/pjove').then(m => { w.m = m.clone(); w.m.scale.setScalar(1.15); o.add(w.m); this.shade = true; }); return w;
 };
 P.meadowStep = function (dt) {
-  if (!this.nat || !this.terr.areas) return; let M = this.zl; if (!M) { M = this.zl = { g: new T.Group(), sig: {}, run: {}, now: new Set(), q: 0, t: 0 }; M.g.name = 'zole'; this.scene.add(M.g); }
+  if (!this.nat || !this.terr.areas) return; let M = this.zl; if (!M) { M = this.zl = { g: new T.Group(), sig: {}, run: {}, now: new Set(), q: 0, t: 0 }; M.g.name = 'zole'; M.g.updateMatrixWorld = () => { }; this.scene.add(M.g); }
   const on = M.g.visible = open(this); if (!on) { if (M.w) M.w.o.visible = false; return; } this.nat.cull.call(M, this.cm.position);
   if (M.now.size) { for (const id of M.now) this.meadow(id); M.now.clear(); } else if ((M.t -= dt) < 0) { M.t = .7; const L = Object.keys(this.terr.areas); this.meadow(L[M.q++ % L.length]); }
   const w = M.w; if (!w || w.hide) return; const horse = this.c.lv('arklide') > 0; if (horse && !w.h) { w.h = new T.Group(); w.h.position.z = .62; w.o.add(w.h); glb('animals/horses/horse').then(m => { const q = m.clone(); w.h.add(q); w.g = this.gait(q, 'horse'); this.shade = true; }); }

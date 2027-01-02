@@ -2,7 +2,7 @@
 // Vaikštant – letenėlė „Kilti“ / „Leistis“ (walk3d.js). Modeliai – tools/keltuvas3d.py.
 import * as T from 'three';
 import { glb } from './mat3d.js';
-const P = window.SodasWorld.prototype, LANE = .47, DOCK = 1.6, FL = .1, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), soft = k => k * k * (3 - 2 * k), rope = new T.MeshStandardMaterial({ color: '#5a5f6c', roughness: .7 });
+const P = window.SodasWorld.prototype, LANE = .47, DOCK = 1.6, FL = .1, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), soft = k => k * k * (3 - 2 * k), rope = new T.MeshLambertMaterial({ color: '#5a5f6c' });
 
 P.cableMake = function (I) { // true – čia keltuvas, ne tiltas
   const r = this.terr.routes.find(q => q.id === I.id); if (!r) return false;

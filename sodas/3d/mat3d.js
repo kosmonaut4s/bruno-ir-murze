@@ -6,11 +6,15 @@ const LOW = matchMedia('(pointer:coarse)').matches, S = LOW ? 256 : 512, N = 27,
 export const time = { value: 0 };
 const det = { dc: { value: px() }, dn: { value: px() } };
 export const soil = { gc: { value: px() }, gn: { value: px() } }; // žemės sluoksniai (tools/zeme3d.py): žolė, žemė, smėlis, akmenukai, žvyras, akmenys, drožlės, dirva
+// tekstūrų juostos išpakuojamos atskiroje gijoje: pagrindinėje telefonas dėl to kraunant sustingdavo kelioms sekundėms. Nepavykus (sena naršyklė) – kaip anksčiau
+let WK = null, wid = 0; const wait = new Map(), unpack = async (url, S, H) => {
+  const bl = await (await fetch(url)).blob(); if (!WK) { WK = new Worker(URL.createObjectURL(new Blob([`onmessage = async e => { const { id, bl, S, H } = e.data; try { const im = await createImageBitmap(bl), c = new OffscreenCanvas(S, H), g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0, S, H); const d = g.getImageData(0, 0, S, H).data.buffer; postMessage({ id, d }, [d]); } catch (q) { postMessage({ id }); } }`]))); WK.onmessage = e => { const f = wait.get(e.data.id); wait.delete(e.data.id); f(e.data.d); }; WK.onerror = () => { for (const f of wait.values()) f(); wait.clear(); }; }
+  return new Promise((r, no) => { const id = ++wid; wait.set(id, d => d ? r(d) : no(new Error('gija'))); WK.postMessage({ id, bl, S, H }); });
+};
 function strip(url, key, U = det, n = N, S = LOW ? 256 : 512) { // juosta su sluoksniais žemyn → tekstūrų masyvas
-  const im = new Image(); im.onload = () => {
-    const cv = document.createElement('canvas'), g = cv.getContext('2d', { willReadFrequently: true }); cv.width = S; cv.height = S * n; g.drawImage(im, 0, 0, S, S * n);
-    const t = new T.DataArrayTexture(new Uint8Array(g.getImageData(0, 0, S, S * n).data.buffer), S, S, n); Object.assign(t, { colorSpace: key === 'gc' ? T.SRGBColorSpace : T.NoColorSpace, wrapS: T.RepeatWrapping, wrapT: T.RepeatWrapping, minFilter: T.LinearMipmapLinearFilter, magFilter: T.LinearFilter, generateMipmaps: true, anisotropy: LOW ? 2 : 4, needsUpdate: true }); U[key].value = t; done();
-  }; const A = window.SodasAssets, done = () => { if (A) A.pending--; }; if (A) A.pending++; im.onerror = done; im.src = url;
+  const set = d => {
+    const t = new T.DataArrayTexture(new Uint8Array(d), S, S, n); Object.assign(t, { colorSpace: key === 'gc' ? T.SRGBColorSpace : T.NoColorSpace, wrapS: T.RepeatWrapping, wrapT: T.RepeatWrapping, minFilter: T.LinearMipmapLinearFilter, magFilter: T.LinearFilter, generateMipmaps: true, anisotropy: LOW ? 2 : 4, needsUpdate: true }); U[key].value = t; done();
+  }, old = () => { const im = new Image(); im.onload = () => { const cv = document.createElement('canvas'), g = cv.getContext('2d', { willReadFrequently: true }); cv.width = S; cv.height = S * n; g.drawImage(im, 0, 0, S, S * n); set(g.getImageData(0, 0, S, S * n).data.buffer); }; im.onerror = done; im.src = url; }; const A = window.SodasAssets, done = () => { if (A) A.pending--; }; if (A) A.pending++; unpack(url, S, S * n).then(set, old);
 }
 strip('assets3d/materials/detail_c.webp', 'dc'); strip('assets3d/materials/detail_n.webp', 'dn'); strip('assets3d/materials/zeme_c.webp', 'gc', soil, 8, LOW ? 768 : 1024); strip('assets3d/materials/zeme_n.webp', 'gn', soil, 8, 512);
 const HEAD = 'uniform mediump sampler2DArray dc, dn; varying vec2 dUv; varying vec3 dPos;\nvec3 bump(vec3 n, vec3 q, vec2 uv, vec3 m) { vec3 a = dFdx(q), b = dFdy(q); vec2 s = dFdx(uv), t = dFdy(uv); vec3 A = cross(b, n), B = cross(n, a), X = A * s.x + B * t.x, Y = A * s.y + B * t.y; float k = max(dot(X, X), dot(Y, Y)); return k < 1e-12 ? n : normalize(mat3(X / sqrt(k), Y / sqrt(k), n) * m); }\n';
@@ -75,7 +79,7 @@ const lively = (m, leafy, frag) => { const b = m.onBeforeCompile; m.onBeforeComp
 #else
  transformed = sway(transformed, modelMatrix, ${leafy});
 #endif`); s.fragmentShader = 'varying float vRipe;\n' + s.fragmentShader; if (frag) frag(s); }; m.customProgramCacheKey = () => 'gyvas' + m.name; return m; };
-const plantTex = new T.Texture(); Object.assign(plantTex, { colorSpace: T.SRGBColorSpace, flipY: false, anisotropy: LOW ? 2 : 8 }); { const im = new Image(); im.onload = () => { if (LOW) { const c = document.createElement('canvas'); c.width = c.height = 1024; const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, 1024, 1024); plantTex.image = c; } else plantTex.image = im; plantTex.needsUpdate = true; }; im.src = 'assets3d/materials/augalai.webp'; }
+const plantTex = new T.Texture(); Object.assign(plantTex, { colorSpace: T.SRGBColorSpace, flipY: false, anisotropy: LOW ? 2 : 8 }); { const U = 'assets3d/materials/augalai.webp', set = im => { plantTex.image = im; plantTex.needsUpdate = true; }; fetch(U).then(r => r.blob()).then(b => createImageBitmap(b, LOW ? { resizeWidth: 1024, resizeHeight: 1024, resizeQuality: 'high', premultiplyAlpha: 'none' } : { premultiplyAlpha: 'none' })).then(set, () => { const im = new Image(); im.onload = () => set(im); im.src = U; }); } // išpakuojama fone, telefonui – perpus mažesnė
 const named = (m, name) => Object.assign(m, { name });
 // odelė ar lapo gyslos: sluoksnis viršūnės spalvos alfoje (255 – be jų), kiek stipriai – k. Alfa čia ne permatomumas
 const SKIN = (s, k) => { Object.assign(s.uniforms, det); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 dUv; varying vec3 dPos;').replace('#include <begin_vertex>', '#include <begin_vertex>\ndUv = uv; dPos = position;');
@@ -124,15 +128,18 @@ export function themed(m, part) { // medžiagos variantas daliai (programa bendr
     if (tf.x > 0.) { float r = pow(1. - abs(dot(normalize(vViewPosition), normal)), 2.6); totalEmissiveRadiance += tp[6] * tf.x * tk * (r${kind === 'gnd' ? ' * .15' : ''}${kind === 'gnd' ? '' : ' + (tf.y == 3. ? .9 * smoothstep(.985, 1., sin(tW.y * 2.2 - wt * 1.3 + tW.x * .15)) : 0.)'}); }`); };
   v.customProgramCacheKey = () => key + (kind === 'bld' || kind === 'dec' ? 1 : kind === 'gnd' ? 2 : 3); return v;
 }
+// Ta pati medžiaga pakaitomis naudojama kopijuojamiems ir paprastiems daiktams verčia three kas kadrą iš naujo skaičiuoti programą – todėl kiekvienam atvejui savas dvynys (programa ir spalvos bendros)
+const TWIN = new WeakMap(); export const twin = (m, geo, inst = true) => { const c = geo.attributes.color, k = (inst ? 'i' : 'p') + (m.vertexColors && c ? c.itemSize : 0); let L = TWIN.get(m); if (!L) TWIN.set(m, L = {}); if (L[k]) return L[k]; const v = L[k] = m.clone(); v.name = m.name; v.onBeforeCompile = m.onBeforeCompile; v.customProgramCacheKey = m.customProgramCacheKey; TWIN.set(v, { i3: v, i4: v, i0: v, p3: v, p4: v, p0: v }); return v; };
 export const dress = (o, part) => { o.traverse(m => { if (m.isMesh) m.material = themed(m.material, part); }); return o; };
 
 const mgr = new T.LoadingManager(); mgr.setURLModifier(u => u.endsWith('leaf.png') ? 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4//8/AAX+Av4N70a4AAAAAElFTkSuQmCC' : u); // lapų atlasas jau įkeltas kartą visiems
 const L = new GLTFLoader(mgr), cache = {};
 const read = async (url, l) => { // leidimui .glb gali būti suspaustas gzip (tools/pack3d.js) – atpažįstama iš pirmų baitų, nes ne kiekvienas serveris suspaudžia pats
-  const r = await fetch(url); if (!r.ok) throw new Error(url + ' ' + r.status); let b = await r.arrayBuffer(); const u = new Uint8Array(b, 0, 2);
+  let b; for (let i = 0; ; i++) try { const r = await fetch(url); if (!r.ok) throw Object.assign(new Error(url + ' ' + r.status), { no: r.status < 500 }); b = await r.arrayBuffer(); break; } catch (e) { if (e.no || i > 6) throw e; await new Promise(r => setTimeout(r, Math.min(30, 2 ** i) * 1000)); } // dingęs ryšys – bandoma dar ~2 min., kad daiktas neliktų nematomas
+  const u = new Uint8Array(b, 0, 2);
   if (u[0] === 0x1f && u[1] === 0x8b) b = await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   return l.parseAsync(b, url.slice(0, url.lastIndexOf('/') + 1));
 };
 export const load = (url, l = L) => { const A = window.SodasAssets; if (A) A.pending++; return read(url, l).finally(() => { if (A) A.pending--; }); }; // pending – „Kraunamas sodas“ uždanga laukia ir 3D modelių (main.js, ne ilgiau 12 s)
-export const glb = path => cache[path] || (cache[path] = load('assets3d/' + path + '.glb').then(g => { g.scene.traverse(m => { if (m.isMesh && MAT[m.material.name]) { m.material = MAT[m.material.name]; m.castShadow = [flat, leaf, stem, plant, fruit].includes(m.material); m.receiveShadow = m.castShadow; } else if (m.isMesh) { const o = m.material; m.material = new T.MeshLambertMaterial({ map: o.map, color: o.color, vertexColors: o.vertexColors, side: o.side }); m.castShadow = m.receiveShadow = true; } }); return g.scene; }));
+export const glb = path => cache[path] || (cache[path] = load('assets3d/' + path + '.glb').then(g => { g.scene.traverse(m => { if (m.isMesh && MAT[m.material.name]) { m.material = MAT[m.material.name]; m.castShadow = [flat, leaf, stem, plant, fruit].includes(m.material); m.receiveShadow = m.castShadow; } else if (m.isMesh) { const o = m.material; m.material = new T.MeshLambertMaterial({ map: o.map, color: o.color, vertexColors: o.vertexColors, side: o.side }); m.castShadow = m.receiveShadow = true; } }); return g.scene; }).catch(e => { delete cache[path]; throw e; }));
 export const parts = path => glb(path).then(o => { const r = []; o.traverse(m => m.isMesh && r.push([m.geometry, m.material])); return r; }); // kopijavimui (InstancedMesh)

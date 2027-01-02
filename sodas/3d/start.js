@@ -34,7 +34,7 @@
     const w = () => window.SodasGame && window.SodasGame.world;
     setInterval(() => {
       const t = performance.now(), W = w(); if (document.hidden || !W || !W.gl) { n = 0; t0 = t; return; }
-      lost = W.gl.getContext().isContextLost() ? lost + 1 : 0; if (lost >= 2) return go('2d');
+      lost = W.gl.getContext().isContextLost() ? lost + 1 : 0; if (lost >= 2) { const was = +get('sodas_3d_lost') || 0, now = Date.now(); set('sodas_3d_lost', String(now)); return now - was < 6e5 ? go('2d') : go('3d'); } // dingo vaizdas: pirmą kartą 3D paleidžiamas iš naujo, per 10 min. pasikartojus – įprastas vaizdas
       const fps = n * 1000 / (t - t0); n = 0; t0 = t; slow = !W.calm && fps < 13 ? slow + 1 : Math.max(0, slow - 1); // ramybėje (calm) žaidimas pats retina kadrus
       if (slow >= 4 && !asked && !document.querySelector('#modal:not(.hidden)')) { asked = 1; set('sodas_3d_ask', '1'); window.SodasGame.ui.modal('<h2>Sodas stringa?</h2><p>Šis telefonas 3D vaizdą rodo lėtai. Galima įjungti įprastą sodo vaizdą – niekas nedings.</p>', [['Įprastas vaizdas', '', () => go('2d')], ['Palikti 3D', 'alt', null]]); }
     }, 5000);
